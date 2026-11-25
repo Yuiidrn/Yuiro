@@ -104,14 +104,18 @@ class FishAudioProvider(TTSProvider):
                 async for part in stream:
                     yield part
             return
+        prepare_started = time.perf_counter()
         key = self._key_loader()
+        key_lookup_ms = (time.perf_counter()-prepare_started)*1000
         if not key:
             raise RuntimeError("Fish API Key 未配置，请在语音安全设置中填写")
         if not self._reference_id:
             raise RuntimeError("当前角色未配置 Fish 音色 ID")
         splitter = WavStreamSplitter(first_chunk_ms=self._first_chunk_ms)
         started = time.perf_counter()
-        timings = {'first_chunk_ms': self._first_chunk_ms, 'pcm_transcode_ms': 0,
+        timings = {'key_lookup_ms': round(key_lookup_ms, 3),
+                   'request_prepare_ms': round((started-prepare_started)*1000, 3),
+                   'first_chunk_ms': self._first_chunk_ms, 'pcm_transcode_ms': 0,
                    'split_cpu_ms': 0.0, 'rms_cpu_ms': 0.0}
         count = 0
         stream_id = uuid4().hex  # 同一次合成的子块身份；不含朗读内容。

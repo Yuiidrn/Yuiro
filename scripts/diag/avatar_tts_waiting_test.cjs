@@ -2,15 +2,19 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const presenceModule={exports:{}}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/avatar/presence.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,presenceModule)
 const next=presenceModule.exports.presenceAfter
+const admissionModule={exports:{}}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/shared/playback-admission.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,admissionModule)
 assert.equal(next('idle','tts:playback_waiting'),'thinking')
 assert.equal(next('thinking','tts:playback_start'),'speaking')
 for(const event of ['tts:start','tts:synthesize','tts:playback_waiting'])assert.equal(next('speaking',event),'speaking')
 assert.equal(next('thinking','tts:playback_empty'),'idle')
 assert.equal(next('thinking','tts:end'),'thinking','sending end is not local playback end')
+assert.equal(next('speaking','tts:error'),'speaking','断连后已排期音频仍需说话状态')
+assert.equal(next('speaking','tts:partial_error'),'speaking')
 let state='idle';const events=[]
 const context={exports:{},localStorage:{getItem:()=> 'hotaru'},window:{},console,
  setTimeout,clearTimeout,requestAnimationFrame:()=>1,cancelAnimationFrame(){},
- require:name=>name==='vue'?{ref:value=>({value})}:name.includes('useAudioDevices')?{useAudioDevices:()=>({}),describeMicError:String}:{inputLevel:()=>0}}
+ require:name=>name==='vue'?{ref:value=>({value})}:name.includes('playback-admission')?admissionModule.exports:name.includes('useAudioDevices')?{useAudioDevices:()=>({}),describeMicError:String}:{inputLevel:()=>0}}
 let code=fs.readFileSync('shell/src/renderer/src/composables/useVoiceInput.ts','utf8').replace(/\r\n/g,'\n')
 code=code.replace('  return {\n    inputLevel,','  return {\n    receive:handleServerMessage,bind:()=>{voiceSessionId="s"},\n    inputLevel,')
 assert(code.includes('receive:handleServerMessage'))

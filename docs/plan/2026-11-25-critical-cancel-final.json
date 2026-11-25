@@ -1,0 +1,398 @@
+{
+  "captured_at_utc": "2026-11-25T02:46:22.756536+00:00",
+  "scope": "Real text UI to configured Engine/LLM/TTS/renderer AudioContext; no VAD/ASR or acoustic measurement",
+  "prompt": "今天有点累，请用三句轻声陪我休息，不要调用工具。",
+  "state": {
+    "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+    "ready": true,
+    "session": "997600e6befa403598959a495f97a7c0"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "starts": 1,
+      "ended": 1,
+      "received_segments": 1,
+      "pending": 0,
+      "events": [
+        {
+          "type": "chat:sentence",
+          "ms": 2504.399999976158
+        },
+        {
+          "type": "tts:reply_start",
+          "ms": 2532.300000011921
+        },
+        {
+          "type": "chat:sentence",
+          "ms": 3053.300000011921
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3129.599999964237
+        },
+        {
+          "type": "interrupt:complete",
+          "ms": 3215.199999988079
+        }
+      ],
+      "sent_all": false,
+      "budget_before": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 712320,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "peak_queued_bytes": 0,
+      "peak_decode_ahead_seconds": 0.39097505668934246,
+      "renderer_max_tick_gap_ms": 70,
+      "max_graph_stall_ms": 0,
+      "observed_character": "hotaru",
+      "decode_start_ms": 3129.199999988079,
+      "trace_id": "07a158a2",
+      "stages_ms": {
+        "turn_start": 0,
+        "agent_start": 10.8,
+        "memory_retrieve_start": 15.6,
+        "memory_budget_exceeded": 370.5,
+        "memory_retrieve": 370.5,
+        "context_build_start": 378.1,
+        "context_ready": 378.7,
+        "llm_request_start": 386.3,
+        "llm_provider_first_token": 1231.1,
+        "bilingual_ja_ready": 2009.4,
+        "bilingual_pair_ready": 2491.8,
+        "llm_first_token": 2491.9,
+        "first_sentence": 2491.9,
+        "first_presentation": 2492.3,
+        "tts_start": 2494.8,
+        "paired_speech_ready": 2495.3,
+        "lang_render": 2495.3,
+        "tts_first_audio": 3060.7
+      },
+      "input_audit": {
+        "message_est_tokens": 1553,
+        "system_est_tokens": 1503,
+        "tool_est_tokens": 74,
+        "tool_bytes": 271,
+        "visible_tools": 1,
+        "full_tool_est_tokens": 3827
+      },
+      "llm_usage": {},
+      "tts_timing": {
+        "first_chunk_ms": 400,
+        "pcm_transcode_ms": 0,
+        "split_cpu_ms": 0.272,
+        "rms_cpu_ms": 0.523,
+        "headers_ms": 541.304,
+        "raw_first_audio_ms": 545.215,
+        "raw_first_packet_bytes": 1363,
+        "first_playable_ms": 556.666
+      },
+      "wire_delivery_ms": 64.988037109375,
+      "first_receive_ms": 3129.699999988079,
+      "decoded_buffers": [
+        {
+          "ms": 3142.800000011921,
+          "duration_s": 0.4,
+          "sample_rate": 44100,
+          "frames": 17640
+        }
+      ],
+      "decode_end_ms": 3142.800000011921,
+      "source_starts": [
+        {
+          "ms": 3143.300000011921,
+          "context_s": 0,
+          "scheduled_s": 0.02,
+          "duration_s": 0.4,
+          "rate": 1
+        }
+      ],
+      "first_start_ms": 3143.399999976158,
+      "first_graph_start_ms": 3163.399999976158,
+      "first_graph_progress_ms": 3201,
+      "audio_context_drift_ms": 3.392970533462858,
+      "audio_context": {
+        "state": "running",
+        "base_latency": 0.01,
+        "output_latency": 0.042,
+        "sample_rate": 44100
+      },
+      "stop_ms": 3201.099999964237,
+      "starts_at_stop": 1,
+      "source_ends": [
+        {
+          "ms": 3215,
+          "context_s": 0.040634920634920635
+        }
+      ],
+      "last_ended_ms": 3215,
+      "cancel_ack_ms": 3215.199999988079,
+      "cancel_server_settle_ms": 6.9,
+      "total_ms": 4725.399999976158,
+      "budget_after": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 712320,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "late_starts": 0,
+      "engine_health_pings": [
+        {
+          "ms": 7.45,
+          "status": 200
+        },
+        {
+          "ms": 3.91,
+          "status": 200
+        },
+        {
+          "ms": 4.47,
+          "status": 200
+        },
+        {
+          "ms": 3.14,
+          "status": 200
+        },
+        {
+          "ms": 4.2,
+          "status": 200
+        },
+        {
+          "ms": 93.93,
+          "status": 200
+        },
+        {
+          "ms": 4.15,
+          "status": 200
+        },
+        {
+          "ms": 3.61,
+          "status": 200
+        },
+        {
+          "ms": 4.21,
+          "status": 200
+        },
+        {
+          "ms": 5.63,
+          "status": 200
+        }
+      ],
+      "heap_before": {
+        "usedSize": 37247728,
+        "totalSize": 66236416
+      },
+      "heap_after": {
+        "usedSize": 41195736,
+        "totalSize": 66498560
+      }
+    },
+    {
+      "sample": 2,
+      "starts": 1,
+      "ended": 1,
+      "received_segments": 2,
+      "pending": 0,
+      "events": [
+        {
+          "type": "chat:sentence",
+          "ms": 2049
+        },
+        {
+          "type": "tts:reply_start",
+          "ms": 2058
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 2566.900000035763
+        },
+        {
+          "type": "chat:sentence",
+          "ms": 2586.5
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 2695.100000023842
+        },
+        {
+          "type": "interrupt:complete",
+          "ms": 2714.199999988079
+        }
+      ],
+      "sent_all": false,
+      "budget_before": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 712320,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "peak_queued_bytes": 0,
+      "peak_decode_ahead_seconds": 0.40258503401360546,
+      "renderer_max_tick_gap_ms": 65.5,
+      "max_graph_stall_ms": 0,
+      "observed_character": "hotaru",
+      "decode_start_ms": 2566.699999988079,
+      "trace_id": "f55b030f",
+      "stages_ms": {
+        "turn_start": 0,
+        "agent_start": 2.7,
+        "memory_retrieve_start": 6.1,
+        "memory_retrieve": 149.1,
+        "context_build_start": 157.8,
+        "context_ready": 158.8,
+        "llm_request_start": 163.2,
+        "llm_provider_first_token": 1071.1,
+        "bilingual_ja_ready": 2037.9,
+        "bilingual_pair_ready": 2039.8,
+        "llm_first_token": 2039.9,
+        "first_sentence": 2039.9,
+        "first_presentation": 2040.1,
+        "tts_start": 2041.5,
+        "paired_speech_ready": 2041.6,
+        "lang_render": 2041.7,
+        "tts_first_audio": 2541.8,
+        "audio_sent": 2545
+      },
+      "input_audit": {
+        "message_est_tokens": 1751,
+        "system_est_tokens": 1699,
+        "tool_est_tokens": 74,
+        "tool_bytes": 271,
+        "visible_tools": 1,
+        "full_tool_est_tokens": 3827
+      },
+      "llm_usage": {},
+      "tts_timing": {
+        "first_chunk_ms": 400,
+        "pcm_transcode_ms": 0,
+        "split_cpu_ms": 0.21800000000000003,
+        "rms_cpu_ms": 0.484,
+        "headers_ms": 410.179,
+        "raw_first_audio_ms": 482.775,
+        "raw_first_packet_bytes": 1363,
+        "first_playable_ms": 497.974
+      },
+      "wire_delivery_ms": 21.051025390625,
+      "first_receive_ms": 2567,
+      "decoded_buffers": [
+        {
+          "ms": 2575.800000011921,
+          "duration_s": 0.4,
+          "sample_rate": 44100,
+          "frames": 17640
+        }
+      ],
+      "decode_end_ms": 2575.800000011921,
+      "source_starts": [
+        {
+          "ms": 2575.900000035763,
+          "context_s": 4.191201814058957,
+          "scheduled_s": 4.211201814058956,
+          "duration_s": 0.4,
+          "rate": 1
+        }
+      ],
+      "first_start_ms": 2576,
+      "first_graph_start_ms": 2595.9999999999995,
+      "audio_context_drift_ms": -7.1768707482992795,
+      "audio_context": {
+        "state": "running",
+        "base_latency": 0.01,
+        "output_latency": 0.042,
+        "sample_rate": 44100
+      },
+      "first_graph_progress_ms": 2666.5,
+      "stop_ms": 2666.699999988079,
+      "starts_at_stop": 1,
+      "source_ends": [
+        {
+          "ms": 2695.800000011921,
+          "context_s": 4.310204081632653
+        }
+      ],
+      "last_ended_ms": 2695.800000011921,
+      "cancel_ack_ms": 2714.199999988079,
+      "cancel_server_settle_ms": 9.6,
+      "total_ms": 4196.100000023842,
+      "budget_after": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 712320,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "late_starts": 0,
+      "engine_health_pings": [
+        {
+          "ms": 7.72,
+          "status": 200
+        },
+        {
+          "ms": 5.1,
+          "status": 200
+        },
+        {
+          "ms": 4.76,
+          "status": 200
+        },
+        {
+          "ms": 3.38,
+          "status": 200
+        },
+        {
+          "ms": 4.23,
+          "status": 200
+        },
+        {
+          "ms": 7.3,
+          "status": 200
+        },
+        {
+          "ms": 5.23,
+          "status": 200
+        },
+        {
+          "ms": 71.22,
+          "status": 200
+        },
+        {
+          "ms": 4.41,
+          "status": 200
+        }
+      ],
+      "heap_before": {
+        "usedSize": 41895740,
+        "totalSize": 66498560
+      },
+      "heap_after": {
+        "usedSize": 37423100,
+        "totalSize": 66498560
+      }
+    }
+  ],
+  "controlled_replay": {
+    "kind": "real_renderer_old_frame_replay_after_stop",
+    "late_starts": 0
+  }
+}

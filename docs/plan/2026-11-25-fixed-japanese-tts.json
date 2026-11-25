@@ -1,0 +1,344 @@
+{
+  "captured_at_utc": "2026-11-25T02:41:49.168489+00:00",
+  "scope": "fixed Japanese; first/pool refers to this process connection, not service/model cache; 25s/request; no retries/playback/mic",
+  "inputs": {
+    "short": "こんにちは、今日はいい天気ですね。",
+    "long": "昔々、山のふもとの小さな村に一人の女の子が住んでいました。ある日、小鳥を見つけました。"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "transport": "http",
+      "input": "short",
+      "connection": "new",
+      "status": "ok",
+      "first_playable_s": 1.782,
+      "chunks": 7,
+      "audio_s": 3.1579,
+      "max_gap_s": 0.5591,
+      "arrivals_s": [
+        1.782,
+        1.9535,
+        2.0626,
+        2.6217,
+        2.6338,
+        2.6462,
+        2.6508
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.321,
+          "rms_cpu_ms": 0.529,
+          "headers_ms": 1194.074,
+          "raw_first_audio_ms": 1196.783,
+          "raw_first_packet_bytes": 1363,
+          "first_playable_ms": 1278.275
+        }
+      ],
+      "elapsed_s": 2.651,
+      "supply_audio_per_wall": 1.1912,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 2,
+      "transport": "http",
+      "input": "short",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.4155,
+      "chunks": 7,
+      "audio_s": 3.065,
+      "max_gap_s": 0.595,
+      "arrivals_s": [
+        0.4155,
+        0.5117,
+        0.7026,
+        1.2976,
+        1.2998,
+        1.3011,
+        1.3025
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.118,
+          "rms_cpu_ms": 0.373,
+          "headers_ms": 328.199,
+          "raw_first_audio_ms": 334.828,
+          "raw_first_packet_bytes": 7968,
+          "first_playable_ms": 414.431
+        }
+      ],
+      "elapsed_s": 1.3027,
+      "supply_audio_per_wall": 2.3528,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 3,
+      "transport": "http",
+      "input": "short",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.4206,
+      "chunks": 8,
+      "audio_s": 3.3901,
+      "max_gap_s": 0.6083,
+      "arrivals_s": [
+        0.4206,
+        0.6084,
+        0.7112,
+        1.3195,
+        1.3452,
+        1.358,
+        1.4046,
+        1.4062
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.157,
+          "rms_cpu_ms": 0.52,
+          "headers_ms": 325.664,
+          "raw_first_audio_ms": 383.498,
+          "raw_first_packet_bytes": 14256,
+          "first_playable_ms": 419.244
+        }
+      ],
+      "elapsed_s": 1.4063,
+      "supply_audio_per_wall": 2.4107,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 4,
+      "transport": "http",
+      "input": "long",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.5812,
+      "chunks": 19,
+      "audio_s": 8.6843,
+      "max_gap_s": 0.9946,
+      "arrivals_s": [
+        0.5812,
+        0.6065,
+        0.8088,
+        1.4007,
+        1.46,
+        1.4781,
+        2.4727,
+        2.5078,
+        2.5524,
+        2.5654,
+        2.5742,
+        2.5866,
+        3.4385,
+        3.4556,
+        3.4973,
+        3.5073,
+        3.5169,
+        3.5223,
+        3.5469
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.108,
+          "rms_cpu_ms": 0.544,
+          "headers_ms": 413.387,
+          "raw_first_audio_ms": 579.079,
+          "raw_first_packet_bytes": 16378,
+          "first_playable_ms": 579.689
+        }
+      ],
+      "elapsed_s": 3.547,
+      "supply_audio_per_wall": 2.4484,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 5,
+      "transport": "http",
+      "input": "long",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.4329,
+      "chunks": 19,
+      "audio_s": 8.9165,
+      "max_gap_s": 0.9628,
+      "arrivals_s": [
+        0.4329,
+        0.5338,
+        0.8278,
+        1.43,
+        1.492,
+        1.4937,
+        2.4085,
+        2.4591,
+        2.4741,
+        2.5041,
+        2.519,
+        2.5256,
+        3.4883,
+        3.5007,
+        3.5377,
+        3.5618,
+        3.5654,
+        3.5897,
+        3.5942
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.094,
+          "rms_cpu_ms": 0.716,
+          "headers_ms": 349.108,
+          "raw_first_audio_ms": 349.611,
+          "raw_first_packet_bytes": 7015,
+          "first_playable_ms": 431.558
+        }
+      ],
+      "elapsed_s": 3.5944,
+      "supply_audio_per_wall": 2.4807,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 6,
+      "transport": "http",
+      "input": "split",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.4373,
+      "chunks": 12,
+      "audio_s": 5.1084,
+      "max_gap_s": 0.5833,
+      "arrivals_s": [
+        0.4373,
+        0.535,
+        0.7372,
+        1.3205,
+        1.377,
+        1.3921,
+        1.3934,
+        1.3934,
+        1.3935,
+        1.3935,
+        1.3935,
+        1.3936
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.138,
+          "rms_cpu_ms": 0.614,
+          "headers_ms": 336.035,
+          "raw_first_audio_ms": 338.107,
+          "raw_first_packet_bytes": 7016,
+          "first_playable_ms": 421.362
+        },
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.21900000000000003,
+          "rms_cpu_ms": 0.478,
+          "headers_ms": 438.963,
+          "raw_first_audio_ms": 439.103,
+          "raw_first_packet_bytes": 769,
+          "first_playable_ms": 515.716
+        }
+      ],
+      "elapsed_s": 1.3937,
+      "supply_audio_per_wall": 3.6654,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 7,
+      "transport": "websocket",
+      "input": "short",
+      "connection": "new",
+      "status": "ok",
+      "first_playable_s": 0.9944,
+      "chunks": 7,
+      "audio_s": 2.9722,
+      "max_gap_s": 0.8282,
+      "arrivals_s": [
+        0.9944,
+        1.1002,
+        1.2972,
+        2.1254,
+        2.1261,
+        2.1273,
+        2.1279
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.257,
+          "rms_cpu_ms": 0.594,
+          "connect_task_enter_ms": 0.286,
+          "key_lookup_ms": 0.506,
+          "key_loaded_ms": 0.808,
+          "connection_start_ms": 0.837,
+          "connected_ms": 475.871,
+          "first_text_sent_ms": 476.535,
+          "first_flush_sent_ms": 476.577,
+          "input_finished_ms": 476.609,
+          "raw_first_audio_ms": 913.803,
+          "raw_first_packet_bytes": 40960,
+          "first_playable_ms": 914.086
+        }
+      ],
+      "elapsed_s": 2.2614,
+      "supply_audio_per_wall": 1.3143,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 8,
+      "transport": "websocket",
+      "input": "short",
+      "connection": "new",
+      "status": "ok",
+      "first_playable_s": 0.9313,
+      "chunks": 7,
+      "audio_s": 3.1115,
+      "max_gap_s": 0.5837,
+      "arrivals_s": [
+        0.9313,
+        1.0037,
+        1.1908,
+        1.7745,
+        1.775,
+        1.7755,
+        1.7784
+      ],
+      "provider_timings": [
+        {
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.122,
+          "rms_cpu_ms": 0.452,
+          "connect_task_enter_ms": 0.185,
+          "key_lookup_ms": 0.471,
+          "key_loaded_ms": 0.675,
+          "connection_start_ms": 0.705,
+          "connected_ms": 490.715,
+          "first_text_sent_ms": 491.341,
+          "first_flush_sent_ms": 491.389,
+          "input_finished_ms": 491.431,
+          "raw_first_audio_ms": 930.537,
+          "raw_first_packet_bytes": 40960,
+          "first_playable_ms": 930.673
+        }
+      ],
+      "elapsed_s": 1.9114,
+      "supply_audio_per_wall": 1.6279,
+      "failure_or_slow": false
+    }
+  ]
+}

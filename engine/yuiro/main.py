@@ -394,6 +394,9 @@ async def _agent_reply(
     async for chunk in loop.send(
         session_id, text, style_hint=hint, trace=trace, session=session,
         disabled_tools=_disabled,
+        bilingual_output=(getattr(app.state.app_config.language, 'direct_bilingual', False)
+                          and app.state.app_config.language.speak_language == 'ja'
+                          and app.state.app_config.language.display_language == 'zh'),
     ):
         if chunk.kind == "token":
             if not parts:
@@ -408,6 +411,13 @@ async def _agent_reply(
                     clean = strip_debug_notes(sentence)
                     if clean.strip():
                         await on_sentence(clean)
+        elif chunk.kind == 'sentence':
+            from yuiro.audio.output import OutputSentence
+            if trace is not None:
+                trace.mark('llm_first_token')
+            parts.append(chunk.content)
+            if on_sentence is not None:
+                await on_sentence(OutputSentence(chunk.content, chunk.speech_text))
         elif chunk.kind == "reset":
             if on_reset is not None:
                 await on_reset()
@@ -424,6 +434,8 @@ async def _agent_reply(
         elif chunk.kind == "tool_call":
             vlog("agent", f"[{session_id[:8]}] 工具调用: {chunk.tool_name} {chunk.tool_args}")
         elif chunk.kind == "tool_result":
+            if chunk.tool_name == 'request_capabilities':
+                continue  # 能力展开不是外部操作成功
             tool_ran = True
             vlog("agent", f"[{session_id[:8]}] 工具结果: {chunk.content[:200]}")
             try:
@@ -482,7 +494,8 @@ async def _llm_reply_stream(text: str, session_id: str, on_sentence) -> str:
     trace = pipe.get_trace(session_id) if pipe is not None else None
     session = app.state.sessions.get(session_id)
     reply = await _agent_reply(
-        text, session_id, trace, session, on_sentence=on_sentence
+        text, session_id, trace, session, on_sentence=on_sentence,
+        on_reset=getattr(on_sentence, 'reset', None),
     )
     vlog(
         "chat",
@@ -508,6 +521,14 @@ async def _llm_reply(text: str, session_id: str) -> str:
         f"backend={'agent' if app.state.agent_loop else app.state.chat_responder.backend_name}）",
     )
     return reply
+
+
+def _sentence_emotion(segment):
+    """句首仅携带有证据的句子语义结果，缺失时保持。"""
+    if not getattr(segment, 'sentence_start', False):
+        return {}
+    emotion = getattr(segment, 'sentence_emotion', '')
+    return {'sentence_emotion': emotion} if emotion in {'happy', 'sad', 'excited', 'angry'} else {}
 
 
 async def _play_audio(session_id: str, segment: AudioSegment) -> None:
@@ -541,6 +562,9 @@ async def _play_audio(session_id: str, segment: AudioSegment) -> None:
         "sample_rate": segment.sample_rate,
         "streaming": segment.streaming,
         "stream_id": segment.stream_id,
+        **({'sentence_index': segment.sentence_index, 'sentence_start': segment.sentence_start}
+           if hasattr(segment, 'sentence_index') else {}),
+        **_sentence_emotion(segment),
         "tts_timing": getattr(segment, 'timings', {}),
         "slice_ms": segment.slice_ms,
         "volumes": segment.volumes,
@@ -950,11 +974,16 @@ def _build_proactive(system_daemon=None):
 
 
 async def _greet_push(message: str) -> None:
-    """打招呼推送到壳层（proactive:greet 事件）。"""
-    from yuiro.approval import broadcast_control
-
+    """旧观察器只提交低打扰候选，统一经现有Presence冷却/静默策略。"""
+    from yuiro.presence.intent import Channel, ProactiveIntent, Urgency
     try:
-        await broadcast_control({"type": "proactive:greet", "message": message})
+        presence = getattr(app.state, 'presence', None)
+        if presence is None:
+            vlog('presence', '旧问候候选跳过：Presence未就绪')
+            return
+        await presence.submit(ProactiveIntent(text=message, reason='legacy_idle_greet',
+                                              urgency=Urgency.LOW, channel=Channel.BUBBLE),
+                              confidence=0.7)
     except Exception:  # noqa: BLE001
         pass
 
@@ -1400,6 +1429,7 @@ async def _speak_reply(
     sentences = split_sentences(text)
     vlog("chat", f"[{session_id[:8]}] 文字回复朗读：{text[:40]!r}（{len(sentences)} 句）")
     aborted = False
+    provider_error = False
     import contextlib
     opener = getattr(tts, 'open_sentence_session', None)
     ws_session = preconnected if preconnected is not None else (opener() if callable(opener) else None)
@@ -1427,7 +1457,7 @@ async def _speak_reply(
             yield await _synthesize_reply_sentence(tts, sentence)
 
     async def ws_texts():
-        from yuiro.audio.output import translated_sentences
+        from yuiro.audio.output import translated_sentences, translated_sentences_prefetch
         if already_rendered:
             async for value in source():
                 check()
@@ -1435,27 +1465,44 @@ async def _speak_reply(
                     experiment_metrics.setdefault('speech_sentences', []).append(value)
                 yield value
             return
-        async for value in translated_sentences(source(), render_speak or _render_reply_sentence, check, trace):
+        translate = translated_sentences_prefetch if ws_session is not None else translated_sentences
+        async for value in translate(source(), render_speak or _render_reply_sentence, check, trace):
             if experiment_metrics is not None:
                 experiment_metrics.setdefault('speech_sentences', []).append(value)
             yield value
 
     async def segments():
+        nonlocal provider_error
+        def failed():
+            nonlocal provider_error
+            provider_error = True
         if ws_session is not None or sentence_iter is not None:
             from yuiro.audio.output import sentence_audio
-            async with contextlib.aclosing(sentence_audio(tts, ws_texts(), prepared=ws_session)) as stream:
+            async with contextlib.aclosing(sentence_audio(tts, ws_texts(), prepared=ws_session, on_error=failed)) as stream:
                 async for part in stream:
                     yield part
         else:
+            sentence_index = 0
             async for sentence in source():
                 if not current():
                     return
                 try:
+                    from yuiro.audio.sentence_emotion import sentence_emotion
+                    emotion = sentence_emotion(sentence)
+                    first = True
                     async with contextlib.aclosing(chunks(sentence)) as stream:
                         async for part in stream:
+                            if getattr(part, 'wav', None):
+                                part.sentence_index = sentence_index
+                                part.sentence_start = first
+                                if first and emotion:
+                                    part.sentence_emotion = emotion
+                                first = False
                             yield part
                 except Exception as exc:
+                    failed()
                     vlog('voice', f'文字回复单句合成失败: {type(exc).__name__}')
+                sentence_index += 1
 
     try:
         if sentence_iter is not None:
@@ -1480,9 +1527,13 @@ async def _speak_reply(
                         "volumes": segment.volumes,
                         "streaming": segment.streaming,
                         "stream_id": segment.stream_id,
+                        **({'sentence_index': segment.sentence_index, 'sentence_start': segment.sentence_start}
+                           if hasattr(segment, 'sentence_index') else {}),
+                        **_sentence_emotion(segment),
                         "tts_timing": getattr(segment, 'timings', {}),
                         "server_sent_unix_ms": round(time.time()*1000, 3),
-                        **({"trace_id": trace.trace_id, "stages_ms": dict(trace._marks)} if trace else {}),
+                        **({"trace_id": trace.trace_id, "stages_ms": dict(trace._marks),
+                            'input_audit': trace.input_audit, 'llm_usage': trace.usage} if trace else {}),
                     })
                     if trace:
                         trace.mark('audio_sent')
@@ -1496,6 +1547,7 @@ async def _speak_reply(
         vlog("chat", f"[{session_id[:8]}] 文字回复朗读被新回合打断")
         raise
     except Exception as exc:
+        provider_error = True
         vlog('tts', f'文字回复传输失败: {type(exc).__name__}；未切换传输或音色')
     finally:
         if ws_session is not None:
@@ -1505,7 +1557,10 @@ async def _speak_reply(
                 if experiment_metrics is not None:
                     await ws.send_json({'type':'experiment:audio_metrics', **identity,
                                         'metrics':experiment_metrics})
-                await ws.send_json({"type": "tts:reply_end", **identity})
+                await ws.send_json({"type": "tts:reply_end", **identity,
+                                    **({'trace_id':trace.trace_id, 'stages_ms':dict(trace._marks),
+                                        'input_audit':trace.input_audit, 'llm_usage':trace.usage} if trace else {}),
+                                    **({'reason': 'provider_error'} if provider_error else {})})
             except Exception:  # noqa: BLE001 — 连接断开静默
                 pass
         if trace:
@@ -2208,11 +2263,34 @@ async def control_channel(ws: WebSocket) -> None:
                                  prepare=_prepare if (callable(_prepare) and
                                      app.state.app_config.tts.reply_tts_enabled) else None)
 
-            async def reset_speech(_speech=speech, _request=reply_request_id):
-                await _speech.abort()
+            sentence_index = 0
+            async def deliver_sentence(sentence):
+                nonlocal sentence_index
+                generation = session.generation
+                display = await _render_display_text(sentence)
+                if generation != session.generation:
+                    raise asyncio.CancelledError('旧分句不可呈现')
+                trace.mark('first_sentence')
+                await ws.send_json({'type': 'chat:sentence', 'text': display,
+                                    'session_id': session_id, 'generation': generation,
+                                    'reply_request_id': reply_request_id,
+                                    'sentence_index': sentence_index})
+                trace.mark('first_presentation')
+                sentence_index += 1
+                await speech.send(sentence)
+
+            async def reset_speech(_request=reply_request_id):
+                nonlocal speech, sentence_index
+                await speech.abort()
+                await ws.send_json({'type':'chat:reset', 'session_id':session_id,
+                                    'generation':session.generation,'reply_request_id':_request})
                 await ws.send_json({'type': 'tts:reply_end', 'session_id': session_id,
                                     'generation': session.generation, 'reason': 'agent_reset',
                                     'reply_request_id': _request})
+                sentence_index = 0
+                speech = ReplyStream(speak_sentences,
+                    lambda task: _reply_speak_tasks.__setitem__(session_id, task),
+                    lambda: session.generation, trace)
             log_ring.emit("INFO", "chat", f"用户: {user_text}")
             vlog("chat", f"[{session_id[:8]}] 处理 chat:user {user_text!r}")
             t0 = time.monotonic()
@@ -2249,7 +2327,7 @@ async def control_channel(ws: WebSocket) -> None:
                 agent_task = asyncio.create_task(experimental_reply() if bilingual_order else _agent_reply(
                     user_text, session_id, trace, session,
                     web_search=item.get("web_search"),
-                    on_sentence=speech.send if streaming_reply else None,
+                    on_sentence=deliver_sentence if streaming_reply else None,
                     on_reset=reset_speech if streaming_reply else None,
                 ))
                 _reply_agent_tasks[session_id] = agent_task

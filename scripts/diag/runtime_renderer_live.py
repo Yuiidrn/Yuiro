@@ -99,8 +99,9 @@ async def main():
                        'start:AudioBufferSourceNode.prototype.start};void 0')
         install = INSTALL.replace("r.events.push({type:m.type,ms:performance.now()-r.t0});",
             "r.events.push({type:m.type,ms:performance.now()-r.t0});"
-            "if(m.trace_id)r.trace_id=m.trace_id;if(m.stages_ms)r.stages_ms=m.stages_ms;"
-            "if(m.tts_timing?.raw_first_audio_ms!==undefined)r.tts_timing=m.tts_timing;"
+            "if(m.trace_id)r.trace_id=m.trace_id;if(m.stages_ms){r.stages_ms=m.stages_ms;if(m.stages_ms.bilingual_output_failed!==undefined)r.output_format_failed=true;}"
+            "if(m.input_audit)r.input_audit=m.input_audit;if(m.llm_usage)r.llm_usage=m.llm_usage;"
+            "if(!r.tts_timing&&m.tts_timing?.raw_first_audio_ms!==undefined)r.tts_timing=m.tts_timing;"
             "if(m.server_sent_unix_ms&&!r.wire_delivery_ms)r.wire_delivery_ms=Date.now()-m.server_sent_unix_ms;"
             "if(m.character_id)r.observed_character=m.character_id;"
             "if(m.type==='experiment:metrics')r.experiment=m;"
@@ -111,6 +112,9 @@ async def main():
             "else r.audio_capture_overflow=true;}"
             "if(m.type==='interrupt:complete'){r.cancel_ack_ms=performance.now()-r.t0;"
             "r.cancel_server_settle_ms=m.settle_ms;}")
+        install = install.replace("if(m.type==='tts:reply_end')r.sent_all=true;",
+            "if(m.type==='tts:reply_end'&&m.reason!=='agent_reset')r.sent_all=true;"
+            "if(m.type==='chat:reset')r.sent_all=false;")
         install = install.replace("r.starts++;r.pending++;",
             "r.first_graph_start_ms ??=performance.now()-r.t0+Math.max(0,(args[0]||0)-this.context.currentTime)*1000;"
             "r.starts++;r.pending++;")

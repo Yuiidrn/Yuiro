@@ -720,10 +720,12 @@ class TTSTaskManager:
 
     def __init__(self, provider: TTSProvider, *, max_concurrency: int = 2,
                  buffer_items: int = 4, buffer_bytes: int = 2 * 1024 * 1024,
-                 sequence_window: int = 4) -> None:
+                 sequence_window: int = 4, sentence_identity: bool = True) -> None:
         if min(max_concurrency, buffer_items, buffer_bytes, sequence_window) < 1:
             raise ValueError('TTS budgets must be positive')
         self._provider = provider
+        self.failures = 0
+        self._sentence_identity = sentence_identity
         self._buffer: dict[int, deque[AudioSegment]] = {}
         self._completed: set[int] = set()
         self._next_seq = 1
@@ -760,8 +762,10 @@ class TTSTaskManager:
 
     async def enqueue(self, seq: int, text: str) -> None:
         from yuiro.audio.speech_text import speech_body
+        from yuiro.audio.sentence_emotion import sentence_emotion
 
         text = speech_body(text)
+        emotion = sentence_emotion(text)
         if not any(ch.isalnum() for ch in text):
             text = ""  # 引号/Markdown残片保留空序号，不占用远端合成名额。
         epoch = self._epoch
@@ -775,19 +779,32 @@ class TTSTaskManager:
             if epoch != self._epoch:
                 return
             delivered = False
+            audio_started = False
             try:
                 stream = getattr(self._provider, 'synthesize_stream', None)
                 if text and callable(stream):
                     async with contextlib.aclosing(stream(text)) as fragments:
                         async for segment in fragments:
+                            if self._sentence_identity and segment.wav:
+                                segment.sentence_index = seq - 1
+                                segment.sentence_start = not audio_started
+                                if not audio_started and emotion:
+                                    segment.sentence_emotion = emotion
+                                audio_started = True
                             if not await self._put(seq, segment, epoch):
                                 return
                             delivered = True
                 else:
                     segment = (await self._provider.synthesize_segment(text) if text
                                else AudioSegment(wav=b"", sample_rate=0, volumes=[]))
+                    if self._sentence_identity:
+                        segment.sentence_index = seq - 1
+                        segment.sentence_start = True
+                        if emotion:
+                            segment.sentence_emotion = emotion
                     delivered = await self._put(seq, segment, epoch)
             except Exception as exc:  # noqa: BLE001 — 单句失败不阻塞整条播放
+                self.failures += 1
                 vlog("voice", f"[TTS] 第 {seq} 句合成失败，跳过: {type(exc).__name__}")
         async with self._lock:
             if epoch != self._epoch:
@@ -1427,8 +1444,32 @@ class VoicePipeline:
                     # 原 _inspect_after 作用于整段；逐句调用等价，而且**更早生效**
                     #（不合规的内容在合成前就被拦掉，不会先念出来）。
                     clean = self._inspect_after(sentence, session_id)
+                    # 安全闸改写正文后不沿用旧译文；相同正文保留已验证句对。
+                    from yuiro.audio.output import OutputSentence, paired_speech
+                    if clean == sentence and paired_speech(sentence) is not None:
+                        clean = OutputSentence(clean, paired_speech(sentence))
                     if clean.strip():
+                        display = await self._render_text(clean, 'display')
+                        check_owner(self, session_id)
+                        trace.mark('first_sentence')
+                        await self._emit(session_id, 'llm:sentence', {'text': display})
+                        trace.mark('first_presentation')
                         await queue.put(clean)
+
+                async def reset_sentences():
+                    nonlocal queue, speak
+                    check_owner(self, session_id)
+                    old = speak
+                    old.cancel()
+                    await asyncio.gather(old, return_exceptions=True)
+                    await queue.finish(discard=True)
+                    self.playback.clear(session_id)
+                    await self._emit(session_id, 'llm:reset', {})
+                    queue = SentenceChannel()
+                    speak = asyncio.create_task(self._speak_stream(session_id, _sentences(), trace))
+                    self._speak_tasks[session_id] = speak
+
+                on_sentence.reset = reset_sentences
 
                 async def _turn() -> str:
                     try:
@@ -1638,10 +1679,10 @@ class VoicePipeline:
                     async for sentence in sentence_iter:
                         yield sentence
 
-            from yuiro.audio.output import translated_sentences
+            from yuiro.audio.output import translated_sentences_prefetch
             async def render(clean):
                 return clean if rendered else await self._render_text(clean, 'speak')
-            async for value in translated_sentences(
+            async for value in translated_sentences_prefetch(
                 source(), render, lambda: check_owner(self, session_id), trace
             ):
                 if sentences is None:
@@ -1670,7 +1711,8 @@ class VoicePipeline:
                                          {'message': 'Fish WS合成失败；未重试或切换音色'})
                     raise
 
-        mgr = TTSTaskManager(TurnStream() if ws_session is not None else self._tts)
+        mgr = TTSTaskManager(TurnStream() if ws_session is not None else self._tts,
+                             sentence_identity=ws_session is None)
         self._tts_managers[session_id] = mgr
 
         async def _feed() -> None:
@@ -1708,7 +1750,12 @@ class VoicePipeline:
                 if not any(ch.isalnum() for ch in clean):
                     clean = ""
                 started = time.monotonic()
-                speak_text = clean if rendered else await self._render_text(clean, "speak")
+                from yuiro.audio.output import paired_speech
+                direct = paired_speech(sentence)
+                if trace is not None:
+                    trace.mark('paired_speech_ready' if direct is not None else 'translation_start')
+                speak_text = speech_body(direct) if direct is not None else (
+                    clean if rendered else await self._render_text(clean, "speak"))
                 rendered_at = time.monotonic()
                 # 翻译并发，但后句不能先占满两路合成，让首句排在自己的后句后面。
                 await previous.wait()
@@ -1797,6 +1844,8 @@ class VoicePipeline:
                         trace.mark("tts_first_audio")
             if ws_failed:
                 return
+            if mgr.failures:
+                await self._emit(session_id, 'tts:partial_error', {'failed_sentences': mgr.failures})
             tts_ms = int((time.monotonic() - t_tts0) * 1000)
             vlog(
                 "voice",
@@ -1808,6 +1857,7 @@ class VoicePipeline:
                 {
                     "duration_ms": tts_ms,
                     "segments": n,
+                    "failed_sentences": mgr.failures,
                     "wav_bytes": total_bytes,
                     "volumes_count": total_volumes,  # 兼容字段（分段后为各段片数之和）
                 },

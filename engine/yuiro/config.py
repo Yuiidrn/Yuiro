@@ -168,6 +168,7 @@ class LanguageConfig:
     speak_language: str = "auto"
     translate_mode: str = "sentence"
     translate_timeout_s: float = 6.0
+    direct_bilingual: bool = False
 
 
 @dataclass
@@ -877,6 +878,8 @@ FIELD_META: dict[str, dict[str, dict]] = {
                                    "与参考一致时克隆才有意义，不一致时容易夹生、输出长度也不稳。"
                                    "启动日志与「声音」页的自检都会告诉你参考是哪个语种。"
                                    "auto = 按朗读文本判定（默认，等于跟随展示语言）"},
+        "direct_bilingual": {"label": "同轮中日句对", "type": "bool",
+                             "hint": "中文显示+日语朗读时，轻量闲聊和确定收尾在原AgentLoop同轮产出句对，省去翻译；完整工具决策保持原协议。格式异常明确提示并撤回。"},
         "translate_mode": {"label": "转换方式", "type": "select", "options": ["sentence", "full"],
                            "hint": "sentence = 逐句转换（首句出声更快，默认）；"
                                    "full = 整段一次转换（调用更少，但首句更晚）"},

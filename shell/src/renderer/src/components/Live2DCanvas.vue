@@ -17,6 +17,9 @@ import { IntentLease } from '../avatar/intentLease'
 import { modelAssetUrl } from '../avatar/modelUrl'
 import { gazeTarget, GazeActivity, applyGaze, followPose } from '../avatar/gaze'
 import { shouldAcknowledgeListening } from '../avatar/listeningReaction'
+import { replyPose } from '../avatar/replyPose'
+import { EmotionAfterglow, CompanionGlance, breathDelta, installExpressionWeight, stopExpressionTail } from '../avatar/companionDynamics'
+import { decidePerformance, replyMotionSlot, type PerformanceDecision } from '../avatar/performanceDecision'
 import { useElectronRelativeMouse } from '../composables/useElectronRelativeMouse'
 import { useAvatarClickPref } from '../composables/useAvatarClickPref'
 import { motionKey } from '../avatar/clickFeedback'
@@ -68,6 +71,38 @@ const gazeActivity=new GazeActivity()
 let gazeOwns=false,gazeWeight=0
 let motionReturn: { values:Record<string,number> } | null = null
 let lastRenderedPose:Record<string,number> | null = null
+let replyNodAt=-Infinity
+let replyGestureSlot=''
+let pendingReplyGesture=0
+let replyFeedbackCount=0
+let replyEngaged=false
+let replyStartedAt=0
+let replyPoseValues:Record<string,number>={}
+const afterglow=new EmotionAfterglow(),companionGlance=new CompanionGlance()
+function clearAfterglow():void{
+  if(afterglow.active())stopExpressionTail(model?.internalModel?.motionManager?.expressionManager)
+  afterglow.clear()
+}
+let pendingAfterglow='',replyMotionOwned=false,replyMotionPlayed=false
+const performanceDecisions:(PerformanceDecision&{atMs:number})[]=[]
+function recordDecision(decision:PerformanceDecision):void{
+  performanceDecisions.push({...decision,atMs:performance.now()})
+  if(performanceDecisions.length>16)performanceDecisions.shift()
+  console.log('[avatar-decision]',decision.scene,decision.slot||'none',decision.reason)
+  if(!props.preview)try{localStorage.setItem('yuiro-avatar-decision',JSON.stringify({model:currentModelPath.value,...decision,at:Date.now()}))}catch{/* 诊断不阻断表演 */}
+}
+function startAfterglow():boolean{
+  if(replyMotionOwned||sdkMotionActive)return false
+  const slot=pendingAfterglow;pendingAfterglow=''
+  // 差值衰减的终点是SDK底帧；持续非中性基线不能先淡没，再突然恢复。
+  const baseline=expressionBaseline.current()
+  if(baseline&&manifest.value?.expressions.find(e=>e.name===baseline)?.slot!=='neutral'){
+    if(slot)recordDecision({scene:'reply',slot,reason:'persistent-expression-owner',motion:null})
+    return false
+  }
+  return idlePref.reactiveEnabled.value&&idlePref.afterglowEnabled.value&&intentLease.accepts(1,Date.now())
+    &&afterglow.begin(slot,performance.now(),idlePref.afterglowMs.value)
+}
 const returnParameterIds=['ParamAngleX','ParamAngleY','ParamAngleZ','ParamEyeBallX','ParamEyeBallY']
 let resizeObserver: ResizeObserver | null = null
 // 窗口贴合模型：仅首次量出真实尺寸后上报一次（避免循环）
@@ -244,7 +279,12 @@ function hitContour(x:number,y:number,radius=contourPref.tolerance.value):boolea
 }
 let restoreExpressionBlink=()=>{}
 let restoreExpressionRequests=()=>{}
+let restoreExpressionWeight=()=>{}
+let restoreBreath=()=>{}
 function unloadModel(): void {
+  restoreExpressionWeight();restoreExpressionWeight=()=>{}
+  restoreBreath();restoreBreath=()=>{}
+  clearAfterglow();companionGlance.reset();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;performanceDecisions.length=0
   restoreExpressionRequests();restoreExpressionRequests=()=>{}
   restoreExpressionBlink();restoreExpressionBlink=()=>{}
   finishReceipt('cancelled')
@@ -256,7 +296,7 @@ function unloadModel(): void {
   lastIdleMotion = ''
   lastSpeechGestureAt = 0
   lastClick='';lastClickAt=0
-  gazeActivity.reset();gazeOwns=false;gazeWeight=0;motionReturn=null;lastRenderedPose=null
+  gazeActivity.reset();gazeOwns=false;gazeWeight=0;motionReturn=null;lastRenderedPose=null;replyNodAt=-Infinity;pendingReplyGesture=0;replyEngaged=false;replyPoseValues={}
   stopIdle()
   // 清单与模型绑定：换模型必须重新读，否则会拿旧模型的槽位去解析
   manifest.value = null
@@ -303,7 +343,7 @@ function ensureApp(): void {
 
   tickerCb = () => {
     const rect=modelRect.value,now=Date.now(),mx=relativeMouse.x.value,my=relativeMouse.y.value
-    const enabled=!!rect&&!props.preview&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
+    const enabled=!!rect&&!replyEngaged&&!props.preview&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
     const near=enabled&&Math.abs(mx-(rect!.left+rect!.width/2))<rect!.width*1.5&&Math.abs(my-(rect!.top+rect!.height*.2))<rect!.height*1.5
     const was=gazeOwns
     gazeOwns=gazeActivity.step(mx,my,near,now,idlePref.gazeHoldMs.value)
@@ -313,6 +353,15 @@ function ensureApp(): void {
       avatarState.value.motion='';avatarState.value.motionIndex=null
     }else if(was&&!gazeOwns){beginPoseReturn();startIdle(true)}
     const dt=app?.ticker.deltaMS??16
+    const mm=model?.internalModel?.motionManager
+    // 素材动作、鼠标接管时只退让，绝不另外给头部/身体叠一条随机轨道。
+    const free=!!model&&!props.preview&&idlePref.reactiveEnabled.value&&idlePref.glanceEnabled.value
+      &&!gazeOwns&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&avatarState.value.until<=now
+      &&!!mm?.isFinished?.()&&(props.presence==='idle'||(replyEngaged&&props.presence==='speaking'))
+    companionGlance.step(performance.now(),dt,free,idlePref.glanceStrength.value)
+    if(afterglow.active()&&(!idlePref.afterglowEnabled.value||!idlePref.reactiveEnabled.value||afterglow.weight(performance.now())<=0)){
+      clearAfterglow();restorePresenceExpression()
+    }
     gazeWeight=avatarState.value.until>now?0:gazeWeight+(Number(gazeOwns)-gazeWeight)*(1-Math.exp(-dt/120))
     const target=gazeOwns?gazeTarget(mx,my,rect!,idlePref.gazeStrength.value):[0,0]
     model?.internalModel?.focusController?.focus(target[0],target[1])
@@ -405,10 +454,26 @@ async function loadModel(path?: string): Promise<void> {
     internal.updateFocus=()=>{}
     restoreExpressionBlink=installExpressionBlinkOrder(internal)
     restoreExpressionRequests=installExpressionRequests(internal.motionManager?.expressionManager)
+    restoreExpressionWeight=installExpressionWeight(internal.motionManager?.expressionManager,
+      ()=>afterglow.active()?afterglow.weight(performance.now()):1)
+    const breath=internal.breath
+    if(typeof breath?.updateParameters==='function'){
+      const updateBreath=breath.updateParameters
+      const update=function(this:any,core:any,dt:number){
+        return updateBreath.call(this,core,breathDelta(dt,performance.now(),!props.preview&&idlePref.reactiveEnabled.value&&idlePref.breathVariation.value))
+      }
+      breath.updateParameters=update
+      restoreBreath=()=>{if(breath.updateParameters===update)breath.updateParameters=updateBreath}
+    }
     const gazeIds=new Set<string>(internal.coreModel.getModel().parameters.ids)
     internal.on('beforeModelUpdate',()=>{
       if(revision!==modelRevision)return
       if(gazeWeight>.001)applyGaze(internal.coreModel,gazeIds,internal.focusController.x,internal.focusController.y,gazeWeight)
+      // 鼠标/素材动作接管时不能残留上一帧的微游离。
+      if(!gazeOwns&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&mm.isFinished?.()&&avatarState.value.until<=Date.now()){
+        if(gazeIds.has('ParamEyeBallX'))internal.coreModel.addParameterValueById('ParamEyeBallX',companionGlance.x)
+        if(gazeIds.has('ParamEyeBallY'))internal.coreModel.addParameterValueById('ParamEyeBallY',companionGlance.y)
+      }
       if(motionReturn){
         let settled=true
         for(const [id,from] of Object.entries(motionReturn.values)){
@@ -422,12 +487,37 @@ async function loadModel(path?: string): Promise<void> {
         if(settled)motionReturn=null
       }
       lastRenderedPose={}
+      const nodTime=performance.now()-replyNodAt
+      if(pendingReplyGesture&&performance.now()>pendingReplyGesture)pendingReplyGesture=0
+      if(pendingReplyGesture&&!gazeOwns&&!sdkMotionActive&&avatarState.value.until<=Date.now()){
+        replyNodAt=performance.now();pendingReplyGesture=0
+      }
+      if(nodTime>=0&&nodTime<850&&!gazeOwns&&!sdkMotionActive&&avatarState.value.until<=Date.now()){
+        const tilt=['thinking','shy','surprised'].includes(replyGestureSlot)
+        const id=tilt?'ParamAngleZ':'ParamAngleY'
+        const delta=(tilt?2.5:-2)*Math.pow(Math.sin(Math.PI*nodTime/850),2)
+        if(gazeIds.has(id))internal.coreModel.setParameterValueById(id,internal.coreModel.getParameterValueById(id)+delta)
+      }else if(gazeOwns||sdkMotionActive)replyNodAt=-Infinity
       for(const id of returnParameterIds)if(gazeIds.has(id))lastRenderedPose[id]=internal.coreModel.getParameterValueById(id)
+      if(replyEngaged&&!sdkMotionActive&&avatarState.value.until<=Date.now()){
+        const target=replyPose(replyGestureSlot,performance.now()-replyStartedAt,props.mouthOpen)
+        for(const [id,value] of Object.entries(target))if(gazeIds.has(id)){
+          const from=replyPoseValues[id]??internal.coreModel.getParameterValueById(id)
+          const next=followPose(from,value,app?.ticker.deltaMS??16,false)
+          replyPoseValues[id]=next;internal.coreModel.setParameterValueById(id,next);lastRenderedPose[id]=next
+        }
+      }
       const ids=mm.lipSyncIds as string[] | undefined
       if(ids?.length)applyLipSync(internal.coreModel,ids,props.mouthOpen)
     })
     mm?.on?.('motionFinish',()=>{
-      if(revision===modelRevision&&sdkMotionActive)completeAppearance()
+      if(revision===modelRevision&&sdkMotionActive){
+        if(replyMotionOwned){
+          const clip=manifest.value?.motions.find(m=>m.group===avatarState.value.motion&&m.index===avatarState.value.motionIndex)
+          recordDecision({scene:'reply',slot:clip?.slot||'',reason:'sdk-finished',motion:clip||null})
+        }
+        completeAppearance()
+      }
     })
     mm?.on?.('motionLoadError', (err: unknown) => {
       console.error('[live2d] motionLoadError:', err)
@@ -503,7 +593,7 @@ function startIdle(immediate=false): void {
   const tick = (): void => {
     idleTimer = null
     if (!model) return
-    if (gazeOwns || avatarState.value.until > Date.now() || (idlePref.reactiveEnabled.value && props.presence && props.presence !== 'idle')) {
+    if (replyEngaged || afterglow.active() || gazeOwns || avatarState.value.until > Date.now() || (idlePref.reactiveEnabled.value && props.presence && props.presence !== 'idle')) {
       idleTimer = window.setTimeout(tick, 1000)
       return
     }
@@ -601,20 +691,29 @@ let sdkMotionActive = false
 let speechGestureActive = false
 let listeningGestureActive = false
 function cancelPerformance():void{
+  clearAfterglow();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;companionGlance.reset()
+  replyEngaged=false;replyPoseValues={};
+  pendingReplyGesture=0;replyNodAt=-Infinity;
   (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
   finishReceipt('cancelled');completeAppearance()
 }
+watch(idlePref.afterglowMs,value=>{
+  if(!afterglow.active())return
+  afterglow.retime(performance.now(),value)
+  if(!afterglow.active()){stopExpressionTail(model?.internalModel?.motionManager?.expressionManager);restorePresenceExpression()}
+})
 function completeAppearance():void{
   if(sdkMotionActive)beginPoseReturn()
   motionRequestRevision++
   sdkMotionActive=false
   speechGestureActive=false;
   listeningGestureActive=false;
+  replyMotionOwned=false;
   // 部分角色资源自带Loop=true；时长兜底回落也必须停止SDK循环，不能只清UI状态。
   (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
   finishReceipt('finished')
   clearReleaseTimer();intentLease.reset()
-  restorePresenceExpression()
+  if(!startAfterglow()&&!afterglow.active())restorePresenceExpression()
   avatarState.value.motion='';avatarState.value.motionIndex=null
   startIdle()
 }
@@ -736,12 +835,27 @@ function motionDurationMs(group: string, index: number): number {
  *   动作：具体组#索引（校验存在）→ 槽位 → **没有就只演表情**（绝不随机凑一个）。
  */
 function restorePresenceExpression():void{
+  if(replyEngaged&&replyGestureSlot){
+    const reply=resolveExpression(manifest.value,{expression_slot:replyGestureSlot})
+    if(reply.from!=='none'){applyExpression(reply.name);return}
+  }
   const thinking=idlePref.reactiveEnabled.value&&props.presence==='thinking'?resolveExpression(manifest.value,{expression_slot:'thinking'}):null
   applyExpression(thinking?.name||expressionBaseline.current())
 }
 let lastSpeechGestureAt = 0
 let lastListeningGestureAt = -Infinity
 watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
+  if(presence==='listening'||!idlePref.reactiveEnabled.value){
+    const active=afterglow.active();clearAfterglow();pendingAfterglow=''
+    if(active&&intentLease.accepts(1,Date.now()))restorePresenceExpression()
+  }
+  if(!props.preview&&idlePref.reactiveEnabled.value&&presence&&presence!=='idle'){
+    stopIdle()
+    if(!sdkMotionActive&&!replyMotionOwned){
+      beginPoseReturn();
+      (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+    }
+  }
   if(listeningGestureActive&&(!idlePref.reactiveEnabled.value||presence!=='thinking')){
     (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
     finishReceipt('cancelled');completeAppearance()
@@ -750,21 +864,33 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
     (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
     finishReceipt('cancelled');completeAppearance()
   }
-  if(!model||avatarState.value.until>Date.now())return
-  restorePresenceExpression()
+  if(!model||avatarState.value.until>Date.now()){
+    if((previous==='listening'&&presence==='thinking')||presence==='speaking')recordDecision(
+      decidePerformance(manifest.value,'nod',presence==='speaking'?'speech':'listening',idlePref.gestureMaxMs.value,!model?'model-not-ready':'higher-priority-owner'))
+    return
+  }
+  if(!afterglow.active())restorePresenceExpression()
   const now=Date.now()
+  if(previous==='listening'&&presence==='thinking'&&(gazeOwns||!idlePref.reactiveEnabled.value||now-lastListeningGestureAt<idlePref.gestureCooldownMs.value)){
+    recordDecision(decidePerformance(manifest.value,'nod','listening',idlePref.gestureMaxMs.value,
+      !idlePref.reactiveEnabled.value?'disabled':gazeOwns?'mouse-gaze-owner':'cooldown'))
+  }
   if(!props.preview&&shouldAcknowledgeListening(previous,presence,idlePref.reactiveEnabled.value,
     avatarState.value.until>now,gazeOwns,now,lastListeningGestureAt,idlePref.gestureCooldownMs.value)){
-    const nod=resolveMotion(manifest.value,{motion_slot:'nod'})
-    if(nod&&nod.durationMs>0&&nod.durationMs<=idlePref.gestureMaxMs.value){
+    const decision=decidePerformance(manifest.value,'nod','listening',idlePref.gestureMaxMs.value)
+    recordDecision(decision)
+    const nod=decision.motion
+    if(nod){
       lastListeningGestureAt=now
       applyAvatarIntent({motion:nod.group,motion_index:nod.index,duration_ms:nod.durationMs,priority:2,source:'listening-ack'})
       return
     }
   }
   if(!idlePref.reactiveEnabled.value||props.preview||props.presence!=='speaking')return
-  if(now-lastSpeechGestureAt<idlePref.gestureCooldownMs.value)return
-  const nod=resolveMotion(manifest.value,{motion_slot:'nod'})
+  if(now-lastSpeechGestureAt<idlePref.gestureCooldownMs.value){recordDecision(decidePerformance(manifest.value,'nod','speech',idlePref.gestureMaxMs.value,'cooldown'));return}
+  const decision=decidePerformance(manifest.value,'nod','speech',idlePref.gestureMaxMs.value)
+  recordDecision(decision)
+  const nod=decision.motion
   // 只使用已映射的短动作；未知时长或大动作不用于说话微反应。
   if(!nod||nod.durationMs<=0||nod.durationMs>idlePref.gestureMaxMs.value)return
   lastSpeechGestureAt=now
@@ -773,21 +899,30 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
 function applyAvatarIntent(intent: AvatarIntentPayload): void {
   const expr = resolveExpression(manifest.value, intent)
   const temporary = Number(intent.duration_ms ?? 0) > 0 || !!intent.motion || !!intent.motion_slot
+  const transientExpression=intent.source==='reply-feedback'||intent.source==='sentence-emotion'
   const priority = Number.isFinite(intent.priority) ? Number(intent.priority) : (temporary ? 3 : 1)
   if (!intentLease.accepts(priority, Date.now())) {
     // 保存新的基础情绪，等当前表演结束再恢复，不破坏回落定时器。
-    if (!temporary && expr.from !== 'none') expressionBaseline.update(expr.name, false)
+    if (!temporary && !transientExpression && expr.from !== 'none') expressionBaseline.update(expr.name, false)
     return
   }
+  clearAfterglow();pendingAfterglow=''
+  // 表情更新不应让当前整段动作的请求身份、租约和完成回执失效。
+  if(!temporary&&(sdkMotionActive||replyMotionOwned)){
+    if(expr.from!=='none'&&applyExpression(expr.name))expressionBaseline.update(expr.name,transientExpression)
+    return
+  }
+  if(priority>=2){pendingReplyGesture=0;replyNodAt=-Infinity}
   finishReceipt('cancelled')
   const request=++motionRequestRevision
   sdkMotionActive=false
   speechGestureActive=intent.source==='speech-gesture'
   listeningGestureActive=intent.source==='listening-ack'
+  replyMotionOwned=intent.source==='reply-performance'
   let exprOk = true
   if (expr.from === 'reset') exprOk = applyExpression('')
   else if (expr.from !== 'none') exprOk = applyExpression(expr.name)
-  if (expr.from !== 'none' && exprOk) expressionBaseline.update(expr.name, temporary)
+  if (expr.from !== 'none' && exprOk) expressionBaseline.update(expr.name, temporary||transientExpression)
 
   const motion = resolveMotion(manifest.value, intent)
   const engineMs = Number(intent.duration_ms ?? 0)
@@ -797,8 +932,12 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
   if (motion) {
     realMs = playMotion(motion.group, motion.index,3,ok=>{
       if(request!==motionRequestRevision||!model)return
-      if(!ok){finishReceipt('cancelled');completeAppearance();return}
+      if(!ok){
+        if(replyMotionOwned)recordDecision({scene:'reply',slot:replyMotionSlot(replyGestureSlot),reason:'motion-start-failed',motion:null})
+        finishReceipt('cancelled');completeAppearance();return
+      }
       sdkMotionActive=true
+      if(replyMotionOwned)recordDecision({scene:'reply',slot:replyMotionSlot(replyGestureSlot),reason:'started',motion:{group:motion.group,index:motion.index,durationMs:motionDurationMs(motion.group,motion.index)||motion.durationMs}})
       if(expr.from!=='none')applyExpression(expr.name)
       const actual=motionDurationMs(motion.group,motion.index)||motion.durationMs||engineMs||2600
       intentLease.hold(priority,Date.now()+actual+500)
@@ -902,12 +1041,68 @@ function playClickFeedback():boolean{
     expression_slot:motion.slot==='thinking'?'thinking':['greet','celebrate'].includes(motion.slot)?'happy':undefined,priority:4})
   return true
 }
+function tryReplyMotion(slot:string):void{
+  if(replyMotionPlayed||!slot)return
+  const decision=decidePerformance(manifest.value,replyMotionSlot(slot),'reply',idlePref.replyMaxMs.value,
+    !idlePref.replyMotionsEnabled.value?'disabled':!intentLease.accepts(1,Date.now())?'higher-priority-owner':'')
+  recordDecision(decision)
+  if(!decision.motion)return
+  replyMotionPlayed=true
+  const motion=decision.motion
+  applyAvatarIntent({expression_slot:slot,motion:motion.group,motion_index:motion.index,duration_ms:motion.durationMs,priority:1,source:'reply-performance'})
+}
 defineExpose({
+  finishReplyFeedback:(cancelled=false)=>{
+    if(cancelled){cancelPerformance();return}
+    if(!replyEngaged)return
+    pendingAfterglow=intentLease.accepts(1,Date.now())?replyGestureSlot:''
+    replyEngaged=false;pendingReplyGesture=0;replyNodAt=-Infinity;replyPoseValues={}
+    if(!startAfterglow()&&!replyMotionOwned)restorePresenceExpression()
+    beginPoseReturn();startIdle()
+  },
+  playReplyFeedback:(expression_slot?:string,gesture=true)=>{
+    if(!model||props.preview||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now())||(avatarState.value.until>Date.now()&&!replyMotionOwned)){
+      recordDecision(decidePerformance(manifest.value,replyMotionSlot(expression_slot||''),'reply',idlePref.replyMaxMs.value,
+        !model?'model-not-ready':props.preview?'preview':!idlePref.reactiveEnabled.value?'disabled':'higher-priority-owner'))
+      return false
+    }
+    clearAfterglow();pendingAfterglow=''
+    if(!replyEngaged)replyMotionPlayed=false
+    if(expression_slot)applyAvatarIntent({expression_slot,priority:1,source:'reply-feedback'})
+    if(!replyEngaged){
+      replyGestureSlot=expression_slot||''
+      replyPoseValues={...(lastRenderedPose||{})};replyStartedAt=performance.now();motionReturn=null
+      stopIdle();
+      (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+      avatarState.value.motion='';avatarState.value.motionIndex=null
+    }
+    replyEngaged=true
+    replyGestureSlot=expression_slot||replyGestureSlot
+    if(gesture)replyStartedAt=performance.now()
+    tryReplyMotion(replyGestureSlot)
+    console.log('[avatar-reply] accepted',expression_slot||'neutral',gesture?'gesture':'expression')
+    replyFeedbackCount++
+    return true
+  },
+  getReplyFeedbackState:()=>({accepted:replyFeedbackCount,slot:replyGestureSlot,pending:pendingReplyGesture>performance.now(),active:replyEngaged,pose:{...replyPoseValues}}),
+  getCompanionState:()=>({ready:!!model&&!!manifest.value,baselineExpression:expressionBaseline.current(),afterglow:afterglow.active(),weight:afterglow.weight(performance.now()),glance:{x:companionGlance.x,y:companionGlance.y},replyMotionOwned,performanceBusy:avatarState.value.until>Date.now(),decisions:[...performanceDecisions],settings:{afterglowEnabled:idlePref.afterglowEnabled.value,afterglowMs:idlePref.afterglowMs.value,glanceStrength:idlePref.glanceStrength.value,replyMotionsEnabled:idlePref.replyMotionsEnabled.value,replyMaxMs:idlePref.replyMaxMs.value}}),
+  inspectCompanionCapabilities:()=>{
+    const core=model?.internalModel?.coreModel?.getModel?.(),parameters=core?.parameters
+    return {parameterCount:parameters?.count??0,drawableCount:core?.drawables?.count??0,
+      parameters:parameters?Array.from(parameters.ids as string[]).map((id,index)=>({id,min:parameters.minimumValues[index],max:parameters.maximumValues[index],value:parameters.values[index]})).filter(p=>/Cheek|EyeBall|Angle|Mouth/.test(p.id)):[],
+      localDeformationConfigured:false}
+  },
+  applySentenceEmotion:(emotion:string)=>{
+    if(props.preview||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now()))return
+    applyAvatarIntent({emotion,priority:1,source:'sentence-emotion'})
+    if(replyEngaged){replyGestureSlot=emotion==='excited'?'surprised':emotion;tryReplyMotion(replyGestureSlot)}
+  },
   playAgentReaction:(intent:AvatarIntentPayload)=>{
     if(props.preview||!idlePref.reactiveEnabled.value||!idlePref.agentReactionsEnabled.value)return
     const motion=resolveMotion(manifest.value,intent)
     // 自动微反应只用有时长的短动作；超长/未知动作保留表情反馈。
     const short=motion&&motion.durationMs>0&&motion.durationMs<=idlePref.agentMaxMs.value
+    recordDecision({scene:'agent',slot:intent.motion_slot||'',reason:!motion?'slot-missing':motion.durationMs<=0?'duration-unknown':!short?'over-scene-budget':'selected-full-clip',motion:short?motion:null})
     applyAvatarIntent({...intent,motion:short?motion.group:null,motion_index:short?motion.index:null,
       motion_slot:null,priority:2,source:'activity'})
   },

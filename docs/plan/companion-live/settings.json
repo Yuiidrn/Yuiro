@@ -1,0 +1,437 @@
+{
+  "before": {
+    "full": true,
+    "glow": true,
+    "strength": "0.55",
+    "hiyori": "true"
+  },
+  "scope": "real debugger controls and production pet; settings restored; no microphone/cloud/OS gestures",
+  "active": {
+    "ready": true,
+    "baselineExpression": "",
+    "afterglow": true,
+    "weight": 0.9999999985185397,
+    "glance": {
+      "x": 0,
+      "y": 0
+    },
+    "replyMotionOwned": false,
+    "performanceBusy": false,
+    "decisions": [
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70129001.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70129031.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70132008.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70138161
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70138161.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70141135.69999999
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70147260
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "higher-priority-owner",
+        "motion": null,
+        "atMs": 70147296.5
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "disabled",
+        "motion": null,
+        "atMs": 70185920.10000002
+      }
+    ],
+    "settings": {
+      "afterglowEnabled": true,
+      "afterglowMs": 4500,
+      "glanceStrength": 0,
+      "replyMotionsEnabled": false,
+      "replyMaxMs": 10000
+    }
+  },
+  "disabled": {
+    "ready": true,
+    "baselineExpression": "",
+    "afterglow": false,
+    "weight": 0,
+    "glance": {
+      "x": 0,
+      "y": 0
+    },
+    "replyMotionOwned": false,
+    "performanceBusy": false,
+    "decisions": [
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70129001.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70129031.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70132008.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70138161
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70138161.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70141135.69999999
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70147260
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "higher-priority-owner",
+        "motion": null,
+        "atMs": 70147296.5
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "disabled",
+        "motion": null,
+        "atMs": 70185920.10000002
+      }
+    ],
+    "settings": {
+      "afterglowEnabled": false,
+      "afterglowMs": 4500,
+      "glanceStrength": 0,
+      "replyMotionsEnabled": false,
+      "replyMaxMs": 10000
+    }
+  },
+  "reenabled": {
+    "ready": true,
+    "baselineExpression": "",
+    "afterglow": false,
+    "weight": 0,
+    "glance": {
+      "x": 0,
+      "y": 0
+    },
+    "replyMotionOwned": false,
+    "performanceBusy": false,
+    "decisions": [
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70129001.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70129031.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70132008.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70138161
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70138161.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70141135.69999999
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70147260
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "higher-priority-owner",
+        "motion": null,
+        "atMs": 70147296.5
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "disabled",
+        "motion": null,
+        "atMs": 70185920.10000002
+      }
+    ],
+    "settings": {
+      "afterglowEnabled": true,
+      "afterglowMs": 4500,
+      "glanceStrength": 0,
+      "replyMotionsEnabled": false,
+      "replyMaxMs": 10000
+    }
+  },
+  "restored": {
+    "ready": true,
+    "baselineExpression": "",
+    "afterglow": false,
+    "weight": 0,
+    "glance": {
+      "x": 0,
+      "y": 0
+    },
+    "replyMotionOwned": false,
+    "performanceBusy": false,
+    "decisions": [
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70129001.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70129031.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70132008.80000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70138161
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 70138161.30000001
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 70141135.69999999
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 70147260
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "higher-priority-owner",
+        "motion": null,
+        "atMs": 70147296.5
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "disabled",
+        "motion": null,
+        "atMs": 70185920.10000002
+      }
+    ],
+    "settings": {
+      "afterglowEnabled": true,
+      "afterglowMs": 4500,
+      "glanceStrength": 0.55,
+      "replyMotionsEnabled": true,
+      "replyMaxMs": 10000
+    }
+  }
+}

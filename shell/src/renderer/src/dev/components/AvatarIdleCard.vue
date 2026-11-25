@@ -16,13 +16,15 @@ import { useConfigStore } from '../stores/config'
  * 改动即时同步到桌宠窗口（localStorage 同源 + storage 事件），无需重启。
  */
 const store = useConfigStore()
-const { agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset } = useAvatarIdlePref()
+const { afterglowEnabled,afterglowMs,glanceEnabled,glanceStrength,breathVariation,replyMotionsEnabled,replyMaxMs,agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset } = useAvatarIdlePref()
 
 const modelPath = computed(() => String(store.sections?.persona?.model_path ?? ''))
 const manifest = ref<Live2DManifest | null>(null)
 const error = ref('')
 const observed=useLocalStorage('yuiro-avatar-status',{model:'',presence:'idle',expression:'',motion:'',motionIndex:null as number|null,until:0,at:0})
 const matches=computed(()=>observed.value.model===modelPath.value)
+const decision=useLocalStorage('yuiro-avatar-decision',{model:'',scene:'',slot:'',reason:'',at:0})
+const reasonLabels:Record<string,string>={'persistent-expression-owner':'保留持续情绪基线，不先淡没再闪回','slot-missing':'角色未映射此动作槽','no-semantic-motion':'只有表情/姿态，没有对应动作语义','duration-unknown':'素材时长未知','over-scene-budget':'超过当前场景时长预算','higher-priority-owner':'单击或其他高优先级演出占用','mouse-gaze-owner':'鼠标注视接管中','cooldown':'冷却中','disabled':'当前功能已关闭','selected-full-clip':'已选完整动作，等待SDK启动','started':'SDK已确认动作启动','sdk-finished':'SDK已确认完整动作结束','motion-start-failed':'SDK未能启动动作','manifest-not-ready':'模型清单未就绪','model-not-ready':'模型未就绪','preview':'预览不自动演出'}
 
 async function refresh(): Promise<void> {
   if (!modelPath.value) return
@@ -51,6 +53,19 @@ function fmt(ms: number): string {
   <p v-if="matches&&observed.at" class="hint" aria-live="polite">模型状态快照：{{observed.presence}} · 表情 {{observed.expression||'默认'}} · 动作 {{observed.motion||'无'}} {{observed.motionIndex??''}} · 更新于 {{new Date(observed.at).toLocaleTimeString()}}</p>
   <label class="idle-row"><input v-model="reactiveEnabled" type="checkbox"/>交互状态反应（思考表情、说话短动作；按角色独立保存）</label>
   <div class="bubble card-narrow idle-card">
+    <h3 class="bubble-title">陪伴与情绪演出</h3>
+    <p class="hint">以下设置按角色保存并立即生效。正式回复使用独立动作预算；单击和用户输入仍优先，素材保持原速完整播放，不把长动作剪成点头。</p>
+    <label class="idle-row"><input v-model="replyMotionsEnabled" type="checkbox"/>回复时播放已映射的情绪动作</label>
+    <label class="idle-row">正式回复动作上限 {{(replyMaxMs/1000).toFixed(1)}}秒<input v-model.number="replyMaxMs" type="range" min="2000" max="15000" step="500"/></label>
+    <label class="idle-row"><input v-model="afterglowEnabled" type="checkbox"/>正常回复结束后保留积极情绪余波</label>
+    <label class="idle-row">余波渐退 {{(afterglowMs/1000).toFixed(1)}}秒<input v-model.number="afterglowMs" type="range" min="0" max="12000" step="100"/></label>
+    <label class="idle-row"><input v-model="glanceEnabled" type="checkbox"/>空闲/说话间隙轻微视线游离（鼠标与素材动作优先）</label>
+    <label class="idle-row">游离幅度 {{glanceStrength.toFixed(2)}}<input v-model.number="glanceStrength" type="range" min="0" max="1" step="0.05"/></label>
+    <label class="idle-row"><input v-model="breathVariation" type="checkbox"/>轻微变化呼吸节奏（不改物理与音频时钟）</label>
+    <p v-if="decision.model===modelPath&&decision.at" class="hint" aria-live="polite">最近动作决策：{{decision.scene}} / {{decision.slot||'无动作语义'}} · {{reasonLabels[decision.reason]||decision.reason}} · {{new Date(decision.at).toLocaleTimeString()}}</p>
+    <p class="hint">取消、再次聆听与换角会清理余波；没有判定不会强行切回中性。缺少动作槽位时保留表情和回复姿态。</p>
+  </div>
+  <div class="bubble card-narrow idle-card">
     <label class="idle-row"><input v-model="agentReactionsEnabled" type="checkbox"/>Agent任务微反应（关注、成功回应、待确认；按角色保存）</label>
     <label class="idle-row">Agent反应冷却 {{(agentCooldownMs/1000).toFixed(0)}}秒<input v-model.number="agentCooldownMs" type="range" min="3000" max="60000" step="1000"/></label>
     <label class="idle-row">Agent动作时长上限 {{(agentMaxMs/1000).toFixed(1)}}秒<input v-model.number="agentMaxMs" type="range" min="500" max="6000" step="100"/></label>
@@ -58,7 +73,7 @@ function fmt(ms: number): string {
     <label class="idle-row">鼠标静止 {{(gazeHoldMs/1000).toFixed(1)}}秒后恢复待机<input v-model.number="gazeHoldMs" type="range" min="500" max="10000" step="100"/></label>
     <label class="idle-row">注视幅度 {{gazeStrength.toFixed(2)}}<input v-model.number="gazeStrength" type="range" min="0" max="0.4" step="0.01"/></label>
     <label class="idle-row">说话动作冷却 {{(gestureCooldownMs/1000).toFixed(0)}}秒<input v-model.number="gestureCooldownMs" type="range" min="5000" max="60000" step="1000"/></label>
-    <label class="idle-row">说话动作时长上限 {{(gestureMaxMs/1000).toFixed(1)}}秒<input v-model.number="gestureMaxMs" type="range" min="500" max="4000" step="100"/></label>
+    <label class="idle-row">聆听/说话微反应上限 {{(gestureMaxMs/1000).toFixed(1)}}秒<input v-model.number="gestureMaxMs" type="range" min="500" max="4000" step="100"/></label>
     <div class="row-between">
       <div>
         <h3 class="bubble-title">待机行为</h3>

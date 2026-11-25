@@ -64,6 +64,7 @@ class TraceContext:
     # 为什么值得单独记：上下文注入顺序直接决定**前缀缓存命中率**，而命中率若
     # 看不见，优化就只能靠"感觉快了"来判断 —— 那是打补丁，不是工程。
     usage: dict = field(default_factory=dict)
+    input_audit: dict = field(default_factory=dict)
 
     def set_usage(self, usage: dict | None) -> None:
         """记录 token 用量（多次调用合并，后到者补缺项；异常静默）。"""

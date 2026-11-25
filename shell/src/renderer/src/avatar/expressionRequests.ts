@@ -8,7 +8,11 @@ export function installExpressionRequests(manager:any):()=>void {
     invalidate();return set.apply(this,args)
   }
   const resetCurrent=function(this:any,...args:any[]){
-    invalidate();return reset.apply(this,args)
+    invalidate()
+    const result=reset.apply(this,args)
+    // SDK reset只切队列，currentExpression仍指向旧表情；再次选同表情会被错误早退。
+    if('currentExpression' in this && this.defaultExpression)this.currentExpression=this.defaultExpression
+    return result
   }
   manager.setExpression=setCurrent;manager.resetExpression=resetCurrent
   let disposed=false

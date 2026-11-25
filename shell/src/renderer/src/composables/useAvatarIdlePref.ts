@@ -55,6 +55,16 @@ export function useAvatarIdlePref() {
   gestureCooldownMs.value=clamp(gestureCooldownMs.value,5000,60000,12000)
   gestureMaxMs.value=clamp(gestureMaxMs.value,500,4000,2500)
   const reactiveEnabled = scoped<boolean>('yuiro-avatar-reactive-enabled', true)
+  const afterglowEnabled=scoped<boolean>('yuiro-avatar-afterglow-enabled',true)
+  const afterglowMs=scoped<number>('yuiro-avatar-afterglow-ms',3800,4500)
+  const glanceEnabled=scoped<boolean>('yuiro-avatar-glance-enabled',true)
+  const glanceStrength=scoped<number>('yuiro-avatar-glance-strength',.7,.55)
+  const breathVariation=scoped<boolean>('yuiro-avatar-breath-variation',true)
+  const replyMotionsEnabled=scoped<boolean>('yuiro-avatar-reply-motions-enabled',true)
+  const replyMaxMs=scoped<number>('yuiro-avatar-reply-max-ms',10000)
+  afterglowMs.value=clamp(afterglowMs.value,0,12000,3800)
+  glanceStrength.value=Math.max(0,Math.min(1,Number.isFinite(glanceStrength.value)?glanceStrength.value:.6))
+  replyMaxMs.value=clamp(replyMaxMs.value,2000,15000,10000)
   const agentReactionsEnabled=scoped<boolean>('yuiro-avatar-agent-reactions-enabled',true)
   const agentCooldownMs=scoped<number>('yuiro-avatar-agent-cooldown-ms',10000,14000)
   const agentMaxMs=scoped<number>('yuiro-avatar-agent-max-ms',4000)
@@ -77,6 +87,9 @@ export function useAvatarIdlePref() {
     gestureCooldownMs.value=role.value==='hotaru'?18000:12000;gestureMaxMs.value=role.value==='hotaru'?2000:2500
     fixedMotion.value=role.value==='hotaru'?'':'Idle#0'
     reactiveEnabled.value=true
+    afterglowEnabled.value=true;afterglowMs.value=role.value==='hotaru'?4500:3800
+    glanceEnabled.value=true;glanceStrength.value=role.value==='hotaru'?.55:.7
+    breathVariation.value=true;replyMotionsEnabled.value=true;replyMaxMs.value=10000
     agentReactionsEnabled.value=true;agentCooldownMs.value=role.value==='hotaru'?14000:10000;agentMaxMs.value=4000
     enabled.value = AVATAR_IDLE_DEFAULTS.enabled
     intervalMinMs.value = AVATAR_IDLE_DEFAULTS.intervalMinMs
@@ -84,7 +97,7 @@ export function useAvatarIdlePref() {
     maxDurationMs.value = AVATAR_IDLE_DEFAULTS.maxDurationMs
   }
 
-  return { agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset }
+  return { afterglowEnabled,afterglowMs,glanceEnabled,glanceStrength,breathVariation,replyMotionsEnabled,replyMaxMs,agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset }
 }
 
 /** 区间内随机停顿（min > max 时按 min 处理）。 */

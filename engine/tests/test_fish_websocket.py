@@ -129,6 +129,23 @@ async def test_close_pending_connection_cancels_and_joins():
 
 
 @pytest.mark.asyncio
+async def test_failed_turn_closes_and_next_turn_opens_new_socket():
+    broken = Socket()
+    await broken.queue.put(msgpack.packb({'event': 'error'}))
+    async def texts():
+        yield 'こんにちは'
+    failed = session(broken)
+    with pytest.raises(RuntimeError):
+        _ = [part async for part in failed.stream(texts())]
+    assert broken.closed
+    healthy = Socket()
+    next_turn = session(healthy)
+    result = [part async for part in next_turn.stream(texts())]
+    assert result and healthy.closed
+    assert broken is not healthy
+
+
+@pytest.mark.asyncio
 async def test_cancel_stream_closes_input_writer_and_socket():
     sock = Socket()
     ws = session(sock)

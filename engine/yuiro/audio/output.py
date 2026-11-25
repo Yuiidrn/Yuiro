@@ -9,6 +9,18 @@ from yuiro.audio.speech_text import speech_body
 from yuiro.logger import vlog
 
 
+class OutputSentence(str):
+    """已验证的中文句子携带同次生成的朗读文本；不以共享音频流ID充当句号。"""
+    def __new__(cls, display, speech):
+        obj = super().__new__(cls, display)
+        obj.speech_text = speech
+        return obj
+
+
+def paired_speech(text):
+    return text.speech_text if isinstance(text, OutputSentence) else None
+
+
 class SentenceChannel:
     """有界、可结束的句子通道；finish 不向满队列塞哨兵。"""
 
@@ -61,8 +73,9 @@ async def translated_sentences(source, render, check, trace=None):
         if not any(c.isalnum() for c in clean):
             continue
         if trace:
-            trace.mark('translation_start')
-        value = await render(clean)
+            trace.mark('paired_speech_ready' if paired_speech(text) is not None else 'translation_start')
+        direct = paired_speech(text)
+        value = speech_body(direct) if direct is not None else await render(clean)
         check()
         if trace:
             trace.mark('lang_render')
@@ -70,24 +83,114 @@ async def translated_sentences(source, render, check, trace=None):
             yield value
 
 
-async def sentence_audio(tts, sentences, *, prepared=None):
+async def translated_sentences_prefetch(source, render, check, trace=None, window=3):
+    """有限预译并按原句交付；取消时回收生产者和所有翻译任务。"""
+    if window < 1:
+        raise ValueError('translation window must be positive')
+    queue = asyncio.Queue(maxsize=window)
+    tasks = set()
+    end = object()
+
+    async def translate(text):
+        check()
+        clean = speech_body(text)
+        if not any(c.isalnum() for c in clean):
+            return ''
+        if trace:
+            trace.mark('paired_speech_ready' if paired_speech(text) is not None else 'translation_start')
+        direct = paired_speech(text)
+        value = speech_body(direct) if direct is not None else await render(clean)
+        check()
+        if trace:
+            trace.mark('lang_render')
+        return value if value and any(c.isalnum() for c in value) else ''
+
+    async def produce():
+        try:
+            async for sentence in source:
+                check()
+                # 先取得窗口许可，避免队列满时额外产生并发任务。
+                await slots.acquire()
+                task = asyncio.create_task(translate(sentence))
+                tasks.add(task)
+                await queue.put(task)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # 将上游异常按顺序传播给消费方。
+            await queue.put(exc)
+        finally:
+            if not asyncio.current_task().cancelling():
+                await queue.put(end)
+
+    slots = asyncio.Semaphore(window)
+    producer = asyncio.create_task(produce())
+    try:
+        while True:
+            item = await queue.get()
+            if item is end:
+                return
+            if isinstance(item, Exception):
+                raise item
+            try:
+                value = await item
+            finally:
+                tasks.discard(item)
+                slots.release()
+            check()
+            if value:
+                yield value
+    finally:
+        producer.cancel()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(producer, *tasks, return_exceptions=True)
+
+
+async def sentence_audio(tts, sentences, *, prepared=None, on_error=None):
     """同一 provider 的 WS 持续输入或 HTTP 逐句合成，保序且无隐式重试。"""
     if prepared is not None:
         async with contextlib.aclosing(prepared.stream(sentences)) as stream:
             async for part in stream:
                 yield part
         return
-    async for sentence in sentences:
+    from yuiro.audio import TTSTaskManager
+    manager = TTSTaskManager(tts)
+
+    async def feed():
+        pending = set()
         try:
-            stream = getattr(tts, 'synthesize_stream', None)
-            if callable(stream):
-                async with contextlib.aclosing(stream(sentence)) as chunks:
-                    async for part in chunks:
-                        yield part
-            else:
-                yield await tts.synthesize_segment(sentence)
-        except Exception as exc:  # noqa: BLE001 — 沿用单句失败跳过，不重试或换音色
-            vlog('tts', f'单句合成失败: {type(exc).__name__}')
+            index = 0
+            async for sentence in sentences:
+                index += 1
+                if len(pending) >= 4:
+                    done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+                    for task in done:
+                        task.result()
+                pending.add(asyncio.create_task(manager.enqueue(index, sentence)))
+            if pending:
+                await asyncio.gather(*pending)
+        finally:
+            for task in pending:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            await manager.finish()
+
+    producer = asyncio.create_task(feed())
+    try:
+        while True:
+            part = await manager.wait_next()
+            if part is None:
+                break
+            if part.wav:
+                yield part
+        await producer
+        if manager.failures and on_error is not None:
+            on_error()
+    finally:
+        producer.cancel()
+        await asyncio.gather(producer, return_exceptions=True)
+        await manager.interrupt()
 
 
 class ReplyStream:

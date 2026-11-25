@@ -95,6 +95,7 @@ class ToolSchema(BaseModel):
 class LLMChunk(BaseModel):
     kind: str  # token | tool_call | tool_result | speech_tag | done
     content: str = ""
+    speech_text: str | None = None
     tool_name: str | None = None
     tool_args: dict | None = None
     # S47：本轮 token 用量（仅 kind="done" 时携带）。带它才能**看见**前缀缓存
@@ -768,7 +769,8 @@ class AgentLoop:
 
     async def send(self, session_id: str, text: str, style_hint: str = "",
                    trace=None, session=None,
-                   disabled_tools: set[str] | None = None) -> AsyncIterator[LLMChunk]:
+                   disabled_tools: set[str] | None = None,
+                   bilingual_output: bool = False) -> AsyncIterator[LLMChunk]:
         from yuiro.search_presentation import wants_source_card
 
         show_sources = wants_source_card(text)
@@ -795,10 +797,16 @@ class AgentLoop:
         #   它们带结构化标签、不会诱导模型放弃调工具，且提供个性化/知识背景。
         if trace is not None:
             trace.mark("memory_retrieve_start")
+        from yuiro.agent.first_response import EXPAND_SCHEMA, EXPAND_TOOL, input_audit, input_profile
+        profile = input_profile(text)
         memory_mems: list = []
-        if self._memory is not None:
+        if self._memory is not None and profile['memory_budget_s'] > 0:
             try:
-                memory_mems = await self._memory.retrieve(text, top_k=3)
+                async with asyncio.timeout(profile['memory_budget_s']):
+                    memory_mems = await self._memory.retrieve(text, top_k=profile['memory_top_k'])
+            except TimeoutError:
+                if trace is not None:
+                    trace.mark('memory_budget_exceeded')
             except Exception:  # noqa: BLE001 — 记忆失败不阻断对话
                 memory_mems = []
         if trace is not None:
@@ -812,9 +820,7 @@ class AgentLoop:
 
         # 消息每轮重建，使状态摘要/最新 history 生效。
         # S47：组装收敛到 _context_messages（唯一入口）—— 首轮与工具轮不再走两套。
-        messages: list[dict] = await self._context_messages(
-            session_id, text, style_hint, memory_mems
-        )
+        messages: list[dict] = []
 
         # S11：按权限档位过滤工具表（被拒工具不暴露给 LLM；无 policy 时全量）
         from yuiro.capability import CapabilityView
@@ -822,6 +828,10 @@ class AgentLoop:
         tool_schemas = CapabilityView(self._tools, self._policy).visible_schemas(
             disabled=disabled_tools
         )
+        full_tool_schemas = tool_schemas
+        compact_tools = profile['compact_tools'] and bool(tool_schemas)
+        if compact_tools:
+            tool_schemas = [EXPAND_SCHEMA]
 
         from yuiro.logger import vlog
 
@@ -929,6 +939,12 @@ class AgentLoop:
         # → "先看看那两个没扩展名的文件" 三次都漏网）——qwen 在长任务里天然倾向
         # "用文本表达计划"，靠词表补漏不可靠。且单步操作不涉及写工具，不会被多推。
         _WRITE_TOOLS = ("file_create", "file_write", "file_move", "file_delete")
+        if trace is not None:
+            trace.mark('context_build_start')
+        messages = await self._context_messages(session_id, text, style_hint, memory_mems,
+                                               tool_results=st.tool_results, nudges=st.injections())
+        if trace is not None:
+            trace.mark('context_ready')
         # S47 / B3：循环改为**预算驱动**（原先固定 range(_MAX_TOOL_ROUNDS)）。
         # 每轮**开始前**检查预算：耗尽就不再开新一轮工具，而是让模型用文字收尾。
         # 这正是前沿 "budgeted loop" 与"到点抛超时"的区别 —— 用户拿到的是完整句子，
@@ -946,6 +962,10 @@ class AgentLoop:
             budget.rounds += 1
             first_round = budget.rounds == 1
 
+            # 实测完整工具决策+双语协议会压制供应商原生tool_call，决策轮保持原协议。
+            # 轻量闲聊或确定的ACTION收尾才直出句对；复杂工具回合沿用中文+出口翻译。
+            round_bilingual = bilingual_output and (
+                compact_tools or not tool_schemas or (immediate and tool_ran))
             tool_calls: list[LLMChunk] = []
             if first_round and prefill_calls:
                 # 首轮用关键词预路由结果，跳过 LLM 工具判断
@@ -979,12 +999,21 @@ class AgentLoop:
                     if _warn := budget.warning():
                         # S47 / B3：接近上限时**提前**让模型收尾（渐进优于掐断）
                         _nudges.append(_warn)
-                    messages = await self._context_messages(
-                        session_id, text, style_hint, memory_mems,
-                        tool_results=st.tool_results, nudges=_nudges,
-                    )
+                    if not first_round:
+                        messages = await self._context_messages(
+                            session_id, text, style_hint, memory_mems,
+                            tool_results=st.tool_results, nudges=_nudges,
+                        )
+                    else:
+                        messages = list(messages)
+                    if compact_tools:
+                        messages.append({'role': 'system', 'content':
+                            '本轮先提供轻量能力入口。闲聊遵循本轮输出格式直接回答；需要真实查询或操作时调用request_capabilities取得完整工具，不能假称已执行。'})
                     if music_instruction is not None:
                         messages.append(music_instruction)
+                    if round_bilingual:
+                        from yuiro.agent.bilingual_output import output_messages
+                        messages = output_messages(messages)
                     # S46：ACTION（spec 的 "Immediate Action"）的**收尾轮不再暴露工具**。
                     # 预路由命中的是极明确的单步指令，工具跑完就只剩"转述结果"这一件事；
                     # 不给工具，模型就没法再调一次去"确认" —— 实测日志里正是
@@ -993,6 +1022,9 @@ class AgentLoop:
                     # 用 tools=None（而非 tool_choice="none"）：后者要求 tools 存在，
                     # 前者直接不发工具表，兼容性更好（见 OpenAIProvider.stream_text）。
                     _closing = immediate and tool_ran
+                    if trace is not None:
+                        trace.input_audit = input_audit(messages, None if _closing else tool_schemas)
+                        trace.input_audit['full_tool_est_tokens'] = input_audit([], full_tool_schemas)['tool_est_tokens']
                     if trace is not None:
                         trace.mark("llm_request_start")
                     stream = self._llm.stream_text(
@@ -1005,7 +1037,13 @@ class AgentLoop:
                         # 相比 required 强制，auto 不再产生「工具/闲聊二选一」冲突，
                         # 故 chat_reply 逃生舱整套机制已移除。
                         tool_choice="auto",
+                        # JSON强制格式仅用于轻量/确定收尾轮；完整工具决策轮保留供应商原生tool_call。
+                        **({'response_format':{'type':'json_object'}}
+                           if round_bilingual and (_closing or compact_tools or not tool_schemas) else {}),
                     )
+                    if round_bilingual:
+                        from yuiro.agent.bilingual_output import paired_stream
+                        stream = paired_stream(stream, trace)
                     try:
                         while loop.time() < deadline:
                             try:
@@ -1016,7 +1054,7 @@ class AgentLoop:
                                 break
                             if self._should_abort(session_id, gen, session, "llm_stream"):
                                 return
-                            if chunk.kind == "token":
+                            if chunk.kind in ("token", "sentence"):
                                 if trace is not None and chunk.content:
                                     trace.mark("llm_provider_first_token")
                                 assistant_text += chunk.content
@@ -1024,6 +1062,9 @@ class AgentLoop:
                             elif chunk.kind == "tool_call":
                                 from yuiro.logger import vlog
                                 vlog("agent", f"[{session_id[:8]}] 收到 tool_call chunk: {chunk.tool_name} {chunk.tool_args}")
+                                if assistant_text:
+                                    yield LLMChunk(kind='reset')
+                                    assistant_text = ''
                                 tool_calls.append(chunk)
                             elif chunk.kind == "done" and chunk.usage:
                                 # S47：一份用量两处用 —— trace 做**观测**（含前缀缓存
@@ -1050,12 +1091,32 @@ class AgentLoop:
                     f"[{session_id[:8]}] LLM 第 {budget.rounds} 轮调用超时/异常: "
                     f"{type(exc).__name__}: {str(exc)[:200]}，结束工具循环",
                 )
+                if round_bilingual:
+                    if trace is not None:
+                        trace.mark('bilingual_output_failed')
+                    yield LLMChunk(kind='reset')
+                    assistant_text = ''
+                    # 已验证句对以外的原始结构绝不进入界面/语音/历史。
+                    assistant_text = '抱歉，这次双语回复未能完整生成，请再试一次。'
+                    yield LLMChunk(kind='token', content=assistant_text)
                 break
 
             if not tool_calls:
                 # auto 模式下 LLM 未调任何工具：说明是纯闲聊，assistant_text 已
                 # 在流式过程中直接下发给用户，无需再续问，直接结束。
                 break
+
+            if compact_tools and any(tc.tool_name == EXPAND_TOOL for tc in tool_calls):
+                # 仅升级模型可见能力，不执行OS操作；实际工具仍走原审批/dispatcher。
+                compact_tools = False
+                tool_schemas = full_tool_schemas
+                if assistant_text:
+                    yield LLMChunk(kind='reset')
+                    assistant_text = ''
+                st.tool_results.append('完整工具已提供，请按真实意图调用；本次能力展开未执行外部操作。')
+                yield LLMChunk(kind='tool_result', tool_name=EXPAND_TOOL,
+                               content='{"status":"capabilities_ready","executed":false}')
+                continue
 
             payload: list[dict] = []
             tool_results: list[str] = []
@@ -1324,7 +1385,13 @@ class AgentLoop:
                     })
                     _loop = asyncio.get_running_loop()
                     _deadline = _loop.time() + 20.0
-                    _stream = self._llm.stream_text(_closing, tools=None)
+                    if bilingual_output:
+                        from yuiro.agent.bilingual_output import output_messages, paired_stream
+                        _closing = output_messages(_closing)
+                    _stream = self._llm.stream_text(_closing, tools=None,
+                        **({'response_format':{'type':'json_object'}} if bilingual_output else {}))
+                    if bilingual_output:
+                        _stream = paired_stream(_stream, trace)
                     try:
                         while _loop.time() < _deadline:
                             _chunk = await asyncio.wait_for(
@@ -1332,7 +1399,7 @@ class AgentLoop:
                             )
                             if self._should_abort(session_id, gen, session, "closing_stream"):
                                 return
-                            if _chunk.kind == "token":
+                            if _chunk.kind in ("token", "sentence"):
                                 assistant_text += _chunk.content
                                 yield _chunk
                             elif _chunk.kind == "done" and _chunk.usage:

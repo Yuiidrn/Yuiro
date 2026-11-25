@@ -322,7 +322,7 @@ async def test_episodic_filtered_by_default() -> None:
         memory_writer=None,
         episodic_inject=False,  # 默认关闭
     )
-    async for _ in loop.send("s1", "你好"):
+    async for _ in loop.send("s1", "说说你了解的用户信息"):
         pass
     system_blocks = "\n".join(
         m.get("content", "") for m in llm.last_messages if m.get("role") == "system"
@@ -349,7 +349,7 @@ async def test_episodic_injected_when_enabled() -> None:
         memory_writer=None,
         episodic_inject=True,  # 显式开启
     )
-    async for _ in loop.send("s1", "你好"):
+    async for _ in loop.send("s1", "说说你了解的用户信息"):
         pass
     system_blocks = "\n".join(
         m.get("content", "") for m in llm.last_messages if m.get("role") == "system"

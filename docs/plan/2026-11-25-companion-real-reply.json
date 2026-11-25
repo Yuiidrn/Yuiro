@@ -1,0 +1,334 @@
+{
+  "captured_at_utc": "2026-11-25T08:29:53.090267+00:00",
+  "scope": "Real text UI to configured Engine/LLM/TTS/renderer AudioContext; no VAD/ASR or acoustic measurement",
+  "prompt": "请只用一句话回复：“太好了，我很开心！”不要调用工具。",
+  "state": {
+    "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+    "ready": true,
+    "session": "b95461fd6fb44a068fed58c54961cdcd"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "starts": 6,
+      "ended": 6,
+      "received_segments": 6,
+      "pending": 0,
+      "events": [
+        {
+          "type": "chat:sentence",
+          "ms": 1046.300000011921
+        },
+        {
+          "type": "tts:reply_start",
+          "ms": 1062.300000011921
+        },
+        {
+          "type": "chat:assistant",
+          "ms": 1097.4000000357628
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3062.5
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3063
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3175.400000035763
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3755
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3781.199999988079
+        },
+        {
+          "type": "tts:reply_audio",
+          "ms": 3781.600000023842
+        },
+        {
+          "type": "tts:reply_end",
+          "ms": 3781.800000011921
+        }
+      ],
+      "sent_all": true,
+      "budget_before": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 0,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "peak_queued_bytes": 113208,
+      "peak_decode_ahead_seconds": 2.127210884353741,
+      "renderer_max_tick_gap_ms": 67.19999998807907,
+      "max_graph_stall_ms": 160.80000001192093,
+      "observed_character": "hotaru",
+      "trace_id": "08a4e029",
+      "reply_ms": 1097.4000000357628,
+      "reply_chars": 10,
+      "decode_start_ms": 3062.300000011921,
+      "stages_ms": {
+        "turn_start": 0,
+        "agent_start": 3.6,
+        "memory_retrieve_start": 8.2,
+        "memory_retrieve": 186.3,
+        "context_build_start": 190.7,
+        "context_ready": 191.6,
+        "llm_request_start": 194.1,
+        "llm_provider_first_token": 895.2,
+        "llm_first_token": 895.2,
+        "first_sentence": 1034.6,
+        "first_presentation": 1035.1,
+        "tts_start": 1039.4,
+        "translation_start": 1041.8,
+        "agent_end": 1053.3,
+        "reply_sent": 1056.3,
+        "lang_render": 1715.7,
+        "tts_first_audio": 3022.6,
+        "audio_sent": 3026.1
+      },
+      "input_audit": {
+        "message_est_tokens": 1464,
+        "system_est_tokens": 1372,
+        "tool_est_tokens": 3827,
+        "tool_bytes": 13755,
+        "visible_tools": 23,
+        "full_tool_est_tokens": 3827
+      },
+      "llm_usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 4750,
+        "total_tokens": 4756,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 6
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 4750
+        }
+      },
+      "tts_timing": {
+        "key_lookup_ms": 0.469,
+        "request_prepare_ms": 0.497,
+        "first_chunk_ms": 400,
+        "pcm_transcode_ms": 0,
+        "split_cpu_ms": 0.42900000000000005,
+        "rms_cpu_ms": 2.015,
+        "headers_ms": 1046.74,
+        "raw_first_audio_ms": 1287.452,
+        "raw_first_packet_bytes": 1363,
+        "first_playable_ms": 1301.733
+      },
+      "wire_delivery_ms": 35.783935546875,
+      "first_receive_ms": 3062.5,
+      "decoded_buffers": [
+        {
+          "ms": 3072,
+          "duration_s": 0.4,
+          "sample_rate": 44100,
+          "frames": 17640
+        },
+        {
+          "ms": 3085.699999988079,
+          "duration_s": 0.48,
+          "sample_rate": 44100,
+          "frames": 21168
+        },
+        {
+          "ms": 3187.100000023842,
+          "duration_s": 0.48,
+          "sample_rate": 44100,
+          "frames": 21168
+        },
+        {
+          "ms": 3782,
+          "duration_s": 0.48,
+          "sample_rate": 44100,
+          "frames": 21168
+        },
+        {
+          "ms": 3804.900000035763,
+          "duration_s": 0.48,
+          "sample_rate": 44100,
+          "frames": 21168
+        },
+        {
+          "ms": 3827.199999988079,
+          "duration_s": 0.3270748299319728,
+          "sample_rate": 44100,
+          "frames": 14424
+        }
+      ],
+      "decode_end_ms": 3072,
+      "source_starts": [
+        {
+          "ms": 3072.100000023842,
+          "context_s": 0,
+          "scheduled_s": 0.02,
+          "duration_s": 0.4,
+          "rate": 1
+        },
+        {
+          "ms": 3085.699999988079,
+          "context_s": 0,
+          "scheduled_s": 0.42000000000000004,
+          "duration_s": 0.48,
+          "rate": 1
+        },
+        {
+          "ms": 3187.199999988079,
+          "context_s": 0.008707482993197279,
+          "scheduled_s": 0.9,
+          "duration_s": 0.48,
+          "rate": 1
+        },
+        {
+          "ms": 3782.100000023842,
+          "context_s": 0.47020408163265304,
+          "scheduled_s": 1.38,
+          "duration_s": 0.48,
+          "rate": 1
+        },
+        {
+          "ms": 3805,
+          "context_s": 0.4905215419501134,
+          "scheduled_s": 1.8599999999999999,
+          "duration_s": 0.48,
+          "rate": 1
+        },
+        {
+          "ms": 3827.300000011921,
+          "context_s": 0.5108390022675737,
+          "scheduled_s": 2.34,
+          "duration_s": 0.3270748299319728,
+          "rate": 1
+        }
+      ],
+      "first_start_ms": 3072.100000023842,
+      "first_graph_start_ms": 3092.100000023842,
+      "audio_context_drift_ms": 198.08775509012003,
+      "audio_context": {
+        "state": "running",
+        "base_latency": 0.01,
+        "output_latency": 0.041,
+        "sample_rate": 44100
+      },
+      "first_graph_progress_ms": 3388.300000011921,
+      "source_ends": [
+        {
+          "ms": 3732.800000011921,
+          "context_s": 0.42086167800453517
+        },
+        {
+          "ms": 4229.900000035763,
+          "context_s": 0.9200907029478458
+        },
+        {
+          "ms": 4706.300000011921,
+          "context_s": 1.390294784580499
+        },
+        {
+          "ms": 5177,
+          "context_s": 1.8604988662131519
+        },
+        {
+          "ms": 5662.5,
+          "context_s": 2.3510204081632655
+        },
+        {
+          "ms": 5985.800000011921,
+          "context_s": 2.670294784580499
+        }
+      ],
+      "last_ended_ms": 5985.800000011921,
+      "completed": true,
+      "total_ms": 6017.699999988079,
+      "budget_after": {
+        "queued_bytes": 0,
+        "queue_peak_bytes": 190392,
+        "max_queued_bytes": 16777216,
+        "scheduled": 0,
+        "decode_ahead_seconds": 0,
+        "decode_waiters": 0,
+        "pending": 0,
+        "underruns": 0,
+        "underrun_gap_ms": 0
+      },
+      "engine_health_pings": [
+        {
+          "ms": 7.43,
+          "status": 200
+        },
+        {
+          "ms": 4.54,
+          "status": 200
+        },
+        {
+          "ms": 4.01,
+          "status": 200
+        },
+        {
+          "ms": 8.25,
+          "status": 200
+        },
+        {
+          "ms": 4.88,
+          "status": 200
+        },
+        {
+          "ms": 2.47,
+          "status": 200
+        },
+        {
+          "ms": 3.24,
+          "status": 200
+        },
+        {
+          "ms": 7.15,
+          "status": 200
+        },
+        {
+          "ms": 4.29,
+          "status": 200
+        },
+        {
+          "ms": 3.62,
+          "status": 200
+        },
+        {
+          "ms": 25.32,
+          "status": 200
+        },
+        {
+          "ms": 4.53,
+          "status": 200
+        }
+      ],
+      "heap_before": {
+        "usedSize": 46655208,
+        "totalSize": 75104256
+      },
+      "heap_after": {
+        "usedSize": 46499920,
+        "totalSize": 75628544
+      }
+    }
+  ]
+}

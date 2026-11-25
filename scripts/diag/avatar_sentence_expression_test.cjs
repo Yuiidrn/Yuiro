@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),ts=require('../../shell/node_modules/typescript')
+const out={exports:{}}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/avatar/sentenceExpression.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,out)
+const state=new out.exports.SentenceExpression(),turn={session_id:'s',generation:2,reply_request_id:'r'}
+state.open(turn)
+assert.equal(state.judge(turn,1,'happy'),null)
+assert.equal(state.start(turn,0),null,'无判定保持当前表情')
+assert.equal(state.judge(turn,0,'shy'),'shy','当前句即时更新')
+assert.equal(state.start(turn,1),'happy','早到判定仅在句首生效')
+assert.equal(state.judge(turn,0,'sad'),null,'过期判定丢弃')
+assert.equal(state.start(turn,1),null,'重复句首不重演')
+assert.equal(state.judge({...turn,generation:1},2,'sad'),null)
+assert.equal(state.judge({...turn,reply_request_id:'other'},2,'sad'),null)
+state.clear();assert.equal(state.start(turn,2),null);assert.equal(state.judge(turn,2,'sad'),null)
+console.log('sentence expression: early/current/stale/missing/cancelled ownership passed')

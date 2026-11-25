@@ -143,6 +143,8 @@ class Embedder:
         self._proc: mp.Process | None = None
         self._conn: mp.connection.Connection | None = None
         self._ready_reason = "未启动"
+        self._exchange_lock = asyncio.Lock()
+        self._exchanges: set[asyncio.Task] = set()
         # model_name 为空表示显式要求降级（便于测试与轻量场景）
         if model_name:
             # 净化 sys.path：移除指向其他 Python 安装（含 "ComfyUI"）的外部路径，
@@ -234,15 +236,48 @@ class Embedder:
             out.extend(await self._embed_one_batch(items[i:i + batch]))
         return out
 
+    async def _exchange(self, command: str, value, timeout: float):
+        """取消调用方不取消 Pipe 收尾；同一连接始终只有一位读者，旧响应不会串给新请求。"""
+        started = False
+        async def run():
+            nonlocal started
+            async with self._exchange_lock:
+                started = True
+                if self._ready is not True or self._conn is None:
+                    raise EOFError("embedder unavailable")
+                conn = self._conn
+                conn.send((command, value))
+                # 线程内部自己等待并超时，调用方取消后该任务仍持锁直到响应被消费。
+                def receive():
+                    if not conn.poll(timeout):
+                        raise TimeoutError("embedding response timeout")
+                    return conn.recv()
+                try:
+                    return await asyncio.to_thread(receive)
+                except (TimeoutError, EOFError, BrokenPipeError, OSError):
+                    self._ready = False
+                    self._ready_reason = "embedding IPC failed or timed out"
+                    raise
+        task = asyncio.create_task(run())
+        self._exchanges.add(task)
+        def settled(done):
+            self._exchanges.discard(done)
+            if not done.cancelled():
+                done.exception()
+        task.add_done_callback(settled)
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            if not started:
+                task.cancel()  # 尚未发送的旧代请求不在后台排队执行
+            raise
+
     async def _embed_one_batch(self, items: list[str]) -> list[list[float]]:
         """单批嵌入（失败则逐条退化为 embed，其内含 md5 兜底）。"""
         self._drain_ready()
         if self._ready is True and self._conn is not None:
             try:
-                self._conn.send(("embed_many", items))
-                kind, payload = await asyncio.wait_for(
-                    asyncio.to_thread(self._conn.recv), timeout=60.0
-                )
+                kind, payload = await self._exchange("embed_many", items, 60.0)
                 if kind == "vecs":
                     return [list(v) for v in payload]
             except Exception:  # noqa: BLE001 — 批量失败则逐条降级
@@ -258,10 +293,7 @@ class Embedder:
         self._drain_ready()
         if self._ready is True and self._conn is not None:
             try:
-                self._conn.send(("embed", text))
-                kind, payload = await asyncio.wait_for(
-                    asyncio.to_thread(self._conn.recv), timeout=10.0
-                )
+                kind, payload = await self._exchange("embed", text, 10.0)
                 if kind == "vec":
                     return payload
             except TimeoutError:

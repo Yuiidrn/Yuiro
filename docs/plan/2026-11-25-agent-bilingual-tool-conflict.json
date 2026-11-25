@@ -1,0 +1,89 @@
+{
+  "bilingual_enabled": true,
+  "scope": "actual configured LLM + original AgentLoop; readonly echo fixture through original dispatcher, no actual OS operations or persistent memory",
+  "samples": [
+    {
+      "prompt": "今天有点累，陪我休息一下吧。请用两句简短回应。",
+      "sentences": [
+        {
+          "zh": "嗯，好好休息吧。",
+          "ja": "うん、ゆっくり休んでね。"
+        },
+        {
+          "zh": "我就安静地陪在你身边。",
+          "ja": "隣で静かに一緒にいるから。"
+        }
+      ],
+      "resets": 0,
+      "status": "ok",
+      "elapsed_s": 1.97,
+      "stages_ms": {
+        "memory_retrieve_start": 2.9,
+        "memory_retrieve": 13.9,
+        "context_build_start": 34.1,
+        "context_ready": 34.1,
+        "llm_request_start": 391.1,
+        "llm_provider_first_token": 1015.4,
+        "bilingual_ja_ready": 1240.8,
+        "bilingual_pair_ready": 1935.1,
+        "bilingual_wrapper_normalized": 1939.4
+      },
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 1172,
+        "total_tokens": 1222,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 50
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 1172
+        }
+      }
+    },
+    {
+      "prompt": "请真正调用diagnostic_echo工具读取样例，text参数严格为今天很开心。工具没有返回之前不得回答，不能仿造返回。",
+      "sentences": [],
+      "resets": 1,
+      "status": "format_failed",
+      "elapsed_s": 1.277,
+      "stages_ms": {
+        "memory_retrieve_start": 0.1,
+        "memory_retrieve": 0.1,
+        "context_build_start": 0.2,
+        "context_ready": 0.2,
+        "llm_request_start": 0.6,
+        "llm_provider_first_token": 1108.8,
+        "bilingual_output_failed": 1277.2
+      },
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 1185,
+        "total_tokens": 1189,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 4
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 1185
+        }
+      }
+    }
+  ],
+  "tool_calls": [],
+  "history_chinese_only": true
+}

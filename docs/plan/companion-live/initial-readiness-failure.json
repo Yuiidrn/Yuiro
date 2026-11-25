@@ -1,0 +1,6 @@
+{
+  "scope": "actual non-preview models and SDK callbacks, injected local reply/presence events; no LLM/TTS/audio/mic/native pointer; not human naturalness judgement",
+  "roles": [],
+  "role_cards_unchanged": false,
+  "restored_role": "hotaru"
+}

@@ -1,0 +1,78 @@
+ M docs/plan/2026-11-24-eidolon-performance.md
+ M docs/plan/README.md
+ M engine/tests/test_agent_chat_reply.py
+ M engine/tests/test_fish_websocket.py
+ M engine/tests/test_output_consolidation.py
+ M engine/tests/test_reply_generation.py
+ M engine/yuiro/agent/__init__.py
+ M engine/yuiro/audio/__init__.py
+ M engine/yuiro/audio/fish.py
+ M engine/yuiro/audio/output.py
+ M engine/yuiro/config.py
+ M engine/yuiro/main.py
+ M engine/yuiro/memory/__init__.py
+ M engine/yuiro/runtime/trace.py
+ M scripts/diag/avatar_expression_baseline_test.cjs
+ M scripts/diag/avatar_tts_waiting_test.cjs
+ M scripts/diag/runtime_renderer_live.py
+ M scripts/diag/voice_stream_schedule_test.cjs
+ M shell/src/renderer/src/App.vue
+ M shell/src/renderer/src/avatar/avatarSlots.ts
+ M shell/src/renderer/src/avatar/presence.ts
+ M shell/src/renderer/src/components/Live2DCanvas.vue
+ M shell/src/renderer/src/composables/useVoiceInput.ts
+ M shell/src/shared/engine-protocol.ts
+?? docs/plan/2026-11-24-fish-supply-matrix.json
+?? docs/plan/2026-11-25-agent-baseline-live.json
+?? docs/plan/2026-11-25-agent-bilingual-live.json
+?? docs/plan/2026-11-25-agent-bilingual-tool-conflict.json
+?? docs/plan/2026-11-25-critical-attribution.json
+?? docs/plan/2026-11-25-critical-cancel-final.json
+?? docs/plan/2026-11-25-critical-cancel-final.png
+?? docs/plan/2026-11-25-critical-final-state.json
+?? docs/plan/2026-11-25-critical-matched-direct.json
+?? docs/plan/2026-11-25-critical-matched-direct.png
+?? docs/plan/2026-11-25-critical-matched-legacy.json
+?? docs/plan/2026-11-25-critical-matched-legacy.png
+?? docs/plan/2026-11-25-critical-path-before.json
+?? docs/plan/2026-11-25-critical-path-before.png
+?? docs/plan/2026-11-25-critical-path-step1.json
+?? docs/plan/2026-11-25-critical-path-step1.png
+?? docs/plan/2026-11-25-critical-path-step2-compact.json
+?? docs/plan/2026-11-25-critical-path-step2-compact.png
+?? docs/plan/2026-11-25-critical-path-step2-extra.json
+?? docs/plan/2026-11-25-critical-path-step2.json
+?? docs/plan/2026-11-25-critical-path-step2.png
+?? docs/plan/2026-11-25-critical-path-step3-final.json
+?? docs/plan/2026-11-25-critical-path-step3-final.png
+?? docs/plan/2026-11-25-critical-path-step3-json-mode.json
+?? docs/plan/2026-11-25-critical-path-step3-json-mode.png
+?? docs/plan/2026-11-25-critical-path-step3-revised.json
+?? docs/plan/2026-11-25-critical-path-step3-revised.png
+?? docs/plan/2026-11-25-critical-path-step3-system-merged.json
+?? docs/plan/2026-11-25-critical-path-step3-system-merged.png
+?? docs/plan/2026-11-25-critical-path-step3.json
+?? docs/plan/2026-11-25-critical-path-step3.png
+?? docs/plan/2026-11-25-critical-workspace.txt
+?? docs/plan/2026-11-25-first-response-critical-path.md
+?? docs/plan/2026-11-25-fixed-japanese-tts-key-timing.json
+?? docs/plan/2026-11-25-fixed-japanese-tts.json
+?? docs/plan/2026-11-25-lightweight-reply-feedback.md
+?? engine/tests/test_agent_bilingual_output.py
+?? engine/tests/test_confirmed_presentation.py
+?? engine/tests/test_first_response_budget.py
+?? engine/tests/test_sentence_audio_identity.py
+?? engine/tests/test_sentence_emotion.py
+?? engine/tests/test_translation_prefetch.py
+?? engine/yuiro/agent/bilingual_output.py
+?? engine/yuiro/agent/first_response.py
+?? engine/yuiro/audio/sentence_emotion.py
+?? scripts/diag/agent_bilingual_live.py
+?? scripts/diag/avatar_sentence_app_test.cjs
+?? scripts/diag/avatar_sentence_expression_test.cjs
+?? scripts/diag/first_response_tts_matrix.py
+?? scripts/diag/fish_supply_matrix.py
+?? scripts/diag/reply_feedback_test.cjs
+?? shell/src/renderer/src/avatar/replyFeedback.ts
+?? shell/src/renderer/src/avatar/replyPose.ts
+?? shell/src/renderer/src/avatar/sentenceExpression.ts

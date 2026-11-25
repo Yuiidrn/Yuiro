@@ -1,0 +1,1287 @@
+{
+  "scope": "actual non-preview models and SDK callbacks, injected local reply/presence events; no LLM/TTS/audio/mic/native pointer; not human naturalness judgement",
+  "roles": [
+    {
+      "role": "hiyori",
+      "rounds": [
+        {
+          "repeat": 1,
+          "admission": {
+            "accepted": true,
+            "admission_ms": 2.5
+          },
+          "started": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 0.00712428533387617,
+              "y": 0.013847253548338581
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70111133
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 3800,
+              "glanceStrength": 0.7,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "weights": [
+            0.9999948106502405,
+            0.8795717820825099,
+            0
+          ],
+          "ended": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 7.644965456798865e-05,
+              "y": 0.00014859283435098868
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70111133
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 3800,
+              "glanceStrength": 0.7,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "draw_frames": 740,
+          "parameter_ranges": {
+            "ParamEyeLOpen": [
+              0,
+              1
+            ],
+            "ParamEyeROpen": [
+              0,
+              1
+            ],
+            "ParamEyeBallX": [
+              -0.35590046644210815,
+              0.008914245292544365
+            ],
+            "ParamEyeBallY": [
+              -0.26104944944381714,
+              0.017326343804597855
+            ],
+            "ParamCheek": [
+              0,
+              0.44999998807907104
+            ],
+            "ParamAngleX": [
+              -5.27156925201416,
+              5.44077730178833
+            ],
+            "ParamAngleY": [
+              -3.8409318923950195,
+              2.193833827972412
+            ],
+            "ParamMouthOpenY": [
+              0,
+              0
+            ]
+          },
+          "post_end_cheek_max": 0
+        },
+        {
+          "repeat": 2,
+          "admission": {
+            "accepted": true,
+            "admission_ms": 0.5
+          },
+          "started": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": -0.010929088669065097,
+              "y": 0.001577013296506214
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70111133
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70118039.5
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 3800,
+              "glanceStrength": 0.7,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "weights": [
+            0.9999950160610268,
+            0.8816544352124935,
+            0
+          ],
+          "ended": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": -0.0675626857839963,
+              "y": 0.009748960508538714
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70111133
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "slot-missing",
+                "motion": null,
+                "atMs": 70118039.5
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 3800,
+              "glanceStrength": 0.7,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "draw_frames": 931,
+          "parameter_ranges": {
+            "ParamEyeLOpen": [
+              0,
+              1
+            ],
+            "ParamEyeROpen": [
+              0,
+              1
+            ],
+            "ParamEyeBallX": [
+              -0.35760968923568726,
+              -0.018366580829024315
+            ],
+            "ParamEyeBallY": [
+              -0.26597288250923157,
+              0.009738340973854065
+            ],
+            "ParamCheek": [
+              0,
+              0.44999998807907104
+            ],
+            "ParamAngleX": [
+              -7.08543586730957,
+              6.530422687530518
+            ],
+            "ParamAngleY": [
+              -3.7934165000915527,
+              3.367008686065674
+            ],
+            "ParamMouthOpenY": [
+              0,
+              0
+            ]
+          },
+          "post_end_cheek_max": 0
+        }
+      ],
+      "initial": {
+        "recording": false,
+        "presence": "idle",
+        "capabilities": {
+          "parameterCount": 70,
+          "drawableCount": 134,
+          "parameters": [
+            {
+              "id": "ParamAngleX",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamAngleY",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamAngleZ",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamCheek",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamEyeBallX",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamEyeBallY",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBrowLAngle",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBrowRAngle",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthForm",
+              "min": -2,
+              "max": 1,
+              "value": 1
+            },
+            {
+              "id": "ParamMouthOpenY",
+              "min": 0,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleX",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleZ",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_1_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_2_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_3_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_4_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_5_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_6_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_7_ArtMesh62",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_1_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_2_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_3_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_4_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_5_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_6_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_7_ArtMesh61",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_1_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_2_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_3_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_4_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_5_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_6_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_7_ArtMesh55",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_1_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_2_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_3_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_4_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_5_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_6_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            },
+            {
+              "id": "Param_Angle_Rotation_7_ArtMesh54",
+              "min": -45,
+              "max": 45,
+              "value": 0
+            }
+          ],
+          "localDeformationConfigured": false
+        }
+      },
+      "cancelled": {
+        "ready": true,
+        "baselineExpression": "",
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.00037290630864784155,
+          "y": 1.6096204971653782e-05
+        },
+        "replyMotionOwned": false,
+        "performanceBusy": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "slot-missing",
+            "motion": null,
+            "atMs": 70111133
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "slot-missing",
+            "motion": null,
+            "atMs": 70118039.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "slot-missing",
+            "motion": null,
+            "atMs": 70124871.39999998
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 3800,
+          "glanceStrength": 0.7,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "priority": {
+        "accepted": false,
+        "state": {
+          "ready": true,
+          "baselineExpression": "",
+          "afterglow": false,
+          "weight": 0,
+          "glance": {
+            "x": 0.0011181623120921052,
+            "y": 4.826458911964832e-05
+          },
+          "replyMotionOwned": false,
+          "performanceBusy": true,
+          "decisions": [
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "slot-missing",
+              "motion": null,
+              "atMs": 70111133
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "slot-missing",
+              "motion": null,
+              "atMs": 70118039.5
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "slot-missing",
+              "motion": null,
+              "atMs": 70124871.39999998
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "higher-priority-owner",
+              "motion": null,
+              "atMs": 70124887.80000001
+            }
+          ],
+          "settings": {
+            "afterglowEnabled": true,
+            "afterglowMs": 3800,
+            "glanceStrength": 0.7,
+            "replyMotionsEnabled": true,
+            "replyMaxMs": 10000
+          }
+        }
+      }
+    },
+    {
+      "role": "hotaru",
+      "rounds": [
+        {
+          "repeat": 1,
+          "admission": {
+            "accepted": true,
+            "admission_ms": 2.800000011920929
+          },
+          "started": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 0,
+              "y": 0
+            },
+            "replyMotionOwned": true,
+            "performanceBusy": true,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70129001.30000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70129031.80000001
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 4500,
+              "glanceStrength": 0.55,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "weights": [
+            0.9985750279342979,
+            0.8923693850544634,
+            0
+          ],
+          "ended": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 0,
+              "y": 0
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70129001.30000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70129031.80000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "sdk-finished",
+                "motion": {},
+                "atMs": 70132008.80000001
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 4500,
+              "glanceStrength": 0.55,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "draw_frames": 716,
+          "parameter_ranges": {
+            "ParamEyeLOpen": [
+              0,
+              1
+            ],
+            "ParamEyeROpen": [
+              0,
+              1
+            ],
+            "ParamEyeBallX": [
+              0,
+              0
+            ],
+            "ParamEyeBallY": [
+              0,
+              0
+            ],
+            "ParamCheek": [
+              0,
+              0
+            ],
+            "ParamAngleX": [
+              -7.499975681304932,
+              7.5
+            ],
+            "ParamAngleY": [
+              -15.065357208251953,
+              9.41690444946289
+            ],
+            "ParamMouthOpenY": [
+              0,
+              0
+            ]
+          },
+          "post_end_cheek_max": 0
+        },
+        {
+          "repeat": 2,
+          "admission": {
+            "accepted": true,
+            "admission_ms": 0.5999999642372131
+          },
+          "started": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 0,
+              "y": 0
+            },
+            "replyMotionOwned": true,
+            "performanceBusy": true,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70129001.30000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70129031.80000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "sdk-finished",
+                "motion": {},
+                "atMs": 70132008.80000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70138161
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70138161.30000001
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 4500,
+              "glanceStrength": 0.55,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "weights": [
+            0.999994310416,
+            0.9107508277313976,
+            0
+          ],
+          "ended": {
+            "ready": true,
+            "baselineExpression": "",
+            "afterglow": false,
+            "weight": 0,
+            "glance": {
+              "x": 0,
+              "y": 0
+            },
+            "replyMotionOwned": false,
+            "performanceBusy": false,
+            "decisions": [
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70129001.30000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70129031.80000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "sdk-finished",
+                "motion": {},
+                "atMs": 70132008.80000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "selected-full-clip",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967,
+                  "from": "slot"
+                },
+                "atMs": 70138161
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "started",
+                "motion": {
+                  "group": "Motion",
+                  "index": 22,
+                  "durationMs": 2967
+                },
+                "atMs": 70138161.30000001
+              },
+              {
+                "scene": "reply",
+                "slot": "celebrate",
+                "reason": "sdk-finished",
+                "motion": {},
+                "atMs": 70141135.69999999
+              }
+            ],
+            "settings": {
+              "afterglowEnabled": true,
+              "afterglowMs": 4500,
+              "glanceStrength": 0.55,
+              "replyMotionsEnabled": true,
+              "replyMaxMs": 10000
+            }
+          },
+          "draw_frames": 795,
+          "parameter_ranges": {
+            "ParamEyeLOpen": [
+              0,
+              1
+            ],
+            "ParamEyeROpen": [
+              0,
+              1
+            ],
+            "ParamEyeBallX": [
+              0,
+              0
+            ],
+            "ParamEyeBallY": [
+              0,
+              0
+            ],
+            "ParamCheek": [
+              0,
+              0
+            ],
+            "ParamAngleX": [
+              -7.499924182891846,
+              7.499929428100586
+            ],
+            "ParamAngleY": [
+              -22.577993392944336,
+              3.3269224166870117
+            ],
+            "ParamMouthOpenY": [
+              0,
+              0
+            ]
+          },
+          "post_end_cheek_max": 0
+        }
+      ],
+      "initial": {
+        "recording": false,
+        "presence": "idle",
+        "capabilities": {
+          "parameterCount": 189,
+          "drawableCount": 356,
+          "parameters": [
+            {
+              "id": "ParamAngleX",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamAngleY",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamAngleZ",
+              "min": -30,
+              "max": 30,
+              "value": 0
+            },
+            {
+              "id": "ParamAngleXPlus20",
+              "min": 0,
+              "max": 1,
+              "value": 1
+            },
+            {
+              "id": "ParamAngleXMinus20",
+              "min": 0,
+              "max": 1,
+              "value": 1
+            },
+            {
+              "id": "ParamAngleXPlus30",
+              "min": 0,
+              "max": 1,
+              "value": 1
+            },
+            {
+              "id": "ParamAngleXMinus30",
+              "min": 0,
+              "max": 1,
+              "value": 1
+            },
+            {
+              "id": "ParamEyeBallX",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamEyeBallY",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBrowLAngle",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBrowRAngle",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamCheek",
+              "min": 0,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthForm",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthOpenY",
+              "min": 0,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthside",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthupdawn",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamMouthStrength",
+              "min": -1,
+              "max": 1,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleX",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleZ",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleY2",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleupdown",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleX_R_arm_Add",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            },
+            {
+              "id": "ParamBodyAngleX_L_arm_Add",
+              "min": -10,
+              "max": 10,
+              "value": 0
+            }
+          ],
+          "localDeformationConfigured": false
+        }
+      },
+      "cancelled": {
+        "ready": true,
+        "baselineExpression": "",
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0015016562001793892,
+          "y": -0.00018946288136026209
+        },
+        "replyMotionOwned": false,
+        "performanceBusy": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 70129001.30000001
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 70129031.80000001
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 70132008.80000001
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 70138161
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 70138161.30000001
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 70141135.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 70147260
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "priority": {
+        "accepted": false,
+        "state": {
+          "ready": true,
+          "baselineExpression": "",
+          "afterglow": false,
+          "weight": 0,
+          "glance": {
+            "x": 0.0026133186666959206,
+            "y": -0.00032972053419792036
+          },
+          "replyMotionOwned": false,
+          "performanceBusy": true,
+          "decisions": [
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "selected-full-clip",
+              "motion": {
+                "group": "Motion",
+                "index": 22,
+                "durationMs": 2967,
+                "from": "slot"
+              },
+              "atMs": 70129001.30000001
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "started",
+              "motion": {
+                "group": "Motion",
+                "index": 22,
+                "durationMs": 2967
+              },
+              "atMs": 70129031.80000001
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "sdk-finished",
+              "motion": {},
+              "atMs": 70132008.80000001
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "selected-full-clip",
+              "motion": {
+                "group": "Motion",
+                "index": 22,
+                "durationMs": 2967,
+                "from": "slot"
+              },
+              "atMs": 70138161
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "started",
+              "motion": {
+                "group": "Motion",
+                "index": 22,
+                "durationMs": 2967
+              },
+              "atMs": 70138161.30000001
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "sdk-finished",
+              "motion": {},
+              "atMs": 70141135.69999999
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "selected-full-clip",
+              "motion": {
+                "group": "Motion",
+                "index": 22,
+                "durationMs": 2967,
+                "from": "slot"
+              },
+              "atMs": 70147260
+            },
+            {
+              "scene": "reply",
+              "slot": "celebrate",
+              "reason": "higher-priority-owner",
+              "motion": null,
+              "atMs": 70147296.5
+            }
+          ],
+          "settings": {
+            "afterglowEnabled": true,
+            "afterglowMs": 4500,
+            "glanceStrength": 0.55,
+            "replyMotionsEnabled": true,
+            "replyMaxMs": 10000
+          }
+        }
+      }
+    }
+  ],
+  "role_cards_unchanged": true,
+  "restored_role": "hotaru"
+}

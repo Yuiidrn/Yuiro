@@ -1,0 +1,82 @@
+{
+  "bilingual_enabled": false,
+  "scope": "actual configured LLM + original AgentLoop; readonly echo fixture through original dispatcher, no actual OS operations or persistent memory",
+  "samples": [
+    {
+      "prompt": "今天有点累，陪我休息一下吧。请用两句简短回应。",
+      "sentences": [],
+      "resets": 0,
+      "status": "ok",
+      "elapsed_s": 1.047,
+      "stages_ms": {
+        "memory_retrieve_start": 3.4,
+        "memory_retrieve": 18.6,
+        "context_build_start": 42.8,
+        "context_ready": 42.8,
+        "llm_request_start": 43.7,
+        "llm_provider_first_token": 588.2
+      },
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 973,
+        "total_tokens": 996,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 23
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 973
+        }
+      }
+    },
+    {
+      "prompt": "请真正调用diagnostic_echo工具读取样例，text参数严格为今天很开心。工具没有返回之前不得回答，不能仿造返回。",
+      "sentences": [],
+      "resets": 0,
+      "status": "ok",
+      "elapsed_s": 3.168,
+      "stages_ms": {
+        "memory_retrieve_start": 0.1,
+        "memory_retrieve": 0.1,
+        "context_build_start": 0.2,
+        "context_ready": 0.2,
+        "llm_request_start": 0.8
+      },
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 991,
+        "total_tokens": 1003,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 12
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 991
+        }
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "diagnostic_echo",
+      "args": {
+        "text": "今天很开心"
+      }
+    }
+  ],
+  "history_chinese_only": true
+}

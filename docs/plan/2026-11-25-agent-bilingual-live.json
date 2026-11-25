@@ -1,0 +1,104 @@
+{
+  "bilingual_enabled": true,
+  "scope": "actual configured LLM + original AgentLoop; readonly echo fixture through original dispatcher, no actual OS operations or persistent memory",
+  "samples": [
+    {
+      "prompt": "今天有点累，陪我休息一下吧。请用两句简短回应。",
+      "sentences": [
+        {
+          "zh": "嗯，好好休息吧。",
+          "ja": "うん、ゆっくり休んでね。"
+        },
+        {
+          "zh": "我会安静地陪在你身边。",
+          "ja": "隣で静かに一緒にいるから。"
+        }
+      ],
+      "ordinary_text": "",
+      "resets": 0,
+      "status": "ok",
+      "elapsed_s": 2.788,
+      "stages_ms": {
+        "memory_retrieve_start": 1.9,
+        "memory_retrieve": 14.8,
+        "context_build_start": 38.3,
+        "context_ready": 38.3,
+        "llm_request_start": 485.3,
+        "llm_provider_first_token": 1850.3,
+        "bilingual_ja_ready": 2096.9,
+        "bilingual_pair_ready": 2780.6,
+        "bilingual_wrapper_normalized": 2783.1
+      },
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 1172,
+        "total_tokens": 1222,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 50
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 1172
+        }
+      }
+    },
+    {
+      "prompt": "请真正调用diagnostic_echo工具读取样例，text参数严格为今天很开心。工具没有返回之前不得回答，不能仿造返回。",
+      "sentences": [
+        {
+          "zh": "工具返回了“今天很开心”。",
+          "ja": "「今日はとても楽しい」という結果が返ってきました。"
+        }
+      ],
+      "ordinary_text": "",
+      "resets": 0,
+      "status": "ok",
+      "elapsed_s": 4.164,
+      "stages_ms": {
+        "memory_retrieve_start": 0.1,
+        "memory_retrieve": 0.1,
+        "context_build_start": 0.2,
+        "context_ready": 0.3,
+        "llm_request_start": 0.8,
+        "llm_provider_first_token": 3491.8,
+        "bilingual_ja_ready": 4160.9,
+        "bilingual_pair_ready": 4162.2
+      },
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 1182,
+        "total_tokens": 1212,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 30
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 1182
+        }
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "diagnostic_echo",
+      "args": {
+        "text": "今天很开心"
+      }
+    }
+  ],
+  "history_chinese_only": true
+}

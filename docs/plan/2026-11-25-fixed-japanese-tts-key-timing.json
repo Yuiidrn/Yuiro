@@ -1,0 +1,121 @@
+{
+  "captured_at_utc": "2026-11-25T02:48:14.971705+00:00",
+  "scope": "fixed Japanese; first/pool refers to this process connection, not service/model cache; 25s/request; no retries/playback/mic",
+  "inputs": {
+    "short": "こんにちは、今日はいい天気ですね。",
+    "long": "昔々、山のふもとの小さな村に一人の女の子が住んでいました。ある日、小鳥を見つけました。"
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "transport": "http",
+      "input": "short",
+      "connection": "new",
+      "status": "ok",
+      "first_playable_s": 1.4401,
+      "chunks": 7,
+      "audio_s": 3.065,
+      "max_gap_s": 0.5926,
+      "arrivals_s": [
+        1.4401,
+        1.5282,
+        1.712,
+        2.3046,
+        2.3065,
+        2.3074,
+        2.3086
+      ],
+      "provider_timings": [
+        {
+          "key_lookup_ms": 532.365,
+          "request_prepare_ms": 532.384,
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.3320000000000001,
+          "rms_cpu_ms": 0.443,
+          "headers_ms": 823.471,
+          "raw_first_audio_ms": 876.489,
+          "raw_first_packet_bytes": 1363,
+          "first_playable_ms": 907.104
+        }
+      ],
+      "elapsed_s": 2.3087,
+      "supply_audio_per_wall": 1.3276,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 2,
+      "transport": "http",
+      "input": "short",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.427,
+      "chunks": 7,
+      "audio_s": 3.2508,
+      "max_gap_s": 0.544,
+      "arrivals_s": [
+        0.427,
+        0.6028,
+        0.7625,
+        1.3065,
+        1.3524,
+        1.3538,
+        1.3548
+      ],
+      "provider_timings": [
+        {
+          "key_lookup_ms": 0.522,
+          "request_prepare_ms": 0.553,
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.094,
+          "rms_cpu_ms": 0.272,
+          "headers_ms": 341.977,
+          "raw_first_audio_ms": 345.442,
+          "raw_first_packet_bytes": 7968,
+          "first_playable_ms": 426.018
+        }
+      ],
+      "elapsed_s": 1.3549,
+      "supply_audio_per_wall": 2.3993,
+      "failure_or_slow": false
+    },
+    {
+      "sample": 3,
+      "transport": "http",
+      "input": "short",
+      "connection": "pool-reuse",
+      "status": "ok",
+      "first_playable_s": 0.4239,
+      "chunks": 7,
+      "audio_s": 2.8793,
+      "max_gap_s": 0.4205,
+      "arrivals_s": [
+        0.4239,
+        0.5186,
+        0.7867,
+        1.2072,
+        1.3386,
+        1.3626,
+        1.3635
+      ],
+      "provider_timings": [
+        {
+          "key_lookup_ms": 0.546,
+          "request_prepare_ms": 0.552,
+          "first_chunk_ms": 400,
+          "pcm_transcode_ms": 0,
+          "split_cpu_ms": 0.092,
+          "rms_cpu_ms": 0.378,
+          "headers_ms": 332.978,
+          "raw_first_audio_ms": 335.407,
+          "raw_first_packet_bytes": 7016,
+          "first_playable_ms": 422.888
+        }
+      ],
+      "elapsed_s": 1.3637,
+      "supply_audio_per_wall": 2.1114,
+      "failure_or_slow": false
+    }
+  ]
+}

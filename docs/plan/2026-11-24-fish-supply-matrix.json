@@ -1,0 +1,53 @@
+{
+  "scope": "4 sequential requests; no playback or microphone; max 25s each",
+  "samples": [
+    {
+      "transport": "http",
+      "sample": 1,
+      "text": "short",
+      "connection": "first",
+      "chunks": 7,
+      "audio_s": 3.019,
+      "first_s": 2.384,
+      "max_gap_s": 0.915,
+      "status": "ok",
+      "elapsed_s": 4.578
+    },
+    {
+      "transport": "http",
+      "sample": 2,
+      "text": "long",
+      "connection": "pooled",
+      "chunks": 19,
+      "audio_s": 8.777,
+      "first_s": 0.933,
+      "max_gap_s": 0.974,
+      "status": "ok",
+      "elapsed_s": 8.437
+    },
+    {
+      "transport": "websocket",
+      "sample": 1,
+      "text": "short",
+      "connection": "first",
+      "chunks": 7,
+      "audio_s": 3.251,
+      "first_s": 2.991,
+      "max_gap_s": 1.201,
+      "status": "ok",
+      "elapsed_s": 5.513
+    },
+    {
+      "transport": "websocket",
+      "sample": 2,
+      "text": "long",
+      "connection": "new",
+      "chunks": 21,
+      "audio_s": 9.52,
+      "first_s": 3.677,
+      "max_gap_s": 2.735,
+      "status": "ok",
+      "elapsed_s": 13.022
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "free": true,
+  "yielded": true,
+  "busy": false,
+  "action": false,
+  "recording": false,
+  "presence": "idle"
+}

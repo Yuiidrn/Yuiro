@@ -111,11 +111,12 @@ async def test_shared_http_single_failure_skips_without_retry_or_losing_later_se
             calls.append(text)
             if text == 'bad':
                 raise RuntimeError('fixture')
-            return text
+            from yuiro.audio.providers import AudioSegment
+            return AudioSegment(text.encode(), 24000, [])
 
     async def source():
         yield 'bad'
         yield 'good'
 
-    assert [part async for part in sentence_audio(Provider(), source())] == ['good']
+    assert [part.wav async for part in sentence_audio(Provider(), source())] == [b'good']
     assert calls == ['bad', 'good']

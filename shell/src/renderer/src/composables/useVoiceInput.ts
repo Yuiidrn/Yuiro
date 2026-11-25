@@ -94,8 +94,10 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   let mouthSliceMs = 20
   // TTS 有序播放队列：后端可能按句流式回传多个 tts:audio 段，
   // 必须 FIFO 串行播放（decodeAudioData 异步，先解码完的段会先 start 导致乱序/重叠）。
-  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean}
+  type SentenceAnchor={session_id:string;generation:number;sentence_index:number;sentence_start:true;sentence_emotion?:string;reply_request_id?:string}
+  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;sentenceAnchor?:SentenceAnchor}
   let playQueue:PlayItem[]=[]
+  let playbackReplyRequest=''
   const maxQueuedBytes=16*1024*1024
   const maxDecodeAheadSeconds=2
   const decodeWake=new Set<()=>void>()
@@ -142,6 +144,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     if(entry.started||entry.epoch!==playbackEpoch)return
     entry.started=true
     emit('tts:playback_start',{})
+    if(entry.sentenceAnchor)emit('tts:sentence_start',entry.sentenceAnchor)
     playbackReceipt('audio:playback_started',entry.identity)
   }
   function tickStreamStarts():void {
@@ -265,13 +268,14 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   }
 
   /** 把一段 tts:audio 入队（FIFO），由后台串行播放器严格按顺序播放。 */
-  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown}): void {
+  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown;sentence_index?:unknown;sentence_start?:unknown;sentence_emotion?:unknown;reply_request_id?:unknown}): void {
     if(disposed){playbackReceipt('audio:playback_finished',identity);return}
     if (!wavBase64) return
     if (!playbackAdmission.accept(turn ?? identity)) {
       playbackReceipt('audio:playback_finished',identity)
       return
     }
+    if(typeof turn?.reply_request_id==='string'&&turn.reply_request_id)playbackReplyRequest=turn.reply_request_id
     if(streaming&&streamId&&streamId!==streamGroup){
       // 新句首块不受上一句的网络欠载惩罚，已有音频仍按原队列播完。
       streamGroup=streamId;streamLastEnd=0
@@ -284,7 +288,15 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       emit('tts:playback_error',{reason:'audio-buffer-budget'})
       return
     }
-    playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming })
+    const info=turn ?? identity
+    const sentenceAnchor=turn?.sentence_start===true && typeof info?.session_id==='string'
+      && Number.isSafeInteger(info.generation) && Number.isSafeInteger(turn.sentence_index)
+      && Number(turn.sentence_index)>=0
+      ? {session_id:info.session_id,generation:Number(info.generation),sentence_index:Number(turn.sentence_index),sentence_start:true as const,
+          ...(typeof turn.sentence_emotion==='string'?{sentence_emotion:turn.sentence_emotion}:{}),
+          ...(typeof turn.reply_request_id==='string'?{reply_request_id:turn.reply_request_id}:{})}:undefined
+    if(sentenceAnchor)emit('tts:sentence_judgment',sentenceAnchor)
+    playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming,sentenceAnchor })
     queuePeakBytes=Math.max(queuePeakBytes,bufferedBytes())
     pendingSegments++
     playedThisTurn = true
@@ -309,7 +321,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           const epoch=playbackEpoch
           if(streamEntries.length)await new Promise<void>(resolve=>streamWaiters.push(resolve))
           if(epoch!==playbackEpoch){playbackReceipt('audio:playback_finished',item.identity);continue}
-          await playOne(item.wav,item.sampleRate,item.sliceMs,item.volumes,item.identity)
+          await playOne(item.wav,item.sampleRate,item.sliceMs,item.volumes,item.identity,item.sentenceAnchor)
         }
       }
     } finally {
@@ -350,7 +362,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       const entry:StreamEntry={...item,source,start,end:start+buffer.duration,started:false,epoch}
       source.onended=()=>{
         if(epoch!==playbackEpoch)return
-        notifyStreamStart(entry)
+        if((audioCtx?.currentTime??0)>=entry.start)notifyStreamStart(entry)
         playbackReceipt('audio:playback_finished',entry.identity)
         streamEntries=streamEntries.filter(x=>x!==entry)
         pendingSegments=Math.max(0,pendingSegments-1)
@@ -382,7 +394,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   /** 播放单段（await 到该段自然结束再返回，保证串行）。 */
   let playbackEpoch = 0
-  async function playOne(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity): Promise<void> {
+  async function playOne(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,sentenceAnchor?:SentenceAnchor): Promise<void> {
     const epoch = playbackEpoch
     currentPlaybackIdentity=identity
     try {
@@ -405,12 +417,23 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       await new Promise<void>((resolve) => {
         currentSource = src
         currentPlayResolve = resolve
+        const startAt=audioCtx!.currentTime+.02
+        let anchorTimer:ReturnType<typeof setTimeout>|undefined
+        let anchorSent=false
+        const notifyAnchor=():void=>{
+          if(epoch!==playbackEpoch||!sentenceAnchor||anchorSent)return
+          if((audioCtx?.currentTime??0)>=startAt){anchorSent=true;emit('tts:sentence_start',sentenceAnchor);return}
+          anchorTimer=setTimeout(notifyAnchor,20)
+        }
         src.onended = () => {
+          if(anchorTimer)clearTimeout(anchorTimer)
+          if(epoch===playbackEpoch&&sentenceAnchor&&(audioCtx?.currentTime??0)>=startAt)notifyAnchor()
           if (epoch === playbackEpoch) stopMouthLoop()
           resolve()
         }
-        src.start()
+        src.start(startAt)
         emit('tts:playback_start', {})
+        if(sentenceAnchor)notifyAnchor()
         // S01：真正开始出声时回执（端到端 TTFA 观测点；引擎按 session 关联 trace）
         if (ws && ws.readyState === WebSocket.OPEN) {
           if(identity)playbackReceipt('audio:playback_started',identity)
@@ -438,7 +461,9 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   /** S03：barge-in 立即停播 —— 清空队列 + 停止当前段 + 停口型（本地操作，不等引擎）。 */
   function stopPlayback(): void {
     playbackAdmission.cancel()
-    emit('tts:playback_cancelled', {})
+    const cancelledReplyRequest=playbackReplyRequest
+    playbackReplyRequest=''
+    emit('tts:playback_cancelled', {reply_request_id:cancelledReplyRequest})
     playbackEpoch++
     for(const wake of [...decodeWake])wake()
     wakeRebuffer(true)
@@ -513,6 +538,10 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     volumes?: unknown
     streaming?:unknown
     stream_id?:unknown
+    sentence_index?:unknown
+    sentence_start?:unknown
+    sentence_emotion?:unknown
+    reply_request_id?:unknown
   }): void {
     const volumes = Array.isArray(payload.volumes) ? (payload.volumes as number[]) : []
     enqueuePlay(
@@ -603,6 +632,11 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         pipelineState.value.llm = 'LLM 请求中…'
         emit(type, msg)
         break
+      case 'llm:reset':
+        stopPlayback()
+        playbackAdmission.reset()
+        emit(type,msg)
+        break
       case 'llm:text':
         pipelineState.value.llm = String(msg.text ?? '')
         emit(type, msg)
@@ -621,7 +655,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         emit(type, msg)
         break
       case 'tts:ready':
-        pipelineState.value.tts = '播放中'
+        pipelineState.value.tts = Number(msg.failed_sentences)>0 ? '部分失败，播放中' : '播放中'
         emit(type, msg)
         break
       case 'tts:end':
@@ -660,6 +694,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           identity,
           msg.streaming===true,
           typeof msg.stream_id==='string'?msg.stream_id:'',
+          msg,
         )
         break
       }

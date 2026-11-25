@@ -15,6 +15,7 @@ def harness():
     source = Path(__file__).parents[1] / "yuiro" / "main.py"
     tree = ast.parse(source.read_text(encoding="utf-8"))
     node = next(n for n in tree.body if isinstance(n, ast.AsyncFunctionDef) and n.name == "_speak_reply")
+    emotion_node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_sentence_emotion")
     generation = {"value": 1}
     frames = []
 
@@ -35,8 +36,31 @@ def harness():
         "_synthesize_reply_sentence": synthesize,
         "split_sentences": lambda text: [text], "vlog": lambda *args: None,
     }
-    exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), "exec"), namespace)  # noqa: S102 — 编译仓库函数，避免启动模型
+    exec(compile(ast.Module(body=[emotion_node, node], type_ignores=[]), str(source), "exec"), namespace)  # noqa: S102 — 编译仓库函数，避免启动模型
     return namespace, generation, frames, WS()
+
+
+def test_sentence_emotion_uses_only_confirmed_sentence_judgment():
+    ns, _, _, _ = harness()
+    first = SimpleNamespace(sentence_start=True, sentence_emotion='happy')
+    continuation = SimpleNamespace(sentence_start=False, sentence_emotion='happy')
+    assert ns['_sentence_emotion'](first) == {'sentence_emotion': 'happy'}
+    assert ns['_sentence_emotion'](continuation) == {}
+    assert ns['_sentence_emotion'](SimpleNamespace(sentence_start=True)) == {}
+
+
+@pytest.mark.asyncio
+async def test_stream_provider_failure_reports_incomplete_speech():
+    ns, _, frames, ws = harness()
+    class BrokenSession:
+        async def stream(self, sentences):
+            raise RuntimeError('offline')
+            yield  # pragma: no cover
+        async def close(self):
+            pass
+    await ns['_speak_reply'](ws, 'session', '你好。', generation=1, preconnected=BrokenSession())
+    assert frames[-1]['type'] == 'tts:reply_end'
+    assert frames[-1]['reason'] == 'provider_error'
 
 
 @pytest.mark.asyncio
@@ -200,3 +224,23 @@ async def test_reply_stream_sends_prefix_then_closes_on_generation_change():
         gate.set()
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+async def test_real_reply_pair_bypasses_translation_with_chinese_presentation():
+    from yuiro.audio.output import OutputSentence
+    ns, _, frames, ws = harness()
+    spoken=[]
+    class Provider:
+        async def synthesize_segment(self,text):
+            spoken.append(text)
+            return AudioSegment(wav=b'wave',sample_rate=24000,volumes=[])
+    async def forbidden(text):
+        raise AssertionError('independent translation must not run')
+    async def source():
+        yield OutputSentence('我们一起慢慢休息吧。','一緒にゆっくり休みましょう。')
+    ns['app'].state.voice_pipeline._tts=Provider()
+    ns['_render_reply_sentence']=forbidden
+    await ns['_speak_reply'](ws,'session','',generation=1,sentence_iter=source())
+    assert spoken==['一緒にゆっくり休みましょう。']
+    assert frames[-1]['type']=='tts:reply_end'

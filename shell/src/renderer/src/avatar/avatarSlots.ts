@@ -33,6 +33,17 @@ export interface AvatarIntentLike {
   emotion?: string | null
 }
 
+/** 按资源清单稳定选择可用短动作，不把超时长的首个候选误当唯一候选。 */
+export function resolveShortMotion(manifest: Live2DManifest | null, slot: MotionSlot, maxMs:number): ResolvedMotion | null {
+  if(!manifest || !Number.isFinite(maxMs) || maxMs<=0)return null
+  const candidates=(manifest.index.motion[slot] ?? []).map(c=>{
+    const item=manifest.motions.find(m=>m.group===c.group&&m.index===c.index)
+    return item && item.durationMs>0 && item.durationMs<=maxMs ? item : null
+  }).filter((item):item is NonNullable<typeof item> => !!item)
+  const pick=candidates.find(item=>item.direction==='C') ?? candidates[0]
+  return pick ? {group:pick.group,index:pick.index,durationMs:pick.durationMs,from:'slot'} : null
+}
+
 /** 模型清单里是否真有这个表情名（没有清单时不做校验）。 */
 function hasExpression(manifest: Live2DManifest | null, name: string): boolean {
   if (!manifest) return true

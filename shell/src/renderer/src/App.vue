@@ -2,8 +2,10 @@
 import { notifySpeechSettings, watchSpeechSettings } from './utils/speechSettingsSignal'
 import { acceptsReplySpeech } from './avatar/replyIdentity'
 import { acceptsReplyRequest } from '../../shared/playback-admission'
+import { SentenceExpression, type SentenceTurn } from './avatar/sentenceExpression'
+import { replyExpression } from './avatar/replyFeedback'
 
-import { presenceAfter, type Presence } from './avatar/presence'
+import { presenceAfter, mayPresentProactive, type Presence } from './avatar/presence'
 import { contourBands } from './utils/contourBands'
 import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -151,10 +153,50 @@ const micLevel = ref(0)
 
 // ── Composable init ──
 const avatarGeneration=ref(0)
-function advanceAvatarGeneration(){avatarGeneration.value++;agentReactions.reset();petComponent.value?.cancelPerformance?.()}
+let confirmedReplyText=''
+let replyFeedbackShown=false
+let lastReplyExpression:string|undefined
+function presentReplyFeedback(text:string){
+  if(!text.trim()||resultCharacterSwitching)return
+  const expression=replyExpression(text)
+  if(replyFeedbackShown&&(!expression||expression===lastReplyExpression))return
+  const accepted=petComponent.value?.playReplyFeedback?.(expression,!replyFeedbackShown)
+  if(accepted===true){replyFeedbackShown=true;lastReplyExpression=expression}
+}
+const sentenceExpression=new SentenceExpression()
+let sentenceOwner:SentenceTurn|null=null
+function clearSentenceExpression(){sentenceExpression.clear();sentenceOwner=null}
+function advanceAvatarGeneration(){confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined;avatarGeneration.value++;agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()}
+function receiveSentenceEmotion(frame:Record<string,unknown>){
+  if(resultCharacterSwitching||frame.sentence_start!==true||typeof frame.session_id!=='string'||
+    frame.session_id!==sessionId.value||!Number.isSafeInteger(frame.generation)||
+    Number(frame.generation)<avatarGeneration.value||!Number.isSafeInteger(frame.sentence_index)||
+    (frame.character_id&&frame.character_id!==activeCharacter.value))return
+  const turn:SentenceTurn={session_id:frame.session_id,generation:Number(frame.generation),
+    ...(typeof frame.reply_request_id==='string'?{reply_request_id:frame.reply_request_id}:{})}
+  avatarGeneration.value=turn.generation
+  if(!sentenceOwner||sentenceOwner.session_id!==turn.session_id||sentenceOwner.generation!==turn.generation||
+    (sentenceOwner.reply_request_id??'')!==(turn.reply_request_id??'')){
+    sentenceExpression.open(turn);sentenceOwner=turn
+  }
+  if(typeof frame.sentence_emotion==='string'){
+    const emotion=sentenceExpression.judge(turn,Number(frame.sentence_index),frame.sentence_emotion)
+    if(emotion)petComponent.value?.applySentenceEmotion?.(emotion)
+  }
+}
+function startSentenceExpression(frame:Record<string,unknown>){
+  if(!sentenceOwner||resultCharacterSwitching||frame.session_id!==sessionId.value||
+    frame.generation!==avatarGeneration.value)return
+  const turn:SentenceTurn={session_id:String(frame.session_id),generation:Number(frame.generation),
+    ...(typeof frame.reply_request_id==='string'?{reply_request_id:frame.reply_request_id}:{})}
+  const emotion=sentenceExpression.start(turn,Number(frame.sentence_index))
+  if(emotion)petComponent.value?.applySentenceEmotion?.(emotion)
+}
 const presence = ref<Presence>('idle')
+let proactiveSpeechVisible=false
 let presenceTimer=0
 function presenceEvent(type:string,state?:string){
+  if(proactiveSpeechVisible&&(['chat:sent','asr:start'].includes(type)||(type==='vad:state'&&state==='active'))){hideSpeech();proactiveSpeechVisible=false}
   const next=presenceAfter(presence.value,type,state)
   if(next===presence.value)return
   presence.value=next;window.clearTimeout(presenceTimer)
@@ -162,7 +204,16 @@ function presenceEvent(type:string,state?:string){
 }
 const { theme, toggleTheme } = useTheme()
 const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInEnabled, loadBargeIn:loadVoiceBargeIn, mouthOpen, pipelineState, pipelineLoading, loadingStage, loadingProgress, beginReplyPlayback, resetPlaybackSession, enqueueReplyAudio, endReplyAudio, stopPlayback, playbackBudgetState, dispose: disposeVoice } = useVoiceInput((type, payload) => {
-  if (type === 'tts:playback_cancelled') activeReplyRequest = ''
+  if(type==='tts:sentence_judgment')receiveSentenceEmotion(payload)
+  if(type==='tts:sentence_start')startSentenceExpression(payload)
+  if(type==='llm:reset'){
+    confirmedReplyText=''
+    clearSentenceExpression();hideSpeech();replyFeedbackShown=false;lastReplyExpression=undefined
+    petComponent.value?.cancelPerformance?.()
+  }
+  if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))clearSentenceExpression()
+  if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))petComponent.value?.finishReplyFeedback?.(type!=='tts:playback_end')
+  if (type === 'tts:playback_cancelled' && payload.reply_request_id && payload.reply_request_id===activeReplyRequest) activeReplyRequest = ''
   if (type === 'tts:playback_error' && payload.reason === 'audio-buffer-budget') {
     log('[voice] 音频缓冲超出预算，已停止本轮播放并回收生成')
     if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'interrupt'}))
@@ -181,8 +232,14 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   else if (type === 'asr:text') log(`[voice] 识别: ${payload.text}`)
   else if (type === 'asr:error') log(`[voice] 识别失败: ${payload.message}`)
   else if (type === 'asr:dropped') log(`[voice] 本句未进入对话：${String(payload.reason ?? '')}`)
-  else if (type === 'llm:start') log(`[voice] LLM 请求: ${payload.input}`)
+  else if (type === 'llm:start') {confirmedReplyText='';log(`[voice] LLM 请求: ${payload.input}`)}
+  else if(type==='llm:sentence'){
+    presentReplyFeedback(String(payload.text??''))
+    confirmedReplyText+=String(payload.text??'')
+    clearActivity();showSpeech(confirmedReplyText,true)
+  }
   else if (type === 'llm:text') {
+    presentReplyFeedback(String(payload.text??''))
     log(`[voice] LLM 回复: ${payload.text}`)
     // 语音回复也要同步显示在说话云框（气泡）里 —— 否则只有声音没有文字，
     // TTS 一旦出问题（如无声音），用户就完全看不到回复内容了
@@ -198,7 +255,11 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   }
   else if (type === 'tts:ready') {
     speechTtsActive = true
-    log(`[voice] TTS 完成(${(payload.duration_ms as number) ?? 0}ms)，播放中`)
+    log(Number(payload.failed_sentences)>0 ? '[voice] 部分语音合成失败，继续播放已生成内容' : `[voice] TTS 完成(${(payload.duration_ms as number) ?? 0}ms)，播放中`)
+  }
+  else if(type==='tts:error'||type==='tts:partial_error'){
+    log('[voice] 语音合成中断，文字回复仍可查看')
+    showActivity('语音合成中断，文字回复仍可查看')
   }
   // S53：本地合成事件（见 useVoiceInput）—— 队列播空 + 引擎已发完 = 她说完了。
   // 此刻收起气泡，做到"文字随语音一起消失"；留 200ms 尾巴避免末字刚落就消失。
@@ -652,10 +713,11 @@ async function connectControl(): Promise<void> {
     if (connectionSocket !== socket) return
     try {
       const msg = JSON.parse(ev.data as string)
-      if ((msg.type === 'chat:assistant' || msg.type === 'chat:sentence' ||
+      if ((msg.type === 'chat:assistant' || msg.type === 'chat:sentence' || msg.type === 'chat:reset' ||
            String(msg.type).startsWith('tts:reply_')) &&
           !acceptsReplyRequest(msg, activeReplyRequest)) return
       if (msg.type === 'character:switching') {
+        clearSentenceExpression()
         agentReactions.reset()
         presenceEvent('avatar:reset')
         resultCharacterSwitching = true
@@ -668,6 +730,10 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'character:changed') {
         void loadModelPath()
       } else if (msg.type === 'session:ready') {
+        confirmedReplyText=''
+        replyFeedbackShown=false
+        lastReplyExpression=undefined
+        clearSentenceExpression()
         resetPlaybackSession()
         resultCharacterSwitching = false
         // S02：引擎下发会话身份 —— 供 audio 通道绑定同一 AgentSession
@@ -677,11 +743,21 @@ async function connectControl(): Promise<void> {
         // S43：写回本地 —— 刷新 / 热重载后仍带同一个 id 连上来（否则每次都是新会话）
         try { window.localStorage.setItem(SESSION_KEY, sessionId.value) } catch { /* 隐私模式等忽略 */ }
         log(`[ws] 会话已就绪: ${sessionId.value.slice(0, 8)}（gen=${msg.generation ?? 0}）`)
+      } else if(msg.type==='chat:reset'){
+        if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
+        avatarGeneration.value=msg.generation
+        confirmedReplyText=''
+        resetPlaybackSession();clearSentenceExpression();hideSpeech()
+        replyFeedbackShown=false;lastReplyExpression=undefined
+        petComponent.value?.cancelPerformance?.()
       } else if (msg.type === 'chat:sentence') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
-        showSpeech(String(msg.text??''),replyTtsEnabled.value)
+        presentReplyFeedback(String(msg.text??''))
+        confirmedReplyText+=String(msg.text??'')
+        showSpeech(confirmedReplyText,replyTtsEnabled.value)
       } else if (msg.type === 'chat:assistant') {
+        presentReplyFeedback(String(msg.text??''))
         presenceEvent('chat:assistant')
         // 回复走漫画说话云框（只显示当前一条，不堆叠）
         // S39：回复到了 → 收起活动状态行（它只是"进行中"提示）
@@ -718,6 +794,10 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'tts:reply_end') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
+        if(msg.reason==='provider_error'){
+          log('[speech] 语音连接中断，已保留文字回复')
+          showActivity('语音连接中断，文字回复仍可查看')
+        }
         replyStreamFinished = true
         // 文字回复音频全部下发完；若本轮根本没出过声（合成失败/开关中途关），
         // 退回按字数估算收起气泡（宽限期因 speechTtsActive=true 已失效，需手动兜底）。
@@ -804,12 +884,12 @@ async function connectControl(): Promise<void> {
         const ptext = String(msg.text ?? '')
         const pchannel = String(msg.channel ?? 'bubble')
         // S53：走语音通道的主动表达同样"等播完再收"；纯气泡则按字数估算
-        if (ptext) showSpeech(ptext, pchannel === 'voice')
+        if (ptext) presentProactive(ptext, pchannel === 'voice')
         log(`[presence] ${String(msg.urgency ?? 'low')}/${pchannel}: ${ptext}`)
       } else if (msg.type === 'proactive:greet') {
         // M5：主动互动打招呼 → 同样走说话云框
         const greetText = String(msg.message ?? '在忙吗？需要我陪你聊聊天吗？')
-        showSpeech(greetText)
+        presentProactive(greetText)
         log(`[proactive] 主动打招呼: ${greetText}`)
       } else if (msg.type === 'approval:required') {        // 系统操作审批：原生对话框 → 回传裁决。
         // try/finally：即使 requestApproval 异常（对话框错误）也回传 resolve（默认拒绝），
@@ -1315,6 +1395,8 @@ function scheduleSpeechEstimateHide(text: string): void {
 
 /** 收起气泡（播完 / 打断 / 新的一条要来）。 */
 function hideSpeech(): void {
+  proactiveSpeechVisible=false
+  petComponent.value?.finishReplyFeedback?.()
   clearSpeechTimers()
   speechVisible.value = false
 }
@@ -1327,7 +1409,16 @@ function hideSpeech(): void {
  * 若宽限期内没有任何音频（TTS 关闭 / 合成失败 / 只有文字），退回按字数估算，
  * 避免气泡永久不消失。
  */
+function presentProactive(text:string,holdForPlayback=false):boolean{
+  const state=petComponent.value?.getCompanionState?.()
+  const occupied=!!(speechVisible.value||petComponent.value?.getReplyFeedbackState?.().active||state?.afterglow||state?.performanceBusy)
+  if(!mayPresentProactive(presence.value,turnBusy.value,isRecording.value,resultCharacterSwitching,occupied)){
+    log('[presence] 当前交互占用，抑制主动气泡；不排队重放');return false
+  }
+  showSpeech(text,holdForPlayback);proactiveSpeechVisible=true;return true
+}
 function showSpeech(text: string, holdForPlayback = false): void {
+  proactiveSpeechVisible=false
   // 空回复不弹云框（否则会留下一个只有内边距的小白块）
   if (!text.trim()) return
   refreshSpeechRect()

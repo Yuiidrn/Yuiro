@@ -1,0 +1,7358 @@
+{
+  "scope": "actual normal chat:user -> existing AgentLoop -> confirmed sentence -> Fish HTTP -> WebAudio; periodic avatar observations; no microphone",
+  "exit_code": 0,
+  "rows": [
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0015998498645287944,
+          "y": 0.0010677828268501192
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.09
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.001460691261094581,
+          "y": 0.0009749046323082432
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.176
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0013257916996658524,
+          "y": 0.0008848690369459034
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.275
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0012032302199133842,
+          "y": 0.0008030682091216192
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.369
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0011054027964095038,
+          "y": 0.0007377755556492863
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.459
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.001009252330799452,
+          "y": 0.0006736021489763453
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.548
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0009160446143969569,
+          "y": 0.0006113928122684825
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.643
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.000831278659664453,
+          "y": 0.0005548177343366661
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.746
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0007453583199727009,
+          "y": 0.0004974721888363681
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.85
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0006848261902166854,
+          "y": 0.0004570714174520023
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 0.936
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0006177384014158017,
+          "y": 0.00041229522290950354
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.036
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0005641189136980213,
+          "y": 0.0003765081347339454
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.137
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0005057614265963478,
+          "y": 0.0003375587783431522
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.237
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.000461861503037514,
+          "y": 0.0003082587886907093
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.328
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.00041916518108343654,
+          "y": 0.00027976211511962056
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.428
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0003827052341214755,
+          "y": 0.00025542776594285284
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.535
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0.0003431147945498244,
+          "y": 0.0002290040418051461
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.628
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.726
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.81
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 1.92
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.019
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.112
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.204
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.309
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.409
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.511
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.613
+    },
+    {
+      "presence": "thinking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.722
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.865
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 2.967
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.063
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.166
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.264
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.374
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.469
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.561
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.674
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.788
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.882
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 3.979
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.071
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.164
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.257
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.355
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.442
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.539
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.635
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.726
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.831
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 4.934
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.027
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.116
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.215
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.314
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.408
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.513
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.629
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": true,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.727
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.833
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 5.932
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.035
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.12
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.214
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.307
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.407
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.512
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.614
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.707
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.804
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.89
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 6.984
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.083
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.174
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.275
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.375
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.471
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.566
+    },
+    {
+      "presence": "speaking",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.659
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9994357493113855,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 7.747
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9843001169781838,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.034
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9738198119859451,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.12
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9620259549814449,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.212
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9480924181116965,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.306
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9324635685925926,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.399
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.9139714077503429,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.498
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.895380586318163,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.589
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.8745593223964416,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.682
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.8519430477766841,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.777
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.8250877502630023,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.883
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.799025760749333,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 8.981
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.7740715326499271,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.071
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.7461757368488589,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.168
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.7143296511225183,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.273
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.6845933700178304,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.37
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.6553759188028552,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.462
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.624069432334288,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.56
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.5904549099640846,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.662
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.5581163103450654,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.76
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.5252904033834691,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.859
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.4932335169326961,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 9.956
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.46166680045190334,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.05
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.4319549214376417,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.14
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.4000033233833572,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.237
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.3705261097037056,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.328
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.34229999913985376,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.417
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.3116026138705561,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.513
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.2800830147626886,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.616
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.2471956361262002,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.726
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.2126485712592593,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.85
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.18358265309315436,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 10.954
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.15994093694573475,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.046
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.13630766042914766,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.143
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.11089507508374574,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.256
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.08965019252560746,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.355
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.07294812448353682,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.442
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.055891358172684646,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.539
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.03912666166553358,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.652
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.026203459596624623,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.751
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.015599283983486312,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.853
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.008102498660775392,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 11.947
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.0028716804682593633,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.044
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": true,
+        "weight": 0.0002172105763237342,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.147
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.239
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.334
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.426
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.522
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.609
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.711
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.8
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": 0,
+          "y": 0
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.897
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.001029196649308004,
+          "y": -0.0006013358936611902
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 12.986
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.006180843919562376,
+          "y": -0.0036113247205472325
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.079
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.010570787262389783,
+          "y": -0.006176267489216409
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.171
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.014844563184343249,
+          "y": -0.008673336309896619
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.268
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.01848632577819876,
+          "y": -0.010801134302000873
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.367
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.021382714651486685,
+          "y": -0.01249342759957426
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.452
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.025038914541276873,
+          "y": -0.01462966097111622
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.547
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.027794879927166012,
+          "y": -0.01623990805979188
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.639
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.03047482882759894,
+          "y": -0.017805740467127948
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.738
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.03260921273368908,
+          "y": -0.01905281181588112
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.828
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.03484585974146735,
+          "y": -0.020359633139222285
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 13.919
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.036867382205991076,
+          "y": -0.02154076214753948
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 14.016
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.03558511516223665,
+          "y": -0.020791563052121903
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 14.107
+    },
+    {
+      "presence": "idle",
+      "recording": false,
+      "state": {
+        "ready": true,
+        "afterglow": false,
+        "weight": 0,
+        "glance": {
+          "x": -0.03229548499443206,
+          "y": -0.018869507924851876
+        },
+        "replyMotionOwned": false,
+        "decisions": [
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "selected-full-clip",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967,
+              "from": "slot"
+            },
+            "atMs": 69169700.5
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "started",
+            "motion": {
+              "group": "Motion",
+              "index": 22,
+              "durationMs": 2967
+            },
+            "atMs": 69169722.19999999
+          },
+          {
+            "scene": "speech",
+            "slot": "nod",
+            "reason": "higher-priority-owner",
+            "motion": null,
+            "atMs": 69171996.69999999
+          },
+          {
+            "scene": "reply",
+            "slot": "celebrate",
+            "reason": "sdk-finished",
+            "motion": {},
+            "atMs": 69172721.19999999
+          }
+        ],
+        "settings": {
+          "afterglowEnabled": true,
+          "afterglowMs": 4500,
+          "glanceStrength": 0.55,
+          "replyMotionsEnabled": true,
+          "replyMaxMs": 10000
+        }
+      },
+      "elapsed_s": 14.213
+    }
+  ],
+  "sdk_started": true,
+  "afterglow_seen": true,
+  "microphone_closed": true
+}

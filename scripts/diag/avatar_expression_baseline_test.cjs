@@ -65,7 +65,7 @@ activity.reset();assert.equal(activity.step(120,100,true,2300,2000),false)
 const params={ParamAngleX:17,ParamEyeBallX:.5,ParamBreath:1}
 const gazeCore={getParameterValueById:id=>params[id],setParameterValueById:(id,v)=>params[id]=v}
 gazeContext.exports.applyGaze(gazeCore,new Set(['ParamAngleX','ParamEyeBallX']),.2,0,1)
-assert.equal(params.ParamAngleX,6);assert.equal(params.ParamEyeBallX,.2);assert.equal(params.ParamBreath,1)
+assert.equal(params.ParamAngleX,6);assert.equal(params.ParamEyeBallX,.4);assert.equal(params.ParamBreath,1)
 console.log('Avatar gaze ownership: moving/still timeout/far/reset, head override and preserved breathing passed.')
 const clickContext={exports:{}}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/avatar/clickFeedback.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,clickContext)
@@ -147,11 +147,18 @@ const idleManifest={index:{idle:[{group:'Idle',index:0,durationMs:4700},{group:'
 assert.equal(idleSlots.exports.idleCandidates(idleManifest,4500,'Idle#0')[0].index,0)
 assert.equal(idleSlots.exports.idleCandidates(idleManifest,4500,'missing#1').length,0)
 assert.equal(idleSlots.exports.idleCandidates(idleManifest,4500)[0].index,2)
+const nodManifest={index:{motion:{nod:[{group:'Motion',index:31},{group:'Motion',index:34},{group:'Motion',index:35}]}},motions:[
+ {group:'Motion',index:31,durationMs:2567,direction:'C'},
+ {group:'Motion',index:34,durationMs:2100,direction:'C'},
+ {group:'Motion',index:35,durationMs:2100,direction:'L'}]}
+assert.equal(idleSlots.exports.resolveShortMotion(nodManifest,'nod',2200).index,34)
+assert.equal(idleSlots.exports.resolveShortMotion(nodManifest,'nod',2000),null)
+assert.equal(idleSlots.exports.resolveShortMotion(null,'nod',2200),null)
 console.log('Fixed idle: explicit single clip overrides random pool; missing clip stays quiet; legacy rotation filter preserved.')
 
 const canvasSource=fs.readFileSync('shell/src/renderer/src/components/Live2DCanvas.vue','utf8')
 const completeSource='function completeAppearance():void{'+canvasSource.split('function completeAppearance():void{')[1].split('function scheduleRelease(')[0]
-const finishCalls=[],finishContext={model:{internalModel:{motionManager:{stopAllMotions:()=>finishCalls.push('stop-sdk')}}},motionRequestRevision:1,sdkMotionActive:true,speechGestureActive:true,finishReceipt:()=>finishCalls.push('receipt'),clearReleaseTimer(){},intentLease:{reset(){}},restorePresenceExpression(){},avatarState:{value:{motion:'Idle',motionIndex:6}},startIdle:()=>finishCalls.push('idle')}
+const finishCalls=[],finishContext={replyMotionOwned:true,startAfterglow:()=>false,afterglow:{active:()=>false},lastRenderedPose:null,motionReturn:null,listeningGestureActive:true,model:{internalModel:{motionManager:{stopAllMotions:()=>finishCalls.push('stop-sdk')}}},motionRequestRevision:1,sdkMotionActive:true,speechGestureActive:true,finishReceipt:()=>finishCalls.push('receipt'),clearReleaseTimer(){},intentLease:{reset(){}},restorePresenceExpression(){},avatarState:{value:{motion:'Idle',motionIndex:6}},startIdle:()=>finishCalls.push('idle')}
 vm.runInNewContext(ts.transpileModule(completeSource+'completeAppearance();',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,finishContext)
 assert.equal(finishCalls[0],'stop-sdk');assert.equal(finishCalls.at(-1),'idle')
 assert.equal(finishContext.motionRequestRevision,2);assert.equal(finishContext.avatarState.value.motion,'')

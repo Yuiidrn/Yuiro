@@ -25,6 +25,9 @@ export interface AvatarPlaybackReceipt {
 /** 文字回复朗读帧绑定权威会话与generation，旧回合不能重新入队。 */
 export interface ReplySpeechIdentity { session_id:string;generation:number;reply_request_id?:string;character_id?:string }
 export interface ControlInterrupt { type:'interrupt' }
+export interface ReplyPresentation extends ReplySpeechIdentity {
+  type:'chat:sentence'|'chat:reset'|'llm:sentence'|'llm:reset';text?:string;sentence_index?:number
+}
 export interface ChatUserRequest {
   type:'chat:user';text:string;web_search?:boolean;stream_reply?:boolean;reply_request_id?:string;
   bilingual_order?:BilingualOrder|'baseline'
@@ -55,13 +58,17 @@ export interface SpeechPlaybackIdentity extends ReplySpeechIdentity {
   character_id:string;playback_id:string
 }
 export interface SpeechAudioFrame extends SpeechPlaybackIdentity {
-  type:'tts:audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string
+  type:'tts:audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string
 }
 export type SpeechPlaybackReceipt = SpeechPlaybackIdentity & {
   type:'audio:playback_started'|'audio:playback_finished'
 }
-export type ReplySpeechEvent = ReplySpeechIdentity & (
-  {type:'tts:reply_audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string} |
+export interface OutputTimingSnapshot {
+  trace_id?:string;stages_ms?:Record<string,number>;
+  input_audit?:Record<string,unknown>;llm_usage?:Record<string,unknown>
+}
+export type ReplySpeechEvent = ReplySpeechIdentity & OutputTimingSnapshot & (
+  {type:'tts:reply_audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string} |
   {type:'tts:reply_start';session_id:string;generation:number} |
   {type:'tts:reply_end';reason?:string}
 )
