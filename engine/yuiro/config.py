@@ -82,6 +82,10 @@ class VADConfig:
 
 @dataclass
 class ASRConfig:
+    preload: bool = True  # False：仅打开语音WS时预热，文字模式不加载VAD/ASR。
+    isolate_models: bool = False  # VAD/ASR重型依赖移入可释放worker，保持旧默认兼容。
+    worker_idle_s: float = 120.0
+    checkpoint_mmap: bool = True  # 仅隔离worker内对本地ZIP checkpoint启用映射加载。
     provider: str = "funasr-sensevoice"  # faster-whisper | funasr-sensevoice（默认）
     model: str = "iic/SenseVoiceSmall"  # funasr 模型 id；faster-whisper 时填 small/base/...
     version: str = "v4"  # funasr AutoModel 版本

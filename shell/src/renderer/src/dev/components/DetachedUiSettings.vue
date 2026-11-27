@@ -75,7 +75,7 @@ function linePreset(dark:boolean):void {
       </label>
       <UiRange v-model="settings.gap" label="与模型和其他面板的留白" :min="4" :max="48" unit=" px" />
       <button class="btn" @click="ui.reset('general')">恢复共用外观默认值</button>
-      <p class="hint">回复、选歌与联网来源可同时独立显示，跟随模型拖动，屏幕边缘自动换侧。避让优先于左右微调；空间不足时暂时收起，不覆盖角色。</p>
+      <p class="hint">回复跟随模型拖动，是否自动避让由下方开关决定；音乐候选仍自动避让。来源标题链接显示在回复末尾。</p>
     </details>
     <div class="seg panel-tabs" role="group" aria-label="自定义面板">
       <button class="seg-btn" :class="{on:kind==='speech'}" :aria-pressed="kind==='speech'" @click="kind='speech'">回复气泡</button>
@@ -86,7 +86,9 @@ function linePreset(dark:boolean):void {
     <template v-if="kind==='speech'">
       <label class="ui-choice">对白表现<select v-model="settings.speech.mode" aria-label="对白表现"><option value="bubble">气泡（保留漫画预设）</option><option value="line">极简单曲线 · 无背景文字</option></select></label>
       <div><button class="btn" @click="linePreset(true)">单曲线 · 深色桌面</button> <button class="btn" @click="linePreset(false)">单曲线 · 浅色桌面</button></div>
-      <label class="check"><input v-model="settings.speech.headAnchored" type="checkbox" /> 对白尖尾跟随头部（默认右上，边缘自动避让）</label>
+      <label class="check"><input v-model="settings.speech.headAnchored" type="checkbox" /> 对白尖尾跟随头部</label>
+      <label class="check"><input v-model="settings.speech.edgeAvoidance" type="checkbox" /> 回复气泡自动避让屏幕边缘</label>
+      <p class="hint">默认关闭：固定在模型右上方（沿用位置偏移），允许被屏幕边缘裁切，请拖动模型留出显示空间。开启后保留原有自动换侧、避让与位置调整。</p>
       <template v-if="settings.speech.mode==='bubble'">
         <label class="ui-choice">气泡笔触<select v-model="settings.speech.bubbleStyle"><option value="soft">柔白双描边</option><option value="ink">漫画墨线</option></select></label>
         <label class="check"><input v-model="settings.speech.ornaments" type="checkbox" /> 角落花卉 / 星光（不遮挡文字）</label>

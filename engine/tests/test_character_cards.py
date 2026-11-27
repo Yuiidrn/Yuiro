@@ -300,6 +300,9 @@ async def test_actual_composition_root_switch_without_cloud_or_user_data(tmp_pat
         if with_agent:
             assert "hiyori-only" not in main.app.state.agent_loop._history
             assert hotaru_memory.embedder is hiyori_memory.embedder
+            assert hiyori_memory._knowledge.embedder is hiyori_memory.embedder
+            assert hotaru_memory._knowledge.embedder is hotaru_memory.embedder
+            assert not hotaru_memory._knowledge._owns_embedder
             assert calls[-1]["memory_system"] is hotaru_memory
             assert calls[-1]["relationship"] is main.app.state.relationship
             assert calls[-1]["event_log"] is main.app.state.event_log

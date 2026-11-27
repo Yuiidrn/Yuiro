@@ -116,7 +116,7 @@ class TurnPolicy:
           其中 ``need_choice`` / ``pending`` 额外登记询问（同键重调将被 skip）；
         - 成功类状态 → 登记去重；其中 ``done`` 是去重占位，不更新状态摘要。
         """
-        if status == "error":
+        if status in ("error", "empty"):
             self._fail[key] = self._fail.get(key, 0) + 1
             self._progress = True
         elif status not in ("skipped", "done"):

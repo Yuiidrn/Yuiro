@@ -85,7 +85,8 @@ async def test_actual_agent_reply_delivers_before_generation_finishes(monkeypatc
         sentences.append(text)
         admitted.set()
 
-    scope = {'TraceContext': object, 'app': SimpleNamespace(state=SimpleNamespace(agent_loop=Loop())),
+    scope = {'TraceContext': object, 'app': SimpleNamespace(state=SimpleNamespace(agent_loop=Loop(),
+                app_config=SimpleNamespace(language=SimpleNamespace(direct_bilingual=False)))),
              '_media_identity': lambda sid: {}, '_interaction_reward': no_media,
              'vlog': lambda *args: None, 'time': time, 'json': json}
     node = next(n for n in ast.parse(Path('yuiro/main.py').read_text(encoding='utf-8')).body

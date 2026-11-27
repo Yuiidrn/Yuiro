@@ -1352,10 +1352,10 @@ class MemorySystem:
         return await asyncio.to_thread(_do)
 
     def close(self) -> None:
-        self.retriever.close()
-        self._facts.close()
         if self._knowledge is not None:
             self._knowledge.close()
+        self._facts.close()
+        self.retriever.close()  # 借用者先释放，唯一owner最后关闭worker。
 
 
 class KnowledgeStore:

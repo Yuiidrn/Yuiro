@@ -163,8 +163,10 @@ def _build_memory(cfg: AppConfig, shared_embedder=None) -> MemorySystem:
         # S42：配了真嵌入模型就体检一次 —— 权重缺失时 Embedder 会静默降级到 md5
         # 向量（无语义），不主动查就只能等用户"感觉记忆不准"（实测拖了数周）。
         _probe_embedder_files(str(embedder_model))
-    knowledge = KnowledgeStore(str(db_path), rrf_k=cfg.memory.rrf_k,
-                               embedder_model=embedder_model, embedder=shared_embedder)
+    import os
+    shared_mode = os.environ.get('YUIRO_SHARED_EMBEDDER', '1') != '0'
+    knowledge = (None if shared_mode else KnowledgeStore(str(db_path), rrf_k=cfg.memory.rrf_k,
+                               embedder_model=embedder_model, embedder=shared_embedder))
     # L3 事实主体：以 persona.memory_subject 为准（按角色隔离事实），
     # 回退到 memory.facts_subject（兼容旧配置）。
     facts_subject = cfg.persona.memory_subject or cfg.memory.facts_subject
@@ -177,6 +179,13 @@ def _build_memory(cfg: AppConfig, shared_embedder=None) -> MemorySystem:
         embedder_model=embedder_model,
         embedder=shared_embedder,
     )
+    if shared_mode:
+        try:
+            memory._knowledge = KnowledgeStore(str(db_path), rrf_k=cfg.memory.rrf_k,
+                embedder_model=embedder_model, embedder=memory.embedder)
+        except BaseException:
+            memory.close()
+            raise
     vlog(
         "memory",
         f"记忆系统已装配（db={db_path}, embedder={cfg.memory.embedder}, "
@@ -807,7 +816,14 @@ def _build_voice_pipeline(cfg: AppConfig, renderer=None) -> VoicePipeline:
             segment_streaming=cfg.tts.segment_streaming,
             language=_speak_lang,
         )
-    return VoicePipeline(
+    backend = None
+    if cfg.asr.isolate_models:
+        from dataclasses import asdict
+        from yuiro.audio.model_worker import IsolatedASR, IsolatedVAD, VoiceModelBackend
+
+        backend = VoiceModelBackend(asdict(cfg.vad), asdict(cfg.asr))
+        vad, asr = IsolatedVAD(backend, getattr(vad, 'db_threshold', 60.0)), IsolatedASR(backend)
+    pipeline = VoicePipeline(
         llm_callback=_llm_reply,
         # A1：默认走流式（句子一到就合成）；关掉则退回整段路径
         sentence_llm_callback=_llm_reply_stream if cfg.tts.stream_llm else None,
@@ -833,6 +849,8 @@ def _build_voice_pipeline(cfg: AppConfig, renderer=None) -> VoicePipeline:
         # 关闭时语音链路跳过合成（保留 ASR+LLM 文字回复），文字链路也不朗读。
         reply_tts_enabled=lambda: bool(app.state.app_config.tts.reply_tts_enabled),
     )
+    pipeline._model_backend = backend
+    return pipeline
 
 
 @asynccontextmanager
@@ -844,7 +862,21 @@ async def lifespan(_app: FastAPI):
         while True:
             await asyncio.sleep(300.0)  # 5 分钟一次；TTL 30 分钟，精度足够
             try:
-                app.state.sessions.sweep()
+                bundles = list(_character_cache.values()) + [{
+                    'sessions': app.state.sessions, 'agent_loop': app.state.agent_loop,
+                    'event_log': app.state.event_log,
+                }]
+                seen = set()
+                for bundle in bundles:
+                    sessions = bundle.get('sessions')
+                    if sessions is None or id(sessions) in seen:
+                        continue
+                    seen.add(id(sessions))
+                    for sid in sessions.sweep():
+                        await AgentRuntimeAdapter(bundle.get('agent_loop')).on_session_close(sid)
+                        log = bundle.get('event_log')
+                        if log is not None:
+                            log._counts.pop(sid, None)
             except Exception as exc:  # noqa: BLE001 — 回收失败绝不能影响服务
                 vlog("session", f"会话回收异常（忽略）：{exc}")
 
@@ -919,7 +951,9 @@ async def lifespan(_app: FastAPI):
             _app.state.diary = None
     emit_startup_summary(_app.state.chat_responder.backend_name)
     # 后台预热 VAD/ASR 模型，消除首次语音处理的模型加载延迟（不阻塞启动）。
-    asyncio.create_task(_warmup_pipeline(_app.state.voice_pipeline))
+    if app_config.asr.preload:
+        _ensure_voice_warmup(_app.state.voice_pipeline)
+    voice_idle = asyncio.create_task(_voice_models_idle(_app.state.voice_pipeline))
     # 预热网易云播放守护进程（NCM_DAEMON）：没有它 play 只入队、mpv 不启动，
     # 冷启动实测会拖到 13s 才出声；预热后首次点歌约 3-4s。
     asyncio.create_task(_warmup_netease_daemon())
@@ -950,6 +984,15 @@ async def lifespan(_app: FastAPI):
         await _app.state.presence.stop()
     sweeper.cancel()
     await asyncio.gather(sweeper, return_exceptions=True)
+    voice_idle.cancel()
+    await asyncio.gather(voice_idle, return_exceptions=True)
+    models = getattr(_app.state.voice_pipeline, '_model_backend', None)
+    if models is not None:
+        await asyncio.to_thread(models.close)
+    warmup = getattr(_app.state.voice_pipeline, '_startup_warmup', None)
+    if warmup is not None:
+        warmup.cancel()
+        await asyncio.gather(warmup, return_exceptions=True)
     try:
         await _shutdown_character_resources()
     finally:
@@ -1065,9 +1108,57 @@ async def _memory_maintenance_loop() -> None:
             pass
 
 
+def _ensure_voice_warmup(pipeline):
+    """应用拥有唯一加载任务；多音频连接不会重复加载模型。"""
+    backend = getattr(pipeline, '_model_backend', None)
+    if pipeline.is_ready() and (backend is None or backend.ready):
+        return None
+    if backend is not None and not backend.ready:
+        pipeline._set_state(pipeline.STATE_LOADING, 'vad', 0.0)
+    task = getattr(pipeline, '_startup_warmup', None)
+    if task is None or task.done() or task.cancelling():
+        task = asyncio.create_task(_warmup_pipeline(pipeline))
+        pipeline._startup_warmup = task
+    return task
+
+
+async def _voice_models_idle(pipeline):
+    backend = getattr(pipeline, '_model_backend', None)
+    if backend is None:
+        return
+    while True:
+        await asyncio.sleep(1)
+        if await asyncio.to_thread(backend.close_if_idle, max(1, app_config.asr.worker_idle_s)):
+            if not backend.ready and backend.state()['audio_leases'] == 0:
+                pipeline._set_state('init', 'idle', 0.0)
+            vlog('voice', '语音模型worker闲置释放，下次连接按需加载')
+
+
+async def _cancel_unused_voice_load(pipeline):
+    backend = getattr(pipeline, '_model_backend', None)
+    if backend is None or backend.ready or backend.state()['audio_leases']:
+        return
+    task = getattr(pipeline, '_startup_warmup', None)
+    if task is not None:
+        task.cancel()  # 新连接可创建新的加载任务，不复用正在取消的旧任务。
+    await asyncio.to_thread(backend.cancel_loading_if_unused)
+    if task is not None:
+        await asyncio.gather(task, return_exceptions=True)
+    if not backend.state()['audio_leases'] and getattr(pipeline, '_startup_warmup', None) is task:
+        pipeline._set_state('init', 'idle', 0.0)
+
+
 async def _warmup_pipeline(pipeline) -> None:
     """后台预热语音管线；完成后广播状态（失败静默，转写时重试）。"""
     from yuiro.approval import broadcast_audio_event
+
+    backend = getattr(pipeline, '_model_backend', None)
+    if backend is not None:
+        loop = asyncio.get_running_loop()
+        backend.progress_callback = lambda stage, progress: loop.call_soon_threadsafe(
+            pipeline._set_state, pipeline.STATE_LOADING, stage, progress)
+        backend.disconnect_callback = lambda: loop.call_soon_threadsafe(
+            pipeline._set_state, pipeline.STATE_ERROR, 'models', 1.0)
 
     try:
         await pipeline.warmup()
@@ -1287,6 +1378,7 @@ async def _push_agent_activity(event) -> None:
                 "outcome": payload.get("outcome", "running"),
                 "stage": payload.get("stage", ""),
                 "tool": payload.get("tool", ""),
+                "search_state": payload.get("search_state"),
                 "text": payload.get("text", ""),
                 "progress": payload.get("progress", ""),
                 "motion_slot": slot,
@@ -2503,6 +2595,9 @@ async def audio_channel(ws: WebSocket) -> None:
     from yuiro.approval import register_audio_conn, resolve_approval, unregister_audio_conn
 
     register_audio_conn(session_id, ws)
+    app.state.voice_pipeline.set_input_active(session_id, True)
+    models = getattr(app.state.voice_pipeline, '_model_backend', None)
+    model_lease = False
     vlog(
         "voice",
         f"WS /ws/audio 连接建立 session={session_id[:8]}"
@@ -2513,18 +2608,6 @@ async def audio_channel(ws: WebSocket) -> None:
     # audio WS 往往晚于此时才连上，广播已错过 → 必须在此补发，否则前端
     # engineReady 永远为 false、start() 永久等待超时。
     pipe = getattr(app.state, "voice_pipeline", None)
-    if pipe is not None:
-        try:
-            await ws.send_json(
-                {
-                    "type": "pipeline:state",
-                    "state": pipe._state,
-                    "stage": pipe._loading_stage,
-                    "progress": pipe._loading_progress,
-                }
-            )
-        except Exception:  # noqa: BLE001
-            pass
 
     # 与 control 通道同理：PCM 帧进队列由 worker 串行处理（on_audio 可能
     # 长阻塞于 ASR/LLM/审批），主循环保持空闲以即时处理 interrupt / approval:resolve。
@@ -2547,6 +2630,8 @@ async def audio_channel(ws: WebSocket) -> None:
             frame = await pcm_queue.get()
             if frame is None:
                 return
+            if not app.state.voice_pipeline._input_active.get(session_id, True):
+                continue
             try:
                 await app.state.voice_pipeline.on_audio(frame, session_id)
             except Exception:  # noqa: BLE001 — 外部组件错误不得断开 WS
@@ -2558,12 +2643,21 @@ async def audio_channel(ws: WebSocket) -> None:
     _character_workers.add(worker)
     worker.add_done_callback(_character_workers.discard)
     try:
+        if models is not None:
+            models.retain_audio()
+            model_lease = True
+        if pipe is not None:
+            _ensure_voice_warmup(pipe)
+            await ws.send_json({'type': 'pipeline:state', 'state': pipe._state,
+                                'stage': pipe._loading_stage, 'progress': pipe._loading_progress})
         while True:
             message = await ws.receive()
             if message.get("type") == "websocket.disconnect":
                 return
             data = message.get("bytes")
             if data is not None:
+                if models is not None and not model_lease:
+                    continue  # 输入已停用的迟到帧不能再次唤醒模型。
                 if not await admit_pcm(data):
                     pipe = app.state.voice_pipeline
                     producers = [getattr(pipe, attr, {}).get(session_id)
@@ -2580,7 +2674,32 @@ async def audio_channel(ws: WebSocket) -> None:
                     msg = json.loads(text)
                 except json.JSONDecodeError:
                     continue
-                if isinstance(msg, dict) and msg.get("type") == "interrupt":
+                if isinstance(msg, dict) and msg.get('type') == 'audio:input_state':
+                    if not isinstance(msg.get('active'), bool):
+                        continue
+                    active = msg.get('active') is True
+                    pipe = app.state.voice_pipeline
+                    pipe.set_input_active(session_id, active)
+                    if not active:
+                        while not pcm_queue.empty():
+                            pcm_queue.get_nowait()
+                    if models is not None and active != model_lease:
+                        if active:
+                            models.retain_audio()
+                        else:
+                            models.release_audio()
+                        model_lease = active
+                    if models is not None and active:
+                        _ensure_voice_warmup(pipe)
+                    if not active:
+                        await _cancel_unused_voice_load(pipe)
+                    if not active and not any(pipe._input_active.values()):
+                        vad = pipe._vad
+                        if hasattr(vad, 'reset_async'):
+                            await vad.reset_async()
+                        elif hasattr(vad, 'reset'):
+                            vad.reset()
+                elif isinstance(msg, dict) and msg.get("type") == "interrupt":
                     vlog("voice", f"[{session_id[:8]}] 收到 interrupt（前端打断）")
                     # S03：走统一取消入口（代际作废 + 停语音 + session.cancelled 事件）
                     await _cancel_turn(session_id, "frontend-interrupt")
@@ -2606,7 +2725,15 @@ async def audio_channel(ws: WebSocket) -> None:
     finally:
         worker.cancel()
         await asyncio.gather(worker, return_exceptions=True)
+        pipe = app.state.voice_pipeline
         from yuiro.approval import get_audio_conn
+        if get_audio_conn(session_id) is ws:
+            pipe.set_input_active(session_id, False)
+            pipe._input_active.pop(session_id, None)
+            pipe._input_epochs.pop(session_id, None)
+        if models is not None and model_lease:
+            models.release_audio()
+        await _cancel_unused_voice_load(pipe)
         if get_audio_conn(session_id) is ws:
             app.state.voice_pipeline.playback.clear(session_id)
             unregister_audio_conn(session_id)

@@ -9,7 +9,14 @@ let observer:ResizeObserver|undefined
 onMounted(()=>{observer=new ResizeObserver(()=>{if(frame.value)size.value={width:frame.value.clientWidth,height:frame.value.clientHeight}});if(frame.value)observer.observe(frame.value)})
 onBeforeUnmount(()=>observer?.disconnect())
 const shape=computed(()=>mangaBubble(size.value.width,size.value.height,tail.value,ui.settings.value.speech.radius,props.tipY))
-const props=defineProps<{text:string;alpha:number;tailSide?:'left'|'right';tipY?:number}>()
+const props=defineProps<{text:string;sources?:{title:string;url:string}[];alpha:number;tailSide?:'left'|'right';tipY?:number}>()
+const sourceLinks=computed(()=>(props.sources??[]).flatMap(item=>{
+  try{
+    const url=new URL(item.url)
+    if(!['http:','https:'].includes(url.protocol))return []
+    return [{url:url.href,title:(item.title||'参考来源').slice(0,28)}]
+  }catch{return []}
+}).filter((item,index,all)=>all.findIndex(other=>other.url===item.url)===index).slice(0,5))
 const emit=defineEmits<{link:[url:string]}>()
 const ui=useUiAppearance()
 const style=computed(()=>{
@@ -35,7 +42,12 @@ function click(e:MouseEvent):void {
    <path v-if="ui.settings.value.speech.bubbleStyle==='ink'" :d="`M ${size.width-35} 15 Q ${size.width-18} 16 ${size.width-16} 33`" fill="none" stroke="var(--panel-text)" stroke-width="1.5" stroke-linecap="round" />
   </svg>
 
-  <div class="reply-surface" tabindex="0" role="region" aria-label="角色回复，可用滚轮或方向键查看长内容" :class="{comic:ui.settings.value.speech.comic,line:ui.settings.value.speech.mode==='line'}" :style="{...style,borderWidth:'0'}" @wheel.stop @click="click" v-html="html" />
+  <div class="reply-surface" tabindex="0" role="region" aria-label="角色回复，可用滚轮或方向键查看长内容" :class="{comic:ui.settings.value.speech.comic,line:ui.settings.value.speech.mode==='line'}" :style="{...style,borderWidth:'0'}" @wheel.stop @click="click">
+    <div v-html="html" />
+    <ul v-if="sourceLinks.length" class="reply-sources" aria-label="参考来源">
+      <li v-for="item in sourceLinks" :key="item.url"><a :href="item.url">{{item.title}}</a></li>
+    </ul>
+  </div>
   <div v-if="ui.settings.value.speech.mode==='bubble'&&ui.settings.value.speech.ornaments" class="reply-footer" aria-hidden="true"><CharacterMotif class="reply-flower" :skin="ui.resolvedSkin.value" :style="{opacity:ui.settings.value.speech.ornamentAlpha}" /></div>
 </div></template>
 <style scoped>
@@ -44,6 +56,7 @@ function click(e:MouseEvent):void {
 .reply-surface{border:0 solid var(--panel-border)}
 .reply-surface{box-sizing:border-box;padding:var(--panel-padding);padding-right:24px;font-size:var(--panel-font);line-height:var(--panel-line);border-radius:var(--panel-radius);color:var(--panel-text);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:none;}
 .reply-surface::-webkit-scrollbar{display:none}
+.reply-surface .reply-sources{list-style:none;padding:8px 0 0;margin:10px 0 0;border-top:1px solid var(--panel-border);font-size:.72em;line-height:1.5}.reply-sources li{margin:3px 0}.reply-sources a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reply-surface :deep(> :first-child){margin-top:0}.reply-surface :deep(> :last-child){margin-bottom:0}
 .reply-surface.line{border-radius:0;box-shadow:none;outline:none;padding:8px 24px 8px 8px}.reply-surface.line :deep(*){background:transparent;border:0;box-shadow:none;color:inherit}
 .reply-surface :deep(p){margin:var(--paragraph-gap,.55em) 0}.reply-surface :deep(h1),.reply-surface :deep(h2),.reply-surface :deep(h3){font-size:1.12em;margin:.7em 0 .3em}

@@ -90,6 +90,9 @@ async def test_production_audio_adapter_registers_before_send_and_releases_failu
                 if isinstance(n, ast.AsyncFunctionDef) and n.name == '_play_audio')
     namespace = {'AudioSegment': AudioSegment, 'app': SimpleNamespace(state=state),
                  'base64': base64, 'vlog': lambda *args: None}
+    helper = next(n for n in ast.parse(source.read_text(encoding='utf-8')).body
+                  if isinstance(n, ast.FunctionDef) and n.name == '_sentence_emotion')
+    exec(compile(ast.Module(body=[helper], type_ignores=[]), str(source), 'exec'), namespace)  # noqa: S102
     exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), 'exec'), namespace)  # noqa: S102 — 执行仓库函数，避免main启动模型
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as audio:

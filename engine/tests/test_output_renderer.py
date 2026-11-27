@@ -117,6 +117,21 @@ async def test_cache_hits_skip_second_call() -> None:
 
 
 @pytest.mark.asyncio
+async def test_cache_byte_budget_evicts_oldest_and_skips_oversized_entry() -> None:
+    llm = StubLLM(reply="Hello there.")
+    r = OutputRenderer(llm, speak_language="en", cache_bytes=40)
+    await r.render_speak("第一句。")
+    await r.render_speak("第二句。")
+    await r.render_speak("第二句。")
+    assert len(llm.calls) == 2  # 热句仍命中
+    await r.render_speak("第一句。")
+    assert len(llm.calls) == 3  # 超字节预算的旧句必须重新翻译
+    await r.render_speak("很长的中文句子。" * 10)
+    await r.render_speak("很长的中文句子。" * 10)
+    assert len(llm.calls) == 5  # 单条超预算不能滞留
+
+
+@pytest.mark.asyncio
 async def test_render_speak_many_keeps_order() -> None:
     """批量渲染保序（并发执行但结果按输入顺序返回）。"""
     llm = StubLLM(reply="X")

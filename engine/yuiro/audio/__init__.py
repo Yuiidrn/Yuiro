@@ -7,6 +7,7 @@ import math
 import os
 import sys
 import time
+import threading
 from enum import Enum
 from collections import deque
 from pathlib import Path
@@ -199,6 +200,7 @@ class ASRProvider:
         self._vad_filter = vad_filter
         self._initial_prompt = initial_prompt
         self._model = None
+        self._load_lock = threading.Lock()
         self._dll_directory_handles: list[object] = []
 
     def _configure_cuda_runtime(self) -> None:
@@ -220,6 +222,10 @@ class ASRProvider:
             self._dll_directory_handles.append(os.add_dll_directory(directory_str))
 
     def _load_model(self):
+        with self._load_lock:
+            return self._load_model_locked()
+
+    def _load_model_locked(self):
         if self._model is None:
             self._configure_cuda_runtime()
             from faster_whisper import WhisperModel
@@ -304,6 +310,7 @@ class SenseVoiceASR:
         self._polish_callback = polish_callback
         self._progress = progress_callback
         self._model = None
+        self._load_lock = threading.Lock()
         self._dll_directory_handles: list[object] = []
 
     def _resolve_device(self) -> str:
@@ -335,15 +342,22 @@ class SenseVoiceASR:
             self._dll_directory_handles.append(os.add_dll_directory(directory_str))
 
     def _load_model(self):
+        with self._load_lock:
+            return self._load_model_locked()
+
+    def _load_model_locked(self):
         if self._model is not None:
             return self._model
         self._configure_cuda_runtime()
         if self._progress is not None:
             self._progress("asr", 0.1, "初始化 FunASR AutoModel")
+        import_started = time.perf_counter()
         from funasr import AutoModel
 
+        import_ms = (time.perf_counter() - import_started) * 1000
         device = self._resolve_device()
         dtype = "float16" if device == "cuda" and self._compute_type == "float16" else "float32"
+        construct_started = time.perf_counter()
         self._model = AutoModel(
             model=self._local_model_path or self._model_name,
             device=device,
@@ -351,6 +365,8 @@ class SenseVoiceASR:
             # 中文识别为主，保留标点/ITN； SenseVoice 自带多语种
             trust_remote_code=True,
         )
+        self._load_stats = {'asr_import_ms': import_ms,
+                            'asr_construct_ms': (time.perf_counter() - construct_started) * 1000}
         # dtype 通过 functorch/torch 精度由模型内部处理；此处仅缓存供 transcribe 使用
         self._resolved_device = device
         self._resolved_dtype = dtype
@@ -976,6 +992,8 @@ class VoicePipeline:
         self._loading_stage = ""
         self._loading_progress = 0.0
         self._pending_raw: dict[str, bytearray] = {}  # 加载期累计原始音频（按 session）
+        self._input_active: dict[str, bool] = {}
+        self._input_epochs: dict[str, int] = {}
         self._process_lock: dict[str, asyncio.Lock] = {}
         # S01：语音交互 trace（只观测；见 docs/plan/S01-voice-latency-observatory.md）
         self._traces: dict[str, TraceContext] = {}
@@ -1096,7 +1114,20 @@ class VoicePipeline:
             self._traces.pop(session_id, None)
             trace.emit()
 
+    def set_input_active(self, session_id: str, active: bool) -> None:
+        if session_id in self._input_active and self._input_active[session_id] == active:
+            return
+        self._input_active[session_id] = active
+        self._input_epochs[session_id] = self._input_epochs.get(session_id, 0)+1
+        if not active:
+            self._pcm_in.pop(session_id, None)
+            self._pending_raw.pop(session_id, None)
+            self._audio.pop(session_id, None)
+            self._recording[session_id] = False
+
     async def on_audio(self, chunk: bytes, session_id: str) -> None:
+        if not self._input_active.get(session_id, True):
+            return
         # 冷启动门控：加载完成前，原始音频进有界环形缓冲，不触发识别任务
         # （避免首帧即触发加载、后续帧堆积成队列被集中处理造成延迟/重复响应）
         if not self.is_ready():
@@ -1182,6 +1213,7 @@ class VoicePipeline:
         await self.on_speech_end(session_id, gen=gen)
 
     async def _process_audio_chunk(self, chunk: bytes, session_id: str) -> None:
+        input_epoch = self._input_epochs.get(session_id, 0)
         # ★★ 打断关闭时：她说话期间**彻底屏蔽输入**（用户明确要求）——
         #    不收音、不累积、不喂 VAD、不产生任何新请求（连"排队等她说完"都不要）。
         #    原话："我需要的是屏蔽桌宠说话时的收音和请求都暂时屏蔽的效果"。
@@ -1203,8 +1235,15 @@ class VoicePipeline:
             del buf[:frame_bytes]
             audio = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
             try:
-                event = self._vad.feed(audio)
+                if hasattr(self._vad, 'feed_async'):
+                    event = await self._vad.feed_async(audio)
+                else:
+                    event = self._vad.feed(audio)
+                if input_epoch != self._input_epochs.get(session_id, 0):
+                    return  # 关麦/重新开麦期间迟到的VAD回执不能修改新输入状态。
             except Exception as exc:  # noqa: BLE001 — VAD 模型异常降级为错误事件
+                if input_epoch != self._input_epochs.get(session_id, 0):
+                    return
                 await self._emit(
                     session_id,
                     "vad:error",
@@ -1221,6 +1260,8 @@ class VoicePipeline:
                         "db": round(getattr(self._vad, "last_db", -120.0), 1),
                     },
                 )
+                if input_epoch != self._input_epochs.get(session_id, 0):
+                    return
                 vlog(
                     "voice",
                     f"[{session_id[:8]}] VAD 检测到语音 start "
@@ -1277,6 +1318,8 @@ class VoicePipeline:
                         "db": round(getattr(self._vad, "last_db", -120.0), 1),
                     },
                 )
+                if input_epoch != self._input_epochs.get(session_id, 0):
+                    return
                 vlog(
                     "voice",
                     f"[{session_id[:8]}] VAD 语音结束 end，进入识别流程",

@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections import deque
 from pathlib import Path
 
 from yuiro.logger import vlog
@@ -95,24 +96,22 @@ class EventLog:
             path = self._path(session_id)
             if not path.exists():
                 return []
-            lines = path.read_text(encoding="utf-8").splitlines()
+            # 仅保留最终窗口，避免先复制全文、再解析全部事件造成内存峰值。
+            events: deque[dict] = deque(maxlen=max(1, int(limit)))
+            with path.open(encoding="utf-8") as stream:
+                for line in stream:
+                    try:
+                        data = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if not isinstance(data, dict):
+                        continue
+                    if event_type and data.get("type") != event_type:
+                        continue
+                    events.append(data)
         except Exception:  # noqa: BLE001
             return []
-        events: list[dict] = []
-        for line in lines:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                data = json.loads(line)
-            except json.JSONDecodeError:
-                continue  # 损坏行跳过（截断写入等场景）
-            if not isinstance(data, dict):
-                continue
-            if event_type and data.get("type") != event_type:
-                continue
-            events.append(data)
-        return events[-max(1, int(limit)) :]
+        return list(events)
 
     def replay(self, session_id: str, *, limit: int = 200) -> list[dict]:
         """Replay 语义别名：按时间序返回最近事件（供调试台/分析）。"""

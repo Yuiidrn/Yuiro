@@ -1,8 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),ts=require('../../shell/node_modules/typescript')
+const admission={}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/shared/playback-admission.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:admission})
 const pending=[];let role='hotaru'
 const context={exports:{},console,localStorage:{getItem:()=>role},window:{yuiro:{getEngineSecret:async()=> 'fixture'}},
  fetch:()=>new Promise(resolve=>pending.push(resolve)),requestAnimationFrame:()=>1,cancelAnimationFrame(){},
- require:name=>name==='vue'?{ref:value=>({value})}:name.includes('useAudioDevices')?{useAudioDevices:()=>({})}:{inputLevel:()=>0}}
+ require:name=>name==='vue'?{ref:value=>({value})}:name.includes('playback-admission')?admission:name.includes('useAudioDevices')?{useAudioDevices:()=>({})}:{inputLevel:()=>0}}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/composables/useVoiceInput.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,context)
 const response=value=>({ok:true,json:async()=>({sections:{vad:{barge_in_enabled:value}}})})
 const flush=()=>new Promise(resolve=>setImmediate(resolve))

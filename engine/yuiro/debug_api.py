@@ -806,6 +806,13 @@ async def get_status(request: Request) -> dict:
             },
         },
         "voice_pipeline": {
+            "memory_model_ready": bool(getattr(getattr(getattr(request.app.state, 'memory', None),
+                'embedder', None), 'is_ready', lambda: False)()),
+            "model_worker": (request.app.state.voice_pipeline._model_backend.state()
+                             if getattr(request.app.state.voice_pipeline, '_model_backend', None) else None),
+            "preload": cfg.asr.preload,
+            "asr_loaded": getattr(getattr(getattr(request.app.state, "voice_pipeline", None), "_asr", None), "_model", None) is not None,
+            "vad_loaded": getattr(getattr(getattr(request.app.state, "voice_pipeline", None), "_vad", None), "_model", None) is not None,
             "state": getattr(getattr(request.app.state, "voice_pipeline", None), "_state", "unknown"),
             "loading_stage": getattr(getattr(request.app.state, "voice_pipeline", None), "_loading_stage", ""),
             "loading_progress": getattr(getattr(request.app.state, "voice_pipeline", None), "_loading_progress", 0.0),

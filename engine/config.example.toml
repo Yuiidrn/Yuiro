@@ -19,6 +19,10 @@ chunk_size = [0, 10, 24]      # FSMN 流式 chunk(d/dec/look)
 local_model_path = ""         # FSMN-VAD 本地权重目录；留空走 ModelScope 自动下载
 
 [asr]
+preload = true # false：打开语音连接后再加载；降低文字模式驻留，首次开麦需等待。
+isolate_models = false # true：VAD/ASR在独立模型进程，主引擎保持轻量。
+worker_idle_s = 120.0 # 没有采音租约/在途推理时闲置退出；关闭麦克风仍可保留播放连接。
+checkpoint_mmap = true # 隔离进程内映射本地权重文件，减少加载副本的私有承诺。
 provider = "funasr-sensevoice"  # funasr-sensevoice（默认，中文 SOTA 级）| faster-whisper
 model = "iic/SenseVoiceSmall"   # funasr 模型 id
 device = "cuda"

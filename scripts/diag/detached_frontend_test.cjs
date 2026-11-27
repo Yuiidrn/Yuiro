@@ -96,3 +96,12 @@ for(let i=0;i<20;i++)handlers['detached:size']({sender:created[0].webContents},{
 assert.equal(created[0].sent.length,stableHeadCount,'unchanged measurements must not toggle tip payload endlessly')
 assert(Number.isFinite(created[0].sent.at(-1).data.speech.tipY))
 console.log('Head pointer: stable payload after measurement; no alternating IPC update loop.')
+
+const fixed=ctx.exports.placeFixedReply({x:1800,y:-100,width:200,height:500},{width:240,height:180})
+assert.equal(fixed.x,2012)
+assert.equal(fixed.y,-30)
+assert.equal(fixed.width,240)
+const shifted=ctx.exports.placeFixedReply({x:1700,y:-80,width:200,height:500},{width:240,height:180})
+assert.equal(shifted.x-fixed.x,-100)
+assert.equal(shifted.y-fixed.y,20)
+console.log('Fixed reply: offscreen geometry retained; dragging follows exact model delta.')

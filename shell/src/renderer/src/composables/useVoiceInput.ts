@@ -1,7 +1,7 @@
 import { inputLevel as measureInputLevel } from '../utils/inputLevel'
 import { ref } from 'vue'
 import { PlaybackAdmission } from '../../../shared/playback-admission'
-import type { SpeechPlaybackIdentity, SpeechPlaybackReceipt } from '../../../shared/engine-protocol'
+import type { AudioInputState, SpeechPlaybackIdentity, SpeechPlaybackReceipt } from '../../../shared/engine-protocol'
 import { describeMicError, useAudioDevices } from './useAudioDevices'
 
 /**
@@ -768,7 +768,9 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       }
       ws.onclose = (event) => {
         if (ws !== activeSocket) return
-        if (event.code === 1012) { stopPlayback(); void stop() }
+        if (event.code === 1012) stopPlayback()
+        void stop() // 引擎断连后停止采音，避免保留无接收端的音频节点。
+        engineReady.value = false
         emit('ws:closed', {})
         ws = null
       }
@@ -799,6 +801,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     if (ws.readyState !== WebSocket.OPEN) {
       throw new Error('语音通道未就绪')
     }
+    ws.send(JSON.stringify({ type: 'audio:input_state', active: true } satisfies AudioInputState))
     // 冷启动门控：引擎语音模型（SenseVoice/BGE-M3）未就绪前【不开麦】，
     // 避免加载期语音堆积成请求队列；等待期间由 pipeline:state 事件推进进度提示。
     // 超时 60s（SenseVoice 冷启动 + 首次识别可能较慢），超时才报错。
@@ -807,6 +810,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       const ok = await waitEngineReady(60000)
       checkInputEpoch(epoch)
       if (!ok) {
+        await stop()
         throw new Error('语音引擎加载超时，请稍候再试')
       }
     }
@@ -821,6 +825,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       mediaStream = opened
       console.log('[render][voice] 麦克风已开启，开始采音')
     } catch (e) {
+      if (epoch === inputEpoch) await stop()
       const name = e instanceof Error ? e.name : 'unknown'
       console.error(`[render][voice] 打开麦克风失败 (${name}): ${describeMicError(e)}`)
       // 抛**可读**的错误：上层会把它显示给用户（气泡 / 日志），
@@ -855,6 +860,9 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   async function stop(): Promise<void> {
     inputEpoch++
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'audio:input_state', active: false } satisfies AudioInputState))
+    }
     speaking.value = false
     inputLevel.value=0
     // 关闭采音不等于停止已经在播的回复；口型由播放生命周期负责。

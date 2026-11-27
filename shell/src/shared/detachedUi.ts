@@ -8,8 +8,8 @@ export interface DetachedState {
   anchor: UiRect
   viewport: { width: number; height: number }
   gap?:number
-  speech: { text: string; visible: boolean; width: number; alpha: number; offsetX: number; offsetY: number;side?:'left'|'right';anchorY?:number;tailSide?:'left'|'right';headY?:number;tipY?:number;line?:{mouthX:number;mouthY:number;fontSize:number;color:string;stroke:number;rise?:number;bend?:number} }
-  results: { title: string; kind: string; items: Record<string, unknown>[]; width: number; alpha: number; side: 'left' | 'right'; offsetX: number; offsetY: number; playback?:ClientPlayback|null;busy?:boolean } | null
+  speech: { edgeAvoidance?:boolean; sources?:{title:string;url:string}[]; text: string; visible: boolean; width: number; alpha: number; offsetX: number; offsetY: number;side?:'left'|'right';anchorY?:number;tailSide?:'left'|'right';headY?:number;tipY?:number;line?:{mouthX:number;mouthY:number;fontSize:number;color:string;stroke:number;rise?:number;bend?:number} }
+  results: { title: string; note?:string; kind: string; items: Record<string, unknown>[]; width: number; alpha: number; side: 'left' | 'right'; offsetX: number; offsetY: number; playback?:ClientPlayback|null;busy?:boolean } | null
   sources?: DetachedState['results']
 }
 export interface DetachedAction { kind: UiKind; key: string; index?: number; dismiss?: boolean; action?: 'pick'|'open_official'|'client_play'|'client_pause'|'client_resume'|'client_like'|'client_unlike' }

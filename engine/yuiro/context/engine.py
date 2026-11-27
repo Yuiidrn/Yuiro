@@ -106,6 +106,7 @@ class ContextEngine:
         pending_note: str = "",
         tool_results: list[str] | None = None,
         nudges: list[str] | None = None,
+        clock_context: str = "",
     ) -> list[dict]:
         """组装本轮 Hot Context。
 
@@ -144,6 +145,9 @@ class ContextEngine:
         items += self._collect_nudges(nudges or [])
         items += self._collect_style(style_hint)
         items += self._collect_history(history or [])
+        if clock_context:
+            items.append(ContextItem(source='clock', scope='turn', label='clock',
+                priority=P_MANDATORY, mandatory=True, content=clock_context))
         items += self._collect_user(user_text)
 
         kept, dropped = fit_budget(items, self._budget)

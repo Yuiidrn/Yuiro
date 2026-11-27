@@ -31,10 +31,16 @@ class AgentRuntimeAdapter:
             gens[session_id] = gens.get(session_id, 0) + 1
 
     async def on_session_close(self, session_id: str) -> None:
-        """保守释放：只清代际计数（不动对话历史与状态摘要，避免行为变化）。"""
+        """会话关闭时释放代际、短期历史和状态摘要；持久化记忆由 Memory 管理。"""
         gens = getattr(self._loop, "_generations", None)
         if isinstance(gens, dict):
             gens.pop(session_id, None)
+        history = getattr(self._loop, '_history', None)
+        if isinstance(history, dict):
+            history.pop(session_id, None)
+        state = getattr(self._loop, '_state', None)
+        if state is not None:
+            state.clear(session_id)
 
     def state(self) -> dict:
         gens = getattr(self._loop, "_generations", {}) or {}

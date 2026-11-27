@@ -120,6 +120,7 @@ class OutputRenderer:
         mode: str = "sentence",
         timeout_s: float = 6.0,
         cache_size: int = 256,
+        cache_bytes: int = 1024 * 1024,
         max_concurrency: int = 2,
     ) -> None:
         self._llm = llm
@@ -129,6 +130,7 @@ class OutputRenderer:
         self._mode = (mode or "sentence").lower()
         self._timeout_s = float(timeout_s or 6.0)
         self._cache_size = max(0, int(cache_size))
+        self._cache_bytes = max(0, int(cache_bytes))
         self._cache: OrderedDict[tuple[str, str], str] = OrderedDict()
         # 并发上限：翻译是"窄任务"，但一次回复可能 3~5 句同时到；限流避免打爆 LLM。
         self._sem = asyncio.Semaphore(max(1, int(max_concurrency)))
@@ -321,5 +323,7 @@ class OutputRenderer:
             return
         self._cache[key] = value
         self._cache.move_to_end(key)
-        while len(self._cache) > self._cache_size:
+        while (len(self._cache) > self._cache_size or
+               sum(len(''.join(k).encode()) + len(v.encode())
+                   for k, v in self._cache.items()) > self._cache_bytes):
             self._cache.popitem(last=False)

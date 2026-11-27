@@ -190,10 +190,13 @@ async def test_task_runtime_contract() -> None:
 
 @pytest.mark.asyncio
 async def test_agent_adapter() -> None:
+    from yuiro.agent.tool_events import StateNotes
+
     class _Loop:
         def __init__(self) -> None:
             self._generations = {"s1": 1}
             self._history = {"s1": []}
+            self._state = StateNotes()
 
     loop = _Loop()
     ad = AgentRuntimeAdapter(loop)
@@ -202,9 +205,16 @@ async def test_agent_adapter() -> None:
     assert ad.state() == {"generations": 1, "tracked_sessions": 1}
     await ad.cancel("s1")
     assert loop._generations["s1"] == 2  # 旧路径自增
+    loop._state.set("s1", ["旧会话状态"])
+    loop._state.set_pending("s1", "等待回答")
+    loop._state.set("s2", ["其他会话状态"])
     await ad.on_session_close("s1")
+    await ad.on_session_close("s1")  # 关闭幂等，不能影响其他会话
     assert "s1" not in loop._generations
-    assert "s1" in loop._history  # 对话历史未被清理（保守）
+    assert "s1" not in loop._history
+    assert loop._state.get("s1") == []
+    assert loop._state.interaction("s1") is None
+    assert loop._state.get("s2") == ["其他会话状态"]
 
 
 @pytest.mark.asyncio

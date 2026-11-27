@@ -110,11 +110,6 @@ function clearSourceCard():void {
   sourceCard.value=null
   if(sourceTimer){clearTimeout(sourceTimer);sourceTimer=0}
 }
-function scheduleSourceHide():void {
-  if(sourceTimer){clearTimeout(sourceTimer);sourceTimer=0}
-  const seconds=uiAppearance.settings.value.source.seconds
-  if(sourceCard.value&&seconds>0)sourceTimer=window.setTimeout(clearSourceCard,seconds*1000)
-}
 const uiAppearance=useUiAppearance()
 const officialPlayback = ref<ClientPlayback|null>(null)
 const officialPending = ref(false)
@@ -287,7 +282,7 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   }
   else if (type === 'mic:start') log('[voice] 麦克风已开启，开始监听')
   else if (type === 'mic:stop') log('[voice] 麦克风已关闭')
-  else if (type === 'mic:waiting') log(`[voice] 引擎语音模型加载中（${String(payload.stage ?? '')}），音频将缓存待就绪后识别`)
+  else if (type === 'mic:waiting') log(`[voice] 正在准备语音（${String(payload.stage ?? '')}），准备完成后才开始收音`)
 })
 
 // ── 模型矩形（悬停命中 / 括号菜单中心 / 穿透判定共用） ──
@@ -852,6 +847,7 @@ async function connectControl(): Promise<void> {
         if(msg.note)showSpeech(String(msg.note))
       } else if (msg.type === 'agent:result') {
         if (resultCharacterSwitching || (msg.session_id && msg.session_id !== sessionId.value)) return
+        if(msg.kind==='source'&&(!Number.isInteger(msg.generation)||msg.generation<avatarGeneration.value))return
         if ((msg.kind === 'source'||msg.character_id) && (msg.character_id !== activeCharacter.value
           || msg.character_revision !== characterRevision.value)) return
         // G7：结构化结果卡（歌单/歌曲列表）—— 让"推荐歌单"这类操作在屏幕上可见，
@@ -864,9 +860,9 @@ async function connectControl(): Promise<void> {
             title: String(msg.title ?? '结果'),
             kind: String(msg.kind ?? ''),
             items: items as ResultCardItem[],
-            note: String(msg.note ?? ''),
+            note: String(msg.note || (msg.kind==='source'?'检索已完成 · 来源内容仍需核实':'')),
           }
-          if(card.kind==='source'){sourceCard.value=card;scheduleSourceHide()}
+          if(card.kind==='source'){sourceCard.value=card}
           else {resultCard.value=card;scheduleResultHide()}
           log(`[result] ${card.title}（${items.length} 项）`)
         }
@@ -1515,10 +1511,10 @@ function detachedSnapshot():DetachedState {
   return {
     key:detachedKey,outline:contourBands(petComponent.value?.getContour?.()??null),anchor:{x:r.left,y:r.top,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},gap:uiAppearance.settings.value.gap,
     // Fade protects desktop content beneath the model; detached replies remain readable/clickable.
-    speech:{text:speechText.value,visible:speechVisible.value&&!resultCharacterSwitching,width:bubblePref.maxWidth.value+(uiAppearance.settings.value.speech.mode==='bubble'&&uiAppearance.settings.value.speech.comic?uiAppearance.settings.value.speech.tail:0),alpha:bubblePref.alpha.value,offsetX:bubblePref.offsetX.value,offsetY:bubblePref.offsetY.value,side:uiAppearance.settings.value.speechSide,anchorY:uiAppearance.settings.value.speech.anchorY,headY:uiAppearance.settings.value.speech.headAnchored?dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value).mouthY:undefined,
+    speech:{edgeAvoidance:uiAppearance.settings.value.speech.edgeAvoidance,sources:!resultCharacterSwitching?(sourceCard.value?.items??[]).map(it=>({title:String(it.title??''),url:String(it.url??'')})):[],text:speechText.value,visible:speechVisible.value&&!resultCharacterSwitching,width:bubblePref.maxWidth.value+(uiAppearance.settings.value.speech.mode==='bubble'&&uiAppearance.settings.value.speech.comic?uiAppearance.settings.value.speech.tail:0),alpha:bubblePref.alpha.value,offsetX:bubblePref.offsetX.value,offsetY:bubblePref.offsetY.value,side:uiAppearance.settings.value.speechSide,anchorY:uiAppearance.settings.value.speech.anchorY,headY:uiAppearance.settings.value.speech.headAnchored?dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value).mouthY:undefined,
       line:uiAppearance.settings.value.speech.mode==='line'?{...dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value),fontSize:uiAppearance.settings.value.speech.fontSize,color:uiAppearance.settings.value.speech.lineColor,stroke:uiAppearance.settings.value.speech.lineWidth,rise:uiAppearance.settings.value.speech.lineRise,bend:uiAppearance.settings.value.speech.lineBend}:undefined},
     results:resultCard.value&&!resultCharacterSwitching?{title:resultCard.value.title,kind:resultCard.value.kind,items:JSON.parse(JSON.stringify(resultCard.value.items)),playback:officialPlayback.value?JSON.parse(JSON.stringify(officialPlayback.value)):null,busy:officialPending.value,width:resultCard.value.kind==='source'&&uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
-    sources:sourceCard.value&&!resultCharacterSwitching?{title:sourceCard.value.title,kind:'source',items:JSON.parse(JSON.stringify(sourceCard.value.items)),width:uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
+    sources:null,
   }
 }
 function publishDetached():void {
@@ -1547,7 +1543,6 @@ onMounted(()=>{
   mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value)controlOfficial('state')},5000)
 })
 watch([speechVisible,speechText,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
-watch(()=>uiAppearance.settings.value.source.seconds,scheduleSourceHide)
 watch([()=>uiAppearance.settings.value.results.seconds,()=>uiAppearance.settings.value.source.seconds,()=>!!officialPlayback.value],scheduleResultHide)
 onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
 </script>

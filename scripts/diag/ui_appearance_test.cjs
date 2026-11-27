@@ -46,16 +46,10 @@ timer.uiAppearance.settings.value.results.seconds=0
 vm.runInNewContext('function run(){'+timerBody+'};run()',timer)
 assert.equal(waits.length,1,'0 means keep until dismissed')
 console.log('UI timers: owned playback retained; ordinary card duration and manual dismissal passed.')
-const sourceBody=app.match(/function scheduleSourceHide\(\):void \{([\s\S]*?)\n\}/)[1]
-const callbacks=[],source={sourceTimer:0,sourceCard:{value:{kind:'source'}},clearTimeout(){},clearSourceCard(){source.sourceCard.value=null},uiAppearance:{settings:{value:normalize({source:{seconds:2}})}},window:{setTimeout(fn,ms){callbacks.push({fn,ms});return 1}}}
-vm.runInNewContext('function run(){'+sourceBody+'};run()',source)
-assert.equal(callbacks[0].ms,2000)
-callbacks[0].fn();assert.equal(source.sourceCard.value,null)
-assert.equal(timer.resultCard.value.kind,'song','source expiration must not dismiss music')
-source.sourceCard.value={kind:'source'};source.uiAppearance.settings.value.source.seconds=0
-vm.runInNewContext('function run(){'+sourceBody+'};run()',source)
-assert.equal(callbacks.length,1)
-console.log('Independent source timer: expiration/manual lifetime cannot dismiss music.')
+assert.equal(normalize({}).speech.edgeAvoidance,false)
+assert.equal(normalize({speech:{edgeAvoidance:true}}).speech.edgeAvoidance,true)
+assert.equal(normalize({speech:{edgeAvoidance:'false'}}).speech.edgeAvoidance,false)
+console.log('Reply placement preference: fixed by default, explicit automatic mode, invalid data fallback passed.')
 
 const {dialogueLine,dialogueOffset}=load('shell/src/shared/dialogueLine.ts')
 const speech=normalize({speech:{mode:'line',anchorY:-.3,lineRise:40,lineBend:.25}}).speech

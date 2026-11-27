@@ -25,6 +25,8 @@ export interface AvatarPlaybackReceipt {
 /** 文字回复朗读帧绑定权威会话与generation，旧回合不能重新入队。 */
 export interface ReplySpeechIdentity { session_id:string;generation:number;reply_request_id?:string;character_id?:string }
 export interface ControlInterrupt { type:'interrupt' }
+/** 音频连接可继续接收播放回执；录音结束独立释放模型使用租约。 */
+export interface AudioInputState { type:'audio:input_state';active:boolean }
 export interface ReplyPresentation extends ReplySpeechIdentity {
   type:'chat:sentence'|'chat:reset'|'llm:sentence'|'llm:reset';text?:string;sentence_index?:number
 }
@@ -52,6 +54,7 @@ export interface AgentActivityFrame extends SpeechStateIdentity {
   type:'agent:activity';character_revision:number;activity_id:string;
   stage:'tool'|'tool_result';outcome:'running'|'success'|'waiting'|'error'|'unknown';
   tool:string;text:string;progress:string;motion_slot?:string;motion_group?:string;motion_index?:number|null
+  search_state?:'not_searched'|'searching'|'sources'|'empty'|'failed'|'ambiguous'|'insufficient'
 }
 /** 实际播放占用按片段释放；不能以tts:end替代播放结束。 */
 export interface SpeechPlaybackIdentity extends ReplySpeechIdentity {

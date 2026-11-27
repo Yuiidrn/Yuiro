@@ -1,5 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const ts=require('../../shell/node_modules/typescript')
+const admission={}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/shared/playback-admission.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:admission})
 const receipts=[],sources=[];let stops=0,decodeFailure=false
 class AudioContext {
   state='running';currentTime=1;destination={}
@@ -9,7 +11,7 @@ class AudioContext {
 const context={exports:{},AudioContext,WebSocket:{OPEN:1},localStorage:{getItem:()=> 'hotaru'},
   window:{},performance:{now:()=>0},atob:()=> '\0',Uint8Array,setTimeout,clearTimeout,
   requestAnimationFrame:()=>1,cancelAnimationFrame(){},console,
-  require:name=>name==='vue'?{ref:value=>({value})}:name.includes('useAudioDevices')?{useAudioDevices:()=>({}),describeMicError:String}:{inputLevel:()=>0}}
+  require:name=>name==='vue'?{ref:value=>({value})}:name.includes('playback-admission')?admission:name.includes('useAudioDevices')?{useAudioDevices:()=>({}),describeMicError:String}:{inputLevel:()=>0}}
 let code=fs.readFileSync('shell/src/renderer/src/composables/useVoiceInput.ts','utf8').replace(/\r\n/g,'\n')
 // 仅测试注入私有WS/已绑定会话；生产代码不导出测试后门。
 code=code.replace('  return {\n    inputLevel,','  return {\n    testReceive:handleServerMessage,testBind:(socket:any)=>{ws=socket;voiceSessionId="s"},\n    inputLevel,')

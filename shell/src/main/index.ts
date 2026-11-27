@@ -608,6 +608,7 @@ let devWindow: BrowserWindow | null = null
 function createDevWindow(section: DevSection = 'settings'): BrowserWindow {
   if (devWindow && !devWindow.isDestroyed()) {
     if (devWindow.isMinimized()) devWindow.restore()
+    devWindow.show()
     devWindow.focus()
     return devWindow
   }

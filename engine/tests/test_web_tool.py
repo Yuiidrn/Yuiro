@@ -110,7 +110,7 @@ async def test_run_returns_results_and_answer() -> None:
 async def test_empty_results_is_honest() -> None:
     """★ 空结果必须明说"没查到"并明确禁止编造 —— 不能包装成"没有这件事"。"""
     out = json.loads(await _tool(_FakeProvider(results=[])).run({"query": "冷门词"}, "t"))
-    assert out["status"] == "ok"
+    assert out["status"] == "empty"
     assert out["count"] == 0
     assert "没查到" in out["note"]
     assert "编造" in out["note"]
@@ -127,12 +127,12 @@ async def test_provider_failure_is_honest() -> None:
 
 
 @pytest.mark.asyncio
-async def test_unavailable_backend_is_pending() -> None:
+async def test_unavailable_backend_is_error_not_confirmation() -> None:
     """未接入的后端要明确报错，**绝不悄悄用另一个后端冒充**。"""
     tool = _tool(None)
     tool._cfg.provider = "unsupported"
     out = json.loads(await tool.run({"query": "q"}, "t"))
-    assert out["status"] == "pending"
+    assert out["status"] == "error"
     assert "unsupported" in out["note"]
 
 
@@ -296,6 +296,9 @@ class _CaptureLLM(LLMProvider):
         self.seen_tools.append(
             [str(t.get("function", {}).get("name")) for t in (tools or [])]
         )
+        if self.seen_tools[-1] == ['request_capabilities']:
+            yield LLMChunk(kind='tool_call', tool_name='request_capabilities', tool_args={})
+            return
         yield LLMChunk(kind="token", content="好")
         yield LLMChunk(kind="done")
 
@@ -316,12 +319,12 @@ async def test_disabled_tools_hides_web_search_for_that_turn(monkeypatch) -> Non
     async for _ in loop.send("s1", "你好", disabled_tools={"web_search"}):
         pass
     assert capture.seen_tools, "LLM 应被调用"
-    assert "web_search" not in capture.seen_tools[0]
+    assert all("web_search" not in names for names in capture.seen_tools)
 
     capture.seen_tools.clear()
     async for _ in loop.send("s1", "你好"):
         pass
-    assert "web_search" in capture.seen_tools[0], "未禁用时应当可见"
+    assert "web_search" in capture.seen_tools[-1], "展开能力后未禁用工具应当可见"
 
 
 # ── DeepSeek 认证与请求契约 ──────────────────────────────────────────────

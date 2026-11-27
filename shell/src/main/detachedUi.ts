@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import type { DetachedAction, DetachedState, UiKind, UiRect } from '../shared/detachedUi'
-import { placeDetached } from './detachedLayout'
+import { placeDetached, placeFixedReply } from './detachedLayout'
 import { dialogueLine } from '../shared/dialogueLine'
 
 /** Lazy presentation windows; no Engine connection, Agent or playback ownership. */
@@ -91,7 +91,11 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
         const bands=outline.filter(r=>r.y<top+sizes.speech.height&&r.y+r.height>top)
         if(bands.length){const left=Math.min(...bands.map(r=>r.x)),right=Math.max(...bands.map(r=>r.x+r.width));placementAnchor={...anchor,x:left,width:right-left}}
       }
-      const p=placeDetached(placementAnchor,work,sizes[kind],kind==='speech'?(state.speech.side??'right'):state[kind]!.side,content.offsetX,content.offsetY+extraY,occupied,state.gap,protectedRects)
+      const fixedAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
+      const fixedY=line?fixedAnchor.height*(line.mouthY-.14)-(line.rise??40)-line.fontSize*1.25-8:fixedAnchor.height*((state.speech.headY??state.speech.anchorY??.14)-.14)
+      const p=kind==='speech'&&state.speech.edgeAvoidance===false
+        ?placeFixedReply(fixedAnchor,sizes.speech,state.speech.side??'right',content.offsetX,content.offsetY+fixedY,state.gap)
+        :placeDetached(placementAnchor,work,sizes[kind],kind==='speech'?(state.speech.side??'right'):state[kind]!.side,content.offsetX,content.offsetY+extraY,occupied,state.gap,protectedRects)
       if(!p){w.hide();if(kind==='speech')connector?.hide();continue}
       occupied.push(p)
       const old=w.getBounds()

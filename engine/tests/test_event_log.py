@@ -71,6 +71,18 @@ def test_corrupt_lines_skipped(logdir) -> None:
     assert events[-1]["generation"] == 9
 
 
+def test_filtered_tail_survives_invalid_rows_without_reading_entire_file(logdir, monkeypatch):
+    from pathlib import Path
+
+    log = _log(logdir, max_lines=5000)
+    for i in range(40):
+        log.append(_ev(type_='wanted' if i % 4 == 0 else 'other', gen=i))
+    with log._path('s1').open('a', encoding='utf-8') as stream:
+        stream.write('null\n{invalid\n[]\n')
+    monkeypatch.setattr(Path, 'read_text', lambda *a, **k: pytest.fail('回放不得整文件读入'))
+    assert [r['generation'] for r in log.load('s1', limit=3, event_type='wanted')] == [28, 32, 36]
+
+
 def test_trim_on_max_lines(logdir) -> None:
     log = _log(logdir, max_lines=100)
     for i in range(150):

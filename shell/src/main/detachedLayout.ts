@@ -32,3 +32,9 @@ export function placeDetached(anchor: UiRect, work: UiRect, size: {width:number;
   // Never fall back to covering the model on unusually small displays.
   return null
 }
+
+/** 固定锚点模式：不裁剪、不换侧、不根据轮廓/工作区改位置。 */
+export function placeFixedReply(anchor:UiRect,size:{width:number;height:number},side:'left'|'right'='right',ox=0,oy=0,gap=12):UiRect {
+  return {x:Math.round((side==='left'?anchor.x-size.width-gap:anchor.x+anchor.width+gap)+ox),
+    y:Math.round(anchor.y+anchor.height*.14+oy),width:Math.ceil(size.width),height:Math.ceil(size.height)}
+}

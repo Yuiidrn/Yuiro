@@ -115,6 +115,9 @@ class _CaptureLLM(LLMProvider):
 
     async def stream_text(self, messages, tools=None, **kwargs):  # type: ignore[override]
         self._seen["tools"] = [t["function"]["name"] for t in (tools or [])]
+        if self._seen['tools'] == ['request_capabilities']:
+            yield LLMChunk(kind='tool_call', tool_name='request_capabilities', tool_args={})
+            return
         yield LLMChunk(kind="token", content="好")
         yield LLMChunk(kind="done")
 

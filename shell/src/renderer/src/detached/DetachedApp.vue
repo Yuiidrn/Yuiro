@@ -39,14 +39,15 @@ onBeforeUnmount(()=>{off?.();observer?.disconnect();window.removeEventListener('
 <template>
   <main ref="root" class="surface" :class="{line:kind==='speech'&&ui.settings.value.speech.mode==='line'}" :style="{...style,'--reply-available-height':availableHeight+'px'}" :data-kind="kind">
     <button class="close" aria-label="收起" @click="action(undefined,true)">×</button>
-    <ReplySurface v-if="kind==='speech'" :text="state?.speech.text??''" :alpha="state?.speech.alpha??.92" :tail-side="state?.speech.tailSide" :tip-y="state?.speech.tipY" @link="openLink" />
-    <ResultCard v-else-if="card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')"/>
+    <ReplySurface v-if="kind==='speech'" :text="state?.speech.text??''" :sources="state?.speech.sources" :alpha="state?.speech.alpha??.92" :tail-side="state?.speech.tailSide" :tip-y="state?.speech.tipY" @link="openLink" />
+    <ResultCard v-if="kind!=='speech'&&card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')"/>
   </main>
 </template>
 <style>
 *{box-sizing:border-box}html,body,#app{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI','Microsoft YaHei',sans-serif;color:#29221c}
 .surface{position:relative;min-height:40px;max-width:1024px;border-radius:16px;overflow:hidden;--radius-sm:6px;--dur-fast:120ms;--ease-out:ease-out}
 .close{position:absolute;right:10px;top:9px;z-index:30;border:0;border-radius:50%;background:transparent;color:var(--panel-accent,#8c775b);font-size:16px;cursor:pointer;width:22px;height:22px}
+.search-status{margin:0;padding:14px 30px 10px 14px;background:var(--panel-bg,#fff8ed);font-size:13px;line-height:1.6}
 .close:hover{background:#e8d6b9}
 .surface .close{opacity:0}.surface:hover .close,.surface:focus-within .close{opacity:1}
 </style>
