@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+from yuiro.agent.persona_style import calibrate_persona
 from yuiro.agent.chat_service import build_responder
 from yuiro.approval import get_approval_mode, set_approval_mode
 from yuiro.config import (
@@ -151,7 +152,8 @@ def _rebuild_responder(app) -> None:
     # 单轮 responder 同样注入系统+人设提示词（agent_loop 未装配时的 fallback 路径）。
     app.state.chat_responder = build_responder(
         cfg.llm, key or None,
-        cfg.persona.system_prompt + "\n\n" + cfg.persona.persona_prompt
+        calibrate_persona(cfg.persona.system_prompt + "\n\n" + cfg.persona.persona_prompt,
+                          cfg.persona.language_style, cfg.persona.language_examples)
     )
     # 同步重建 AgentLoop（工具循环/记忆检索/审批门）
     memory = getattr(app.state, "memory", None)
@@ -1340,7 +1342,9 @@ async def eval_personality(
     persona = getattr(cfg, "persona", None) if cfg is not None else None
     fingerprint = prompt_hash(
         getattr(persona, "system_prompt", "") or "",
-        getattr(persona, "persona_prompt", "") or "",
+        calibrate_persona(getattr(persona, "persona_prompt", "") or "",
+                          getattr(persona, "language_style", "") or "",
+                          getattr(persona, "language_examples", {}) or {}),
     )
     model = getattr(getattr(cfg, "llm", None), "model", "") or ""
     skip = () if include_tools else ("tool",)

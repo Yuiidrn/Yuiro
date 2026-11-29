@@ -171,7 +171,7 @@ export const SECTION_CATALOG: Record<string, SectionCatalog> = {
     subtitle: '把文字变成声音。按所选引擎只显示相关参数。',
     essential: ['provider'],
     conditional: [
-      { field: 'provider', equals: ['fish'], fields: ['fish_model', 'fish_reference_id', 'fish_latency', 'fish_speed', 'fish_transport', 'segment_streaming', 'reply_tts_enabled'] },
+      { field: 'provider', equals: ['fish'], fields: ['fish_model', 'fish_reference_id', 'fish_latency', 'fish_speed', 'fish_expressive', 'fish_transport', 'segment_streaming', 'reply_tts_enabled'] },
       { field: 'provider', equals: ['edge-tts'], fields: ['default_language', 'segment_streaming'] },
       { field: 'provider', equals: ['cosyvoice'], fields: ['tts_url', 'backend', 'reference_wav', 'reference_text'] },
       { field: 'provider', equals: ['gptsovits'], fields: ['tts_url', 'tts_text_language'] },

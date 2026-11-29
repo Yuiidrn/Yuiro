@@ -15,7 +15,7 @@ import { useSpeechBubblePref } from './composables/useSpeechBubblePref'
 import { useResultCardPref } from './composables/useResultCardPref'
 import { useUiAppearance } from './composables/useUiAppearance'
 import type { DetachedState, ClientPlayback } from '../../shared/detachedUi'
-import type { ClientSearchRequest,ClientSearchReply,AgentActivityFrame } from '../../shared/engine-protocol'
+import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame } from '../../shared/engine-protocol'
 import { AgentReactions } from './avatar/agentReactions'
 import { useAvatarIdlePref } from './composables/useAvatarIdlePref'
 import { dialogueAnchor } from '../../shared/dialogueLine'
@@ -113,9 +113,19 @@ function clearSourceCard():void {
 const uiAppearance=useUiAppearance()
 const officialPlayback = ref<ClientPlayback|null>(null)
 const officialPending = ref(false)
+const musicConnecting = ref(false)
+let musicConnectTimer = 0
+let musicConnectRequestId = 0
 let mediaRequestId=0, mediaPollTimer=0,clientSearchRequestId=0
 let resultCharacterSwitching = false
+function resetMusicConnect(): void {
+  window.clearTimeout(musicConnectTimer)
+  musicConnectTimer = 0
+  musicConnecting.value = false
+  musicConnectRequestId++
+}
 function clearResultCard(): void {
+  resetMusicConnect()
   clientSearchRequestId++
   clearSourceCard()
   clearMusicCard()
@@ -686,6 +696,7 @@ async function connectControl(): Promise<void> {
   socket.onclose = (event) => {
     if (connectionSocket !== socket) return
     controlReady = false
+    resetMusicConnect()
     presenceEvent('control:closed')
     officialPending.value=false
     mediaRequestId++
@@ -832,6 +843,13 @@ async function connectControl(): Promise<void> {
         // 由渲染层按当前模型清单推断（不再假设 TapBody / 写死数值索引）。
         const reaction=agentReactions.plan(frame,Date.now(),agentReactionPref.agentCooldownMs.value)
         if(reaction)petComponent.value?.playAgentReaction?.(reaction)
+      } else if (msg.type === 'media:connect-result') {
+        const reply = msg as ClientConnectReply
+        if (!musicConnecting.value || resultCharacterSwitching || reply.character_id !== activeCharacter.value
+          || reply.character_revision !== characterRevision.value || reply.session_id !== sessionId.value
+          || reply.request_id !== musicConnectRequestId) return
+        resetMusicConnect()
+        showSpeech(reply.note)
       } else if (msg.type === 'media:search-result') {
         const r=msg as ClientSearchReply
         if(resultCharacterSwitching||r.character_id!==activeCharacter.value||r.character_revision!==characterRevision.value||r.session_id!==sessionId.value||r.request_id!==clientSearchRequestId)return
@@ -933,6 +951,7 @@ function scheduleReconnect(delayMs = 3000): void {
 }
 
 onBeforeUnmount(() => {
+  resetMusicConnect()
   speechSettingsAlive=false;offSpeechSettings?.();offSpeechSettings=null
   window.clearTimeout(presenceTimer)
   window.removeEventListener('keydown', onAvatarKeydown)
@@ -972,7 +991,30 @@ function onBracketAction(id: string): void {
     case 'theme':
       toggleTheme()
       break
+    case 'netease':
+      connectNetease()
+      break
   }
+}
+
+function connectNetease(): void {
+  if (musicConnecting.value) return
+  if (socket?.readyState !== WebSocket.OPEN || !controlReady || !sessionId.value
+    || !activeCharacter.value || resultCharacterSwitching) {
+    showSpeech('桌宠引擎正在连接，请稍后再打开网易云音乐。')
+    return
+  }
+  const request: ClientConnectRequest = {
+    type: 'media:connect', request_id: ++musicConnectRequestId,
+    character_id: activeCharacter.value, character_revision: characterRevision.value, session_id: sessionId.value,
+  }
+  socket.send(JSON.stringify(request))
+  musicConnecting.value = true
+  showSpeech('正在连接网易云音乐…')
+  musicConnectTimer = window.setTimeout(() => {
+    resetMusicConnect()
+    showSpeech('网易云连接未确认，请检查客户端后重试。')
+  }, 30000)
 }
 
 // ── 面板切换 ──
@@ -1598,6 +1640,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
       :center-y="bracketCenter.y"
       :recording="isRecording"
       :chat-active="activePanel === 'chat'"
+      :music-connecting="musicConnecting"
       :theme="theme"
       :class="shouldFade ? 'fade-hidden' : 'fade-shown'"
       @action="onBracketAction"

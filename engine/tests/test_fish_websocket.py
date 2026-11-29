@@ -93,7 +93,7 @@ async def test_stream_before_input_complete_exact_pcm_and_single_identity():
     release = asyncio.Event()
 
     async def texts():
-        yield '第一句'
+        yield '嬉しい！'
         await release.wait()
         yield '第二句'
 
@@ -104,7 +104,7 @@ async def test_stream_before_input_complete_exact_pcm_and_single_identity():
     rest = [s async for s in stream]
     assert b''.join(s.wav[44:] for s in [first, *rest]) == sock.pcm * 2
     assert len({s.stream_id for s in [first, *rest]}) == 1
-    assert [s['text'] for s in sock.sent if s['event'] == 'text'] == ['第一句', '第二句']
+    assert [s['text'] for s in sock.sent if s['event'] == 'text'] == ['[happy] 嬉しい！', '第二句']
     assert sock.closed
     await ws.close()
 

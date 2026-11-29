@@ -46,7 +46,7 @@ export type SectionSchema = Record<string, FieldMeta>
 export type ConfigSchema = Record<string, SectionSchema>
 
 /** 配置值：字段值可以是标量、字符串数组（systemd.command）或嵌套字典（persona.emotion_hints）。 */
-export type FieldValue = string | number | boolean | string[] | Record<string, string>
+export type FieldValue = string | number | boolean | string[] | Record<string, string> | Record<string, Record<string, string>>
 
 export type SectionValues = Record<string, FieldValue>
 

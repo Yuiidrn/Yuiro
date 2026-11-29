@@ -25,6 +25,7 @@ export default defineConfig({
           // S51：日记编辑窗口（独立入口 —— 日记输入不走 AgentLoop）
           diary: resolve('src/renderer/diary.html'),
           detached: resolve('src/renderer/detached.html'),
+          songDemo: resolve('src/renderer/song-demo.html'),
         },
       },
     },

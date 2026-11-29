@@ -13,6 +13,7 @@ import msgpack
 import numpy as np
 import websockets
 
+from yuiro.audio.fish_delivery import fish_delivery_text
 from yuiro.audio.providers import AudioSegment, TTSProvider
 from yuiro.audio.wav_stream import WavStreamSplitter
 from yuiro.logger import vlog
@@ -20,7 +21,7 @@ from yuiro.logger import vlog
 
 class FishWebSocketSession:
     def __init__(self, *, key_loader, reference_id, model, latency, speed, connector=None,
-                 first_chunk_ms=480):
+                 first_chunk_ms=480, expressive=True):
         self._reference = reference_id
         self._model, self._latency, self._speed = model, latency, speed
         self._key_loader = key_loader
@@ -35,6 +36,7 @@ class FishWebSocketSession:
         self.timings = {'first_chunk_ms': first_chunk_ms, 'pcm_transcode_ms': 0,
                         'split_cpu_ms': 0.0, 'rms_cpu_ms': 0.0}
         self._first_chunk_ms = first_chunk_ms
+        self._expressive = expressive
         self._connection = asyncio.create_task(self._connect())
 
     def _mark(self, name):
@@ -96,7 +98,8 @@ class FishWebSocketSession:
                         'prosody': {'speed': self._speed}}})
                     async for text in sentences:
                         if text.strip():
-                            await send({'event': 'text', 'text': text})
+                            await send({'event': 'text', 'text': fish_delivery_text(
+                                text, enabled=self._expressive)})
                             self._mark('first_text_sent_ms')
                             await send({'event': 'flush'})
                             self._mark('first_flush_sent_ms')

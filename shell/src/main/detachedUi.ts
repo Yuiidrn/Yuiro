@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import type { DetachedAction, DetachedState, UiKind, UiRect } from '../shared/detachedUi'
-import { placeDetached, placeFixedReply } from './detachedLayout'
+import { placeDetached, placeReplyPanel } from './detachedLayout'
 import { dialogueLine } from '../shared/dialogueLine'
 
 /** Lazy presentation windows; no Engine connection, Agent or playback ownership. */
@@ -83,19 +83,9 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
       if(delivered[kind]!==serialized){delivered[kind]=serialized;w.webContents.send('detached:state',payload)}
       if(measuredKey[kind]!==state.key){w.hide();if(kind==='speech')connector?.hide();continue}
       const line=state.speech.line
-      const extraY=kind==='speech'?(line?anchor.height*(line.mouthY-.14)-(line.rise??40)-line.fontSize*1.25-8:(Number.isFinite(state.speech.headY)?anchor.height*(state.speech.headY!-.14)-Math.min(sizes.speech.height*.8,180):anchor.height*((state.speech.anchorY??.14)-.14))):0
-      let placementAnchor=anchor
-      const protectedRects=kind==='speech'&&outline.length?outline:[anchor]
-      if(kind==='speech'&&outline.length){
-        const top=anchor.y+anchor.height*.14+content.offsetY+extraY
-        const bands=outline.filter(r=>r.y<top+sizes.speech.height&&r.y+r.height>top)
-        if(bands.length){const left=Math.min(...bands.map(r=>r.x)),right=Math.max(...bands.map(r=>r.x+r.width));placementAnchor={...anchor,x:left,width:right-left}}
-      }
-      const fixedAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
-      const fixedY=line?fixedAnchor.height*(line.mouthY-.14)-(line.rise??40)-line.fontSize*1.25-8:fixedAnchor.height*((state.speech.headY??state.speech.anchorY??.14)-.14)
-      const p=kind==='speech'&&state.speech.edgeAvoidance===false
-        ?placeFixedReply(fixedAnchor,sizes.speech,state.speech.side??'right',content.offsetX,content.offsetY+fixedY,state.gap)
-        :placeDetached(placementAnchor,work,sizes[kind],kind==='speech'?(state.speech.side??'right'):state[kind]!.side,content.offsetX,content.offsetY+extraY,occupied,state.gap,protectedRects)
+      const rawAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
+      const p=kind==='speech'?placeReplyPanel(anchor,rawAnchor,work,sizes.speech,state.speech,state.gap,outline,occupied)
+        :placeDetached(anchor,work,sizes[kind],state[kind]!.side,content.offsetX,content.offsetY,occupied,state.gap)
       if(!p){w.hide();if(kind==='speech')connector?.hide();continue}
       occupied.push(p)
       const old=w.getBounds()
@@ -110,6 +100,15 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
       if(kind==='speech'){const line=drawLine(anchor,p);if(line)occupied.push(line)}
     }
   }
+  ipcMain.handle('detached:geometry',()=>{
+    const pet=getPet();if(!pet||pet.isDestroyed()||!state)return null
+    const b=pet.getBounds(),sx=b.width/state.viewport.width,sy=b.height/state.viewport.height,a=state.anchor
+    const x=Math.max(0,a.x),y=Math.max(0,a.y)
+    return {replyBounds:windows.speech?.isVisible()?windows.speech.getBounds():null,rawAnchor:{x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy},
+      anchor:{x:b.x+x*sx,y:b.y+y*sy,width:Math.max(1,Math.min(state.viewport.width,a.x+a.width)-x)*sx,height:Math.max(1,Math.min(state.viewport.height,a.y+a.height)-y)*sy},
+      outline:(state.outline??[]).map(r=>({x:b.x+r.x*sx,y:b.y+r.y*sy,width:r.width*sx,height:r.height*sy})),
+      work:screen.getDisplayMatching(b).workArea}
+  })
   ipcMain.on('detached:publish',(e,s:DetachedState)=>{
     if(e.sender!==getPet()?.webContents)return
     if(!s||!s.viewport||![s.viewport.width,s.viewport.height,s.anchor?.x,s.anchor?.y,s.anchor?.width,s.anchor?.height].every(Number.isFinite)||s.viewport.width<=0||s.viewport.height<=0)return

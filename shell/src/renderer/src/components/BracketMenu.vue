@@ -25,6 +25,7 @@ const ITEMS: BracketItem[] = [
   // 不该占功能岛的日常席位；日记是日常功能，放在右列中间最好点）。
   { id: 'diary', icon: 'solar:notebook-bold', title: '日记', side: 'right' },
   { id: 'theme', icon: 'solar:sun-bold', title: '主题', side: 'right' },
+  { id: 'netease', icon: 'solar:music-note-bold', title: '打开并连接网易云音乐', side: 'right' },
 ]
 
 const props = defineProps<{
@@ -33,6 +34,7 @@ const props = defineProps<{
   centerY: number
   recording: boolean
   chatActive: boolean
+  musicConnecting?: boolean
   theme: string
   viewport?:{width:number;height:number}
 }>()
@@ -45,8 +47,12 @@ let anims: Array<{ cancel?: () => void }> = []
 const leftItems = ITEMS.filter((i) => i.side === 'left')
 const rightItems = ITEMS.filter((i) => i.side === 'right')
 
-function slotOffset(index: number, count: number): number {
-  return (index - (count - 1) / 2) * Math.max(ui.settings.value.island.gap,ui.settings.value.island.size+4)
+function slotTop(index: number, count: number, height: number): number {
+  const { size, gap, offsetY } = ui.settings.value.island
+  const step = Math.min(Math.max(gap, size + 4), Math.max(0, (height - size - 8) / (count - 1)))
+  const columnHeight = size + (count - 1) * step
+  const first = Math.max(4, Math.min(height - columnHeight - 4, props.centerY + offsetY - columnHeight / 2))
+  return first + index * step
 }
 
 function iconOf(item: BracketItem): string {
@@ -57,7 +63,7 @@ function iconOf(item: BracketItem): string {
 function styleOf(item: BracketItem): Record<string, string> {
   const list = item.side === 'left' ? leftItems : rightItems
   const p=ui.settings.value.island,size=p.size
-  const top = props.centerY+p.offsetY + slotOffset(list.indexOf(item), list.length) - size / 2
+  const top = slotTop(list.indexOf(item), list.length, props.viewport?.height ?? innerHeight)
   const base = { top: `${top}px` }
   // 以模型中心为原点，水平偏移 MODEL_GAP 环抱模型（而非钉在窗口边）
   const x = props.centerX + (item.side === 'left' ? -p.distance-size : p.distance)
@@ -141,7 +147,10 @@ watch(() => props.open, async (v) => {
         },
       ]"
       :style="styleOf(item)"
-      :title="item.title"
+      :title="item.id === 'netease' && musicConnecting ? '正在连接网易云音乐' : item.title"
+      :aria-label="item.title"
+      :aria-busy="item.id === 'netease' && musicConnecting"
+      :disabled="item.id === 'netease' && musicConnecting"
       @click.stop="emit('action', item.id)"
     >
       <Icon :icon="iconOf(item)" width="20" />
@@ -183,6 +192,9 @@ watch(() => props.open, async (v) => {
 }
 .bm-icon.active {
   background: var(--cbtn-active);
+}
+.bm-icon:disabled {
+  cursor: wait;
 }
 .bm-icon.recording {
   background: var(--rec-color);

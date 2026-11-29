@@ -63,11 +63,8 @@ _DEFAULT_SYSTEM_PROMPT = (
     "实在不行就如实说，或**把候选摆出来让 Yui 挑**——"
     "不要随便挑一个当成成功，也不要反复撞同一堵墙。\n\n"
     "【四、领域边界】\n"
-    "点播歌曲由**自带的播放器**完成（不是网易云桌面客户端）。切歌、暂停、调音量一律"
-    "用音乐类工具的控制动作——它会自己判断该控制谁：桌宠在放就控桌宠，桌宠没在放就"
-    "转去控你自己开着的那个播放器（如网易云客户端）。\n"
-    "系统级媒体控制（media_control）用于**你自己开着的**播放器——已勾选「开启 SMTC」"
-    "的网易云客户端、浏览器等都可控；不要用它去控桌宠正在放的音乐。\n\n"
+    "点歌和播放控制遵循当前音乐界面的工具提示。用户自行打开的播放器可通过明确指定目标"
+    "的系统媒体控制操作；桌宠发起的网易云播放由对应的角色播放归属管理。\n\n"
     "【表达】\n"
     "先做事、再说话，一句就够。不要把工具名、参数、JSON、文件路径念给 Yui 听。\n"
     "具体能用哪些工具、各自的参数是什么，见系统提供的工具定义——按意图自行选择。"
@@ -390,7 +387,7 @@ class AgentLoop:
 
     def __init__(self, llm: LLMProvider, tools_registry, memory_retriever,
                  approval_gate=None, memory_writer=None, system_prompt: str = "",
-                 persona_prompt: str = "", memory_prompt: str = "",
+                 persona_prompt: str = "", memory_prompt: str = "", speech_style: str = "",
                  episodic_inject: bool = False, history_inject: bool = False,
                  events=None, context_engine=None, task_runtime=None, policy=None,
                  relationship=None, turn_journal=None, turn_budget=None) -> None:
@@ -407,6 +404,7 @@ class AgentLoop:
         # - memory_prompt ：记忆注入引导前缀，为空回退内置默认
         self._system_prompt = system_prompt or _DEFAULT_SYSTEM_PROMPT
         self._persona_prompt = persona_prompt or _DEFAULT_PERSONA_PROMPT
+        self._speech_style = speech_style
         self._memory_prompt = memory_prompt or _DEFAULT_MEMORY_PROMPT
         # 情景记忆注入开关：False（默认）时只注入 L3 事实/知识库（带 kind 标签），
         # 过滤掉无 kind 的 L2 情景记忆（防"光说不做"污染）；True 时全量注入。
@@ -627,6 +625,8 @@ class AgentLoop:
             persona_content = f"{persona_content}\n（当前情绪提示：{style_hint}）"
         if persona_content.strip():
             messages.append({"role": "system", "content": persona_content})
+        if self._speech_style:
+            messages.append({"role": "system", "content": self._speech_style})
         # 记忆分通道注入：按 meta.kind 拆成「事实/知识/情境」三路，各自带独立
         # prompt 约束。事实层常驻作为「自我认知」锚点（稳定人设、不诱导不调工具）；
         # 知识层带来源；情境层（L2 无 kind）仅在 episodic_inject=True 时注入且标注
@@ -1846,6 +1846,13 @@ def build_agent_loop(
             pass
     system_prompt = getattr(persona, "system_prompt", "") if persona is not None else ""
     persona_prompt = getattr(persona, "persona_prompt", "") if persona is not None else ""
+    from yuiro.agent.persona_style import calibrate_persona
+
+    speech_style = calibrate_persona(
+        "",
+        getattr(persona, "language_style", "") if persona is not None else "",
+        getattr(persona, "language_examples", {}) if persona is not None else {},
+    )
     memory_prompt = getattr(memory_config, "memory_prompt", "") if memory_config is not None else ""
     episodic_inject = getattr(memory_config, "episodic_inject", False) if memory_config is not None else False
     history_inject = getattr(memory_config, "history_inject", False) if memory_config is not None else False
@@ -1871,6 +1878,7 @@ def build_agent_loop(
     context_engine = ContextEngine(
         system_prompt=system_prompt or _DEFAULT_SYSTEM_PROMPT,
         persona_prompt=persona_prompt or _DEFAULT_PERSONA_PROMPT,
+        speech_style=speech_style,
         budget=ContextBudget(total=getattr(context_config, "budget_tokens", 6000)),
         tool_result_max_chars=getattr(context_config, "tool_result_max_chars", 2000),
         artifacts=artifacts,
@@ -1904,6 +1912,7 @@ def build_agent_loop(
         memory_writer=writer,
         system_prompt=system_prompt,
         persona_prompt=persona_prompt,
+        speech_style=speech_style,
         memory_prompt=memory_prompt,
         episodic_inject=episodic_inject,
         history_inject=history_inject,

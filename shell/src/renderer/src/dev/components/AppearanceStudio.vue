@@ -14,6 +14,8 @@ import PerformanceEditor from './PerformanceEditor.vue'
 import AvatarIdleCard from './AvatarIdleCard.vue'
 import AvatarClickCard from './AvatarClickCard.vue'
 import ModelHealth from './ModelHealth.vue'
+import SongClipCard from './SongClipCard.vue'
+import type { SongCue } from '../../avatar/songClip'
 type PreviewIntent=AvatarIntentLike&{duration_ms?:number;performance?:string}
 type Item={id:string;name:string;category:string;detail:string;kind:'motion'|'expression'|'performance';intent:PreviewIntent}
 const store=useConfigStore(),clickPref=useAvatarClickPref()
@@ -21,13 +23,21 @@ const current=computed(()=>String(store.sections?.persona?.model_path??''))
 const selected=ref(current.value),models=ref<{path:string;registeredHint:string;name?:string;author?:string}[]>([])
 const manifest=ref<Live2DManifest|null>(null),performances=ref<PerformanceItem[]>([])
 const stage=ref<InstanceType<typeof Live2DCanvas>>(),tab=ref('motion'),query=ref(''),category=ref('全部'),page=ref(0)
+const songMouth=ref(0)
+const songPanel=ref<InstanceType<typeof SongClipCard>>()
+async function prepareSong(cues:SongCue[]){
+ stopStage()
+ if(!stage.value)throw Error('舞台未就绪')
+ await stage.value.preloadSong(cues)
+}
+function songCue(cue:SongCue){stage.value?.applyAvatarIntent({motion:cue.motion,motion_index:cue.index,expression:cue.expression,priority:4,source:'song-preview'})}
 const busy=ref(false),loading=ref(true),stageFailed=ref(false),generating=ref(false),error=ref(''),status=ref(''),activeItem=ref(''),sendLive=ref(false)
 const thumbs=ref<Record<string,string>>({}),modelThumbs=ref<Record<string,string>>({})
 const favorites=useLocalStorage<Record<string,string[]>>('yuiro-appearance-favorites-v1',{})
 const favKey=computed(()=>`${store.character?.active_id||'hiyori'}:${selected.value}`)
 const favoriteIds=computed(()=>favorites.value?.[favKey.value]??[])
 let version=0,work=0,dead=false
-const tabs=[['motion','动作'],['expression','表情'],['performance','Agent演出'],['click','单击反馈'],['behavior','互动节奏'],['health','资源维护']]
+const tabs=[['motion','动作'],['expression','表情'],['performance','Agent演出'],['song','歌曲片段'],['click','单击反馈'],['behavior','互动节奏'],['health','资源维护']]
 function modelName(m:{path:string;name?:string;registeredHint:string}){return m.name||`${m.registeredHint} · ${m.path.split('/').at(-2)}`}
 function modelImage(path:string){
   if(modelThumbs.value[path])return modelThumbs.value[path]
@@ -90,7 +100,8 @@ async function preview(item:Item){
   const key=cacheKey(item),image=stage.value?.capturePreview(item.kind==='expression')||''
   if(image){thumbs.value[key]=image;void writePreview(key,image)}
 }
-function stopPreview(){clearTimeout(autoTimer);work++;stage.value?.cancelPerformance();stage.value?.applyAvatarIntent({expression:''})}
+function stopStage(){clearTimeout(autoTimer);work++;songMouth.value=0;stage.value?.cancelPerformance();stage.value?.applyAvatarIntent({expression:''})}
+function stopPreview(){songPanel.value?.stop();stopStage()}
 
 async function generate(){
   if(generating.value||loading.value||stageFailed.value||dead)return
@@ -135,7 +146,7 @@ onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.r
   <p v-if="error" class="studio-error" role="alert">{{error}}</p>
   <div class="studio-workspace">
    <aside class="preview-pane">
-    <div class="studio-stage"><Live2DCanvas v-if="selected" ref="stage" :mouth-open="0" :model-path="selected" preview @ready="ready" @failed="failed"/><span v-if="loading" class="stage-loading">加载模型预览…</span><span class="stage-badge">{{selected===current?'当前模型':'仅预览 · 未应用'}}</span></div>
+    <div class="studio-stage"><Live2DCanvas v-if="selected" ref="stage" :mouth-open="songMouth" :model-path="selected" preview @ready="ready" @failed="failed"/><span v-if="loading" class="stage-loading">加载模型预览…</span><span class="stage-badge">{{selected===current?'当前模型':'仅预览 · 未应用'}}</span></div>
     <p class="preview-status" role="status">{{status||'点击右侧资源，即可在这里播放'}}</p>
     <div class="preview-actions"><button class="btn" @click="stopPreview">停止 / 复位</button><button class="btn btn-primary" :disabled="busy||loading||stageFailed||selected===current" @click="applyModel">{{busy?'应用中…':'应用到当前角色'}}</button></div>
     <label class="hint"><input v-model="sendLive" type="checkbox" :disabled="selected!==current||generating||stageFailed"/>同时在桌宠上试演</label>
@@ -156,6 +167,7 @@ onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.r
      <div class="resource-pages"><button class="btn" :disabled="page===0" @click="work++;page--">上一页</button><span>{{page+1}} / {{pages}} · {{filtered.length}} 项</span><button class="btn" :disabled="page+1>=pages" @click="work++;page++">下一页</button></div>
      <details v-if="tab==='performance'&&selected===current"><summary>编辑 Agent 表情、动作搭配与自定义演出</summary><PerformanceEditor local-preview @preview="previewIntent" @catalog="performances=$event"/></details>
     </template>
+    <SongClipCard v-else-if="tab==='song'" ref="songPanel" :key="`${store.character?.active_id}:${selected}`" :role="store.character?.active_id||'hiyori'" :model="selected" :manifest="manifest" :ready="!loading&&!stageFailed" :prepare="prepareSong" @mouth="songMouth=$event" @cue="songCue" @stop="stopStage"/>
     <AvatarClickCard v-else-if="tab==='click'&&selected===current"/>
     <AvatarIdleCard v-else-if="tab==='behavior'&&selected===current"/>
     <ModelHealth v-else-if="tab==='health'&&selected===current"/>

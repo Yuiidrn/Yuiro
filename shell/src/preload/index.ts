@@ -20,6 +20,7 @@ const api = {
     ipcRenderer.on('detached:line',listener)
     return ()=>ipcRenderer.removeListener('detached:line',listener)
   },
+  getDetachedGeometry():Promise<{replyBounds?:{x:number;y:number;width:number;height:number}|null;rawAnchor:{x:number;y:number;width:number;height:number};anchor:{x:number;y:number;width:number;height:number};outline:{x:number;y:number;width:number;height:number}[];work:{x:number;y:number;width:number;height:number}}|null>{return ipcRenderer.invoke('detached:geometry')},
   publishDetached(state: DetachedState): void { ipcRenderer.send('detached:publish', state) },
   detachedReady(): void { ipcRenderer.send('detached:ready') },
   detachedSize(size: {width:number;height:number;key:string}): void { ipcRenderer.send('detached:size', size) },

@@ -13,6 +13,46 @@ _lock = asyncio.Lock()
 _epoch = 0
 _owner: dict | None = None
 _query_gate = asyncio.Lock()
+_startup_gate = asyncio.Lock()
+
+
+async def _ensure_ready(stamp: int, *, read_track: bool = False) -> None:
+    probe = 'client_state' if read_track else 'client_ready'
+    async with _startup_gate:
+        if stamp != _epoch:
+            raise RuntimeError('角色已切换，旧网易云请求已失效')
+        if (await _call(probe)).get('source') != 'client_closed':
+            return
+        if stamp != _epoch:
+            raise RuntimeError('角色已切换，旧网易云请求已失效')
+        launch = asyncio.create_task(_call('client_launch'))
+        try:
+            await asyncio.shield(launch)
+        except asyncio.CancelledError:
+            # 等待启动投递收敛，再放行下一次预检。
+            await asyncio.gather(launch, return_exceptions=True)
+            raise
+        last_error = '主页面尚未就绪'
+        try:
+            async with asyncio.timeout(12):
+                while stamp == _epoch:
+                    try:
+                        if (await _call(probe)).get('source') != 'client_closed':
+                            return
+                    except RuntimeError as exc:
+                        last_error = str(exc)
+                    await asyncio.sleep(.3)
+        except TimeoutError:
+            raise RuntimeError(f'等待网易云客户端启动超时。最后一次检查：{last_error}') from None
+        raise RuntimeError('角色已切换，旧网易云请求已失效')
+
+
+async def connect() -> None:
+    """打开客户端并确认 CDP 可读，不创建播放归属。"""
+    stamp = _epoch
+    await _ensure_ready(stamp, read_track=True)
+    if stamp != _epoch:
+        raise RuntimeError('角色已切换，旧网易云请求已失效')
 
 
 async def search(keyword: str, identity: tuple, limit: int = 6, *, daily: bool = False) -> dict:
@@ -22,15 +62,7 @@ async def search(keyword: str, identity: tuple, limit: int = 6, *, daily: bool =
     async with _query_gate:
         if stamp != _epoch:
             raise RuntimeError('角色已切换，旧搜索未执行')
-        ready = await _call('client_state')
-        if ready.get('source') == 'client_closed':
-            await _call('client_launch')
-            async with asyncio.timeout(12):
-                while True:
-                    ready = await _call('client_state')
-                    if ready.get('source') != 'client_closed':
-                        break
-                    await asyncio.sleep(.3)
+        await _ensure_ready(stamp)
         if stamp != _epoch:
             raise RuntimeError('角色已切换，旧搜索未执行')
         result = await _call('client_recommend', limit=limit) if daily else await _call('client_search', keyword=keyword, limit=limit)
@@ -131,25 +163,7 @@ async def play(song_id: str, identity: tuple) -> dict:
     async with _lock:
         if stamp != _epoch:
             raise RuntimeError('角色已切换，旧选歌请求已失效')
-        # 预检失败时不发送播放；只有客户端未运行时才可启动本机连接。
-        try:
-            ready = await _call('client_state')
-            if ready.get('source') == 'client_closed':
-                raise RuntimeError('客户端已退出，准备启动本机连接')
-        except RuntimeError as original_error:
-            try:
-                await _call('client_launch')
-            except RuntimeError:
-                raise original_error
-            async with asyncio.timeout(12):
-                while True:
-                    try:
-                        ready = await _call('client_state')
-                        if ready.get('source') != 'client_closed':
-                            break
-                        await asyncio.sleep(.3)
-                    except RuntimeError:
-                        await asyncio.sleep(.3)
+        await _ensure_ready(stamp, read_track=True)
         if stamp != _epoch:
             raise RuntimeError('角色已切换，旧选歌请求已失效')
         previous = _owner

@@ -1,4 +1,4 @@
-import type { UiRect } from '../shared/detachedUi'
+import type { UiRect, DetachedState } from '../shared/detachedUi'
 export function overlaps(a: UiRect, b: UiRect): boolean {
   return a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y
 }
@@ -37,4 +37,18 @@ export function placeDetached(anchor: UiRect, work: UiRect, size: {width:number;
 export function placeFixedReply(anchor:UiRect,size:{width:number;height:number},side:'left'|'right'='right',ox=0,oy=0,gap=12):UiRect {
   return {x:Math.round((side==='left'?anchor.x-size.width-gap:anchor.x+anchor.width+gap)+ox),
     y:Math.round(anchor.y+anchor.height*.14+oy),width:Math.ceil(size.width),height:Math.ceil(size.height)}
+}
+
+/** 正式窗口和设置预览共用同一定位算法。 */
+export function placeReplyPanel(anchor:UiRect,rawAnchor:UiRect,work:UiRect,size:{width:number;height:number},s:DetachedState['speech'],gap=12,outline:UiRect[]=[],occupied:UiRect[]=[]):UiRect|null {
+  const offset=(a:UiRect,fixed:boolean)=>s.line?a.height*(s.line.mouthY-.14)-(s.line.rise??40)-s.line.fontSize*1.25-8:
+    Number.isFinite(s.headY)?a.height*(s.headY!-.14)-(fixed?0:Math.min(size.height*.8,180)):a.height*((s.anchorY??.14)-.14)
+  if(s.edgeAvoidance===false)return placeFixedReply(rawAnchor,size,s.side??'right',s.offsetX,s.offsetY+offset(rawAnchor,true),gap)
+  const oy=s.offsetY+offset(anchor,false)
+  let target=anchor
+  if(outline.length){
+    const top=anchor.y+anchor.height*.14+oy,bands=outline.filter(r=>r.y<top+size.height&&r.y+r.height>top)
+    if(bands.length){const left=Math.min(...bands.map(r=>r.x)),right=Math.max(...bands.map(r=>r.x+r.width));target={...anchor,x:left,width:right-left}}
+  }
+  return placeDetached(target,work,size,s.side??'right',s.offsetX,oy,occupied,gap,outline.length?outline:[anchor])
 }

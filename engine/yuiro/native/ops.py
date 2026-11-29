@@ -74,7 +74,7 @@ SMTC_ACTIONS = frozenset({"now_playing", "list_sessions"})
 #: 音量类不在此列 —— SMTC 不提供音量接口，仍走系统媒体键。
 _SMTC_CONTROL_ACTIONS = frozenset({"play", "pause", "play_pause", "next", "prev", "stop"})
 #: 全部合法 action（供参数校验与错误文案）
-MEDIA_ACTIONS = tuple(sorted(_MEDIA_KEYS.keys() | SMTC_ACTIONS | _SMTC_CONTROL_ACTIONS | {"open_song", "client_state", "client_launch", "client_search", "client_favorite", "client_recommend"}))
+MEDIA_ACTIONS = tuple(sorted(_MEDIA_KEYS.keys() | SMTC_ACTIONS | _SMTC_CONTROL_ACTIONS | {"open_song", "client_state", "client_ready", "client_launch", "client_search", "client_favorite", "client_recommend"}))
 
 _KEYEVENTF_KEYUP = 0x0002
 _SW_RESTORE = 9

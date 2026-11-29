@@ -14,6 +14,7 @@ async def test_client_search_confirms_query_and_stable_ids(monkeypatch):
     async def connection():
         yield object()
     calls=[]
+    focus_states = iter([False, True])
     snapshots=iter([{'keyword':'previous','items':[{'song_id':'999'}]},
                     {'keyword':'Monody','items':[{'song_id':'36308916','name':'Monody','artist':'TheFatRat'}]},
                     {'keyword':'Monody','items':[{'song_id':'36308916','name':'Monody','artist':'TheFatRat'}]}])
@@ -21,6 +22,8 @@ async def test_client_search_confirms_query_and_stable_ids(monkeypatch):
         calls.append((method,params))
         if params.get('expression')==native._SEARCH_ROWS:
             return {'result':{'value':next(snapshots)}}
+        if method == 'Runtime.evaluate':
+            return {'result': {'value': next(focus_states)}}
         return {}
     monkeypatch.setattr(native,'_connection',connection)
     monkeypatch.setattr(native,'_rpc',rpc)
@@ -30,6 +33,9 @@ async def test_client_search_confirms_query_and_stable_ids(monkeypatch):
     assert result['source']=='netease_client_ui'
     assert result['items'][0]['song_id']=='36308916'
     assert ('Input.insertText',{'text':'Monody'}) in calls
+    assert [method for method, _ in calls[:3]] == [
+        'Runtime.evaluate', 'Runtime.evaluate', 'Input.insertText',
+    ]
 
 
 @pytest.mark.asyncio
@@ -71,16 +77,43 @@ async def test_cancellation_propagates_without_api_fallback(monkeypatch):
 async def test_search_launches_only_closed_client_and_never_forces_running_client(monkeypatch):
     monkeypatch.setattr(client,'_epoch',0)
     monkeypatch.setattr(client,'_query_gate',asyncio.Lock())
-    call=AsyncMock(side_effect=[{'source':'client_closed'},{},{'source':'client_store'},
+    call=AsyncMock(side_effect=[{'source':'client_closed'},{},
+                               RuntimeError('main page loading'), {'source':'client_ready'},
                                {'status':'ok','items':[]}])
     monkeypatch.setattr(client,'_call',call)
     await client.search('Monody',('hiyori',1,'s1'))
-    call.assert_any_await('client_launch')
+    assert [entry.args[0] for entry in call.await_args_list] == [
+        'client_ready', 'client_launch', 'client_ready', 'client_ready', 'client_search',
+    ]
     call.reset_mock(side_effect=True)
     call.side_effect=RuntimeError('running client has no verified connection')
     with pytest.raises(RuntimeError):
         await client.search('Monody',('hiyori',1,'s1'))
     assert call.await_count==1
+
+
+@pytest.mark.asyncio
+async def test_running_client_without_listener_has_actionable_error(monkeypatch):
+    def missing_listener():
+        raise native._MissingListener()
+
+    monkeypatch.setattr(native, '_verified_listener', missing_listener)
+    monkeypatch.setattr(native, '_running', lambda: True)
+    with pytest.raises(RuntimeError, match='系统托盘.*Yuiro'):
+        await native.readiness()
+    monkeypatch.setattr(native, '_running', lambda: False)
+    assert await native.readiness() == {'source': 'client_closed'}
+
+
+@pytest.mark.asyncio
+async def test_wrong_listener_does_not_look_like_closed_client(monkeypatch):
+    def wrong_listener():
+        raise RuntimeError('端口被其他进程占用')
+
+    monkeypatch.setattr(native, '_verified_listener', wrong_listener)
+    monkeypatch.setattr(native, '_running', lambda: False)
+    with pytest.raises(RuntimeError, match='被其他进程占用'):
+        await native.readiness()
 
 
 @pytest.mark.asyncio
@@ -110,3 +143,31 @@ async def test_direct_search_rejects_old_identity_and_stale_generation(monkeypat
     search.side_effect=stale
     await main._reply_client_search(ws,payload,identity[2])
     ws.send_json.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_island_connect_checks_identity_and_keeps_playback_separate(monkeypatch):
+    from types import SimpleNamespace
+    import yuiro.main as main
+
+    identity = ('hiyori', 4, 'live-session')
+    monkeypatch.setattr(main, '_client_search_identity', lambda sid: identity)
+    settings = SimpleNamespace(enabled=False)
+    monkeypatch.setattr(main.app.state, 'app_config', SimpleNamespace(netease=settings))
+    call = AsyncMock(return_value={'source': 'client_store'})
+    monkeypatch.setattr(client, '_call', call)
+    ws = SimpleNamespace(send_json=AsyncMock())
+    payload = {'type': 'media:connect', 'request_id': 7, 'character_id': identity[0],
+               'character_revision': identity[1], 'session_id': identity[2]}
+
+    await main._reply_client_connect(ws, {**payload, 'character_id': 'hotaru'}, identity[2])
+    ws.send_json.assert_not_awaited()
+    await main._reply_client_connect(ws, payload, identity[2])
+    call.assert_not_awaited()
+    assert ws.send_json.call_args.args[0]['status'] == 'error'
+
+    settings.enabled = True
+    await main._reply_client_connect(ws, payload, identity[2])
+    call.assert_awaited_once_with('client_state')
+    reply = ws.send_json.call_args.args[0]
+    assert (reply['type'], reply['status'], reply['request_id']) == ('media:connect-result', 'ok', 7)

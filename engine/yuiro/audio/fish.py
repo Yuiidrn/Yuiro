@@ -10,6 +10,7 @@ from uuid import uuid4
 import httpx
 import numpy as np
 
+from yuiro.audio.fish_delivery import fish_delivery_text
 from yuiro.audio.fish_transport import fish_http_client
 from yuiro.audio.providers import AudioSegment, TTSProvider
 from yuiro.audio.wav_stream import WavStreamSplitter
@@ -40,7 +41,7 @@ class FishAudioProvider(TTSProvider):
     def __init__(self, *, reference_id: str, model: str = "s2.1-pro",
                  latency: str = "balanced", speed: float = 1.0,
                  segment_streaming: bool = True, key_loader=None, http_client=None,
-                 transport: str = "http", first_chunk_ms: int = 400):
+                 transport: str = "http", first_chunk_ms: int = 400, expressive: bool = True):
         super().__init__(segment_streaming=segment_streaming)
         from yuiro.keychain import load_fish_key
 
@@ -64,6 +65,7 @@ class FishAudioProvider(TTSProvider):
         self._model = model
         self._latency = latency
         self._speed = speed
+        self._expressive = expressive
         # 每次请求读取安全存储，缓存角色也不会保留旧 key。
         self._key_loader = key_loader or load_fish_key
         # 外部注入仅用于显式传输验证；生命周期由调用方拥有。
@@ -77,12 +79,12 @@ class FishAudioProvider(TTSProvider):
             return None
         return self._ws_session_factory(key_loader=self._key_loader, reference_id=self._reference_id,
             model=self._model, latency=self._latency, speed=self._speed,
-            first_chunk_ms=self._first_chunk_ms)
+            first_chunk_ms=self._first_chunk_ms, expressive=self._expressive)
 
     async def _websocket_stream(self, text):
         session = self._ws_session_factory(key_loader=self._key_loader, reference_id=self._reference_id,
             model=self._model, latency=self._latency, speed=self._speed,
-            first_chunk_ms=self._first_chunk_ms)
+            first_chunk_ms=self._first_chunk_ms, expressive=self._expressive)
 
         async def texts():
             yield text
@@ -133,7 +135,8 @@ class FishAudioProvider(TTSProvider):
         try:
             async with self._client().stream('POST', 'https://api.fish.audio/v1/tts',
                     headers={'Authorization': f'Bearer {key}', 'model': self._model},
-                    json={'text': text, 'reference_id': self._reference_id,
+                    json={'text': fish_delivery_text(text, enabled=self._expressive),
+                          'reference_id': self._reference_id,
                           'format': 'wav', 'sample_rate': 44100, 'latency': self._latency,
                           'prosody': {'speed': self._speed}}) as response:
                 if response.status_code != 200:
@@ -187,7 +190,8 @@ class FishAudioProvider(TTSProvider):
             response = await self._client().post(
                     "https://api.fish.audio/v1/tts",
                     headers={"Authorization": f"Bearer {key}", "model": self._model},
-                    json={"text": text, "reference_id": self._reference_id,
+                    json={"text": fish_delivery_text(text, enabled=self._expressive),
+                          "reference_id": self._reference_id,
                           "format": "wav", "sample_rate": 44100,
                           "latency": self._latency, "prosody": {"speed": self._speed}},
                 )
@@ -220,4 +224,5 @@ def build_fish_provider(tts):
                              latency=tts.fish_latency, speed=tts.fish_speed,
                              segment_streaming=tts.segment_streaming,
                              transport=getattr(tts, 'fish_transport', 'http'),
-                             first_chunk_ms=getattr(tts, 'fish_first_chunk_ms', 400))
+                             first_chunk_ms=getattr(tts, 'fish_first_chunk_ms', 400),
+                             expressive=getattr(tts, 'fish_expressive', True))

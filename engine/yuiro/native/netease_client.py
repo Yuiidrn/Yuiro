@@ -21,16 +21,41 @@ PORT = 9223
 _search_lock = asyncio.Lock()
 
 
-@asynccontextmanager
-async def _connection():
-    await asyncio.to_thread(_verified_listener)
+class _MissingListener(RuntimeError):
+    pass
+
+
+async def _client_socket() -> str | None:
+    try:
+        await asyncio.to_thread(_verified_listener)
+    except _MissingListener:
+        if not await asyncio.to_thread(_running):
+            return None
+        raise RuntimeError(
+            '网易云已打开，但未启用 Yuiro 的本机连接。请从系统托盘彻底退出网易云，'
+            '然后在 Yuiro 重试搜歌、日推或点播，由 Yuiro 重新打开客户端。'
+        ) from None
     async with httpx.AsyncClient(trust_env=False, timeout=2) as h:
         response = await h.get(f'http://127.0.0.1:{PORT}/json')
         response.raise_for_status()
         targets = [p for p in response.json() if p.get('url') == 'orpheus://orpheus/pub/app.html' and p.get('type') == 'page']
     if len(targets) != 1:
-        raise RuntimeError('网易云主页面未就绪，未使用其他检索后端')
-    async with websockets.connect(_checked_socket(targets[0]['webSocketDebuggerUrl']), open_timeout=2, max_size=131072) as ws:
+        raise RuntimeError('网易云主页面尚未就绪或不唯一，请稍后重试')
+    return _checked_socket(targets[0]['webSocketDebuggerUrl'])
+
+
+async def readiness() -> dict:
+    # 搜索只依赖主页面。播放、收藏另行读取并核对当前歌曲。
+    return {'source': 'client_ready' if await _client_socket() else 'client_closed'}
+
+
+@asynccontextmanager
+async def _connection(url: str | None = None):
+    if url is None:
+        url = await _client_socket()
+    if url is None:
+        raise RuntimeError('网易云客户端已退出，请重试')
+    async with websockets.connect(url, open_timeout=2, max_size=131072) as ws:
         yield ws
 
 
@@ -51,8 +76,15 @@ async def search(keyword: str, limit: int = 8) -> dict:
     if not keyword.strip() or len(keyword) > 100 or any(ord(ch)<32 for ch in keyword):
         raise ValueError('搜索词需为 1–100 个可显示字符')
     async with _search_lock, _connection() as ws:
-        focus = """(()=>{const a=[...document.querySelectorAll('input[type=search]')].filter(e=>e.closest('.searchbox')&&e.getBoundingClientRect().width>0);if(a.length!==1)throw Error('search input');a[0].focus();a[0].select();return true})()"""
-        await _rpc(ws, 'Runtime.evaluate', {'expression':focus,'returnByValue':True})
+        focus = """(()=>{const a=[...document.querySelectorAll('input[type=search]')].filter(e=>e.closest('.searchbox')&&e.getBoundingClientRect().width>0);if(a.length!==1)return false;a[0].focus();a[0].select();return document.activeElement===a[0]})()"""
+        deadline = time.monotonic() + 3
+        while True:
+            reply = await _rpc(ws, 'Runtime.evaluate', {'expression': focus, 'returnByValue': True})
+            if reply.get('result', {}).get('value') is True:
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError('未找到可用的网易云搜索框，请打开客户端主界面后重试')
+            await asyncio.sleep(.2)
         await _rpc(ws, 'Input.insertText', {'text':keyword}, 2)
         await asyncio.sleep(.25)
         await _rpc(ws, 'Input.dispatchKeyEvent', {'type':'keyDown','key':'Enter','code':'Enter','windowsVirtualKeyCode':13,'nativeVirtualKeyCode':13,'text':'\r'}, 3)
@@ -127,8 +159,10 @@ def _verified_listener() -> None:
     count = wintypes.DWORD.from_buffer(buffer).value
     rows = (Row * count).from_buffer(buffer, ctypes.sizeof(wintypes.DWORD))
     matches = [row for row in rows if socket.ntohs(row.port & 65535) == PORT]
+    if not matches:
+        raise _MissingListener('网易云本机端口尚未监听')
     if len(matches) != 1 or socket.inet_ntoa(struct.pack('<I', matches[0].address)) != '127.0.0.1':
-        raise RuntimeError('网易云未建立本地连接；请先退出网易云，再选择“网易云客户端”重试。不会自动关闭其他播放器。')
+        raise RuntimeError('端口 9223 的监听地址无法核验，已拒绝连接')
     kernel = ctypes.windll.kernel32
     kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel.OpenProcess.restype = wintypes.HANDLE
@@ -145,7 +179,7 @@ def _verified_listener() -> None:
     expected = os.path.normcase(os.path.realpath(ops._netease_executable()))
     actual = os.path.normcase(os.path.realpath(path.value))
     if actual != expected:
-        raise RuntimeError('网易云未建立本地连接；请先退出网易云，再选择“网易云客户端”重试。不会自动关闭其他播放器。')
+        raise RuntimeError('端口 9223 被其他进程占用，已拒绝连接')
 
 
 def _checked_socket(url: str) -> str:
@@ -157,21 +191,10 @@ def _checked_socket(url: str) -> str:
 
 
 async def state() -> dict:
-    try:
-        await asyncio.to_thread(_verified_listener)
-    except RuntimeError:
-        if not await asyncio.to_thread(_running):
-            return {'source':'client_closed', 'song_id':'', 'name':'', 'status':'closed'}
-        raise
-    async with httpx.AsyncClient(trust_env=False, timeout=2) as h:
-        response = await h.get(f'http://127.0.0.1:{PORT}/json')
-        response.raise_for_status()
-        targets = [t for t in response.json() if t.get('type') == 'page'
-                   and t.get('url') == 'orpheus://orpheus/pub/app.html']
-    if len(targets) != 1:
-        raise RuntimeError('网易云主页面不唯一或尚未就绪，未执行播放')
-    async with websockets.connect(_checked_socket(targets[0]['webSocketDebuggerUrl']),
-                                  open_timeout=2, max_size=65536) as ws:
+    url = await _client_socket()
+    if url is None:
+        return {'source':'client_closed', 'song_id':'', 'name':'', 'status':'closed'}
+    async with _connection(url) as ws:
         await ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate',
                                  'params': {'expression': _CURRENT, 'returnByValue': True}}))
         async with asyncio.timeout(3):
@@ -242,6 +265,19 @@ async def favorite(song_id: str, desired: bool | None = None) -> dict:
         raise RuntimeError('喜欢状态写入未确认；未重复点击或回退 API，请在客户端核对')
 
 
+_OPEN_DAILY = r"""(()=>{
+const cards=[...document.querySelectorAll('[id="dailyRecommendCard"][data-log]')];
+const titles=cards.flatMap(card=>{
+ let data;
+ try{data=JSON.parse(card.getAttribute('data-log'))}catch{return []}
+ if(data?.oid!=='cell_pc_daily_recommend_mix'||data.params?.s_cid!=='dailyRecommend'
+    ||data.params?.s_ctype!=='dailySong')return [];
+ return [...card.querySelectorAll('.title')].filter(title=>title.getClientRects().length);
+});
+if(titles.length!==1)return false;
+titles[0].click();
+return true;})()"""
+
 _DAILY_ROWS = r"""(()=>{
 const read=e=>{try{return JSON.parse(e.getAttribute('data-log')||'{}')}catch{return {}}};
 const page=[...document.querySelectorAll('[data-log]')].find(e=>read(e).oid==='page_pc_daily_recommend');
@@ -263,11 +299,12 @@ async def recommend(limit: int = 6) -> dict:
         deadline=time.monotonic()+12
         while time.monotonic()<deadline:
             async with _connection() as ws:
-                ready=await _rpc(ws,'Runtime.evaluate',{'expression':"(()=>{const e=document.querySelector('#dailyRecommendCard .title');if(!e)return false;e.click();return true})()",'returnByValue':True})
+                ready=await _rpc(ws,'Runtime.evaluate',{'expression':_OPEN_DAILY,'returnByValue':True})
             if ready.get('result',{}).get('value'):break
             await asyncio.sleep(.3)
         else:raise RuntimeError('客户端日推入口不可核验，未回退 API')
         previous=None
+        deadline=time.monotonic()+12
         while time.monotonic()<deadline:
             async with _connection() as ws:
                 result=await _rpc(ws,'Runtime.evaluate',{'expression':_DAILY_ROWS,'returnByValue':True})

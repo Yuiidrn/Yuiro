@@ -28,7 +28,7 @@ class Window {
  getBounds(){return this.bounds}setBounds(b){this.bounds=b}
 }
 const pet=new Window();created.length=0;pet.webContents.id=100;pet.visible=true
-const electron={BrowserWindow:Window,ipcMain:{on:(name,f)=>handlers[name]=f},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1080}}),on(){}}}
+const electron={BrowserWindow:Window,ipcMain:{handle:(name,fn)=>handlers[name]=fn,on:(name,f)=>handlers[name]=f},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1080}}),on(){}}}
 const lineScope={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/shared/dialogueLine.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,lineScope)
 const scope={exports:{},__dirname:'test',process:{env:{}},require:n=>n==='electron'?electron:n==='node:path'?path:n==='./detachedLayout'?ctx.exports:n==='../shared/dialogueLine'?lineScope.exports:null}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/main/detachedUi.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,scope)
@@ -105,3 +105,16 @@ const shifted=ctx.exports.placeFixedReply({x:1700,y:-80,width:200,height:500},{w
 assert.equal(shifted.x-fixed.x,-100)
 assert.equal(shifted.y-fixed.y,20)
 console.log('Fixed reply: offscreen geometry retained; dragging follows exact model delta.')
+
+const {placeReplyPanel}=ctx.exports
+for(const edgeAvoidance of [false,true])for(const x of [-100,0,1500])for(const height of [80,240]){
+ const raw={x,y:-20,width:250,height:500},anchor={...raw,y:0,height:480},work={x:0,y:0,width:1920,height:1080}
+ const settings={text:'',visible:true,width:224,alpha:.9,offsetX:3,offsetY:7,headY:.28,side:'right',edgeAvoidance}
+ const p=placeReplyPanel(anchor,raw,work,{width:224,height},settings)
+ if(!edgeAvoidance){assert.equal(p.x,x+250+12+3);assert.equal(p.y,-20+500*.28+7)}
+ else if(p){assert(p.x>=0&&p.y>=0&&p.x+p.width<=1920&&p.y+p.height<=1080)}
+}
+const geometry=handlers['detached:geometry']()
+assert(geometry.rawAnchor&&geometry.anchor&&geometry.work)
+assert(!('text' in geometry),'geometry IPC must not leak reply text')
+console.log('Shared preview/desktop placement: fixed, automatic, height changes, clipped model and geometry-only IPC passed.')

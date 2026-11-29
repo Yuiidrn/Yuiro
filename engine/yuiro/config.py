@@ -140,6 +140,7 @@ class TTSConfig:
     fish_reference_id: str = ""
     fish_latency: str = "balanced"
     fish_speed: float = 1.0
+    fish_expressive: bool = True
     fish_transport: str = "http"
     fish_first_chunk_ms: int = 400  # 首包40960B≈464ms；400ms首块，后续仍480ms。
     # 克隆用参考音频（绝对路径或相对引擎工作目录）；留空则用模型内置音色
@@ -195,6 +196,8 @@ class PersonaConfig:
     # 典型"改一处漏两处"。真相源只有一个：agent 模块里的内置默认。
     system_prompt: str = ""
     persona_prompt: str = ""
+    language_style: str = ""
+    language_examples: dict[str, dict[str, str]] = field(default_factory=dict)
     voice: str = "zh-CN-XiaoxiaoNeural"
     # 默认模型 = 桃瀬ひより（官方示例；8 个手写表情 + Idle 9 个动作，见 live2d/hiyori）。
     # 肥牛 改用 [persona.profiles.feiniu] 档案承载它的表现（见下 profiles 字段说明）。
@@ -704,6 +707,8 @@ FIELD_META: dict[str, dict[str, dict]] = {
         "fish_latency": {"label": "Fish 延迟模式", "type": "select",
                          "options": ["normal", "balanced", "low"]},
         "fish_speed": {"label": "Fish 语速", "type": "float", "min": 0.5, "max": 2.0},
+        "fish_expressive": {"label": "Fish 情绪演绎", "type": "bool",
+                            "description": "在明确的开心、惊讶、难过和安慰句中调整朗读语气。"},
         "fish_first_chunk_ms": {"label": "Fish 首块时长（毫秒）", "type": "int",
                                 "min": 80, "max": 960,
                                 "hint": "默认400；仅调整首块积累，后续仍480。可设480回退。"},
@@ -757,6 +762,8 @@ FIELD_META: dict[str, dict[str, dict]] = {
                           "hint": "身份锚定 + 行为红线 + 工具调用铁律（不含性格）"},
         "persona_prompt": {"label": "人设提示词", "type": "string",
                            "hint": "性格、语气、说话风格、emoji 铁律等角色扮演内容"},
+        "language_style": {"label": "语言风格校准", "type": "string",
+                           "hint": "当前角色的称呼、语尾、节奏、幽默/亲近程度与表达示例；留空不额外校准。输出语种仍在语音页配置。"},
         "voice": {"label": "音色", "type": "string",
                   "hint": "edge-tts 音色，如 zh-CN-XiaoxiaoNeural"},
         "model_path": {"label": "Live2D 模型路径", "type": "string",

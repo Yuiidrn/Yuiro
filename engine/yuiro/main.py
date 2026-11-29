@@ -79,6 +79,7 @@ if sys.platform == "win32":
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from yuiro.agent.persona_style import calibrate_persona
 from yuiro.agent.chat_service import build_responder
 from yuiro.audio import ASRProvider, AudioSegment, TTSProvider, VADEngine, VoicePipeline, split_sentences
 from yuiro.config import AppConfig, load_config
@@ -1241,7 +1242,8 @@ app.state.llm_api_key = load_llm_key() or ""
 app.state.output_renderer = _build_renderer(app_config, app.state.llm_api_key)
 app.state.chat_responder = build_responder(
     app_config.llm, app.state.llm_api_key or None,
-    app_config.persona.system_prompt + "\n\n" + app_config.persona.persona_prompt
+    calibrate_persona(app_config.persona.system_prompt + "\n\n" + app_config.persona.persona_prompt,
+                      app_config.persona.language_style, app_config.persona.language_examples)
 )
 app.state.agent_loop = (
     _build_agent(app_config, app.state.llm_api_key, events=app.state.events)
@@ -1953,6 +1955,34 @@ async def _reply_official_media(ws: WebSocket, payload: dict, session_id: str) -
         pass  # 连接已关闭；归属仍由角色 quiesce 收敛。
 
 
+async def _reply_client_connect(ws: WebSocket, payload: dict, session_id: str) -> None:
+    from yuiro.netease import official_client as client
+
+    try:
+        identity = _client_search_identity(session_id)
+        supplied = (payload.get('character_id'), payload.get('character_revision'), payload.get('session_id'))
+        if supplied != identity:
+            return
+    except RuntimeError:
+        return
+
+    status, note = 'ok', '网易云客户端已连接，可以搜歌或点播。'
+    try:
+        if not app.state.app_config.netease.enabled:
+            raise RuntimeError('网易云能力已关闭，请先在调试台启用。')
+        await client.connect()
+    except Exception as exc:
+        status, note = 'error', str(exc) or '网易云连接未确认，请重试。'
+
+    try:
+        if _client_search_identity(session_id) == identity:
+            await ws.send_json({'type': 'media:connect-result', 'request_id': payload.get('request_id'),
+                                'character_id': identity[0], 'character_revision': identity[1],
+                                'session_id': identity[2], 'status': status, 'note': note})
+    except (RuntimeError, WebSocketDisconnect):
+        pass
+
+
 async def _reply_client_search(ws: WebSocket, payload: dict, session_id: str) -> None:
     """显式 UI 搜索沿用当前角色会话，不需要 LLM/平台 API。"""
     from yuiro.netease import official_client as client
@@ -2241,6 +2271,7 @@ async def control_channel(ws: WebSocket) -> None:
         except asyncio.QueueFull:
             await ws.send_json({'type': 'chat:busy', 'message': '待处理消息已满，请稍后再发。'})
     search_task = None
+    client_connect_task = None
     diary_quip_task = None
 
     async def chat_worker() -> None:
@@ -2516,6 +2547,11 @@ async def control_channel(ws: WebSocket) -> None:
                 control_task = asyncio.create_task(_reply_official_media(ws, msg, session_id))
                 _character_workers.add(control_task)
                 control_task.add_done_callback(_character_workers.discard)
+            elif mtype == 'media:connect':
+                if client_connect_task is None or client_connect_task.done():
+                    client_connect_task = asyncio.create_task(_reply_client_connect(ws, msg, session_id))
+                    _character_workers.add(client_connect_task)
+                    client_connect_task.add_done_callback(_character_workers.discard)
             elif mtype == 'media:search':
                 if search_task is not None:
                     search_task.cancel()
@@ -2556,6 +2592,9 @@ async def control_channel(ws: WebSocket) -> None:
         if search_task is not None:
             search_task.cancel()
             await asyncio.gather(search_task, return_exceptions=True)
+        if client_connect_task is not None:
+            client_connect_task.cancel()
+            await asyncio.gather(client_connect_task, return_exceptions=True)
         worker.cancel()
         await asyncio.gather(worker, return_exceptions=True)
         # 连接关闭：取消还在朗读的回复任务（其音频已无处可发）

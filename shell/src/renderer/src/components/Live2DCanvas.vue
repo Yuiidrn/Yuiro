@@ -15,6 +15,7 @@ import type { Presence } from '../avatar/presence'
 import { ExpressionBaseline } from '../avatar/expressionBaseline'
 import { IntentLease } from '../avatar/intentLease'
 import { modelAssetUrl } from '../avatar/modelUrl'
+import { LimbReturn } from '../avatar/limbReturn'
 import { gazeTarget, GazeActivity, applyGaze, followPose } from '../avatar/gaze'
 import { shouldAcknowledgeListening } from '../avatar/listeningReaction'
 import { replyPose } from '../avatar/replyPose'
@@ -43,7 +44,7 @@ function finishReceipt(phase:'finished'|'cancelled'){
   if(activeReceipt)emit('receipt',{type:'avatar:receipt',...activeReceipt,phase})
   activeReceipt=null
 }
-const props = defineProps<{ mouthOpen: number; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;bottomReserve?:number }>()
+const props = defineProps<{ mouthOpen: number; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;previewExact?:boolean;bottomReserve?:number }>()
 
 /** 当前生效的模型路径（可被 switchModel 在运行时更换）。 */
 const currentModelPath = ref(props.modelPath || DEFAULT_MODEL_PATH)
@@ -55,6 +56,8 @@ const loadError = ref('')
 let app: Application | null = null
 let model: any = null
 let tickerCb: (() => void) | null = null
+let idlePlaybackRevision:number|null=null
+let idleFinishTimer:number|null=null
 let idleTimer: number | null = null // 待机调度定时器
 
 /**
@@ -69,6 +72,7 @@ const idlePref = useAvatarIdlePref()
 const relativeMouse=useElectronRelativeMouse()
 const gazeActivity=new GazeActivity()
 let gazeOwns=false,gazeWeight=0
+const limbReturn=new LimbReturn()
 let motionReturn: { values:Record<string,number> } | null = null
 let lastRenderedPose:Record<string,number> | null = null
 let replyNodAt=-Infinity
@@ -183,10 +187,10 @@ function layoutModel(): void {
   // 模型区 = 窗口扣除左侧聊天坞、两侧交互余量与底部状态泡余量；
   // 模型永不进入余量区 → 括号图标/状态泡/聊天坞物理上不可能遮挡模型
   const zoneX = props.chatOffset ?? 0
-  const margin=props.preview?16:SIDE_MARGIN
+  const margin=props.preview?(props.previewExact?0:16):SIDE_MARGIN
   const availW = Math.max(w - zoneX - margin * 2, 40)
-  const availH = Math.max(h - (props.preview?24:Math.max(BOTTOM_RESERVE,props.bottomReserve??BOTTOM_RESERVE)), 40)
-  const fit = Math.min(availW / mw, availH / mh) * (props.preview ? 0.85 : appearance.value.fillRatio)
+  const availH = Math.max(h - (props.preview?(props.previewExact?0:24):Math.max(BOTTOM_RESERVE,props.bottomReserve??BOTTOM_RESERVE)), 40)
+  const fit = Math.min(availW / mw, availH / mh) * (props.preview ? (props.previewExact?1:0.85) : appearance.value.fillRatio)
   const scale = fit > 0 ? fit : 1e-6
   model.scale.set(scale, scale)
   model.anchor.set(0.5, 0.5)
@@ -296,7 +300,7 @@ function unloadModel(): void {
   lastIdleMotion = ''
   lastSpeechGestureAt = 0
   lastClick='';lastClickAt=0
-  gazeActivity.reset();gazeOwns=false;gazeWeight=0;motionReturn=null;lastRenderedPose=null;replyNodAt=-Infinity;pendingReplyGesture=0;replyEngaged=false;replyPoseValues={}
+  idlePlaybackRevision=null;limbReturn.clear();gazeActivity.reset();gazeOwns=false;gazeWeight=0;motionReturn=null;lastRenderedPose=null;replyNodAt=-Infinity;pendingReplyGesture=0;replyEngaged=false;replyPoseValues={}
   stopIdle()
   // 清单与模型绑定：换模型必须重新读，否则会拿旧模型的槽位去解析
   manifest.value = null
@@ -349,7 +353,7 @@ function ensureApp(): void {
     gazeOwns=gazeActivity.step(mx,my,near,now,idlePref.gazeHoldMs.value)
     if(gazeOwns&&!was){
       beginPoseReturn();
-      (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+      stopModelMotion()
       avatarState.value.motion='';avatarState.value.motionIndex=null
     }else if(was&&!gazeOwns){beginPoseReturn();startIdle(true)}
     const dt=app?.ticker.deltaMS??16
@@ -465,6 +469,10 @@ async function loadModel(path?: string): Promise<void> {
       breath.updateParameters=update
       restoreBreath=()=>{if(breath.updateParameters===update)breath.updateParameters=updateBreath}
     }
+    limbReturn.capture(internal.coreModel)
+    internal.on('afterMotionUpdate',()=>{
+      if(revision===modelRevision)limbReturn.step(internal.coreModel,app?.ticker.deltaMS??16,sdkMotionActive||!mm.isFinished?.())
+    })
     const gazeIds=new Set<string>(internal.coreModel.getModel().parameters.ids)
     internal.on('beforeModelUpdate',()=>{
       if(revision!==modelRevision)return
@@ -517,6 +525,10 @@ async function loadModel(path?: string): Promise<void> {
           recordDecision({scene:'reply',slot:clip?.slot||'',reason:'sdk-finished',motion:clip||null})
         }
         completeAppearance()
+      }else if(revision===modelRevision){
+        if(idlePlaybackRevision===motionPlaybackRevision)limbReturn.adoptRest(internal.coreModel)
+        else limbReturn.begin()
+        beginPoseReturn()
       }
     })
     mm?.on?.('motionLoadError', (err: unknown) => {
@@ -567,6 +579,7 @@ async function loadManifest(path: string, revision = modelRevision): Promise<voi
 }
 
 function stopIdle(): void {
+  if(idleFinishTimer!==null){clearTimeout(idleFinishTimer);idleFinishTimer=null}
   if (idleTimer !== null) {
     window.clearTimeout(idleTimer)
     idleTimer = null
@@ -601,7 +614,20 @@ function startIdle(immediate=false): void {
     const candidates = alternatives.length ? alternatives : pool
     const pick = candidates[Math.floor(Math.random() * candidates.length)]
     lastIdleMotion = `${pick.group}#${pick.index}`
-    const played = playMotion(pick.group, pick.index, 2 /* MotionPriority.NORMAL */)
+    const played = playMotion(pick.group, pick.index, 2 /* MotionPriority.NORMAL */,ok=>{
+      if(!ok)return
+      const playback=motionPlaybackRevision,revision=modelRevision
+      idlePlaybackRevision=playback
+      const duration=motionDurationMs(pick.group,pick.index)||pick.durationMs||2600
+      idleFinishTimer=window.setTimeout(()=>{
+        idleFinishTimer=null
+        if(revision===modelRevision&&playback===motionPlaybackRevision&&!sdkMotionActive&&!replyMotionOwned){
+          limbReturn.adoptRest(model?.internalModel?.coreModel)
+          stopModelMotion();beginPoseReturn()
+          avatarState.value.motion='';avatarState.value.motionIndex=null
+        }
+      },duration+100)
+    })
     const hold = played || pick.durationMs || 2600
     idleTimer = window.setTimeout(
       tick,
@@ -694,7 +720,7 @@ function cancelPerformance():void{
   clearAfterglow();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;companionGlance.reset()
   replyEngaged=false;replyPoseValues={};
   pendingReplyGesture=0;replyNodAt=-Infinity;
-  (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+  stopModelMotion()
   finishReceipt('cancelled');completeAppearance()
 }
 watch(idlePref.afterglowMs,value=>{
@@ -702,15 +728,19 @@ watch(idlePref.afterglowMs,value=>{
   afterglow.retime(performance.now(),value)
   if(!afterglow.active()){stopExpressionTail(model?.internalModel?.motionManager?.expressionManager);restorePresenceExpression()}
 })
+function stopModelMotion():void {
+  limbReturn.begin()
+  ;(model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+}
 function completeAppearance():void{
-  if(sdkMotionActive)beginPoseReturn()
+  if(sdkMotionActive){beginPoseReturn();limbReturn.begin()}
   motionRequestRevision++
   sdkMotionActive=false
   speechGestureActive=false;
   listeningGestureActive=false;
   replyMotionOwned=false;
   // 部分角色资源自带Loop=true；时长兜底回落也必须停止SDK循环，不能只清UI状态。
-  (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+  stopModelMotion()
   finishReceipt('finished')
   clearReleaseTimer();intentLease.reset()
   if(!startAfterglow()&&!afterglow.active())restorePresenceExpression()
@@ -779,7 +809,10 @@ function playMotion(group: string, index?: number | null, priority = 3 /* FORCE 
     return 0
   }
   try {
-    if(priority>=3)motionReturn=null
+    if(priority>=3){
+      if(idlePlaybackRevision===motionPlaybackRevision)limbReturn.adoptRest(model?.internalModel?.coreModel)
+      idlePlaybackRevision=null;motionReturn=null;limbReturn.cancel()
+    }
     const revision=modelRevision
     const request=motionRequestRevision,playback=++motionPlaybackRevision
     const settle=(ok:boolean)=>{
@@ -853,15 +886,15 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
     stopIdle()
     if(!sdkMotionActive&&!replyMotionOwned){
       beginPoseReturn();
-      (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+      stopModelMotion()
     }
   }
   if(listeningGestureActive&&(!idlePref.reactiveEnabled.value||presence!=='thinking')){
-    (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+    stopModelMotion()
     finishReceipt('cancelled');completeAppearance()
   }
   if(speechGestureActive&&(!idlePref.reactiveEnabled.value||props.presence!=='speaking')){
-    (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+    stopModelMotion()
     finishReceipt('cancelled');completeAppearance()
   }
   if(!model||avatarState.value.until>Date.now()){
@@ -1013,7 +1046,7 @@ function cycleMotionPreview(): string {
   const groups = listMotions()
   if (!groups.length) return '(该模型无可用动作)'
   motionPreviewIdx = (motionPreviewIdx + 1) % groups[0].count
-  playMotion(groups[0].group, motionPreviewIdx)
+  applyAvatarIntent({motion:groups[0].group,motion_index:motionPreviewIdx,priority:4,source:'manual-preview'})
   return `${groups[0].group} #${motionPreviewIdx + 1}`
 }
 
@@ -1052,6 +1085,26 @@ function tryReplyMotion(slot:string):void{
   applyAvatarIntent({expression_slot:slot,motion:motion.group,motion_index:motion.index,duration_ms:motion.durationMs,priority:1,source:'reply-performance'})
 }
 defineExpose({
+  preloadSong:async(cues:{motion?:string;index?:number;expression?:string}[])=>{
+    const revision=modelRevision,mm=model?.internalModel?.motionManager
+    if(!mm)throw Error('模型未就绪')
+    const unique=new Map(cues.map(c=>[`${c.motion}#${c.index}:${c.expression}`,c]))
+    for(const cue of unique.values()){
+      let timer:ReturnType<typeof setTimeout>|undefined
+      try{
+        const tasks:Promise<unknown>[]=[]
+        if(cue.motion!==undefined)tasks.push(mm.loadMotion(cue.motion,cue.index))
+        if(cue.expression){const em=mm.expressionManager;const i=em?.getExpressionIndex(cue.expression);if(i>=0)tasks.push(em.loadExpression(i))}
+        const result=await Promise.race([Promise.all(tasks),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('演出资源准备超时')),5000)})])
+        if(result.some(v=>!v)||revision!==modelRevision)throw Error('演出资源失效或模型已切换')
+      }finally{clearTimeout(timer)}
+    }
+  },
+  getLimbPose:()=>{
+    const core=model?.internalModel?.coreModel as any
+    if(!core)return {}
+    return Object.fromEntries(Array.from(core.getModel().parameters.ids as string[]).filter(id=>/arm|hand|shoulder|ude|^ParamBodyAngle/i.test(id)).map(id=>[id,core.getParameterValueById(id)]))
+  },
   finishReplyFeedback:(cancelled=false)=>{
     if(cancelled){cancelPerformance();return}
     if(!replyEngaged)return
@@ -1073,7 +1126,7 @@ defineExpose({
       replyGestureSlot=expression_slot||''
       replyPoseValues={...(lastRenderedPose||{})};replyStartedAt=performance.now();motionReturn=null
       stopIdle();
-      (model?.internalModel?.motionManager as any)?.stopAllMotions?.()
+      stopModelMotion()
       avatarState.value.motion='';avatarState.value.motionIndex=null
     }
     replyEngaged=true
@@ -1186,7 +1239,7 @@ watch(
 watch(idlePref.fixedMotion,()=>{
   if(!model)return
   if(avatarState.value.until<=Date.now()){
-    (model.internalModel?.motionManager as any)?.stopAllMotions?.()
+    stopModelMotion()
     avatarState.value.motion='';avatarState.value.motionIndex=null
   }
   startIdle(true)

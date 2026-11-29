@@ -8,6 +8,14 @@ export interface ClientSearchReply {
   status:'ok'|'error';keyword:string;items:Record<string,unknown>[];note:string
 }
 
+type ClientConnectIdentity = {
+  request_id: number; character_id: string; character_revision: number; session_id: string
+}
+export type ClientConnectRequest = ClientConnectIdentity & { type: 'media:connect' }
+export type ClientConnectReply = ClientConnectIdentity & {
+  type: 'media:connect-result'; status: 'ok' | 'error'; note: string
+}
+
 /** 原文直存复用独立日记会话，不进入Agent/工具循环。 */
 export interface DiarySaveRawRequest {title?:string;attachment_ids?:string[];type:'diary:save_raw';privacy:'local_only'|'shared'|'discard'}
 

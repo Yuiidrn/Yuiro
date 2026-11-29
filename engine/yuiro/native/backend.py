@@ -166,7 +166,7 @@ class NativeBackend:
                 )
             if action not in ops.MEDIA_ACTIONS:
                 return _r("error", f'未知 action: {action}（可用: {"|".join(ops.MEDIA_ACTIONS)}）')
-            if action in ('client_state', 'client_launch', 'client_search', 'client_favorite', 'client_recommend'):
+            if action in ('client_state', 'client_ready', 'client_launch', 'client_search', 'client_favorite', 'client_recommend'):
                 if target.casefold() != 'cloudmusic.exe':
                     return _r('denied', '客户端连接需要明确 cloudmusic.exe 目标')
                 if dry_run:
@@ -182,9 +182,11 @@ class NativeBackend:
                     if action == 'client_launch':
                         await asyncio.to_thread(netease_client.launch_if_closed)
                         return _r('ok', '已启动本机网易云连接，尚未确认播放')
+                    if action == 'client_ready':
+                        return _r('ok', json.dumps(await netease_client.readiness()))
                     return _r('ok', json.dumps(await netease_client.state(), ensure_ascii=False))
                 except Exception as exc:
-                    return _r('error', str(exc))
+                    return _r('error', str(exc) or '网易云客户端操作超时，请检查客户端后重试')
             if action == "open_song":
                 if target.casefold() != "cloudmusic.exe":
                     return _r("denied", "原版定位仅允许显式 cloudmusic.exe 目标，未执行")

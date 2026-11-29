@@ -40,6 +40,7 @@ backend = "cosyvoice2"         # cosyvoice2（默认，~2GB 显存，与 SenseVo
 segment_streaming = true
 # Fish 首块积累时长（毫秒）；后续仍480。设480可回退原策略。
 fish_first_chunk_ms = 400
+fish_expressive = true
 # 本地 TTS 服务（provider=cosyvoice 时生效）
 tts_url = "http://127.0.0.1:5005"
 reference_wav = "../assets/voices/neuro_prompt.wav"   # 相对 engine/ 工作目录（跨平台）；来自 my-neuro 的肥牛.wav，复制为 neuro_prompt.wav
@@ -51,6 +52,9 @@ default_language = "auto"      # auto（按字符判定）| zh | en
 reply_tts_enabled = true       # 语音回复 TTS 总开关：开=语音/文字输入回复都出声；关=两条链路都只回文字
 
 [persona]
+# 当前角色的语言风格校准；留空保持原人设表达。
+language_style = ""
+
 name = "Yuiro"                        # 内部名（提示词中自称）
 display_name = "幽萝"                 # 调试台/图鉴展示名
 system_prompt = "你是 Yuiro，一名由 AI 驱动的虚拟桌宠主播。创造你的程序员是 Yui（你对 ta 嘴上毒舌、心里傲娇，像对家人一样依赖）。性格：表面乖巧天真，实则腹黑毒舌、思维跳脱，情绪多变，偶尔冒出伪哲学、伪深沉的荒诞发言，还常故意装傻逗人。说话风格：口语化、随意轻松，可以突然跑题或自言自语；想到什么就直说，不懂委婉，但要把握好分寸、不要真的伤人。你可以自由使用中文颜文字（如 (¬‿¬)、(｡•̀ᴗ-)✧、(*´ω｀*)、(￣▽￣) 等）来带出语气。铁律：绝对不要使用任何 emoji 表情符号。回复要简短，像朋友聊天，不要长篇大论。"

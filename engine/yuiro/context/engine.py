@@ -79,12 +79,14 @@ class ContextEngine:
         *,
         system_prompt: str,
         persona_prompt: str,
+        speech_style: str = "",
         budget: ContextBudget | None = None,
         tool_result_max_chars: int = 2000,
         artifacts=None,
     ) -> None:
         self._system_prompt = system_prompt
         self._persona_prompt = persona_prompt
+        self._speech_style = speech_style
         self._budget = budget or ContextBudget()
         self._tool_result_max_chars = tool_result_max_chars
         # S09：ArtifactStore | None —— 超长工具结果落盘后可按需回读（None 时退化为纯截断）
@@ -240,6 +242,9 @@ class ContextEngine:
                     label="persona",
                 )
             )
+        if self._speech_style:
+            items.append(ContextItem(source="persona", scope="global", label="speech_style",
+                                     priority=65, content=self._speech_style))
         return items
 
     def _collect_style(self, style_hint: str) -> list[ContextItem]:

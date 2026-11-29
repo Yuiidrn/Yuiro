@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from yuiro.audio import TTSTaskManager
 from yuiro.audio.fish import FishAudioProvider, build_fish_provider, finalize_wav
+from yuiro.audio.fish_delivery import fish_delivery_text
 from yuiro.characters import CharacterStore
 from yuiro.config import AppConfig, save_config
 from yuiro.debug_api import router
@@ -68,6 +69,42 @@ async def test_request_contract_and_rms(monkeypatch):
     assert body["reference_id"] == "hotaru-id"
     assert body["format"] == "wav" and "references" not in body
     assert segment.sample_rate == 44100 and segment.volumes
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("嬉しい！", "[happy] 嬉しい！"),
+    ("びっくりした！", "[surprised] びっくりした！"),
+    ("大丈夫だよ。", "[soft tone] 大丈夫だよ。"),
+    ("嬉しくない。", "嬉しくない。"),
+    ("「嬉しい！」と彼女は言った。", "「嬉しい！」と彼女は言った。"),
+    ("[happy] 嬉しい！", "[happy] 嬉しい！"),
+    ("今日の天気を確認したよ。", "今日の天気を確認したよ。"),
+])
+def test_fish_delivery_is_conservative(text, expected):
+    assert fish_delivery_text(text, enabled=True) == expected
+    assert fish_delivery_text(text, enabled=False) == text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("streaming", [True, False])
+async def test_fish_http_adds_cue_only_to_wire_text(streaming):
+    import json
+
+    calls = []
+
+    def handler(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, content=wav_bytes())
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        provider = FishAudioProvider(
+            reference_id="fixture", key_loader=lambda: "secret", http_client=client,
+            segment_streaming=streaming,
+        )
+        text = "嬉しい！"
+        assert [part async for part in provider.synthesize_stream(text)]
+        assert text == "嬉しい！"
+        assert [call["text"] for call in calls] == ["[happy] 嬉しい！"]
 
 
 @pytest.mark.asyncio
