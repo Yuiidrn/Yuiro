@@ -325,6 +325,15 @@ async def _agent_reply(
     """
     loop = app.state.agent_loop
     from yuiro.netease import official_client as client
+    queue_action = {'上一首': 'previous', '下一首': 'next', '随机播放': 'shuffle'}.get(text.strip().rstrip('。！!'))
+    if queue_action is not None and app.state.app_config.netease.enabled:
+        from yuiro.approval import broadcast_control
+
+        character_id, revision, _ = _media_identity(session_id)
+        await broadcast_control({'type': 'media:queue-command', 'action': queue_action,
+                                 'session_id': session_id, 'character_id': character_id,
+                                 'character_revision': revision})
+        return ''
     media_reply = await client.control_text(text, _media_identity(session_id))
     if media_reply is not None:
         vlog('media', f'[{session_id[:8]}] 官方客户端短控制句已处理')
@@ -1420,6 +1429,7 @@ async def _push_agent_result(event) -> None:
                 "kind": payload.get("kind", ""),
                 "title": payload.get("title", ""),
                 "items": payload.get("items", []),
+                "music_keyword": payload.get("music_keyword", ""),
                 "note": payload.get("note", ""),
             }
         )

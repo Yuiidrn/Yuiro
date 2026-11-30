@@ -6,6 +6,8 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, 
 import { relative, sep } from 'node:path'
 import type { ModelImportResult, ModelIssue, ModelReport, PickFilesOptions, ShellEvent } from '../shared'
 import { inspectModel } from './live2dManifest'
+import { validSongRequest, type SongStatus } from '../shared/songPerformance'
+import {registerSongAudioStore} from './songAudioStore'
 import { live2dRootDir, toWebPath } from './live2dPaths'
 
 // 文本/语音聊天由桌宠窗口的渲染进程用浏览器原生 WebSocket 直连引擎，
@@ -681,6 +683,20 @@ function createDiaryWindow(): BrowserWindow {
 }
 
 function registerDevWindow(): void {
+  registerSongAudioStore(sender=>sender===devWindow?.webContents||sender===petWindow?.webContents)
+  ipcMain.handle('song:play',(event,request:unknown)=>{
+    if(event.sender!==devWindow?.webContents||!validSongRequest(request))return {ok:false,message:'演出角色、模型或请求无效'}
+    if(!petWindow||petWindow.isDestroyed())return {ok:false,message:'桌宠窗口未运行'}
+    sendToPet({type:'song:play',request})
+    return {ok:true}
+  })
+  ipcMain.handle('song:stop',(event,requestId:string)=>{
+    if(event.sender===devWindow?.webContents&&typeof requestId==='string')sendToPet({type:'song:stop',requestId})
+  })
+  ipcMain.on('song:status',(event,status:SongStatus)=>{
+    if(event.sender!==petWindow?.webContents||!status||typeof status.requestId!=='string')return
+    if(devWindow&&!devWindow.isDestroyed())devWindow.webContents.send('shell:event',{type:'song:status',status})
+  })
   ipcMain.handle('dev:open', (_e, section: string = 'settings') => {
     const s: DevSection = section === 'logs' || section === 'status' ? section : 'settings'
     createDevWindow(s)

@@ -68,6 +68,7 @@ let cached: {
   offsetY: Ref<number>
   maxWidth: Ref<number>
   alpha: Ref<number>
+  autoplay: Ref<'review' | 'exact' | 'ranked'>
   reset: () => void
 } | null = null
 
@@ -85,6 +86,7 @@ export function useResultCardPref() {
   const offsetY = useLocalStorage<number>(KEY_OY, RESULT_CARD_DEFAULTS.offsetY)
   const maxWidth = useLocalStorage<number>(KEY_MAX_W, RESULT_CARD_DEFAULTS.maxWidth)
   const alpha = useLocalStorage<number>(KEY_ALPHA, RESULT_CARD_DEFAULTS.alpha)
+  const autoplay = useLocalStorage<'review' | 'exact' | 'ranked'>('yuiro-music-autoplay', 'review')
 
   // 防御历史脏值（例如手改过 localStorage）
   if (side.value !== 'left' && side.value !== 'right') side.value = RESULT_CARD_DEFAULTS.side
@@ -102,6 +104,7 @@ export function useResultCardPref() {
   }
 
   function reset(): void {
+    autoplay.value = 'review'
     side.value = RESULT_CARD_DEFAULTS.side
     offsetX.value = RESULT_CARD_DEFAULTS.offsetX
     offsetY.value = RESULT_CARD_DEFAULTS.offsetY
@@ -109,7 +112,7 @@ export function useResultCardPref() {
     alpha.value = RESULT_CARD_DEFAULTS.alpha
   }
 
-  cached = { side, offsetX, offsetY, maxWidth, alpha, reset }
+  cached = { side, offsetX, offsetY, maxWidth, alpha, autoplay, reset }
   return cached
 }
 

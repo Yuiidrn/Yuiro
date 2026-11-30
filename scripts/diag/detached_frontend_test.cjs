@@ -5,6 +5,7 @@ const ts=createRequire(path.resolve('shell/package.json'))('typescript')
 const source=fs.readFileSync('shell/src/main/detachedLayout.ts','utf8')
 const ctx={exports:{}};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,ctx)
 const {placeDetached,overlaps}=ctx.exports
+const {placeResultPanel}=ctx.exports
 let count=0
 for(const origin of [0,-1920])for(const ax of [8,300,1500,1670])for(const ay of [8,350,650])for(const side of ['left','right']){
  const work={x:origin,y:0,width:1920,height:1080},a={x:origin+ax,y:ay,width:240,height:420}
@@ -18,6 +19,32 @@ for(const origin of [0,-1920])for(const ax of [8,300,1500,1670])for(const ay of 
 assert.equal(placeDetached({x:0,y:0,width:320,height:300},{x:0,y:0,width:320,height:300},{width:200,height:200},'right'),null)
 assert.equal(placeDetached({x:100,y:100,width:200,height:400},{x:0,y:0,width:1200,height:800},{width:200,height:200},'left').x,312)
 console.log(`Detached layout: ${count} edge/negative-display scenarios + no-space/fallback passed.`)
+
+const musicWork={x:-1200,y:0,width:1200,height:900}
+const musicAnchor={x:-700,y:100,width:320,height:560}
+const silhouette=[{x:-600,y:120,width:120,height:360}]
+const musicSize={width:180,height:200}
+const musicCard={side:'left',offsetX:0,offsetY:0}
+const baseMusic=placeResultPanel(musicAnchor,musicWork,musicSize,musicCard,24,silhouette)
+const closeMusic=placeResultPanel(musicAnchor,musicWork,musicSize,{...musicCard,offsetX:120},24,silhouette)
+assert.equal(closeMusic.x-baseMusic.x,20,'inward adjustment must stop beside the silhouette')
+assert(!overlaps(closeMusic,silhouette[0]))
+
+const musicModule={exports:{}}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/utils/musicQueue.ts','utf8'),
+ {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,musicModule)
+const {queueTarget,autoplayCandidate}=musicModule.exports
+const tracks=[{song_id:'1',name:'Monody (Remix)',source:'netease_client_ui'},{song_id:'2',name:'Monody',artist:'TheFatRat / Laura Brehm',source:'netease_client_ui'}]
+assert.equal(autoplayCandidate(tracks,'Monody TheFatRat','exact').song_id,'2')
+assert.equal(autoplayCandidate(tracks,'Monody','review'),undefined)
+assert.equal(autoplayCandidate([...tracks,{...tracks[1],song_id:'3'}],'Monody','exact'),undefined)
+assert.equal(autoplayCandidate(tracks,'unknown','ranked').song_id,'1')
+assert.equal(autoplayCandidate([{...tracks[0],source:'netease_client_daily'}],'Monody','ranked'),undefined)
+assert.equal(queueTarget(tracks,'2','previous').song_id,'1')
+assert.equal(queueTarget(tracks,'1','next').song_id,'2')
+assert.equal(queueTarget(tracks,'2','next'),undefined)
+assert.equal(queueTarget([tracks[0],tracks[0],tracks[1]],'1','shuffle').song_id,'2')
+console.log('Music placement and queue: inward limit, exact/ranked/manual selection, and next/previous/shuffle passed.')
 
 // Run the actual coordinator with an Electron boundary mock: sender/key/index/ready fencing.
 const handlers={},created=[]

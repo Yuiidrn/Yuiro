@@ -48,12 +48,12 @@ function linePreset(dark:boolean):void {
     <div class="ui-workbench">
       <aside class="ui-preview-pane" aria-label="实时预览" tabindex="0">
         <h4 class="pane-title">实时预览</h4>
-        <div v-if="kind==='speech'" class="seg panel-tabs" role="group" aria-label="预览方式">
-          <button class="seg-btn" :class="{on:previewMode==='scene'}" :aria-pressed="previewMode==='scene'" @click="previewMode='scene'">模型与气泡</button>
+        <div v-if="kind!=='source'" class="seg panel-tabs" role="group" aria-label="预览方式">
+          <button class="seg-btn" :class="{on:previewMode==='scene'}" :aria-pressed="previewMode==='scene'" @click="previewMode='scene'">整体位置</button>
           <button class="seg-btn" :class="{on:previewMode==='surface'}" :aria-pressed="previewMode==='surface'" @click="previewMode='surface'">面板细节</button>
         </div>
-        <div v-show="kind==='speech'&&previewMode==='scene'" class="model-preview"><UiScenePreview :text="text" /></div>
-    <div v-show="kind!=='speech'||previewMode==='surface'" class="preview-board" aria-label="安全外观预览">
+        <div v-if="kind!=='source'&&previewMode==='scene'" class="model-preview"><UiScenePreview :text="text" :show-music="kind==='music'" /></div>
+    <div v-show="kind==='source'||previewMode==='surface'" class="preview-board" aria-label="安全外观预览">
       <div class="preview-panel" :style="{width:previewWidth+'px'}">
         <ReplySurface v-if="kind==='speech'" :text="text" :alpha="bubble.alpha.value" />
         <ResultCard v-else detached :rect="null" :title="kind==='music'?'选歌与播放器预览':'联网来源预览'" :kind="kind==='music'?'song':'source'" :items="kind==='music'?song:sources" :playback="kind==='music'?playback:null" @pick="demo('选择条目')" @official="demo('打开歌曲页')" @client="demo('选择网易云客户端')" @control="demo('继续/暂停')" />
@@ -142,6 +142,14 @@ function linePreset(dark:boolean):void {
       <UiRange v-model="card.alpha.value" label="结果卡不透明度" :min=".3" :max="1" :step=".02" />
       <UiRange v-model="card.offsetX.value" label="结果卡左右微调" :min="-400" :max="400" unit=" px" />
       <UiRange v-model="card.offsetY.value" label="结果卡上下微调" :min="-400" :max="400" unit=" px" />
+      <label class="ui-choice">点歌确认
+        <select v-model="card.autoplay.value">
+          <option value="review">先看候选（默认）</option>
+          <option value="exact">唯一精确匹配时自动播放</option>
+          <option value="ranked">优先精确匹配，否则播放客户端首选</option>
+        </select>
+      </label>
+      <p class="hint">适用于明确点歌或「/播放 歌名」。单纯搜歌和日推照常展示候选。</p>
       <UiRange v-model="settings.results.seconds" label="候选卡停留时间（0 为手动收起）" :min="0" :max="120" unit=" 秒" />
       <label class="check"><input v-model="settings.results.compact" type="checkbox" /> 紧凑条目间距</label>
       <label class="check"><input v-model="settings.results.showAvailableNote" type="checkbox" /> 显示客户端权益说明</label>

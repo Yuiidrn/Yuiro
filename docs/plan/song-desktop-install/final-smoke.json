@@ -1,0 +1,24 @@
+{
+  "owner": "hotaru",
+  "blocked": false,
+  "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+  "active": false,
+  "statuses": [
+    {
+      "requestId": "c4409b38-3373-496b-926f-7280715da17b",
+      "state": "preparing",
+      "message": "正在载入演出模型与本地音频"
+    },
+    {
+      "requestId": "c4409b38-3373-496b-926f-7280715da17b",
+      "state": "playing",
+      "message": "桌宠正在演出；发送消息、开启麦克风或换角会停止"
+    },
+    {
+      "requestId": "c4409b38-3373-496b-926f-7280715da17b",
+      "state": "cancelled",
+      "message": "用户停止演出"
+    }
+  ],
+  "version": "final build with immutable clip snapshot and project media store"
+}

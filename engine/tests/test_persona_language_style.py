@@ -1,5 +1,5 @@
-from pathlib import Path
 """语言风格槽进入真实上下文、保持空配置兼容和双角色隔离。"""
+from pathlib import Path
 import pytest
 from yuiro.agent.persona_style import calibrate_persona
 from yuiro.config import AppConfig, PersonaConfig, MemoryConfig, config_apply

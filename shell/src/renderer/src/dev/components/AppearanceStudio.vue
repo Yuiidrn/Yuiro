@@ -16,6 +16,7 @@ import AvatarClickCard from './AvatarClickCard.vue'
 import ModelHealth from './ModelHealth.vue'
 import SongClipCard from './SongClipCard.vue'
 import type { SongCue } from '../../avatar/songClip'
+import { SONG_LIVE_MODELS } from '../../../../shared/songPerformance'
 type PreviewIntent=AvatarIntentLike&{duration_ms?:number;performance?:string}
 type Item={id:string;name:string;category:string;detail:string;kind:'motion'|'expression'|'performance';intent:PreviewIntent}
 const store=useConfigStore(),clickPref=useAvatarClickPref()
@@ -74,7 +75,7 @@ const filtered=computed(()=>items.value.filter(x=>(category.value==='全部'||ca
 const visible=computed(()=>filtered.value.slice(page.value*12,page.value*12+12))
 const pages=computed(()=>Math.max(1,Math.ceil(filtered.value.length/12)))
 watch([tab,query,category],()=>{work++;page.value=0})
-watch(tab,()=>{category.value='全部'})
+watch(tab,(value,previous)=>{category.value='全部';if(value==='song'&&store.character?.active_id==='hotaru'&&!SONG_LIVE_MODELS.includes(selected.value))selected.value=SONG_LIVE_MODELS[0];else if(previous==='song')selected.value=current.value})
 function favorite(id:string){const list=favoriteIds.value;favorites.value={...favorites.value,[favKey.value]:list.includes(id)?list.filter(x=>x!==id):[...list,id]}}
 function cacheKey(item:Item){return `${item.kind==='expression'?'v3-head':'v2'}:${selected.value}:${item.id}:${JSON.stringify(item.intent)}`}
 function canAddClick(item:Item){return !!resolveMotion(manifest.value,item.intent)}
@@ -148,7 +149,7 @@ onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.r
    <aside class="preview-pane">
     <div class="studio-stage"><Live2DCanvas v-if="selected" ref="stage" :mouth-open="songMouth" :model-path="selected" preview @ready="ready" @failed="failed"/><span v-if="loading" class="stage-loading">加载模型预览…</span><span class="stage-badge">{{selected===current?'当前模型':'仅预览 · 未应用'}}</span></div>
     <p class="preview-status" role="status">{{status||'点击右侧资源，即可在这里播放'}}</p>
-    <div class="preview-actions"><button class="btn" @click="stopPreview">停止 / 复位</button><button class="btn btn-primary" :disabled="busy||loading||stageFailed||selected===current" @click="applyModel">{{busy?'应用中…':'应用到当前角色'}}</button></div>
+    <div class="preview-actions"><button class="btn" @click="stopPreview">停止 / 复位</button><button v-if="tab!=='song'" class="btn btn-primary" :disabled="busy||loading||stageFailed||selected===current" @click="applyModel">{{busy?'应用中…':'应用到当前角色'}}</button></div>
     <label class="hint"><input v-model="sendLive" type="checkbox" :disabled="selected!==current||generating||stageFailed"/>同时在桌宠上试演</label>
    </aside>
    <main class="resource-pane">
@@ -167,7 +168,7 @@ onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.r
      <div class="resource-pages"><button class="btn" :disabled="page===0" @click="work++;page--">上一页</button><span>{{page+1}} / {{pages}} · {{filtered.length}} 项</span><button class="btn" :disabled="page+1>=pages" @click="work++;page++">下一页</button></div>
      <details v-if="tab==='performance'&&selected===current"><summary>编辑 Agent 表情、动作搭配与自定义演出</summary><PerformanceEditor local-preview @preview="previewIntent" @catalog="performances=$event"/></details>
     </template>
-    <SongClipCard v-else-if="tab==='song'" ref="songPanel" :key="`${store.character?.active_id}:${selected}`" :role="store.character?.active_id||'hiyori'" :model="selected" :manifest="manifest" :ready="!loading&&!stageFailed" :prepare="prepareSong" @mouth="songMouth=$event" @cue="songCue" @stop="stopStage"/>
+    <template v-else-if="tab==='song'"><label v-if="store.character?.active_id==='hotaru'" class="hint">演出模型（日常形象不变）<select v-model="selected"><option v-for="(path,i) in SONG_LIVE_MODELS" :key="path" :value="path">{{i===0?'Live 键盘舞台':'Live 键盘舞台 · 轻量版'}}</option></select></label><SongClipCard ref="songPanel" :key="`${store.character?.active_id}:${selected}`" :role="store.character?.active_id||'hiyori'" :model="selected" :manifest="manifest" :ready="!loading&&!stageFailed" :prepare="prepareSong" @mouth="songMouth=$event" @cue="songCue" @stop="stopStage"/></template>
     <AvatarClickCard v-else-if="tab==='click'&&selected===current"/>
     <AvatarIdleCard v-else-if="tab==='behavior'&&selected===current"/>
     <ModelHealth v-else-if="tab==='health'&&selected===current"/>

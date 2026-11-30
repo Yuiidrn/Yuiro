@@ -387,10 +387,10 @@ class AgentLoop:
 
     def __init__(self, llm: LLMProvider, tools_registry, memory_retriever,
                  approval_gate=None, memory_writer=None, system_prompt: str = "",
-                 persona_prompt: str = "", memory_prompt: str = "", speech_style: str = "",
+                 persona_prompt: str = "", memory_prompt: str = "",
                  episodic_inject: bool = False, history_inject: bool = False,
                  events=None, context_engine=None, task_runtime=None, policy=None,
-                 relationship=None, turn_journal=None, turn_budget=None) -> None:
+                 relationship=None, turn_journal=None, turn_budget=None, speech_style: str = "") -> None:
         self._llm = llm
         self._tools = tools_registry
         self._memory = memory_retriever
@@ -557,7 +557,8 @@ class AgentLoop:
     }
 
     async def _emit_result_card(self, session_id: str, gen: int,
-                                tool_name: str, result_json: str, *, show_sources: bool = False) -> None:
+                                tool_name: str, result_json: str, *, show_sources: bool = False,
+                                allow_music_autoplay: bool = False) -> None:
         """把工具结果里的列表数据转成 ``agent.result`` 事件（供壳层渲染结果卡）。
 
         背景：radar / 推荐 / 搜索这类工具返回了完整列表，但界面上什么都不显示，
@@ -592,6 +593,7 @@ class AgentLoop:
                         generation=gen,
                         payload={
                             "kind": kind,
+                            "music_keyword": str(data.get('keyword') or '') if allow_music_autoplay and data.get('source') == 'netease_client_ui' else '',
                             "title": "客户端日推 · 随机候选" if data.get('source')=='netease_client_daily' else f"客户端搜索：{str(data.get('keyword') or '')[:60]}" if data.get('source')=='netease_client_ui' else title,
                             "items": items[:10],
                             # 备注字段不统一：媒体类用 message，检索用 note（都兼容）。
@@ -864,7 +866,7 @@ class AgentLoop:
             music_instruction = {'role': 'system', 'content': (
                 '【当前音乐界面】搜索和播放仅使用网易云官方客户端。netease_search '
                 '读取客户端可见单曲的 ID/标题/歌手，不需要 ncm-cli/API，不使用旧服务回退。'
-                '点歌先搜索并展示候选，明确告诉用户点击“网易云播放”；没有播放回执不能说已播放。'
+                '点歌先搜索并展示候选，桌宠界面按用户的点歌确认偏好处理。没有播放回执不能说已播放。'
                 '旧 netease_play/control/library 本轮禁用，不调用自管 mpv。'
                 '用户要随机推荐/每日推荐时调用 netease_recommend，读取客户端日推随机候选，不自动播放；'
                 '只有用户明确要求时才可用 netease_favorite 设置喜欢状态；“这首”省略song_id，由引擎核验当前播放归属，不能猜ID；未读回不得说成功。私人FM/歌单写入不支持。'
@@ -1397,6 +1399,10 @@ class AgentLoop:
                 # 否则用户只听到一句"已经推荐了"，屏幕上什么都没有。
                 await self._emit_result_card(
                     session_id, gen, tc.tool_name or "", result,
+                    allow_music_autoplay=(tc.tool_name == 'netease_search'
+                        and bool(re.match(r'^\s*(?:请)?(?:帮我|给我|我想听)?\s*(?:播放|放一首|点播|听|来一首)\s*[^，。！？\n]+[。！]?\s*$', text))
+                        and not re.search(r'先|再|不要|别|不想|候选|列表|选择|[?？]', text)
+                        and not self._should_abort(session_id, gen, session, "music_card")),
                     show_sources=(show_sources or wants_source_card(text, automatic=tc.tool_name == 'web_search'))
                         and not self._should_abort(session_id, gen, session, "source_card"),
                 )

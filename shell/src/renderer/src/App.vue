@@ -10,11 +10,15 @@ import { contourBands } from './utils/contourBands'
 import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { Icon } from '@iconify/vue'
 import Live2DCanvas from './components/Live2DCanvas.vue'
+import DesktopSongHost from './components/DesktopSongHost.vue'
+import { SONG_LIVE_MODELS } from '../../shared/songPerformance'
+import type { SongClip } from './avatar/songClip'
 import ChatBubble from './components/ChatBubble.vue'
 import { useSpeechBubblePref } from './composables/useSpeechBubblePref'
 import { useResultCardPref } from './composables/useResultCardPref'
 import { useUiAppearance } from './composables/useUiAppearance'
-import type { DetachedState, ClientPlayback } from '../../shared/detachedUi'
+import type { DetachedState, ClientPlayback, MusicQueueAction } from '../../shared/detachedUi'
+import { autoplayCandidate, queueTarget, songCandidates } from './utils/musicQueue'
 import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame } from '../../shared/engine-protocol'
 import { AgentReactions } from './avatar/agentReactions'
 import { useAvatarIdlePref } from './composables/useAvatarIdlePref'
@@ -75,6 +79,9 @@ let logIdCounter = 1
 const inputRef = ref<HTMLInputElement>()
 const petCanvas = ref<HTMLCanvasElement | null>(null)
 const petComponent = ref<InstanceType<typeof Live2DCanvas> | null>(null)
+const songHost=ref<InstanceType<typeof DesktopSongHost>|null>(null)
+const songState=ref({active:false,modelPath:'',mouth:0,subtitle:'',title:''})
+function cancelSong(reason='新的交互优先，演出已停止'){if(songState.value.active)songHost.value?.stop(reason)}
 
 // ── 对话呈现状态 ──
 // 桌宠回复 → 漫画说话云框：只显示「当前这一条」，锚定模型头部上方，因此不压腿脚
@@ -117,6 +124,10 @@ const musicConnecting = ref(false)
 let musicConnectTimer = 0
 let musicConnectRequestId = 0
 let mediaRequestId=0, mediaPollTimer=0,clientSearchRequestId=0
+let musicAutoplayRequestId = -1
+let autoplayGeneration: number | undefined
+let musicStatusPoll = 0
+let musicOperationTimer = 0
 let resultCharacterSwitching = false
 function resetMusicConnect(): void {
   window.clearTimeout(musicConnectTimer)
@@ -127,10 +138,13 @@ function resetMusicConnect(): void {
 function clearResultCard(): void {
   resetMusicConnect()
   clientSearchRequestId++
+  autoplayGeneration = undefined
   clearSourceCard()
   clearMusicCard()
 }
 function clearMusicCard():void {
+  clearTimeout(musicOperationTimer)
+  musicStatusPoll = 0
   officialPlayback.value=null
   officialPending.value=false
   mediaRequestId++
@@ -201,6 +215,7 @@ const presence = ref<Presence>('idle')
 let proactiveSpeechVisible=false
 let presenceTimer=0
 function presenceEvent(type:string,state?:string){
+  if(['chat:sent','asr:start','llm:start','llm:sentence','tts:playback_start','ws:closed'].includes(type)||(type==='vad:state'&&state==='active'))cancelSong()
   if(proactiveSpeechVisible&&(['chat:sent','asr:start'].includes(type)||(type==='vad:state'&&state==='active'))){hideSpeech();proactiveSpeechVisible=false}
   const next=presenceAfter(presence.value,type,state)
   if(next===presence.value)return
@@ -358,7 +373,7 @@ const { syncForcedInteractive, forceInteractive, updateFromPointer } = useMouseP
 })
 
 // 模型拖动：命中 Alpha 轮廓后捕获拖动（主进程 setBounds 钉死尺寸，防膨胀）。
-usePetDrag(getModelRect, hitModelContour,()=>{if(!resultCharacterSwitching)petComponent.value?.playClickFeedback?.()})
+usePetDrag(getModelRect, hitModelContour,()=>{if(!resultCharacterSwitching&&!songState.value.active)petComponent.value?.playClickFeedback?.()})
 
 // ── WebSocket ──
 let socket: WebSocket | null = null
@@ -435,6 +450,8 @@ const ENGINE_API = 'http://127.0.0.1:8200/api'
 const modelPath = ref('')
 const activeCharacter = ref('')
 const characterRevision = ref(0)
+const songOwner=computed(()=>({characterId:activeCharacter.value,characterRevision:characterRevision.value,
+  sessionId:sessionId.value,generation:avatarGeneration.value,modelPath:modelPath.value}))
 let modelConfigRequest = 0
 
 /**
@@ -482,19 +499,25 @@ async function loadModelPath(): Promise<void> {
 
 /** 调试台 → 桌宠窗口的界面指令（更换模型 / 试播动作 / 预览表情 / 试演表演）。 */
 function onShellEvent(e: ShellEvent): void {
+  if(e.type==='song:play'){void songHost.value?.start(e.request);return}
+  if(e.type==='song:stop'){songHost.value?.stopRequest(e.requestId);return}
   if ((e.type === 'avatar:model' || e.type === 'avatar:motion'
     || e.type === 'avatar:expression' || e.type === 'avatar:perform')
     && e.characterId && e.characterId !== activeCharacter.value) return
   if ((e.type === 'avatar:motion' || e.type === 'avatar:expression')
     && e.modelPath && e.modelPath !== modelPath.value) return
   if (e.type === 'avatar:model') {
+    cancelSong('外观已更换，演出停止')
     modelPath.value = e.path
     log(`[avatar] 更换模型: ${e.path}`)
   } else if (e.type === 'avatar:motion') {
+    cancelSong('手动动作优先，演出停止')
     petComponent.value?.playMotion?.(e.group, e.index)
   } else if (e.type === 'avatar:expression') {
+    cancelSong('手动表情优先，演出停止')
     petComponent.value?.playExpression?.(e.name)
   } else if (e.type === 'avatar:perform') {
+    cancelSong('手动表演优先，演出停止')
     if ((e.characterId && e.characterId !== activeCharacter.value)
       || (e.modelPath && e.modelPath !== modelPath.value)) return
     // S49：调试台「试演」直连通道。与引擎的 avatar:intent 走同一个应用入口，
@@ -699,6 +722,8 @@ async function connectControl(): Promise<void> {
     resetMusicConnect()
     presenceEvent('control:closed')
     officialPending.value=false
+    clearTimeout(musicOperationTimer)
+    musicStatusPoll = 0
     mediaRequestId++
     if (event.code === 1012) {
       resultCharacterSwitching = true
@@ -723,6 +748,7 @@ async function connectControl(): Promise<void> {
            String(msg.type).startsWith('tts:reply_')) &&
           !acceptsReplyRequest(msg, activeReplyRequest)) return
       if (msg.type === 'character:switching') {
+        cancelSong('正在切换角色，演出停止')
         clearSentenceExpression()
         agentReactions.reset()
         presenceEvent('avatar:reset')
@@ -824,6 +850,10 @@ async function connectControl(): Promise<void> {
           if(msg.generation<avatarGeneration.value)return
           avatarGeneration.value=msg.generation
         }
+        if(songState.value.active){
+          if(Number(msg.priority??1)<4){log('[song] 演出占用，跳过同回合低优先级表演');return}
+          cancelSong('高优先级表演到达，演出停止')
+        }
         // S05：头像意图（表情通道）→ Live2D 应用
         if (msg.emotion) currentEmotion.value = String(msg.emotion)
         petComponent.value?.applyAvatarIntent?.(msg)
@@ -855,14 +885,26 @@ async function connectControl(): Promise<void> {
         if(resultCharacterSwitching||r.character_id!==activeCharacter.value||r.character_revision!==characterRevision.value||r.session_id!==sessionId.value||r.request_id!==clientSearchRequestId)return
         if(r.status==='ok'){
           resultCard.value={title:r.items.some(it=>it.source==='netease_client_daily')?'客户端日推 · 随机候选':`客户端搜索：${r.keyword}`,kind:'song',items:r.items as ResultCardItem[],note:''};scheduleResultHide()
-          showSpeech(`在网易云客户端找到了 ${r.items.length} 首候选，请选择歌曲。`)
+          if (r.request_id !== musicAutoplayRequestId || !tryMusicAutoplay(r.keyword)) {
+            showSpeech(`在网易云客户端找到了 ${r.items.length} 首候选，请选择歌曲。`)
+          }
         }else showSpeech(r.note||'客户端搜索未完成，未使用其他服务回退。')
+      } else if (msg.type === 'media:queue-command') {
+        if (!resultCharacterSwitching && msg.character_id === activeCharacter.value
+          && msg.character_revision === characterRevision.value && msg.session_id === sessionId.value
+          && (msg.action === 'previous' || msg.action === 'next' || msg.action === 'shuffle')) {
+          if (resultCard.value?.kind === 'song') runMusicQueue(msg.action)
+          else showSpeech('先搜一首歌，或打开本地歌单，再切歌。')
+        }
       } else if (msg.type === 'media:state') {
         if(resultCharacterSwitching||msg.character_id!==activeCharacter.value||msg.character_revision!==characterRevision.value
           ||msg.session_id!==sessionId.value||msg.request_id!==mediaRequestId)return
+        const passive = musicStatusPoll === msg.request_id
+        musicStatusPoll = 0
+        clearTimeout(musicOperationTimer)
         officialPending.value=false
-        officialPlayback.value=msg.state??null
-        if(msg.note)showSpeech(String(msg.note))
+        if (!msg.note || msg.state) officialPlayback.value=msg.state??null
+        if(msg.note && !passive)showSpeech(String(msg.note))
       } else if (msg.type === 'agent:result') {
         if (resultCharacterSwitching || (msg.session_id && msg.session_id !== sessionId.value)) return
         if(msg.kind==='source'&&(!Number.isInteger(msg.generation)||msg.generation<avatarGeneration.value))return
@@ -881,7 +923,12 @@ async function connectControl(): Promise<void> {
             note: String(msg.note || (msg.kind==='source'?'检索已完成 · 来源内容仍需核实':'')),
           }
           if(card.kind==='source'){sourceCard.value=card}
-          else {resultCard.value=card;scheduleResultHide()}
+          else {
+            resultCard.value=card;scheduleResultHide()
+            if (card.kind === 'song' && typeof msg.music_keyword === 'string' && msg.music_keyword
+              && msg.session_id === sessionId.value && msg.generation >= avatarGeneration.value
+              && autoplayGeneration !== msg.generation && tryMusicAutoplay(msg.music_keyword)) autoplayGeneration = msg.generation
+          }
           log(`[result] ${card.title}（${items.length} 项）`)
         }
       } else if (msg.type === 'task:planned') {
@@ -1036,13 +1083,40 @@ function openDev(section: 'settings' | 'logs' | 'status'): void {
 function sendText(text: string, bilingualOrder?:'ja_first'|'zh_first'|'baseline'): void {
   const t = text.trim()
   if (!t) return
+  if(/^\/停止演出$/.test(t)){cancelSong('用户停止演出');return}
+  const songCommand=/^\/演出\s+(.+)$/.exec(t)
+  if(songCommand){
+    try{
+      const library=JSON.parse(localStorage.getItem('yuiro-song-clips-v1')||'{}') as Record<string,SongClip[]>
+      const matches=SONG_LIVE_MODELS.flatMap(path=>(library[`${activeCharacter.value}:${path}`]||[])
+        .filter(clip=>clip.title===songCommand[1].trim()).map(clip=>({path,clip})))
+      if(matches.length!==1){showSpeech(matches.length?'有同名片段，请在调试台明确选择':'没有找到这个演出片段，请先在外观 → 歌曲片段中配置');return}
+      void songHost.value?.start({requestId:crypto.randomUUID(),characterId:activeCharacter.value,modelPath:matches[0].path,clipId:matches[0].clip.id})
+    }catch{showSpeech('演出配置读取失败，请在调试台重新保存')}
+    return
+  }
+  cancelSong()
   if (!controlReady) { showSpeech('(引擎正在就绪，请稍后重发)'); return }
   clearSourceCard()
-  const music=/^\/(?:搜歌|music)\s+(.+)$/i.exec(t)
+  const queueCommand = t.replace(/[。！!]+$/, '')
+  if (queueCommand === '/歌单') { openSavedMusicQueue(); return }
+  if (queueCommand === '/清空歌单') {
+    if (!activeCharacter.value || resultCharacterSwitching) return
+    localStorage.removeItem(musicQueueKey())
+    showSpeech('已清空此角色保存的歌单。')
+    return
+  }
+  if (['上一首', '下一首', '随机播放'].includes(queueCommand) && resultCard.value?.kind === 'song') {
+    runMusicQueue(queueCommand === '上一首' ? 'previous' : queueCommand === '下一首' ? 'next' : 'shuffle')
+    return
+  }
+  const music=/^\/(搜歌|music|播放)\s+(.+)$/i.exec(t)
   const daily=/^\/(?:推荐|日推|recommend)$/i.test(t)
+  clientSearchRequestId++
   if(music||daily){
     if(!socket||socket.readyState!==WebSocket.OPEN){showSpeech('引擎未连接');return}
-    const payload:ClientSearchRequest={type:'media:search',backend:'netease_client',keyword:daily?'每日推荐':music![1].trim(),daily,request_id:++clientSearchRequestId,character_id:activeCharacter.value,character_revision:characterRevision.value,session_id:sessionId.value}
+    if (music?.[1] === '播放') musicAutoplayRequestId = clientSearchRequestId
+    const payload:ClientSearchRequest={type:'media:search',backend:'netease_client',keyword:daily?'每日推荐':music![2].trim(),daily,request_id:clientSearchRequestId,character_id:activeCharacter.value,character_revision:characterRevision.value,session_id:sessionId.value}
     socket.send(JSON.stringify(payload));showSpeech('正在网易云客户端内搜索…');return
   }
   // ★ S03 补口：**新请求更替旧回合**（改口）。
@@ -1379,12 +1453,64 @@ function pickResultItem(it: ResultCardItem, mode:'pick'|'open_official'|'client_
 function sendOfficial(payload:Record<string,unknown>):void {
   if(resultCharacterSwitching||officialPending.value)return
   if(!socket||socket.readyState!==WebSocket.OPEN){showSpeech('(引擎未连接)');return}
-  officialPending.value=true
+  const passive = payload.action === 'state'
+  if (passive && musicStatusPoll) return
+  const requestId = ++mediaRequestId
+  musicStatusPoll = passive ? requestId : 0
+  officialPending.value = !passive
+  clearTimeout(musicOperationTimer)
+  musicOperationTimer = window.setTimeout(() => {
+    musicStatusPoll = 0
+    officialPending.value = false
+    mediaRequestId++
+    if (!passive) showSpeech('网易云操作未确认，请查看客户端。')
+  }, 35000)
   socket.send(JSON.stringify({...payload,backend:'netease_client',character_id:activeCharacter.value,
-    character_revision:characterRevision.value,session_id:sessionId.value,request_id:++mediaRequestId}))
+    character_revision:characterRevision.value,session_id:sessionId.value,request_id:requestId}))
 }
 function controlOfficial(action:'pause'|'resume'|'state'|'like'|'unlike'):void {
   if(officialPlayback.value)sendOfficial({type:'media:control',action,playback_id:officialPlayback.value.playback_id})
+}
+
+function tryMusicAutoplay(keyword: string): boolean {
+  if (officialPending.value || resultCharacterSwitching || socket?.readyState !== WebSocket.OPEN) return false
+  const choice = autoplayCandidate(resultCard.value?.items ?? [], keyword, cardPref.autoplay.value)
+  if (!choice) return false
+  pickResultItem(choice, 'client_play')
+  return true
+}
+
+function musicQueueKey(): string { return `yuiro-saved-music:${activeCharacter.value}` }
+
+function openSavedMusicQueue(): void {
+  if (!activeCharacter.value || resultCharacterSwitching || officialPending.value) return
+  try {
+    const saved = JSON.parse(localStorage.getItem(musicQueueKey()) ?? '[]')
+    const items = Array.isArray(saved) ? songCandidates(saved).slice(0, 30) : []
+    if (!items.length) { showSpeech('此角色还没有保存的歌单。'); return }
+    resultCard.value = { title: '我的本地歌单', kind: 'song', items, note: '' }
+    if (resultTimer) { clearTimeout(resultTimer); resultTimer = 0 }
+  } catch { showSpeech('本地歌单无法读取。') }
+}
+
+function runMusicQueue(action: MusicQueueAction): void {
+  const card = resultCard.value
+  if (card?.kind !== 'song' || officialPending.value || resultCharacterSwitching || !activeCharacter.value) return
+  if (action === 'save_queue') {
+    const songs = songCandidates(card.items).slice(0, 30)
+    if (songs.length) {
+      try {
+        const previous = JSON.parse(localStorage.getItem(musicQueueKey()) ?? '[]')
+        const saved = songCandidates([...songs, ...(Array.isArray(previous) ? previous : [])]).slice(0, 30)
+        localStorage.setItem(musicQueueKey(), JSON.stringify(saved))
+        showSpeech(`已保存到此角色的本地歌单，共 ${saved.length} 首。`)
+      } catch { showSpeech('本地歌单保存失败。') }
+    }
+    return
+  }
+  const item = queueTarget(card.items, officialPlayback.value?.song_id, action)
+  if (item) pickResultItem(item, 'client_play')
+  else showSpeech('当前歌单没有可切换的歌曲。')
 }
 
 function focusChatInput(): void {
@@ -1449,7 +1575,7 @@ function hideSpeech(): void {
  */
 function presentProactive(text:string,holdForPlayback=false):boolean{
   const state=petComponent.value?.getCompanionState?.()
-  const occupied=!!(speechVisible.value||petComponent.value?.getReplyFeedbackState?.().active||state?.afterglow||state?.performanceBusy)
+  const occupied=!!(songState.value.active||speechVisible.value||petComponent.value?.getReplyFeedbackState?.().active||state?.afterglow||state?.performanceBusy)
   if(!mayPresentProactive(presence.value,turnBusy.value,isRecording.value,resultCharacterSwitching,occupied)){
     log('[presence] 当前交互占用，抑制主动气泡；不排队重放');return false
   }
@@ -1547,7 +1673,7 @@ const bubblePref=useSpeechBubblePref(), cardPref=useResultCardPref()
 let detachedTimer=0, detachedSequence=0, detachedIdentity='', detachedKey='', detachedLast=''
 let offDetached:(()=>void)|undefined
 function detachedSnapshot():DetachedState {
-  const identity=JSON.stringify([activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value,officialPending.value,speechText.value,speechVisible.value])
+  const identity=JSON.stringify([activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value?.playback_id,speechText.value,speechVisible.value])
   if(identity!==detachedIdentity){detachedIdentity=identity;detachedKey=`${Date.now()}:${++detachedSequence}`}
   const r=getModelRect()??MODEL_FALLBACK
   return {
@@ -1575,6 +1701,7 @@ onMounted(()=>{
     }
     else if(a.action==='client_like'||a.action==='client_unlike')controlOfficial(a.action==='client_like'?'like':'unlike')
     else if(a.action==='client_pause'||a.action==='client_resume')controlOfficial(a.action==='client_pause'?'pause':'resume')
+    else if(a.action==='previous'||a.action==='next'||a.action==='shuffle'||a.action==='save_queue')runMusicQueue(a.action)
     else if(a.kind==='results'&&Number.isInteger(a.index)){
       const item=resultCard.value?.items[a.index!]
       if(item)pickResultItem(item,a.action==='open_official'?'open_official':a.action==='client_play'?'client_play':'pick')
@@ -1582,11 +1709,11 @@ onMounted(()=>{
     publishDetached()
   })
   publishDetached();detachedTimer=window.setInterval(publishDetached,100)
-  mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value)controlOfficial('state')},5000)
+  mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value&&!musicStatusPoll)controlOfficial('state')},5000)
 })
 watch([speechVisible,speechText,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
 watch([()=>uiAppearance.settings.value.results.seconds,()=>uiAppearance.settings.value.source.seconds,()=>!!officialPlayback.value],scheduleResultHide)
-onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
+onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearTimeout(musicOperationTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
 </script>
 
 <template>
@@ -1625,13 +1752,18 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
     <div class="pet" :class="shouldFade ? 'fade-hidden' : 'fade-shown'">
       <Live2DCanvas
         v-if="modelReady"
-        :mouth-open="mouthOpen"
+        :mouth-open="songState.active?songState.mouth:mouthOpen"
+        :performance-only="songState.active"
         :presence="presence"
         @receipt="sendRaw({...$event})"
         :bottom-reserve="chatOpen?Math.max(100,dockHeight+Math.max(8,54+dockY)):100"
-        :model-path="modelPath"
+        :model-path="songState.active?songState.modelPath:modelPath"
+        @ready="songHost?.modelReady($event)"
+        @failed="(path,message)=>songHost?.modelFailed(path,message)"
         ref="petComponent" />
     </div>
+    <DesktopSongHost ref="songHost" :owner="songOwner" :blocked="presence!=='idle'||isRecording||turnBusy||resultCharacterSwitching||!controlReady||connClass!=='ok'" :stage="petComponent" @state="songState=$event"/>
+    <div v-if="songState.active" class="song-desktop-control"><span>{{songState.subtitle||songState.title}}</span><button @click="songHost?.stop()">结束演出</button></div>
 
     <!-- 悬停唤出的括号菜单（BracketMenu） -->
     <BracketMenu
@@ -1781,6 +1913,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
             <transition name="menu-pop">
               <div v-if="dockMenuOpen" class="dock-menu-panel">
                 <button class="dock-menu-item" @click="sendText('/推荐');dockMenuOpen=false" title="读取网易云客户端每日推荐并随机展示候选，不自动播放">客户端随机推荐</button>
+                <button class="dock-menu-item" @click="openSavedMusicQueue();dockMenuOpen=false">我的本地歌单</button>
                 <button class="dock-menu-item" :disabled="!input.trim()" @click="sendText('/搜歌 '+input);input='';dockMenuOpen=false" title="使用输入框内容在网易云客户端搜索，不调用大脑或旧 API">
                   <Icon icon="solar:music-notes-bold" width="16" /><span class="dmi-label">搜歌（不经大脑）</span>
                 </button>
@@ -1871,6 +2004,8 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 </template>
 
 <style scoped>
+.song-desktop-control{position:fixed;bottom:10px;left:12px;right:12px;z-index:30;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;border-radius:18px;background:var(--card-head,#fff);color:var(--text,#36504a);font-size:12px;box-shadow:0 2px 12px #0001;pointer-events:auto}
+.song-desktop-control span{white-space:pre-line;max-height:4em;overflow:auto}.song-desktop-control button{flex-shrink:0;border:1px solid #cddbd1;background:transparent;color:inherit;border-radius:12px;padding:7px;cursor:pointer}
 /* ═══════════════════════ Shell Root ═══════════════════════ */
 .shell-root {
   position: relative;

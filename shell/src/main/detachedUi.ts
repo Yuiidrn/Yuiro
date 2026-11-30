@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import type { DetachedAction, DetachedState, UiKind, UiRect } from '../shared/detachedUi'
-import { placeDetached, placeReplyPanel } from './detachedLayout'
+import { placeReplyPanel, placeResultPanel } from './detachedLayout'
 import { dialogueLine } from '../shared/dialogueLine'
 
 /** Lazy presentation windows; no Engine connection, Agent or playback ownership. */
@@ -85,7 +85,7 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
       const line=state.speech.line
       const rawAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
       const p=kind==='speech'?placeReplyPanel(anchor,rawAnchor,work,sizes.speech,state.speech,state.gap,outline,occupied)
-        :placeDetached(anchor,work,sizes[kind],state[kind]!.side,content.offsetX,content.offsetY,occupied,state.gap)
+        :placeResultPanel(anchor,work,sizes[kind],state[kind]!,state.gap,outline,occupied)
       if(!p){w.hide();if(kind==='speech')connector?.hide();continue}
       occupied.push(p)
       const old=w.getBounds()
@@ -126,11 +126,13 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
   ipcMain.on('detached:action',(e,a:DetachedAction)=>{
     const kind=senderKind(e.sender.id)
     if(!kind||!state||a?.kind!==kind||a.key!==state.key)return
-    if(a.action && !['pick','open_official','client_play','client_pause','client_resume','client_like','client_unlike'].includes(a.action))return
+    if(a.action && !['pick','open_official','client_play','client_pause','client_resume','client_like','client_unlike','previous','next','shuffle','save_queue'].includes(a.action))return
     const control=a.action==='client_pause'||a.action==='client_resume'||a.action==='client_like'||a.action==='client_unlike'
     if(control&&(kind!=='results'||!state.results?.playback))return
+    const queueAction=a.action==='previous'||a.action==='next'||a.action==='shuffle'||a.action==='save_queue'
+    if(queueAction&&(kind!=='results'||state.results?.kind!=='song'||!state.results.items.length))return
     if(kind==='sources'&&a.action&&a.action!=='pick')return
-    if(!a.dismiss&&!control&&(kind==='speech'||!Number.isInteger(a.index)||a.index!<0||a.index!>=(state[kind]?.items.length??0)))return
+    if(!a.dismiss&&!control&&!queueAction&&(kind==='speech'||!Number.isInteger(a.index)||a.index!<0||a.index!>=(state[kind]?.items.length??0)))return
     getPet()?.webContents.send('detached:action',a)
   })
   screen.on('display-metrics-changed',layout)

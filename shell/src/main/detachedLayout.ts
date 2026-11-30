@@ -52,3 +52,18 @@ export function placeReplyPanel(anchor:UiRect,rawAnchor:UiRect,work:UiRect,size:
   }
   return placeDetached(target,work,size,s.side??'right',s.offsetX,oy,occupied,gap,outline.length?outline:[anchor])
 }
+
+export function placeResultPanel(anchor: UiRect, work: UiRect, size: {width: number; height: number},
+  card: NonNullable<DetachedState['results']>, gap = 12, outline: UiRect[] = [], occupied: UiRect[] = []): UiRect | null {
+  const top = anchor.y + anchor.height * .14 + card.offsetY
+  const height = Math.min(size.height, work.height - 16)
+  const visibleTop = Math.max(work.y + 8, Math.min(top, work.y + work.height - height - 8))
+  const bands = outline.filter(r => r.y < visibleTop + height && r.y + r.height > visibleTop)
+  const left = bands.length ? Math.min(...bands.map(r => r.x)) : anchor.x
+  const right = bands.length ? Math.max(...bands.map(r => r.x + r.width)) : anchor.x + anchor.width
+  const towardsModel = card.side === 'left' ? card.offsetX : -card.offsetX
+  const clearance = Math.max(4, Math.min(48, gap))
+  const offsetX = Math.min(towardsModel, clearance - 4) * (card.side === 'left' ? 1 : -1)
+  return placeDetached({...anchor, x:left, width:right-left}, work, size, card.side, offsetX,
+    card.offsetY, occupied, clearance, outline.length ? outline : [anchor])
+}

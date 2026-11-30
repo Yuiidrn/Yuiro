@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import type { ClientPlayback } from '../../../shared/detachedUi'
+import { Icon } from '@iconify/vue'
+import type { ClientPlayback, MusicQueueAction } from '../../../shared/detachedUi'
+import { songCandidates } from '../utils/musicQueue'
 import { useUiAppearance } from '../composables/useUiAppearance'
 import {
   resultCardCssVars,
@@ -38,7 +40,7 @@ const props = defineProps<{
   busy?: boolean
 }>()
 
-const emit = defineEmits<{ pick: [item: ResultCardItem]; official: [item: ResultCardItem]; client:[item:ResultCardItem]; control:[action:'pause'|'resume'|'like'|'unlike'] }>()
+const emit = defineEmits<{ pick: [item: ResultCardItem]; official: [item: ResultCardItem]; client:[item:ResultCardItem]; control:[action:'pause'|'resume'|'like'|'unlike']; queue:[action:MusicQueueAction] }>()
 
 /* ════════════════════════════════════════════════════════════════
  * ① 位置锚点（与 SpeechCloud 刻意保持镜像关系，改一边记得看另一边）
@@ -58,11 +60,9 @@ const EDGE = 6
 // 外观偏好（左右 / 微调 / 宽度 / 不透明度）来自调试台「UI」页，跨窗口共享
 const { side, offsetX, offsetY, maxWidth, alpha } = useResultCardPref()
 const ui=useUiAppearance()
-const randomCandidates=computed(()=>props.kind==='song'?props.items.filter(it=>/^[1-9]\d{0,19}$/.test(String(it.song_id??''))):[])
-function randomPick():void {
-  if(props.busy||!randomCandidates.value.length)return
-  emit('client',randomCandidates.value[Math.floor(Math.random()*randomCandidates.value.length)])
-}
+const queue = computed(() => props.kind === 'song' ? songCandidates(props.items) : [])
+const currentIndex = computed(() => queue.value.findIndex(item => String(item.song_id) === props.playback?.song_id))
+const daily = computed(() => props.items.some(item => item.source === 'netease_client_daily'))
 
 const anchorX = computed(() => {
   const r = props.rect
@@ -93,7 +93,7 @@ watch([() => props.items, () => side.value, () => maxWidth.value], measure, { im
 
 const style = computed(() => {
   const appearance={...ui.style(props.kind==='source'?'source':'music'),...resultCardCssVars(maxWidth.value,alpha.value),'--rc-bg':`rgba(var(--panel-rgb), ${alpha.value})`}
-  if(props.detached)return { ...appearance, position:'relative' as const,left:'0',top:'0',maxWidth:'none',width:'100%',maxHeight:'var(--panel-height)',boxShadow:'none',paddingRight:'24px' }
+  if(props.detached)return { ...appearance, position:'relative' as const,left:'0',top:'0',maxWidth:'none',width:'100%',maxHeight:'var(--panel-height)',boxShadow:'none' }
   const w = boxW.value
   const h = boxH.value
   const winW = window.innerWidth
@@ -138,20 +138,33 @@ function hostOf(url?: string): string {
   <div
     ref="cardRef"
     class="result-card"
-    :class="{ 'tip-right': tipRight }"
+    :class="{ 'tip-right': tipRight, 'rc-music': kind === 'song' }"
     :style="style">
-    <div class="rc-head">{{ title }}</div>
-    <div v-if="items.some(it=>it.source==='netease_client_ui')" class="rc-rights">来自网易云客户端内搜索</div>
-    <div v-if="items.some(it=>it.source==='netease_client_daily')" class="rc-rights">网易云客户端日推 · 随机抽样，点选后播放</div>
+    <div class="rc-head" :title="title"><Icon v-if="kind==='song'" icon="solar:music-notes-bold" width="15" /><span>{{ title }}</span></div>
     <div v-if="playback" class="rc-playback">
-      <span>网易云客户端 · {{ playback.name }}</span>
-      <span class="rc-playback-status">{{ playback.status==='playing'?'播放中':'已暂停' }}</span>
-      <button class="rc-official rc-control" :disabled="busy" @click.stop="emit('control',playback.status==='playing'?'pause':'resume')">{{ playback.status==='playing'?'暂停':'继续' }}</button>
-      <button v-if="typeof playback.liked==='boolean'" class="rc-official rc-favorite" :disabled="busy" :aria-pressed="playback.liked" @click.stop="emit('control',playback.liked?'unlike':'like')">{{playback.liked?'取消喜欢':'喜欢'}}</button>
+      <div class="rc-track"><span class="rc-name" :title="playback.name">{{ playback.name }}</span><small>{{ playback.status==='playing'?'播放中':'已暂停' }}</small></div>
+      <button class="rc-icon rc-control" :disabled="busy" :title="playback.status==='playing'?'暂停':'继续'" :aria-label="playback.status==='playing'?'暂停':'继续'" @click="emit('control',playback.status==='playing'?'pause':'resume')"><Icon :icon="playback.status==='playing'?'solar:pause-bold':'solar:play-bold'" width="16" /></button>
+      <button v-if="typeof playback.liked==='boolean'" class="rc-icon rc-favorite" :disabled="busy" :title="playback.liked?'取消喜欢':'喜欢'" :aria-label="playback.liked?'取消喜欢':'喜欢'" :aria-pressed="playback.liked" @click="emit('control',playback.liked?'unlike':'like')"><Icon :icon="playback.liked?'solar:heart-bold':'solar:heart-linear'" width="16" /></button>
     </div>
-    <div v-if="busy" class="rc-rights" role="status">正在等待网易云状态确认，请勿重复操作…</div>
-    <button v-if="randomCandidates.length>1" class="rc-official rc-random" :disabled="busy" @click.stop="randomPick">从这些候选中随机播放</button>
+    <div v-if="queue.length" class="rc-toolbar">
+      <span class="rc-meta" role="status">{{ busy ? '正在确认…' : `${queue.length} 首${daily ? ' · 日推' : ''}` }}</span>
+      <button class="rc-icon" title="上一首" aria-label="上一首" :disabled="busy || currentIndex<=0" @click="emit('queue','previous')"><Icon icon="solar:skip-previous-bold" width="16" /></button>
+      <button class="rc-icon" title="下一首" aria-label="下一首" :disabled="busy || currentIndex>=queue.length-1" @click="emit('queue','next')"><Icon icon="solar:skip-next-bold" width="16" /></button>
+      <button class="rc-icon rc-random" title="从列表随机播放" aria-label="从列表随机播放" :disabled="busy || queue.length<2" @click="emit('queue','shuffle')"><Icon icon="solar:shuffle-bold" width="16" /></button>
+      <button class="rc-icon" title="保存为本地歌单" aria-label="保存为本地歌单" :disabled="busy" @click="emit('queue','save_queue')"><Icon icon="solar:bookmark-bold" width="16" /></button>
+    </div>
     <ul class="rc-list">
+      <template v-if="kind==='song'">
+        <li v-for="(it,i) in queue" :key="String(it.song_id)" class="rc-song-row" :class="{current:i===currentIndex}">
+          <button class="rc-song-main rc-client" :disabled="busy" :title="`播放 ${it.name}`" @click="emit('client',it)">
+            <span class="rc-index">{{ String(i+1).padStart(2,'0') }}</span>
+            <span class="rc-track"><span class="rc-name">{{ it.name }}</span><span class="rc-sub">{{ it.artist }}</span></span>
+            <Icon icon="solar:play-bold" width="13" />
+          </button>
+          <button v-if="ui.settings.value.results.showOfficialPage" class="rc-icon" title="打开官方歌曲页" aria-label="打开官方歌曲页" @click="emit('official',it)"><Icon icon="solar:link-bold" width="15" /></button>
+        </li>
+      </template>
+      <template v-else>
       <!-- 条目可点 —— 点一下等于说"播放这个"，省掉用户复述名字 -->
       <li
         v-for="(it, i) in items"
@@ -181,15 +194,35 @@ function hostOf(url?: string): string {
           </div>
         </template>
       </li>
+      </template>
     </ul>
+    <p v-if="queue.length && ui.settings.value.results.showAvailableNote" class="rc-meta rc-foot">按网易云账号权益播放</p>
   </div>
 </template>
 
 <style scoped>
 .rc-players { display:flex;flex-wrap:wrap;gap:4px; }
 .rc-players.stacked{flex-direction:column}.rc-players.stacked button{align-self:stretch;text-align:left}
-.rc-playback { display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-bottom:1px solid var(--panel-border,#dbc9aa);font-size:1em; }
-.rc-playback-status { white-space:nowrap; }
+.rc-playback,.rc-toolbar { display:flex;align-items:center;gap:3px;min-width:0; }
+.rc-playback { padding:5px;background:color-mix(in srgb,var(--panel-accent) 9%,transparent);border-radius:9px }
+.rc-toolbar { min-height:32px }
+.rc-track { display:grid;flex:1;min-width:0;line-height:1.35;text-align:left }
+.rc-track small,.rc-meta,.rc-index { opacity:.72;font-size:.82em }
+.rc-meta { flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.rc-head { display:flex;align-items:center;gap:6px;padding-right:22px }
+.rc-head span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.rc-head svg { flex-shrink:0 }
+.rc-song-row { display:flex;align-items:center;border-top:1px solid var(--panel-border);border-radius:6px }
+.rc-song-row.current { background:color-mix(in srgb,var(--panel-accent) 12%,transparent) }
+.rc-song-main,.rc-icon { font:inherit;color:inherit;border:0;background:transparent;cursor:pointer }
+.rc-song-main { display:flex;align-items:center;flex:1;min-width:0;gap:6px;padding:5px 4px }
+.rc-song-main > svg { flex:none;color:var(--panel-accent) }
+.rc-icon { display:grid;place-items:center;flex:none;width:24px;height:26px;border-radius:6px;padding:0;color:var(--panel-accent) }
+.rc-icon:hover,.rc-song-main:hover { background:color-mix(in srgb,var(--panel-accent) 14%,transparent) }
+.rc-icon:disabled,.rc-song-main:disabled { opacity:.43;cursor:default }
+.rc-index { font-variant-numeric:tabular-nums }
+.rc-foot { margin:6px 0 0 }
+.rc-music { background:color-mix(in srgb,var(--rc-bg),rgb(var(--panel-rgb)) 40%);scrollbar-width:thin }
 .rc-official:disabled { opacity:.5;cursor:wait; }
 .rc-source { flex-direction: column; align-items: stretch !important; gap: 4px !important; padding: 8px 6px !important; }
 .rc-source .rc-name { white-space: normal; font-weight: 600; }

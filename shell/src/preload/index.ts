@@ -136,6 +136,18 @@ const api = {
   inspectPetModel(path: string): Promise<Live2DManifest> {
     return ipcRenderer.invoke('live2d:inspect-model', path)
   },
+  startSongClip(request: import('../shared/songPerformance').SongPlayRequest): Promise<{ok:boolean;message?:string}> {
+    return ipcRenderer.invoke('song:play', request)
+  },
+  saveSongAudio(key:string,kind:'main'|'vocal',file:{name:string;type:string;data:ArrayBuffer}):Promise<void>{return ipcRenderer.invoke('song:audio-save',key,kind,file)},
+  readSongAudio(key:string):Promise<Record<string,{name:string;type:string;data:Uint8Array}>>{return ipcRenderer.invoke('song:audio-read',key)},
+  deleteSongAudio(key:string):Promise<void>{return ipcRenderer.invoke('song:audio-delete',key)},
+  stopSongClip(requestId:string): Promise<void> {
+    return ipcRenderer.invoke('song:stop', requestId)
+  },
+  reportSongStatus(status:import('../shared/songPerformance').SongStatus):void {
+    ipcRenderer.send('song:status',status)
+  },
   // ── 模型体检 / 导入（S49）──
   /** 体检一个模型目录或 model3.json（只读，问题以报告形式返回，不抛错）。 */
   validatePetModel(path: string): Promise<ModelReport> {

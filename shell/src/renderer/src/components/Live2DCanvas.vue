@@ -44,7 +44,7 @@ function finishReceipt(phase:'finished'|'cancelled'){
   if(activeReceipt)emit('receipt',{type:'avatar:receipt',...activeReceipt,phase})
   activeReceipt=null
 }
-const props = defineProps<{ mouthOpen: number; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;previewExact?:boolean;bottomReserve?:number }>()
+const props = defineProps<{ mouthOpen: number; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;previewExact?:boolean;bottomReserve?:number;performanceOnly?:boolean }>()
 
 /** 当前生效的模型路径（可被 switchModel 在运行时更换）。 */
 const currentModelPath = ref(props.modelPath || DEFAULT_MODEL_PATH)
@@ -347,7 +347,7 @@ function ensureApp(): void {
 
   tickerCb = () => {
     const rect=modelRect.value,now=Date.now(),mx=relativeMouse.x.value,my=relativeMouse.y.value
-    const enabled=!!rect&&!replyEngaged&&!props.preview&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
+    const enabled=!!rect&&!replyEngaged&&!props.preview&&!props.performanceOnly&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
     const near=enabled&&Math.abs(mx-(rect!.left+rect!.width/2))<rect!.width*1.5&&Math.abs(my-(rect!.top+rect!.height*.2))<rect!.height*1.5
     const was=gazeOwns
     gazeOwns=gazeActivity.step(mx,my,near,now,idlePref.gazeHoldMs.value)
@@ -359,7 +359,7 @@ function ensureApp(): void {
     const dt=app?.ticker.deltaMS??16
     const mm=model?.internalModel?.motionManager
     // 素材动作、鼠标接管时只退让，绝不另外给头部/身体叠一条随机轨道。
-    const free=!!model&&!props.preview&&idlePref.reactiveEnabled.value&&idlePref.glanceEnabled.value
+    const free=!!model&&!props.preview&&!props.performanceOnly&&idlePref.reactiveEnabled.value&&idlePref.glanceEnabled.value
       &&!gazeOwns&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&avatarState.value.until<=now
       &&!!mm?.isFinished?.()&&(props.presence==='idle'||(replyEngaged&&props.presence==='speaking'))
     companionGlance.step(performance.now(),dt,free,idlePref.glanceStrength.value)
@@ -596,9 +596,10 @@ function stopIdle(): void {
 let lastIdleMotion = ''
 const expressionBaseline = new ExpressionBaseline()
 const intentLease = new IntentLease()
+watch(()=>props.performanceOnly,value=>{if(value){stopIdle();gazeOwns=false;gazeWeight=0;companionGlance.reset()}else startIdle()})
 function startIdle(immediate=false): void {
   stopIdle()
-  if(props.preview)return
+  if(props.preview||props.performanceOnly)return
   if (!model || !idlePref.enabled.value) return
   const pool = idleCandidates(manifest.value, idlePref.maxDurationMs.value,idlePref.fixedMotion.value)
   if (!pool.length) return
@@ -930,6 +931,7 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
   applyAvatarIntent({motion:nod.group,motion_index:nod.index,duration_ms:nod.durationMs,priority:2,source:'speech-gesture'})
 })
 function applyAvatarIntent(intent: AvatarIntentPayload): void {
+  if(props.performanceOnly&&intent.source!=='song-desktop')return
   const expr = resolveExpression(manifest.value, intent)
   const temporary = Number(intent.duration_ms ?? 0) > 0 || !!intent.motion || !!intent.motion_slot
   const transientExpression=intent.source==='reply-feedback'||intent.source==='sentence-emotion'
@@ -1061,7 +1063,7 @@ function cycleExpressionPreview(): string {
 }
 
 function playClickFeedback():boolean{
-  if(!model||props.preview||Date.now()-lastClickAt<600)return false
+  if(!model||props.preview||props.performanceOnly||Date.now()-lastClickAt<600)return false
   const pool=clickPref.read(currentModelPath.value,manifest.value)
   if(!pool.enabled||!pool.motions.length)return false
   const alternatives=pool.motions.filter(x=>x!==lastClick)
@@ -1146,12 +1148,12 @@ defineExpose({
       localDeformationConfigured:false}
   },
   applySentenceEmotion:(emotion:string)=>{
-    if(props.preview||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now()))return
+    if(props.preview||props.performanceOnly||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now()))return
     applyAvatarIntent({emotion,priority:1,source:'sentence-emotion'})
     if(replyEngaged){replyGestureSlot=emotion==='excited'?'surprised':emotion;tryReplyMotion(replyGestureSlot)}
   },
   playAgentReaction:(intent:AvatarIntentPayload)=>{
-    if(props.preview||!idlePref.reactiveEnabled.value||!idlePref.agentReactionsEnabled.value)return
+    if(props.preview||props.performanceOnly||!idlePref.reactiveEnabled.value||!idlePref.agentReactionsEnabled.value)return
     const motion=resolveMotion(manifest.value,intent)
     // 自动微反应只用有时长的短动作；超长/未知动作保留表情反馈。
     const short=motion&&motion.durationMs>0&&motion.durationMs<=idlePref.agentMaxMs.value

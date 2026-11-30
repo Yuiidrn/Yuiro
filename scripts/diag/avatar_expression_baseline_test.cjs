@@ -128,6 +128,7 @@ function closeScenario(stale,code){
    officialPending:{value:true},mediaRequestId:0,resultCharacterSwitching:false,
    modelConfigRequest:0,isRecording:{value:true},sessionId:{value:'session'},SESSION_KEY:'session-key',
    connClass:{value:'ok'},connSymbol:{value:'●'},localStorage:{removeItem(){}},
+   resetMusicConnect(){},controlReady:true,
    presenceEvent:e=>effects.push(e),clearResultCard(){},hideSpeech(){},stopPlayback:()=>effects.push('stop'),
    stop:async()=>{},log(){},scheduleReconnect:ms=>effects.push(ms),event:{code}}
  vm.runInNewContext('((event)=>{'+closeHandler.trim().replace(/;$/,'')+')(event)',state)
@@ -158,7 +159,7 @@ console.log('Fixed idle: explicit single clip overrides random pool; missing cli
 
 const canvasSource=fs.readFileSync('shell/src/renderer/src/components/Live2DCanvas.vue','utf8')
 const completeSource='function completeAppearance():void{'+canvasSource.split('function completeAppearance():void{')[1].split('function scheduleRelease(')[0]
-const finishCalls=[],finishContext={replyMotionOwned:true,startAfterglow:()=>false,afterglow:{active:()=>false},lastRenderedPose:null,motionReturn:null,listeningGestureActive:true,model:{internalModel:{motionManager:{stopAllMotions:()=>finishCalls.push('stop-sdk')}}},motionRequestRevision:1,sdkMotionActive:true,speechGestureActive:true,finishReceipt:()=>finishCalls.push('receipt'),clearReleaseTimer(){},intentLease:{reset(){}},restorePresenceExpression(){},avatarState:{value:{motion:'Idle',motionIndex:6}},startIdle:()=>finishCalls.push('idle')}
+const finishCalls=[],finishContext={limbReturn:{begin(){}},stopModelMotion:()=>finishCalls.push('stop-sdk'),replyMotionOwned:true,startAfterglow:()=>false,afterglow:{active:()=>false},lastRenderedPose:null,motionReturn:null,listeningGestureActive:true,model:{internalModel:{motionManager:{stopAllMotions:()=>finishCalls.push('stop-sdk')}}},motionRequestRevision:1,sdkMotionActive:true,speechGestureActive:true,finishReceipt:()=>finishCalls.push('receipt'),clearReleaseTimer(){},intentLease:{reset(){}},restorePresenceExpression(){},avatarState:{value:{motion:'Idle',motionIndex:6}},startIdle:()=>finishCalls.push('idle')}
 vm.runInNewContext(ts.transpileModule(completeSource+'completeAppearance();',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,finishContext)
 assert.equal(finishCalls[0],'stop-sdk');assert.equal(finishCalls.at(-1),'idle')
 assert.equal(finishContext.motionRequestRevision,2);assert.equal(finishContext.avatarState.value.motion,'')

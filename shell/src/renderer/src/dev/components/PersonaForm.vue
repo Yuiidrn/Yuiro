@@ -162,9 +162,9 @@ async function apply(): Promise<void> {
 
       <div class="field-row field-row-col">
         <label class="field-label">
-          人设提示词
+          核心人设提示词
           <code class="field-key">persona_prompt</code>
-          <span class="field-hint">性格、语气、说话风格、emoji 铁律等角色扮演内容</span>
+          <span class="field-hint">身份、性格、价值观与核心矛盾；建议约300–500字，完整剧情与人物关系按话题走知识检索。</span>
         </label>
         <div class="field-meta">
           <span v-if="!draft.persona_prompt" class="pill pill-warn">空 → 保存后回退内置默认</span>

@@ -1,0 +1,64 @@
+{
+  "firstModel": "/live2d/Hotaru Shiomi/016_live-mode_live_01/016_live-mode_live_01.model3.json",
+  "lowPriorityProtected": true,
+  "manualStop": true,
+  "audioRoleIsolated": true,
+  "persistentFullPlayback": true,
+  "statuses": [
+    {
+      "requestId": "persisted-demo",
+      "state": "preparing",
+      "message": "正在载入演出模型与本地音频"
+    },
+    {
+      "requestId": "persisted-demo",
+      "state": "playing",
+      "message": "桌宠正在演出；发送消息、开启麦克风或换角会停止"
+    },
+    {
+      "requestId": "persisted-demo",
+      "state": "finished",
+      "message": "演出结束，正在恢复日常模型"
+    }
+  ],
+  "switchCleanupAndRoleRejection": true,
+  "allStatuses": [
+    {
+      "requestId": "persisted-demo",
+      "state": "preparing",
+      "message": "正在载入演出模型与本地音频"
+    },
+    {
+      "requestId": "persisted-demo",
+      "state": "playing",
+      "message": "桌宠正在演出；发送消息、开启麦克风或换角会停止"
+    },
+    {
+      "requestId": "persisted-demo",
+      "state": "finished",
+      "message": "演出结束，正在恢复日常模型"
+    },
+    {
+      "requestId": "switch-demo",
+      "state": "preparing",
+      "message": "正在载入演出模型与本地音频"
+    },
+    {
+      "requestId": "switch-demo",
+      "state": "playing",
+      "message": "桌宠正在演出；发送消息、开启麦克风或换角会停止"
+    },
+    {
+      "requestId": "switch-demo",
+      "state": "cancelled",
+      "message": "正在切换角色，演出停止"
+    },
+    {
+      "requestId": "wrong-role",
+      "state": "error",
+      "message": "请切换至 Hotaru，结束对话并关闭麦克风后再演出"
+    }
+  ],
+  "restoredModel": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+  "textCommands": true
+}

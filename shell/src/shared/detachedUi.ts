@@ -12,6 +12,7 @@ export interface DetachedState {
   results: { title: string; note?:string; kind: string; items: Record<string, unknown>[]; width: number; alpha: number; side: 'left' | 'right'; offsetX: number; offsetY: number; playback?:ClientPlayback|null;busy?:boolean } | null
   sources?: DetachedState['results']
 }
-export interface DetachedAction { kind: UiKind; key: string; index?: number; dismiss?: boolean; action?: 'pick'|'open_official'|'client_play'|'client_pause'|'client_resume'|'client_like'|'client_unlike' }
+export type MusicQueueAction = 'previous' | 'next' | 'shuffle' | 'save_queue'
+export interface DetachedAction { kind: UiKind; key: string; index?: number; dismiss?: boolean; action?: 'pick'|'open_official'|'client_play'|'client_pause'|'client_resume'|'client_like'|'client_unlike'|MusicQueueAction }
 export type DetachedContent = Pick<DetachedState,'key'|'speech'|'results'|'sources'>
 export interface DialogueConnector {key:string;path:string;width:number;height:number;color:string;stroke:number}

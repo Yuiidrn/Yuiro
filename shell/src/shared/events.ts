@@ -72,6 +72,9 @@ export interface ModelImportResult {
 
 /** Typed events flowing between renderer ⇄ main ⇄ engine. */
 export type ShellEvent =
+  | { type: 'song:play'; request: import('./songPerformance').SongPlayRequest }
+  | { type: 'song:stop'; requestId: string }
+  | { type: 'song:status'; status: import('./songPerformance').SongStatus }
   | { type: 'voice-input:start' }
   | { type: 'voice-input:stop' }
   | { type: 'tts:start'; segmentId: string }
