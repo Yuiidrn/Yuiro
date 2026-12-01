@@ -22,7 +22,7 @@ export type DevTab =
   // 调教：决定桌宠怎么思考、怎么说话、怎么记事（日常主界面）
   | 'brain' | 'speech' | 'persona' | 'memory' | 'diary' | 'search'
   // 调试：桌宠看起来是什么样、界面元素怎么表现
-  | 'appearance' | 'ui'
+  | 'appearance' | 'ui' | 'vision'
   // 其他：运维与观察类工具，以及低频配置
   | 'overview' | 'task' | 'voiceDebug' | 'logs' | 'baseline'
   | 'initiative' | 'safety' | 'env'
@@ -51,6 +51,7 @@ export const DEV_TABS: DevTabGroup[] = [
     items: [
       { key: 'brain', label: '大脑', icon: 'solar:cpu-bolt-bold' },
       { key: 'speech', label: '声音', icon: 'solar:music-note-slider-bold' },
+      { key: 'vision', label: '视觉', icon: 'solar:camera-bold' },
       { key: 'persona', label: '性格', icon: 'solar:user-heart-bold' },
       { key: 'memory', label: '记忆', icon: 'solar:history-3-bold' },
       { key: 'diary', label: '日记', icon: 'solar:notebook-bold' },
@@ -97,6 +98,7 @@ export const TAB_SECTIONS: Partial<Record<DevTab, string[]>> = {
 
 /** 每页一句话说明：让用户不用猜「这一页能干什么」。 */
 export const TAB_DESC: Record<DevTab, string> = {
+  vision: '预览摄像头、选窗取帧、手动识图与本地画面观察。',
   overview: '引擎与守护进程是否在线，各组件能否跑通。',
   task: '它正在替你做什么、做到哪一步，以及等你点头的计划。',
   voiceDebug: '实时观察语音链路：VAD → ASR → LLM → TTS。',

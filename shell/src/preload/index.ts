@@ -68,7 +68,7 @@ const api = {
     return ipcRenderer.invoke('approval:required', request)
   },
   // 打开开发者调试窗口（settings / logs / status）。
-  openDev(section: 'settings' | 'logs' | 'status' = 'settings'): Promise<void> {
+  openDev(section: 'settings' | 'logs' | 'status' | 'vision' = 'settings'): Promise<void> {
     return ipcRenderer.invoke('dev:open', section)
   },
   /** S51：用系统浏览器打开外部链接（来源卡点击核验）；仅 http/https。 */
@@ -108,6 +108,15 @@ const api = {
   },
   // 引擎 WS 鉴权用的共享密钥（来自启动环境 YUIRO_SHARED_SECRET）。
   // 前端 WebSocket 无法自定义 header，故连引擎时以 ?secret= 查询参数携带此值。
+  onOpenVision(callback: () => void): () => void {
+    const listener = () => callback()
+    ipcRenderer.on('dev:vision', listener)
+    return () => ipcRenderer.removeListener('dev:vision', listener)
+  },
+  visionArmCamera(): Promise<boolean> { return ipcRenderer.invoke('vision:arm-camera') },
+  visionWindows(): Promise<{id:string;name:string}[]> { return ipcRenderer.invoke('vision:windows') },
+  visionSelectWindow(id:string): Promise<boolean> { return ipcRenderer.invoke('vision:select-window',id) },
+  visionRevoke(): Promise<void> { return ipcRenderer.invoke('vision:revoke') },
   getEngineSecret(): Promise<string> {
     return ipcRenderer.invoke('engine:secret')
   },

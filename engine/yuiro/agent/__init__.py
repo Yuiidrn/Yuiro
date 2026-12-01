@@ -148,6 +148,7 @@ class OpenAIProvider(LLMProvider):
         self._base_url = base_url
 
     async def stream_text(self, messages, tools=None, **kwargs):  # type: ignore[override]
+        private_input = kwargs.pop("private_input", False)
         params: dict = {"model": self._model, "messages": messages, "stream": True,
                         "temperature": self._temperature}
         if tools:
@@ -186,7 +187,8 @@ class OpenAIProvider(LLMProvider):
         # 是否让缓存生效"的数据 —— 拿不到它，优化就只能靠感觉。
         # 但并非所有 OpenAI 兼容端点都支持它（有的直接 400），所以它**必须可降级**：
         # 少一个观测没关系，绝不能因此让整轮对话失败。
-        params.setdefault("stream_options", {"include_usage": True})
+        if not private_input:
+            params.setdefault("stream_options", {"include_usage": True})
         stream = None
         try:
             try:
@@ -198,6 +200,9 @@ class OpenAIProvider(LLMProvider):
                 vlog("agent", f"LLM 连接/建流超时 20s（base_url={self._base_url}）")
                 raise
             except Exception as exc:  # noqa: BLE001
+                if private_input:
+                    vlog("agent", f"私密输入建流失败 type={type(exc).__name__}")
+                    raise
                 msg = str(exc)
                 retried = False
                 if params.get("tool_choice") and (

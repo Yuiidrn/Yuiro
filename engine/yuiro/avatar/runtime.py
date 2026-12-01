@@ -129,7 +129,8 @@ class AvatarRuntime:
         )
         return await self._apply(intent)
 
-    async def perform(self, session_id: str, name: str, *, source: str = "agent") -> bool:
+    async def perform(self, session_id: str, name: str, *, source: str = "agent",
+                      broadcast: Broadcast | None = None) -> bool:
         """S18：按名字表演一次（expression + motion 组合，ACTION 优先级）。
 
         ``name`` 来自表演库（celebrate / comfort / greet / surprise / happy ...）；
@@ -152,7 +153,7 @@ class AvatarRuntime:
             session_id=session_id,
             duration_ms=perf.duration_ms,
         )
-        ok = await self._apply(intent)
+        ok = await self._apply(intent, broadcast=broadcast)
         if ok:
             self._perf_count += 1
             idx = "" if perf.motion_index is None else f"#{perf.motion_index}"
@@ -171,7 +172,7 @@ class AvatarRuntime:
             return intent is None
         return (now - self._current_at.get(session_id, 0.0)) >= intent.duration_ms / 1000.0
 
-    async def _apply(self, intent: AvatarIntent) -> bool:
+    async def _apply(self, intent: AvatarIntent, *, broadcast: Broadcast | None = None) -> bool:
         now = time.monotonic()
         sid = intent.session_id
         if sid and self._generation_getter is not None:
@@ -199,10 +200,11 @@ class AvatarRuntime:
             return False  # 低优先级不覆盖
         self._current[sid] = intent
         self._current_at[sid] = now
-        if self._broadcast is None:
+        emit = broadcast or self._broadcast
+        if emit is None:
             return True
         try:
-            await self._broadcast({"type": "avatar:intent", **intent.to_payload()})
+            await emit({"type": "avatar:intent", **intent.to_payload()})
         except Exception as exc:  # noqa: BLE001 — 表情失败不影响主链路
             vlog("avatar", f"avatar:intent 广播失败: {exc}")
             return False

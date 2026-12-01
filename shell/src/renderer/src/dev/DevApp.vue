@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {useLocalStorage} from '@vueuse/core'
+import {SONG_LIST_X, SONG_LIST_Y} from '../avatar/songArtwork'
 import { watchSpeechSettings } from '../utils/speechSettingsSignal'
 import AppearanceStudio from './components/AppearanceStudio.vue'
 import AvatarClickCard from './components/AvatarClickCard.vue'
@@ -21,6 +23,7 @@ import PerformanceEditor from './components/PerformanceEditor.vue'
 import AvatarIdleCard from './components/AvatarIdleCard.vue'
 import MemoryManager from './components/MemoryManager.vue'
 import MemoryInsights from './components/MemoryInsights.vue'
+import VisionPanel from './components/VisionPanel.vue'
 import DiaryPanel from './components/DiaryPanel.vue'
 import SearchStatus from './components/SearchStatus.vue'
 import KnowledgePanel from './components/KnowledgePanel.vue'
@@ -38,6 +41,8 @@ import { useResultCardPref } from '../composables/useResultCardPref'
 import { useChatDockPref } from '../composables/useChatDockPref'
 import { DEV_TABS, LIMITATIONS, TAB_DESC, TAB_SECTIONS, type DevTab } from './configCatalog'
 
+const songListX = useLocalStorage(SONG_LIST_X,0)
+const songListY = useLocalStorage(SONG_LIST_Y,0)
 const configStore = useConfigStore()
 const characterUi=useUiAppearance()
 watch(()=>configStore.character?.active_id,id=>{if(id)characterUi.setCharacter(id)},{immediate:true})
@@ -129,12 +134,16 @@ function toggleGroup(title: string): void {
  */
 function initialTab(): DevTab {
   const q = new URLSearchParams(window.location.search).get('section')
+  if (q === 'vision') return 'vision'
   if (q === 'logs') return 'logs'
   if (q === 'status') return 'overview'
   return 'brain'
 }
 
 const active = ref<DevTab>(initialTab())
+let offVision: (() => void) | undefined
+onMounted(() => { offVision = window.yuiro?.onOpenVision?.(() => { active.value = 'vision' }) })
+onBeforeUnmount(() => offVision?.())
 const activeLabel = computed(() => TAB_ITEMS.find((i) => i.key === active.value)?.label ?? '')
 const activeSections = computed(() => TAB_SECTIONS[active.value] ?? [])
 const engineOnline = computed(() => !statusStore.error && statusStore.status !== null)
@@ -487,6 +496,12 @@ const showLimitations = ref(false)
         </section>
 
         <!-- 日记：博客式归档入口，与独立编辑器复用阅读组件。 -->
+        <section v-else-if="active === 'vision'" key="vision" class="page" @input.stop>
+          <VisionPanel :role="configStore.character?.active_id || ''"
+            :revision="configStore.character?.revision ?? 0" :switching="configStore.switching"
+            :model-path="String(configStore.sections?.persona?.model_path ?? '')" />
+        </section>
+
         <section v-else-if="active === 'diary'" :key="'diary'" class="page page-diary">
           <DiaryPanel />
         </section>
@@ -564,6 +579,13 @@ const showLimitations = ref(false)
           <!-- 桌宠主题：与调试台自身的主题是两个独立设置 -->
 
           <DetachedUiSettings />
+          <section class="card">
+            <h3>歌曲片段演出浮窗</h3>
+            <UiRange v-model="songListX" label="横向偏移（负数左移）" :min="-400" :max="160" unit=" px" />
+            <UiRange v-model="songListY" label="竖向偏移（正数下移）" :min="-240" :max="240" unit=" px" />
+            <button class="btn" @click="songListX=0;songListY=0">还原位置</button>
+            <p class="hint">打开演出浮窗，按实际画面调整左右位置。</p>
+          </section>
 
           <!-- 聊天坞：脚底输入胶囊 -->
           <div class="bubble card-narrow">

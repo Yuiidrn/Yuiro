@@ -5,15 +5,17 @@ import ResultCard from '../components/ResultCard.vue'
 import type { ResultCardItem } from '../composables/useResultCardPref'
 import ReplySurface from '../components/ReplySurface.vue'
 import { useUiAppearance } from '../composables/useUiAppearance'
+import { safeSongCover } from '../avatar/songArtwork'
 const ui=useUiAppearance()
 const requestedKind=new URLSearchParams(location.search).get('kind')
-const kind:UiKind=requestedKind==='sources'?'sources':requestedKind==='results'?'results':'speech'
-document.title=kind==='speech'?'Yuiro 回复':kind==='sources'?'Yuiro 来源':'Yuiro 结果'
+const kind:UiKind=requestedKind==='songClips'?'songClips':requestedKind==='sources'?'sources':requestedKind==='results'?'results':'speech'
+document.title=kind==='songClips'?'Yuiro 歌曲片段演出':kind==='speech'?'Yuiro 回复':kind==='sources'?'Yuiro 来源':'Yuiro 结果'
 const state=ref<DetachedContent|null>(null)
 const root=ref<HTMLElement>()
 const availableHeight=ref(screen.availHeight-16)
 function updateAvailableHeight():void {availableHeight.value=screen.availHeight-16}
-const card=computed(()=>kind==='sources'?state.value?.sources:state.value?.results)
+const card=computed(()=>kind==='songClips'?state.value?.songClips:kind==='sources'?state.value?.sources:state.value?.results)
+const clips=computed(()=>state.value?.songClips?.items??[])
 const content=computed(()=>kind==='speech'?state.value?.speech:card.value)
 const items=computed(()=>(card.value?.items??[]) as ResultCardItem[])
 const style=computed(()=>({...ui.style(kind==='speech'?'speech':card.value?.kind==='source'?'source':'music'),width:`${Math.min(content.value?.width??224,screen.availWidth-20)}px`,borderRadius:kind==='speech'&&(ui.settings.value.speech.comic||ui.settings.value.speech.mode==='line')?'0':'var(--panel-radius)'}))
@@ -40,7 +42,20 @@ onBeforeUnmount(()=>{off?.();observer?.disconnect();window.removeEventListener('
   <main ref="root" class="surface" :class="{line:kind==='speech'&&ui.settings.value.speech.mode==='line'}" :style="{...style,'--reply-available-height':availableHeight+'px'}" :data-kind="kind">
     <button class="close" aria-label="收起" @click="action(undefined,true)">×</button>
     <ReplySurface v-if="kind==='speech'" :text="state?.speech.text??''" :sources="state?.speech.sources" :alpha="state?.speech.alpha??.92" :tail-side="state?.speech.tailSide" :tip-y="state?.speech.tipY" @link="openLink" />
-    <ResultCard v-if="kind!=='speech'&&card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')" @queue="v=>action(undefined,false,v)"/>
+    <section v-if="kind==='songClips' && clips.length" class="clip-surface" aria-label="歌曲片段演出">
+      <header>歌曲片段演出</header>
+      <div class="clip-list" :style="{maxHeight:Math.min(360,availableHeight-64)+'px'}">
+        <button v-for="(clip,index) in clips" :key="index" class="clip-row" @click="action(index)">
+          <span class="clip-cover">
+            <img v-if="safeSongCover(clip.cover)" :src="safeSongCover(clip.cover)" alt="">
+            <span v-else class="clip-fallback" aria-hidden="true">✿</span>
+          </span>
+          <span class="clip-label"><strong>{{clip.title}}</strong><small>{{clip.stage}}</small></span>
+          <span class="clip-play" aria-hidden="true">▶</span>
+        </button>
+      </div>
+    </section>
+    <ResultCard v-else-if="kind!=='speech'&&card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')" @queue="v=>action(undefined,false,v)"/>
   </main>
 </template>
 <style>
@@ -50,4 +65,16 @@ onBeforeUnmount(()=>{off?.();observer?.disconnect();window.removeEventListener('
 .search-status{margin:0;padding:14px 30px 10px 14px;background:var(--panel-bg,#fff8ed);font-size:13px;line-height:1.6}
 .close:hover{background:#e8d6b9}
 .surface .close{opacity:0}.surface:hover .close,.surface:focus-within .close{opacity:1}
+.surface[data-kind=songClips] .close{opacity:1;top:13px;right:13px}
+.clip-surface{background:var(--panel-bg);color:var(--panel-text);border:1px solid color-mix(in srgb,var(--panel-accent) 24%,transparent);border-radius:16px;padding:14px 10px 10px}
+.clip-surface header{padding:0 30px 12px 6px;font-size:14px;font-weight:650;letter-spacing:.08em}
+.clip-list{display:grid;gap:5px;overflow-y:auto;scrollbar-width:thin}
+.clip-row{display:grid;grid-template-columns:50px minmax(0,1fr) 22px;align-items:center;gap:10px;width:100%;border:0;border-radius:11px;padding:6px;color:inherit;background:transparent;text-align:left;cursor:pointer}
+.clip-row:hover,.clip-row:focus-visible{background:color-mix(in srgb,var(--panel-accent) 15%,transparent)}
+.clip-cover{width:50px;height:50px;border-radius:8px;overflow:hidden;background:linear-gradient(140deg,#e8d9b9,#f7f4e8 58%,#cad6c5);color:#778a69}
+.clip-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.clip-fallback{display:grid;place-items:center;height:100%;font-size:27px}
+.clip-label{display:grid;gap:4px}.clip-label strong,.clip-label small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip-label strong{font-size:13px;font-weight:650}.clip-label small{font-size:11px;opacity:.72}
+.clip-play{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--panel-accent);font-size:10px}
 </style>

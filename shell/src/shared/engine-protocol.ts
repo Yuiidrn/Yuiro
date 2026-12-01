@@ -27,7 +27,12 @@ export interface DiaryInteractionRequest {type:"diary:interact";request_id:numbe
 /** 已认证控制连接上的渲染回执；引擎按意图ID和会话验证。 */
 export interface AvatarPlaybackReceipt {
   type:'avatar:receipt';intent_id:string;session_id:string;
-  phase:'started'|'finished'|'cancelled';duration_ms?:number
+  phase:'started'|'finished'|'cancelled'|'rejected';duration_ms?:number
+  reason?:'busy'|'song_busy'|'model_unready'|'stale'|'no_motion'
+}
+
+export interface VisionAvatarCancel {
+  type:'vision:avatar_cancel'; intent_id:string; character_id:string; character_revision:number
 }
 
 /** 文字回复朗读帧绑定权威会话与generation，旧回合不能重新入队。 */
@@ -40,6 +45,7 @@ export interface ReplyPresentation extends ReplySpeechIdentity {
 }
 export interface ChatUserRequest {
   type:'chat:user';text:string;web_search?:boolean;stream_reply?:boolean;reply_request_id?:string;
+  image?:string;
   bilingual_order?:BilingualOrder|'baseline'
 }
 export interface ControlInterruptComplete extends ReplySpeechIdentity {

@@ -69,6 +69,7 @@ class PresenceRuntime:
         self._on_task_done = on_task_done
         self._last_activity = time.monotonic()
         self._last_intervention = 0.0
+        self._last_visual_wave = 0.0
         self._idle_announced = False
         self._task: asyncio.Task | None = None
         self._counters = {"candidates": 0, "delivered": 0, "suppressed": 0, "downgraded": 0}
@@ -202,8 +203,21 @@ class PresenceRuntime:
             )
 
     # ---- 裁决与交付 ---------------------------------------------------------
+    def recently_active(self, within_s: float) -> bool:
+        return time.monotonic() - self._last_activity < within_s
+
+    def preview(self, intent: ProactiveIntent, *, visual_wave: bool = False) -> AttentionDecision:
+        """预览同一注意力决策，保留冷却、统计与响应窗口的原状态。"""
+        return self._policy.decide(
+            intent,
+            last_intervention=self._last_visual_wave if visual_wave else self._last_intervention,
+            last_activity=self._last_activity,
+            cooldown_s=12 if visual_wave else None,
+        )
+
     async def submit(
-        self, intent: ProactiveIntent, *, session_id: str = "", confidence: float | None = None
+        self, intent: ProactiveIntent, *, session_id: str = "", confidence: float | None = None,
+        visual_wave: bool = False,
     ) -> AttentionDecision:
         """提交一个候选 intent → AttentionPolicy 裁决 → （通过则）交付。"""
         self._counters["candidates"] += 1
@@ -211,11 +225,7 @@ class PresenceRuntime:
             intent.session_id = session_id
         if confidence is not None:
             intent.confidence = confidence
-        decision = self._policy.decide(
-            intent,
-            last_intervention=self._last_intervention,
-            last_activity=self._last_activity,
-        )
+        decision = self.preview(intent, visual_wave=visual_wave)
         self._last_decision = decision.reason
         if not decision.act or decision.intent is None:
             self._counters["suppressed"] += 1
@@ -224,8 +234,12 @@ class PresenceRuntime:
         if decision.downgraded:
             self._counters["downgraded"] += 1
         self._counters["delivered"] += 1
-        self._last_intervention = time.monotonic()
-        self._pending_response = self._last_intervention  # S22：等待用户回应（有用率）
+        now = time.monotonic()
+        if visual_wave:
+            self._last_visual_wave = now
+        else:
+            self._last_intervention = now
+        self._pending_response = now  # S22：等待用户回应（有用率）
         await self._deliver(decision.intent)
         return decision
 

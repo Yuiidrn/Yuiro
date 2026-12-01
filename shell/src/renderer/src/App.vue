@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {useLocalStorage} from '@vueuse/core'
+import {safeSongCover, SONG_ALBUM_COVERS, SONG_LIST_X, SONG_LIST_Y} from './avatar/songArtwork'
 import { notifySpeechSettings, watchSpeechSettings } from './utils/speechSettingsSignal'
 import { acceptsReplySpeech } from './avatar/replyIdentity'
 import { acceptsReplyRequest } from '../../shared/playback-admission'
@@ -19,7 +21,7 @@ import { useResultCardPref } from './composables/useResultCardPref'
 import { useUiAppearance } from './composables/useUiAppearance'
 import type { DetachedState, ClientPlayback, MusicQueueAction } from '../../shared/detachedUi'
 import { autoplayCandidate, queueTarget, songCandidates } from './utils/musicQueue'
-import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame } from '../../shared/engine-protocol'
+import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame, AvatarPlaybackReceipt, VisionAvatarCancel } from '../../shared/engine-protocol'
 import { AgentReactions } from './avatar/agentReactions'
 import { useAvatarIdlePref } from './composables/useAvatarIdlePref'
 import { dialogueAnchor } from '../../shared/dialogueLine'
@@ -96,6 +98,7 @@ let speechGraceTimer = 0            // "这轮到底有没有语音"的宽限计
 let speechTtsActive = false         // 本轮是否出现过 TTS 活动（按回合复位，见 asr:start）
 let replyStreamFinished = false
 let activeReplyRequest = ''
+let visualVoiceRequest = ''
 const SPEECH_GRACE_MS = 2500        // 宽限期内没有任何音频 → 认定无声，退回估算
 const SPEECH_TAIL_MS = 200          // 播完后再留一口气，别让末字刚落文字就消失
 const SPEECH_HARD_CAP_MS = 60000    // 兜底上限：等不到"播完"也不能让气泡永久挂着
@@ -215,6 +218,11 @@ const presence = ref<Presence>('idle')
 let proactiveSpeechVisible=false
 let presenceTimer=0
 function presenceEvent(type:string,state?:string){
+  if (visualVoiceRequest && (['chat:sent','asr:start','ws:closed'].includes(type)
+      || (type==='vad:state' && state==='active'))) {
+    visualVoiceRequest = ''
+    stopPlayback()
+  }
   if(['chat:sent','asr:start','llm:start','llm:sentence','tts:playback_start','ws:closed'].includes(type)||(type==='vad:state'&&state==='active'))cancelSong()
   if(proactiveSpeechVisible&&(['chat:sent','asr:start'].includes(type)||(type==='vad:state'&&state==='active'))){hideSpeech();proactiveSpeechVisible=false}
   const next=presenceAfter(presence.value,type,state)
@@ -234,6 +242,7 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))clearSentenceExpression()
   if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))petComponent.value?.finishReplyFeedback?.(type!=='tts:playback_end')
   if (type === 'tts:playback_cancelled' && payload.reply_request_id && payload.reply_request_id===activeReplyRequest) activeReplyRequest = ''
+  if (['tts:playback_cancelled','tts:playback_end','tts:playback_empty','tts:interrupted'].includes(type)) visualVoiceRequest = ''
   if (type === 'tts:playback_error' && payload.reason === 'audio-buffer-budget') {
     log('[voice] 音频缓冲超出预算，已停止本轮播放并回收生成')
     if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'interrupt'}))
@@ -325,6 +334,8 @@ function hitModelContour(x:number,y:number,radius?:number):boolean {
 
 // 聊天面板是否展开（供穿透 / 键盘焦点判断）
 const chatOpen = computed(() => activePanel.value === 'chat')
+const voiceError = ref('')
+const voiceStarting = ref(false)
 // 括号菜单中心 = 模型中心（client 坐标）
 const bracketCenter = computed(() => {
   const r = getModelRect()
@@ -360,7 +371,7 @@ const dockVars = computed(() => chatDockCssVars(dockWidth.value, dockAlpha.value
 const { menuOpen, closeMenu } = useBracketMenu({ getModelRect, getFallbackRect, fadeEnabled, hitContour: hitModelContour })
 
 // 面板或菜单展开时暂停渐隐；渐隐开启时可从系统托盘关闭，不保留常驻呼出点。
-const uiOpen = computed(() => activePanel.value !== null || menuOpen.value)
+const uiOpen = computed(() => activePanel.value !== null || menuOpen.value || isRecording.value)
 
 // 渐隐按独立 Alpha 轮廓与靠近范围决定；窗口穿透由下面的单一决策者控制。
 const { shouldFade } = useFadeOnHover(uiOpen, fadeEnabled, nearRange, getModelRect, hitModelContour)
@@ -463,6 +474,9 @@ let modelConfigRequest = 0
  * "在原位置上变化"，而不是被新模型的原始尺寸撑大）。
  */
 const modelReady = ref(false)
+let visualCaption: {intentId:string; role:string; revision:number; text:string; voice:boolean} | undefined
+let visualPlaying: {intentId:string; text:string} | undefined
+let visualPendingMotion: string | undefined
 
 async function loadModelPath(): Promise<void> {
   const request = ++modelConfigRequest
@@ -746,8 +760,10 @@ async function connectControl(): Promise<void> {
       const msg = JSON.parse(ev.data as string)
       if ((msg.type === 'chat:assistant' || msg.type === 'chat:sentence' || msg.type === 'chat:reset' ||
            String(msg.type).startsWith('tts:reply_')) &&
-          !acceptsReplyRequest(msg, activeReplyRequest)) return
+          !acceptsReplyRequest(msg, activeReplyRequest) &&
+          !(String(msg.type).startsWith('tts:reply_') && msg.reply_request_id === visualVoiceRequest)) return
       if (msg.type === 'character:switching') {
+        clearChatImage()
         cancelSong('正在切换角色，演出停止')
         clearSentenceExpression()
         agentReactions.reset()
@@ -814,7 +830,7 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'tts:reply_start') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
-        beginReplyPlayback()
+        beginReplyPlayback(!!visualVoiceRequest && msg.reply_request_id === visualVoiceRequest)
         replyStreamFinished = false
         speechTtsActive = true
       } else if (msg.type === 'tts:reply_audio') {
@@ -844,7 +860,37 @@ async function connectControl(): Promise<void> {
         const emotion = String(msg.emotion ?? '')
         currentEmotion.value = emotion
         log(`[emotion] 当前心情: ${emotion}`)
+      } else if (msg.type === 'vision:avatar_cancel') {
+        const cancel = msg as VisionAvatarCancel
+        if (cancel.character_id !== activeCharacter.value || cancel.character_revision !== characterRevision.value) return
+        if (visualVoiceRequest === cancel.intent_id) {
+          visualVoiceRequest = ''
+          stopPlayback()
+        }
+        if (cancel.intent_id === visualCaption?.intentId) visualCaption = undefined
+        if (visualPlaying && cancel.intent_id === visualPlaying.intentId) {
+          const text = visualPlaying.text
+          visualPlaying = undefined
+          petComponent.value?.cancelPerformance()
+          if (proactiveSpeechVisible && speechText.value === text) hideSpeech()
+        } else if (cancel.intent_id === visualPendingMotion) {
+          visualPendingMotion = undefined
+          petComponent.value?.cancelPerformance()
+        }
       } else if (msg.type === 'avatar:intent') {
+        if (msg.source === 'vision') {
+          const reason = resultCharacterSwitching || msg.character_id !== activeCharacter.value
+            || msg.character_revision !== characterRevision.value || Date.now() > Number(msg.expires_at_ms)
+            ? 'stale' : !modelReady.value ? 'model_unready' : songState.value.active
+              ? 'song_busy' : !canPresentProactive() ? 'busy' : ''
+          if (reason) {
+            sendRaw({type:'avatar:receipt', intent_id:msg.intent_id, session_id:'', phase:'rejected', reason})
+            return
+          }
+          visualCaption = {intentId:String(msg.intent_id), role:activeCharacter.value,
+            revision:characterRevision.value, text:String(msg.caption ?? ''), voice:msg.voice === true}
+          visualPendingMotion = String(msg.intent_id)
+        }
         if (resultCharacterSwitching || (msg.session_id && msg.session_id !== sessionId.value)) return
         if(msg.session_id&&Number.isInteger(msg.generation)){
           if(msg.generation<avatarGeneration.value)return
@@ -941,6 +987,9 @@ async function connectControl(): Promise<void> {
         }
         log(`[plan] 待确认计划: ${taskPlan.value.goal}（${steps.length} 步）`)
       } else if (msg.type === 'proactive:intent') {
+        if (msg.source === 'vision' && (resultCharacterSwitching
+          || msg.character_id !== activeCharacter.value
+          || msg.character_revision !== characterRevision.value)) return
         // S20：Presence 的主动表达（已经过注意力策略裁决；低打扰优先气泡）
         const ptext = String(msg.text ?? '')
         const pchannel = String(msg.channel ?? 'bubble')
@@ -1020,6 +1069,63 @@ onBeforeUnmount(() => {
 })
 
 // ── 括号菜单动作 → 面板切换 / 快捷操作 ──
+const songChoices = ref<{path:string;clip:SongClip}[]>([])
+const songPickerOpen = ref(false)
+const songListX = useLocalStorage(SONG_LIST_X, 0)
+const songListY = useLocalStorage(SONG_LIST_Y, 0)
+const songAlbumCovers = useLocalStorage<Record<string,string>>(SONG_ALBUM_COVERS,{})
+function openSongClips(): void {
+  closeMenu()
+  if (songState.value.active) {songHost.value?.stop('用户结束演出');return}
+  if (songPickerOpen.value) {songPickerOpen.value = false;return}
+  try {
+    const library = JSON.parse(localStorage.getItem('yuiro-song-clips-v1') || '{}') as Record<string, SongClip[]>
+    songChoices.value = SONG_LIVE_MODELS.flatMap(path => {
+      const clips = library[`${activeCharacter.value}:${path}`]
+      return Array.isArray(clips) ? clips.map(clip => ({path, clip})) : []
+    })
+    if (!songChoices.value.length) {
+      showSpeech('此角色还没有可演出的歌曲片段。请先在调试台「外观 → 歌曲片段」配置。')
+      return
+    }
+    songPickerOpen.value = true
+  } catch {
+    showSpeech('歌曲片段读取失败，请在调试台重新保存。')
+  }
+}
+function playSongClip(choice: {path:string;clip:SongClip}): void {
+  songPickerOpen.value = false
+  void songHost.value?.start({requestId: crypto.randomUUID(), characterId: activeCharacter.value,
+    modelPath: choice.path, clipId: choice.clip.id})
+}
+watch([activeCharacter, characterRevision, sessionId], () => {
+  songPickerOpen.value = false
+  songChoices.value = []
+}, {flush:'sync'})
+
+const dockElement = ref<HTMLElement>()
+const dockReserve = ref(100)
+function measureDock(): void {
+  const dock = dockElement.value
+  if (!dock) {dockReserve.value = 100;return}
+  const bottom = Number.parseFloat(getComputedStyle(dock).bottom) || 0
+  const menu = dock.querySelector('.dock-menu-panel')
+  const extra = menu ? Math.max(0, dock.getBoundingClientRect().top - menu.getBoundingClientRect().top) : 0
+  dockReserve.value = Math.max(100, dock.offsetHeight + bottom + extra + 12)
+}
+watch(dockElement, (dock, _, cleanup) => {
+  measureDock()
+  if (!dock) return
+  const observer = new ResizeObserver(measureDock)
+  observer.observe(dock)
+  window.addEventListener('resize', measureDock)
+  cleanup(() => {
+    observer.disconnect()
+    window.removeEventListener('resize', measureDock)
+  })
+}, {flush:'post'})
+watch([dockX,dockY], measureDock, {flush:'post'})
+
 function onBracketAction(id: string): void {
   switch (id) {
     case 'chat':
@@ -1027,6 +1133,12 @@ function onBracketAction(id: string): void {
       break
     case 'voice':
       void toggleVoice()
+      break
+    case 'vision':
+      openDev('vision')
+      break
+    case 'performance':
+      openSongClips()
       break
     case 'diary':
       // S51：日记走**独立窗口**（与对话物理分离 —— 日记输入不走 AgentLoop）
@@ -1075,7 +1187,7 @@ function toggle(panel: 'chat'): void {
 }
 
 // ── 开发者调试窗口 ──
-function openDev(section: 'settings' | 'logs' | 'status'): void {
+function openDev(section: 'settings' | 'logs' | 'status' | 'vision'): void {
   window.yuiro?.openDev(section)
 }
 
@@ -1148,10 +1260,78 @@ function sendText(text: string, bilingualOrder?:'ja_first'|'zh_first'|'baseline'
   }
 }
 
+const imagePicker = ref<HTMLInputElement>()
+const chatImage = ref('')
+const imageLoading = ref(false)
+let imageEpoch = 0
+function clearChatImage(): void {
+  imageEpoch++
+  chatImage.value = ''
+  imageLoading.value = false
+}
+watch([activeCharacter, characterRevision, sessionId], clearChatImage, {flush:'sync'})
+async function attachChatImage(file: File): Promise<void> {
+  clearChatImage()
+  const stamp = imageEpoch
+  imageLoading.value = true
+  try {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)
+      throw new Error('请选择不超过 8 MiB 的 PNG、JPEG 或 WebP')
+    const bitmap = await createImageBitmap(file)
+    try {
+      if (stamp !== imageEpoch) return
+      const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      const context = canvas.getContext('2d')!
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      for (const quality of [.82, .68, .5]) {
+        const encoded = canvas.toDataURL('image/jpeg', quality).split(',')[1]
+        if (encoded && encoded.length <= 699048) {chatImage.value = encoded; return}
+      }
+      throw new Error('图片压缩后仍超过 512 KiB，请裁剪后重试')
+    } finally {bitmap.close()}
+  } catch (error) {
+    if (stamp === imageEpoch) showSpeech(error instanceof Error ? error.message : '图片读取失败')
+  } finally {
+    if (stamp === imageEpoch) imageLoading.value = false
+  }
+}
+function pickChatImage(event: Event): void {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  target.value = ''
+  if (file) void attachChatImage(file)
+}
+function pasteChatImage(event: ClipboardEvent): void {
+  const file = [...(event.clipboardData?.files ?? [])].find(item => item.type.startsWith('image/'))
+  if (file) {event.preventDefault(); void attachChatImage(file)}
+}
 function send(): void {
+  if (imageLoading.value) return
   const text = input.value.trim()
-  if (!text) return
-  sendText(text)
+  if (chatImage.value) {
+    if (!controlReady || resultCharacterSwitching || socket?.readyState !== WebSocket.OPEN) {
+      showSpeech('引擎尚未就绪，图片仍保留在输入框。')
+      return
+    }
+    if (text.length > 500) {showSpeech('图片问题最多 500 字。'); return}
+    cancelSong()
+    clearSourceCard()
+    advanceAvatarGeneration()
+    presenceEvent('chat:sent')
+    activeReplyRequest = crypto.randomUUID()
+    socket.send(JSON.stringify({type:'chat:user', text:text || '这张图里有什么？',
+      image:chatImage.value, reply_request_id:activeReplyRequest}))
+    showSent(text ? '［图片］' + text : '［图片］')
+    clearChatImage()
+  } else {
+    if (!text) return
+    sendText(text)
+  }
   input.value = ''
 }
 
@@ -1230,6 +1410,7 @@ const replyTtsBusy = ref(false)
 
 // 聊天坞「打断 / 语音回复」下拉菜单的开关状态
 const dockMenuOpen = ref(false)
+watch(dockMenuOpen, measureDock, {flush:'post'})
 
 function toggleDockMenu(): void {
   dockMenuOpen.value = !dockMenuOpen.value
@@ -1573,10 +1754,30 @@ function hideSpeech(): void {
  * 若宽限期内没有任何音频（TTS 关闭 / 合成失败 / 只有文字），退回按字数估算，
  * 避免气泡永久不消失。
  */
-function presentProactive(text:string,holdForPlayback=false):boolean{
+function canPresentProactive():boolean{
   const state=petComponent.value?.getCompanionState?.()
   const occupied=!!(songState.value.active||speechVisible.value||petComponent.value?.getReplyFeedbackState?.().active||state?.afterglow||state?.performanceBusy)
-  if(!mayPresentProactive(presence.value,turnBusy.value,isRecording.value,resultCharacterSwitching,occupied)){
+  return mayPresentProactive(presence.value,turnBusy.value,isRecording.value,resultCharacterSwitching,occupied)
+}
+function onAvatarReceipt(receipt: AvatarPlaybackReceipt): void {
+  sendRaw({...receipt})
+  if (visualPendingMotion === receipt.intent_id) visualPendingMotion = undefined
+  if (receipt.phase !== 'started' && visualPlaying?.intentId === receipt.intent_id) visualPlaying = undefined
+  const pending = visualCaption
+  if (pending?.intentId !== receipt.intent_id) return
+  visualCaption = undefined
+  if (receipt.phase === 'started' && pending.role === activeCharacter.value
+      && pending.revision === characterRevision.value && !resultCharacterSwitching) {
+    visualPlaying = {intentId:receipt.intent_id, text:pending.text}
+    if (pending.voice) visualVoiceRequest = receipt.intent_id
+    if (pending.text.trim()) {
+      showSpeech(pending.text)
+      proactiveSpeechVisible = true
+    }
+  }
+}
+function presentProactive(text:string,holdForPlayback=false):boolean{
+  if(!canPresentProactive()){
     log('[presence] 当前交互占用，抑制主动气泡；不排队重放');return false
   }
   showSpeech(text,holdForPlayback);proactiveSpeechVisible=true;return true
@@ -1642,20 +1843,26 @@ function onBubbleAnimDone(): void {
 
 // ── 语音 ──
 async function toggleVoice(): Promise<void> {
+  voiceError.value = ''
   if (!isRecording.value) {
     try {
       isRecording.value = true
+      voiceStarting.value = true
       log('[voice] 开始监听（引擎语音模型未就绪时先等待加载完成，期间不采音）')
       // S02：带 sessionId 与 control 通道绑定同一 AgentSession
       await start({ sessionId: sessionId.value || undefined })   // 内部 waitEngineReady(60s)
       micRaf = requestAnimationFrame(animMic)
     } catch (e) {
       isRecording.value = false
-      log(`[voice] 启动失败: ${e instanceof Error ? e.message : String(e)}`)
+      voiceError.value = e instanceof Error ? e.message : String(e)
+      log(`[voice] 启动失败: ${voiceError.value}`)
       if (micRaf) { cancelAnimationFrame(micRaf); micRaf = 0 }
       micLevel.value = 0
+    } finally {
+      voiceStarting.value = false
     }
   } else {
+    voiceStarting.value = false
     isRecording.value = false
     log('[voice] 停止监听')
     await stop()
@@ -1673,7 +1880,7 @@ const bubblePref=useSpeechBubblePref(), cardPref=useResultCardPref()
 let detachedTimer=0, detachedSequence=0, detachedIdentity='', detachedKey='', detachedLast=''
 let offDetached:(()=>void)|undefined
 function detachedSnapshot():DetachedState {
-  const identity=JSON.stringify([activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value?.playback_id,speechText.value,speechVisible.value])
+  const identity=JSON.stringify([songPickerOpen.value,songChoices.value.map(x=>x.clip.id),activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value?.playback_id,speechText.value,speechVisible.value])
   if(identity!==detachedIdentity){detachedIdentity=identity;detachedKey=`${Date.now()}:${++detachedSequence}`}
   const r=getModelRect()??MODEL_FALLBACK
   return {
@@ -1683,6 +1890,14 @@ function detachedSnapshot():DetachedState {
       line:uiAppearance.settings.value.speech.mode==='line'?{...dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value),fontSize:uiAppearance.settings.value.speech.fontSize,color:uiAppearance.settings.value.speech.lineColor,stroke:uiAppearance.settings.value.speech.lineWidth,rise:uiAppearance.settings.value.speech.lineRise,bend:uiAppearance.settings.value.speech.lineBend}:undefined},
     results:resultCard.value&&!resultCharacterSwitching?{title:resultCard.value.title,kind:resultCard.value.kind,items:JSON.parse(JSON.stringify(resultCard.value.items)),playback:officialPlayback.value?JSON.parse(JSON.stringify(officialPlayback.value)):null,busy:officialPending.value,width:resultCard.value.kind==='source'&&uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
     sources:null,
+    songClips:songPickerOpen.value&&!resultCharacterSwitching?{
+      title:'歌曲片段演出',kind:'songClips',width:244,alpha:1,side:'right',
+      offsetX:songListX.value,offsetY:songListY.value,
+      items:songChoices.value.map(({path,clip})=>({
+        title:clip.title,cover:safeSongCover(clip.cover)||safeSongCover(songAlbumCovers.value[`${activeCharacter.value}:${path}`]),
+        stage:path===SONG_LIVE_MODELS[0]?'键盘舞台':'键盘舞台 · 轻量版',
+      })),
+    }:null,
   }
 }
 function publishDetached():void {
@@ -1694,7 +1909,14 @@ onMounted(()=>{
     // Recompute identity before accepting: queued old-character/old-card clicks are inert.
     const current=detachedSnapshot()
     if(a.key!==current.key||resultCharacterSwitching)return
-    if(a.dismiss){if(a.kind==='speech')hideSpeech();else if(a.kind==='sources')clearSourceCard();else clearMusicCard()}
+    if(a.kind==='songClips'){
+      if(a.dismiss)songPickerOpen.value=false
+      else if(songPickerOpen.value&&Number.isInteger(a.index)&&a.index!>=0){
+        const choice=songChoices.value[a.index!]
+        if(choice)playSongClip(choice)
+      }
+    }
+    else if(a.dismiss){if(a.kind==='speech')hideSpeech();else if(a.kind==='sources')clearSourceCard();else clearMusicCard()}
     else if(a.kind==='sources'&&Number.isInteger(a.index)){
       const url=String(sourceCard.value?.items[a.index!]?.url??'').trim()
       if(url)void window.yuiro?.openExternal(url)
@@ -1711,7 +1933,7 @@ onMounted(()=>{
   publishDetached();detachedTimer=window.setInterval(publishDetached,100)
   mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value&&!musicStatusPoll)controlOfficial('state')},5000)
 })
-watch([speechVisible,speechText,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
+watch([songPickerOpen,songListX,songListY,songAlbumCovers,speechVisible,speechText,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
 watch([()=>uiAppearance.settings.value.results.seconds,()=>uiAppearance.settings.value.source.seconds,()=>!!officialPlayback.value],scheduleResultHide)
 onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearTimeout(musicOperationTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
 </script>
@@ -1755,15 +1977,15 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
         :mouth-open="songState.active?songState.mouth:mouthOpen"
         :performance-only="songState.active"
         :presence="presence"
-        @receipt="sendRaw({...$event})"
-        :bottom-reserve="chatOpen?Math.max(100,dockHeight+Math.max(8,54+dockY)):100"
+        @receipt="onAvatarReceipt"
+        :bottom-reserve="dockReserve"
         :model-path="songState.active?songState.modelPath:modelPath"
         @ready="songHost?.modelReady($event)"
         @failed="(path,message)=>songHost?.modelFailed(path,message)"
         ref="petComponent" />
     </div>
     <DesktopSongHost ref="songHost" :owner="songOwner" :blocked="presence!=='idle'||isRecording||turnBusy||resultCharacterSwitching||!controlReady||connClass!=='ok'" :stage="petComponent" @state="songState=$event"/>
-    <div v-if="songState.active" class="song-desktop-control"><span>{{songState.subtitle||songState.title}}</span><button @click="songHost?.stop()">结束演出</button></div>
+
 
     <!-- 悬停唤出的括号菜单（BracketMenu） -->
     <BracketMenu
@@ -1864,9 +2086,13 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
       · 桌宠回复不在这里 —— 走上面的漫画说话云框；
       · 语音链路提示在胶囊「内部下方」展开，开启麦克风时才出现。
     -->
-    <div v-if="chatOpen" class="chat-dock" @mouseenter="forceInteractive(true)">
+    <div v-if="chatOpen || isRecording || voiceError || songState.active"
+      ref="dockElement" class="chat-dock" :class="{'voice-only':!chatOpen}" @mouseenter="forceInteractive(true)">
+      <div v-if="songState.active" class="song-desktop-control">
+        <span>{{songState.subtitle||songState.title}}</span><button @click="songHost?.stop()">结束演出</button>
+      </div>
       <!-- 自己刚发的消息：贴底单条气泡 -->
-      <div v-if="sentMsg" class="sent-line">
+      <div v-if="chatOpen && sentMsg" class="sent-line">
         <ChatBubble
           :key="sentMsg.id"
           :text="sentMsg.text"
@@ -1879,7 +2105,12 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 
       <!-- 输入胶囊：语音提示挂在胶囊下方展开（不改变胶囊高度 → 输入框不会被上挤） -->
       <div class="composer">
-        <div class="composer-main">
+        <div v-if="chatOpen && chatImage" class="chat-attachment">
+          <img :src="'data:image/jpeg;base64,' + chatImage" alt="待发送图片">
+          <span>发送给当前角色的大脑</span>
+          <button class="cbtn" @click="clearChatImage" title="移除图片" aria-label="移除图片">×</button>
+        </div>
+        <div v-if="chatOpen" class="composer-main">
           <button
             v-if="showMic"
             class="cbtn mic-btn"
@@ -1897,7 +2128,8 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
             v-model="input"
             class="chat-input"
             placeholder="输入消息…"
-            @keydown.enter.prevent="send"
+            @paste="pasteChatImage"
+            @keydown.enter="!$event.isComposing && ($event.preventDefault(), send())"
           />
           <!-- 下拉菜单：把原「插话打断」单图标升级为可下拉，容纳两个开关——
                ①插话打断（保留，读写引擎 vad.barge_in_enabled）；②语音回复 TTS（新增）。
@@ -1954,29 +2186,37 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
             @click="toggleWebSearch">
             <Icon icon="solar:global-bold" width="16" />
           </button>
+          <input ref="imagePicker" type="file" hidden accept="image/png,image/jpeg,image/webp" @change="pickChatImage">
+          <button class="cbtn" :disabled="imageLoading" title="附加图片" aria-label="附加图片" @click="imagePicker?.click()">
+            <Icon icon="solar:gallery-bold" width="17" />
+          </button>
           <button
             v-if="showSend"
             class="cbtn send-btn"
             @click="send"
             title="发送"
-            :disabled="!input.trim()">
+            :disabled="imageLoading || (!input.trim() && !chatImage)">
             <Icon icon="solar:plain-3-bold" width="17" />
           </button>
         </div>
 
         <!-- 展开区：语音引擎加载进度 -->
-        <div v-if="pipelineLoading" class="composer-voice">
+        <div v-if="voiceError" class="voice-error" role="alert">
+          {{voiceError}} <button class="cbtn" @click="voiceError=''">关闭</button>
+        </div>
+        <div v-if="isRecording && (pipelineLoading || voiceStarting)" class="composer-voice">
           <div class="ml-row">
-            <span class="ml-label">语音引擎加载中（{{ loadingStage }}）</span>
-            <span class="ml-pct">{{ Math.round(loadingProgress * 100) }}%</span>
+            <span class="ml-label">{{pipelineLoading ? '语音引擎加载中' : '正在启动语音'}}{{loadingStage && pipelineLoading ? '（'+loadingStage+'）' : ''}}</span>
+            <span v-if="pipelineLoading" class="ml-pct">{{ Math.round(loadingProgress * 100) }}%</span>
           </div>
-          <div class="ml-bar">
+          <div v-if="pipelineLoading" class="ml-bar">
             <div class="ml-fill" :style="{ width: `${Math.round(loadingProgress * 100)}%` }"></div>
           </div>
+          <button v-if="!chatOpen" class="cbtn" @click="toggleVoice">取消启动</button>
         </div>
 
         <!-- 展开区：录音电平 + 语音链路阶段 -->
-        <div v-if="isRecording" class="composer-voice">
+        <div v-else-if="isRecording" class="composer-voice">
           <div class="mic-bar">
             <div class="mic-fill" :style="{ width: `${micLevel * 100}%` }"></div>
           </div>
@@ -1990,6 +2230,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
           <!-- S51：录音设备的检测与切换（所有语音入口都要能选麦 —— 见 useAudioDevices）。
                切换在**下次开麦**时生效：当前这条流已经开着，中途换设备只会让人困惑。 -->
           <MicDevicePicker class="mic-dev" compact label="录音设备" />
+        <button v-if="!chatOpen" class="cbtn" @click="toggleVoice">停止语音</button>
         </div>
       </div>
     </div>
@@ -2004,7 +2245,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 </template>
 
 <style scoped>
-.song-desktop-control{position:fixed;bottom:10px;left:12px;right:12px;z-index:30;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;border-radius:18px;background:var(--card-head,#fff);color:var(--text,#36504a);font-size:12px;box-shadow:0 2px 12px #0001;pointer-events:auto}
+.song-desktop-control{position:relative;z-index:30;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;border-radius:18px;background:var(--card-head,#fff);color:var(--text,#36504a);font-size:12px;box-shadow:0 2px 12px #0001;pointer-events:auto}
 .song-desktop-control span{white-space:pre-line;max-height:4em;overflow:auto}.song-desktop-control button{flex-shrink:0;border:1px solid #cddbd1;background:transparent;color:inherit;border-radius:12px;padding:7px;cursor:pointer}
 /* ═══════════════════════ Shell Root ═══════════════════════ */
 .shell-root {
@@ -2245,9 +2486,8 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 .chat-dock {
   position: absolute;
   left:clamp(calc(min(90%, var(--dock-w,330px)) / 2),calc(50% + var(--dock-x,0px)),calc(100% - min(90%, var(--dock-w,330px)) / 2));
-  /* 输入胶囊贴着预留区顶部：预留 44px 给语音提示在「下方」展开，
-     这样展开时输入框纹丝不动（见 .composer-voice 的绝对定位）。 */
-  bottom:clamp(8px,calc(54px + var(--dock-y,0px)),calc(100% - var(--dock-h,44px) - 8px));
+  /* 整组控件在窗口底部向上排布，模型基于实际高度避让。 */
+  bottom:clamp(8px,calc(34px + var(--dock-y,0px)),min(25vh,140px));
   transform: translateX(-50%);
   z-index: 40;
   /* 宽度由调试台「UI」页的「聊天坞」控制（--dock-w 绑在 .shell-root 上） */
@@ -2350,15 +2590,10 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
   gap: 4px;
 }
 
-/* 语音流程提示（电平 / 进度 / 阶段）
-   位置：绝对定位挂在胶囊「下方」，因此它的出现不会改变胶囊高度，
-   输入框不会被往上挤 —— 真正向下展开。
-   形态：与胶囊同宽的独立圆角块，视觉上像从胶囊里"长"出来的下半截。 */
+/* 语音状态在输入框下方，参与聊天坞的高度测量。 */
 .composer-voice {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
+  position: relative;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -2691,4 +2926,9 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 .session-id { font-family: ui-monospace, monospace; }
 .session-meta { opacity: 0.6; font-size: 11px; }
 .session-empty { padding: 6px; opacity: 0.5; font-size: 11px; }
+.voice-only .composer-voice{margin-top:0}
+.voice-only .composer {padding:0;background:transparent;border:0;box-shadow:none}
+.voice-error {padding:8px;color:var(--text);font-size:12px}
+.chat-attachment {display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px}
+.chat-attachment img {width:42px;height:42px;object-fit:cover;border-radius:8px}
 </style>

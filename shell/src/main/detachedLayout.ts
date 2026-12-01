@@ -2,6 +2,28 @@ import type { UiRect, DetachedState } from '../shared/detachedUi'
 export function overlaps(a: UiRect, b: UiRect): boolean {
   return a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y
 }
+/** 演出列表默认靠模型右侧，允许通过横向偏移手动调整。 */
+export function placeSongClips(
+  anchor: UiRect, work: UiRect, size: {width:number;height:number},
+  offsetX: number, offsetY: number, occupied: UiRect[],
+): UiRect | null {
+  const edge = 8, gap = 12
+  const width = Math.ceil(size.width), height = Math.ceil(size.height)
+  const minX = work.x + edge
+  const maxX = work.x + work.width - edge - width
+  const minY = work.y + edge
+  const maxY = work.y + work.height - edge - height
+  if (maxX < minX || maxY < minY) return null
+  const dx = Number.isFinite(offsetX) ? Math.max(-400, Math.min(160, offsetX)) : 0
+  const dy = Number.isFinite(offsetY) ? Math.max(-240, Math.min(240, offsetY)) : 0
+  const x = Math.max(minX, Math.min(maxX, Math.round(anchor.x + anchor.width + gap + dx)))
+  const ys = [anchor.y + dy, ...occupied.flatMap(r => [r.y + r.height + gap, r.y - height - gap])]
+  for (const y of ys) {
+    const rect = {x, y: Math.min(maxY, Math.max(minY, Math.round(y))), width, height}
+    if (!occupied.some(r => overlaps(r, rect))) return rect
+  }
+  return null
+}
 /** All coordinates are Electron screen DIP, including negative-origin displays. */
 export function placeDetached(anchor: UiRect, work: UiRect, size: {width:number;height:number}, side: 'left'|'right', ox=0, oy=0, occupied: UiRect[]=[], requestedGap=12,protectedRects:UiRect[]=[anchor]): UiRect | null {
   const gap=Number.isFinite(requestedGap)?Math.max(4,Math.min(48,requestedGap)):12, edge=8

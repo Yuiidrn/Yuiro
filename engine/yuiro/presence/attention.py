@@ -34,6 +34,7 @@ class AttentionDecision:
     reason: str = ""
     intent: ProactiveIntent | None = None
     downgraded: bool = False
+    code: str = "allowed"
 
     @property
     def suppressed(self) -> bool:
@@ -93,6 +94,7 @@ class AttentionPolicy:
         mono_now: float | None = None,
         last_intervention: float = 0.0,
         last_activity: float = 0.0,
+        cooldown_s: float | None = None,
     ) -> AttentionDecision:
         """裁决一次主动表达。
 
@@ -107,17 +109,19 @@ class AttentionPolicy:
         if self.quiet_now(clock) and not (
             self.allow_high_in_quiet and urgency >= Urgency.HIGH
         ):
-            return AttentionDecision(False, "静默时段（quiet hours）")
+            return AttentionDecision(False, "静默时段（quiet hours）", code="quiet_hours")
 
         # 2. 冷却
-        if last_intervention and (mono - last_intervention) < self.cooldown_s:
-            left = int(self.cooldown_s - (mono - last_intervention))
-            return AttentionDecision(False, f"冷却中（还需 {left}s）")
+        cooldown = self.cooldown_s if cooldown_s is None else cooldown_s
+        if last_intervention and (mono - last_intervention) < cooldown:
+            left = max(1, int(cooldown - (mono - last_intervention) + .999))
+            return AttentionDecision(False, f"冷却中（还需 {left}s）", code="cooldown")
 
         # 3. 置信度
         if intent.confidence < self.min_confidence:
             return AttentionDecision(
-                False, f"置信度不足（{intent.confidence:.2f} < {self.min_confidence:.2f}）"
+                False, f"置信度不足（{intent.confidence:.2f} < {self.min_confidence:.2f}）",
+                code="low_confidence",
             )
 
         # 4. 上下文感知：用户刚活跃 → 降级为气泡（保留内容，不打扰）

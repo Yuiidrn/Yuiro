@@ -506,7 +506,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
    * 文字回复 TTS 的**回合开始**（chat:assistant 且开关开启时调用）：
    * 复位"是否出过声 / 引擎是否已发完"，让本轮回复的播放收尾判定独立于上一轮。
    */
-  function beginReplyPlayback(): void {
+  function beginReplyPlayback(resetAdmission = false): void {
+    if (resetAdmission) playbackAdmission.reset()
     engineSentAll = false
     playedThisTurn = false
     streamLastEnd=0

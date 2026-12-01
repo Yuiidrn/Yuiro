@@ -20,6 +20,8 @@ interface BracketItem {
 const ITEMS: BracketItem[] = [
   { id: 'chat', icon: 'solar:chat-round-dots-bold', title: '聊天', side: 'left' },
   { id: 'voice', icon: 'solar:microphone-3-bold', title: '语音', side: 'left' },
+  { id: 'vision', icon: 'solar:camera-bold', title: '视觉', side: 'left' },
+  { id: 'performance', icon: '', title: '歌曲片段演出', side: 'right' },
   { id: 'settings', icon: 'solar:settings-bold', title: '设置', side: 'right' },
   // S51：日记取代原「日志」入口（日志仍在调试台「日志」页 —— 它是排查工具，
   // 不该占功能岛的日常席位；日记是日常功能，放在右列中间最好点）。
@@ -153,7 +155,20 @@ watch(() => props.open, async (v) => {
       :disabled="item.id === 'netease' && musicConnecting"
       @click.stop="emit('action', item.id)"
     >
-      <Icon :icon="iconOf(item)" width="20" />
+      <svg v-if="item.id === 'performance'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M9.47 8.52
+             C8.2 6.1 9.5 3.25 12 2 14.5 3.25 15.8 6.1 14.53 8.52
+             C16.44 6.56 19.55 6.92 21.51 8.91 21.09 11.67 18.79 13.79 16.09 13.33
+             C18.54 14.54 19.17 17.61 17.88 20.09 15.12 20.55 12.39 19.01 12 16.3
+             C11.61 19.01 8.88 20.55 6.12 20.09 4.83 17.61 5.46 14.54 7.91 13.33
+             C5.21 13.79 2.91 11.67 2.49 8.91 4.45 6.92 7.56 6.56 9.47 8.52Z
+             M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"
+        />
+      </svg>
+      <Icon v-else :icon="iconOf(item)" width="20" />
     </button>
   </div>
 </template>

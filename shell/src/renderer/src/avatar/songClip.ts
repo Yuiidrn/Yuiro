@@ -1,6 +1,6 @@
 import type { Live2DManifest } from '@shared'
 export interface SongCue {at:number;text?:string;translation?:string;motion?:string;index?:number;expression?:string}
-export interface SongClip {id:string;title:string;start:number;end:number;volume:number;cues:string}
+export interface SongClip {id:string;title:string;start:number;end:number;volume:number;cues:string;cover?:string}
 export function parseSongCues(text:string,manifest:Live2DManifest):SongCue[]{
   const rows=JSON.parse(text||'[]')
   if(!Array.isArray(rows)||rows.length>300)throw Error('时间轴最多300项')

@@ -191,12 +191,15 @@ function layoutModel(): void {
   const availW = Math.max(w - zoneX - margin * 2, 40)
   const availH = Math.max(h - (props.preview?(props.previewExact?0:24):Math.max(BOTTOM_RESERVE,props.bottomReserve??BOTTOM_RESERVE)), 40)
   const fit = Math.min(availW / mw, availH / mh) * (props.preview ? (props.previewExact?1:0.85) : appearance.value.fillRatio)
-  const scale = fit > 0 ? fit : 1e-6
+  const boundedFit = props.preview ? fit : Math.min(fit, availH / mh)
+  const scale = boundedFit > 0 ? boundedFit : 1e-6
   model.scale.set(scale, scale)
   model.anchor.set(0.5, 0.5)
   // 水平：可用区正中 + 用户调的水平偏移（调试台「UI」页）
   const cx = zoneX + margin + availW / 2 + (props.preview?0:appearance.value.xOffset)
-  const cy = availH * (props.preview ? 0.5 : appearance.value.yOffset)
+  const halfHeight = mh * scale / 2
+  const preferredY = availH * (props.preview ? 0.5 : appearance.value.yOffset)
+  const cy = props.preview ? preferredY : Math.min(availH - halfHeight, Math.max(halfHeight, preferredY))
   model.x = cx
   model.y = cy
   layout = { cx, cy, w: mw * scale, h: mh * scale }
@@ -933,10 +936,21 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
 function applyAvatarIntent(intent: AvatarIntentPayload): void {
   if(props.performanceOnly&&intent.source!=='song-desktop')return
   const expr = resolveExpression(manifest.value, intent)
+  const motion = resolveMotion(manifest.value, intent)
+  const rejectVision = (reason: 'busy' | 'model_unready' | 'no_motion') => {
+    if (intent.source === 'vision' && intent.intent_id)
+      emit('receipt', {type:'avatar:receipt', intent_id:intent.intent_id,
+        session_id:intent.session_id || '', phase:'rejected', reason})
+  }
+  if (intent.source === 'vision' && (!model || (!motion && expr.from === 'none'))) {
+    rejectVision(!model ? 'model_unready' : 'no_motion')
+    return
+  }
   const temporary = Number(intent.duration_ms ?? 0) > 0 || !!intent.motion || !!intent.motion_slot
   const transientExpression=intent.source==='reply-feedback'||intent.source==='sentence-emotion'
   const priority = Number.isFinite(intent.priority) ? Number(intent.priority) : (temporary ? 3 : 1)
   if (!intentLease.accepts(priority, Date.now())) {
+    rejectVision('busy')
     // 保存新的基础情绪，等当前表演结束再恢复，不破坏回落定时器。
     if (!temporary && !transientExpression && expr.from !== 'none') expressionBaseline.update(expr.name, false)
     return
@@ -959,7 +973,10 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
   else if (expr.from !== 'none') exprOk = applyExpression(expr.name)
   if (expr.from !== 'none' && exprOk) expressionBaseline.update(expr.name, temporary||transientExpression)
 
-  const motion = resolveMotion(manifest.value, intent)
+  if (intent.source === 'vision' && !motion && !exprOk) {
+    rejectVision('no_motion')
+    return
+  }
   const engineMs = Number(intent.duration_ms ?? 0)
   /** 兜底时长：既没读到真实时长、意图也没带时，用它保证 idle 能恢复 */
   const FALLBACK_HOLD_MS = 2600

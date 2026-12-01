@@ -1,19 +1,19 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import type { DetachedAction, DetachedState, UiKind, UiRect } from '../shared/detachedUi'
-import { placeReplyPanel, placeResultPanel } from './detachedLayout'
+import { placeReplyPanel, placeResultPanel, placeSongClips } from './detachedLayout'
 import { dialogueLine } from '../shared/dialogueLine'
 
 /** Lazy presentation windows; no Engine connection, Agent or playback ownership. */
 export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
   let state:DetachedState|null=null
   const windows:Partial<Record<UiKind,BrowserWindow>>={}
-  const sizes:Record<UiKind,{width:number;height:number}>={speech:{width:220,height:120},results:{width:250,height:240},sources:{width:250,height:240}}
+  const sizes:Record<UiKind,{width:number;height:number}>={speech:{width:220,height:120},results:{width:250,height:240},sources:{width:250,height:240},songClips:{width:242,height:240}}
   const ready=new Set<UiKind>()
   const delivered:Partial<Record<UiKind,string>>={}
   const measuredKey:Partial<Record<UiKind,string>>={}
   let boundPet:BrowserWindow|null=null
-  const kinds:UiKind[]=['speech','results','sources']
+  const kinds:UiKind[]=['speech','results','sources','songClips']
   let connector:BrowserWindow|null=null,lineReady=false
   function hide():void {for(const w of Object.values(windows))if(!w.isDestroyed())w.hide();connector?.hide()}
   function drawLine(anchor:UiRect,text:UiRect):UiRect|null {
@@ -77,7 +77,8 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
       if(!content){windows[kind]?.hide();if(kind==='speech')connector?.hide();continue}
       const w=ensure(kind)
       if(!ready.has(kind))continue
-      const payload={key:state.key,speech:{...state.speech},results:state.results,sources:state.sources}
+      const payload={key:state.key,speech:{...state.speech},results:state.results,sources:state.sources,
+        songClips:kind==='songClips'?state.songClips:undefined}
       if(kind==='speech'){const old=w.getBounds();payload.speech.tipY=Number.isFinite(state.speech.headY)?Math.max(20,Math.min(old.height-16,anchor.y+anchor.height*state.speech.headY!-old.y)):undefined;payload.speech.tailSide=old.x+old.width/2<anchor.x+anchor.width/2?'right':'left'}
       const serialized=JSON.stringify(payload)
       if(delivered[kind]!==serialized){delivered[kind]=serialized;w.webContents.send('detached:state',payload)}
@@ -85,6 +86,7 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
       const line=state.speech.line
       const rawAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
       const p=kind==='speech'?placeReplyPanel(anchor,rawAnchor,work,sizes.speech,state.speech,state.gap,outline,occupied)
+        :kind==='songClips'?placeSongClips(anchor,work,sizes[kind],state[kind]!.offsetX,state[kind]!.offsetY,occupied)
         :placeResultPanel(anchor,work,sizes[kind],state[kind]!,state.gap,outline,occupied)
       if(!p){w.hide();if(kind==='speech')connector?.hide();continue}
       occupied.push(p)
@@ -107,7 +109,8 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
     return {replyBounds:windows.speech?.isVisible()?windows.speech.getBounds():null,rawAnchor:{x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy},
       anchor:{x:b.x+x*sx,y:b.y+y*sy,width:Math.max(1,Math.min(state.viewport.width,a.x+a.width)-x)*sx,height:Math.max(1,Math.min(state.viewport.height,a.y+a.height)-y)*sy},
       outline:(state.outline??[]).map(r=>({x:b.x+r.x*sx,y:b.y+r.y*sy,width:r.width*sx,height:r.height*sy})),
-      work:screen.getDisplayMatching(b).workArea}
+      work:screen.getDisplayMatching(b).workArea,
+      songClipsBounds:windows.songClips?.isVisible()?windows.songClips.getBounds():null}
   })
   ipcMain.on('detached:publish',(e,s:DetachedState)=>{
     if(e.sender!==getPet()?.webContents)return
@@ -131,7 +134,7 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
     if(control&&(kind!=='results'||!state.results?.playback))return
     const queueAction=a.action==='previous'||a.action==='next'||a.action==='shuffle'||a.action==='save_queue'
     if(queueAction&&(kind!=='results'||state.results?.kind!=='song'||!state.results.items.length))return
-    if(kind==='sources'&&a.action&&a.action!=='pick')return
+    if((kind==='sources'||kind==='songClips')&&a.action&&a.action!=='pick')return
     if(!a.dismiss&&!control&&!queueAction&&(kind==='speech'||!Number.isInteger(a.index)||a.index!<0||a.index!>=(state[kind]?.items.length??0)))return
     getPet()?.webContents.send('detached:action',a)
   })

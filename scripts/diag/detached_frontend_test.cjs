@@ -6,6 +6,23 @@ const source=fs.readFileSync('shell/src/main/detachedLayout.ts','utf8')
 const ctx={exports:{}};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,ctx)
 const {placeDetached,overlaps}=ctx.exports
 const {placeResultPanel}=ctx.exports
+const {placeSongClips}=ctx.exports
+const stage={x:-780,y:180,width:290,height:440}
+const stageWork={x:-1280,y:0,width:1280,height:850}
+const stageSize={width:244,height:230}
+const list=placeSongClips(stage,stageWork,stageSize,36,25,[])
+assert.equal(list.x,-442)
+assert.equal(list.y,205)
+assert(!overlaps(list,stage))
+const baseList=placeSongClips(stage,stageWork,stageSize,0,0,[])
+assert.equal(baseList.x,-478)
+assert.equal(placeSongClips(stage,stageWork,stageSize,-90,0,[]).x,baseList.x-90)
+assert.equal(placeSongClips({...stage,x:-1260},stageWork,stageSize,-400,0,[]).x,stageWork.x+8)
+assert.equal(placeSongClips({...stage,x:-290},stageWork,stageSize,0,0,[]).x,-252)
+const occupiedList={x:list.x,y:list.y,width:list.width,height:list.height}
+const shiftedSongList=placeSongClips(stage,stageWork,stageSize,36,25,[occupiedList])
+assert(shiftedSongList && !overlaps(shiftedSongList,stage) && !overlaps(shiftedSongList,occupiedList))
+console.log('Song clips: signed offsets, screen bounds and occupied area passed.')
 let count=0
 for(const origin of [0,-1920])for(const ax of [8,300,1500,1670])for(const ay of [8,350,650])for(const side of ['left','right']){
  const work={x:origin,y:0,width:1920,height:1080},a={x:origin+ax,y:ay,width:240,height:420}

@@ -1706,6 +1706,32 @@ async def _presence_broadcast(payload: dict) -> None:
     朗读语言单独处理）——两路出口口径保持一致，否则会出现"气泡中文、嘴里英文"
     这种本可避免的错位。
     """
+    if isinstance(payload, dict) and payload.get("source") == "vision":
+        lease = getattr(app.state, "face_lease", None)
+        roles = app.state.characters
+        if (lease is None or roles.switching or not lease.greet
+                or time.monotonic() >= lease.expires
+                or lease.owner != (roles.store.active(), roles.revision)
+                or _vision_interaction_busy()):
+            return
+        async def emit_visual_greeting(frame):
+            voice_text = payload["text"] if lease.voice and app.state.app_config.tts.reply_tts_enabled else ""
+            receipt = {"intent_id": frame["intent_id"], "phase": "queued",
+                       "queued_at": time.monotonic(), "voice_text": voice_text}
+            lease.feedback = receipt
+            sent = await _avatar_broadcast({**frame, "character_id": lease.owner[0],
+                                            "character_revision": lease.owner[1],
+                                            "expires_at_ms": int(time.time() * 1000) + 2000,
+                                            "caption": payload["text"] if lease.caption else "",
+                                            "voice": bool(voice_text)})
+            if sent == 0 and receipt["phase"] == "queued":
+                receipt.update(phase="rejected", reason="desktop_offline")
+
+        ok = await app.state.avatar.perform("", "greet", source="vision", broadcast=emit_visual_greeting)
+        if not ok and lease.feedback is None:
+            lease.feedback = {"intent_id": "", "phase": "rejected", "reason": "busy",
+                              "queued_at": time.monotonic()}
+        return
     if isinstance(payload, dict) and payload.get("type") == "proactive:intent":
         original = str(payload.get("text") or "")
         rendered = await _render_display_text(original)
@@ -1769,6 +1795,49 @@ app.add_middleware(
 )
 
 app.include_router(debug_router)
+from yuiro.vision import (MAX_IMAGE, _normalize, describe_image, receive_visual_playback,
+                          revoke_face, router as vision_router)
+
+app.include_router(vision_router)
+
+
+def _vision_interaction_busy() -> bool:
+    pipe = app.state.voice_pipeline
+    if any(pipe._recording.values()):
+        return True
+    task_groups = (_reply_agent_tasks, _reply_speak_tasks, pipe._turn_tasks,
+                   pipe._speak_tasks, pipe._pending_end)
+    return any(not task.done() for group in task_groups for task in group.values())
+
+
+app.state.vision_interaction_busy = _vision_interaction_busy
+
+
+async def _cancel_visual_avatar(owner, intent_id: str) -> None:
+    await _avatar_broadcast({"type": "vision:avatar_cancel", "character_id": owner[0],
+                             "character_revision": owner[1], "intent_id": intent_id})
+
+
+app.state.vision_cancel_avatar = _cancel_visual_avatar
+
+
+def _start_visual_voice(ws, session_id: str) -> None:
+    lease = app.state.face_lease
+    feedback = lease.feedback
+    text = feedback.get("voice_text")
+    generation = _avatar_generation(session_id)
+    if not text or generation is None or _vision_interaction_busy():
+        return
+    intent_id = feedback["intent_id"]
+    lease.speech_intent_id = intent_id
+
+    async def sentence():
+        yield text
+
+    task = asyncio.create_task(_speak_reply(ws, session_id, text, generation=generation,
+                                           reply_request_id=intent_id, sentence_iter=sentence()))
+    lease.speech_task = task
+    _reply_speak_tasks[session_id] = task
 
 
 def _authorized(ws: WebSocket) -> bool:
@@ -2276,6 +2345,12 @@ async def control_channel(ws: WebSocket) -> None:
     control_gate.set()
     control_epoch = 0
     async def admit_chat(message):
+        if "image" in message:
+            image = message["image"]
+            if (not isinstance(image, str) or not 0 < len(image) <= ((MAX_IMAGE + 2) // 3) * 4
+                    or len(str(message.get("text", ""))) > 500):
+                await ws.send_json({"type": "chat:busy", "message": "请发送一张不超过512 KiB的图片，问题最多500字。"})
+                return
         try:
             chat_queue.put_nowait({**message, '_queue_epoch': control_epoch})
         except asyncio.QueueFull:
@@ -2344,7 +2419,7 @@ async def control_channel(ws: WebSocket) -> None:
                 await _handle_diary_message(ws, session_id, item)
                 continue
             user_text = str(item.get("text", ""))
-            bilingual_order = item.get('bilingual_order')
+            bilingual_order = item.get('bilingual_order') if "image" not in item else None
             if bilingual_order is not None:
                 import os
 
@@ -2355,7 +2430,7 @@ async def control_channel(ws: WebSocket) -> None:
                     await ws.send_json({'type': 'chat:busy', 'reason': 'bilingual_experiment_disabled',
                                         'message': '双语实验未开启或当前角色未配置日语朗读。'})
                     continue
-            streaming_reply = item.get('stream_reply') is True
+            streaming_reply = item.get('stream_reply') is True and "image" not in item
             if bilingual_order:
                 streaming_reply = True
             reply_request_id = str(item.get('reply_request_id') or '')[:64]
@@ -2424,9 +2499,13 @@ async def control_channel(ws: WebSocket) -> None:
                 speech = ReplyStream(speak_sentences,
                     lambda task: _reply_speak_tasks.__setitem__(session_id, task),
                     lambda: session.generation, trace)
-            log_ring.emit("INFO", "chat", f"用户: {user_text}")
-            vlog("chat", f"[{session_id[:8]}] 处理 chat:user {user_text!r}")
+            if "image" in item:
+                vlog("vision", f"聊天图片回合开始 session={session_id[:8]}")
+            else:
+                log_ring.emit("INFO", "chat", f"用户: {user_text}")
+                vlog("chat", f"[{session_id[:8]}] 处理 chat:user {user_text!r}")
             t0 = time.monotonic()
+            image_generation = None
             # 标记即将调用 AgentLoop/LLM——若此后长时间无「LLM 首 token」日志即卡在 LLM 请求
             vlog("chat", f"[{session_id[:8]}] 调用 AgentLoop/LLM（backend={getattr(app.state.agent_loop, '_llm', None) is not None}）")
             try:
@@ -2457,7 +2536,31 @@ async def control_channel(ws: WebSocket) -> None:
                                         'session_id':session_id, 'generation':generation,
                                         'reply_request_id': _request, 'stages_ms': dict(_trace._marks)})
                     return reply
-                agent_task = asyncio.create_task(experimental_reply() if bilingual_order else _agent_reply(
+                async def image_reply():
+                    nonlocal image_generation
+                    generation = session.next_generation()
+                    image_generation = generation
+                    loop = app.state.agent_loop
+                    if getattr(loop, "_llm", None) is None:
+                        return "当前角色的大脑服务未配置。"
+                    try:
+                        async with asyncio.timeout(12):
+                            image = await asyncio.to_thread(_normalize, item["image"])
+                            reply = await describe_image(loop._llm, image, user_text,
+                                                         getattr(loop, "_persona_prompt", ""))
+                    except Exception as exc:
+                        vlog("vision", f"聊天单图失败 type={type(exc).__name__}")
+                        return "这张图暂时读不了，请检查图像格式与当前模型的图片支持。"
+                    if session.generation != generation or app.state.agent_loop is not loop:
+                        raise asyncio.CancelledError("stale vision turn")
+                    if getattr(loop, "_history_inject", False):
+                        history = loop._history.setdefault(session_id, [])
+                        history.extend([{"role": "user", "content": "[图片] " + user_text},
+                                        {"role": "assistant", "content": reply}])
+                        del history[:-24]
+                    return reply
+
+                agent_task = asyncio.create_task(image_reply() if "image" in item else experimental_reply() if bilingual_order else _agent_reply(
                     user_text, session_id, trace, session,
                     web_search=item.get("web_search"),
                     on_sentence=deliver_sentence if streaming_reply else None,
@@ -2491,15 +2594,19 @@ async def control_channel(ws: WebSocket) -> None:
                 await ws.send_json({'type': 'tts:reply_end', 'session_id': session_id,
                                     'generation': session.generation, 'reason': speech.failure,
                                     'reply_request_id': reply_request_id})
-            vlog(
-                "chat",
-                f"[{session_id[:8]}] 回复 chat:assistant {reply!r}"
-                f"（{int((time.monotonic() - t0) * 1000)}ms）",
-            )
+            if "image" in item:
+                vlog("vision", f"聊天图片回合完成 chars={len(reply)}")
+            else:
+                vlog("chat", f"[{session_id[:8]}] 回复 chat:assistant {reply!r}"
+                     f"（{int((time.monotonic() - t0) * 1000)}ms）")
             # S52：文字聊天的气泡同样走展示语言（内部原文由 source_text 带上，
             # 便于前端/调试台对照；AgentLoop 内部的中文 history/记忆不受影响）
             display_reply = await _render_display_text(reply)
-            log_ring.emit("INFO", "chat", f"助手: {display_reply}")
+            if image_generation is not None and image_generation != session.generation:
+                await speech.abort()
+                continue
+            if "image" not in item:
+                log_ring.emit("INFO", "chat", f"助手: {display_reply}")
             try:
                 await ws.send_json(
                     {"type": "chat:assistant", "text": display_reply, "source_text": reply,
@@ -2530,9 +2637,13 @@ async def control_channel(ws: WebSocket) -> None:
                 avatar = getattr(app.state, "avatar", None)
                 owner = str(msg.get("session_id") or "")
                 if avatar is not None and owner in ("", session_id):
+                    visual = receive_visual_playback(app.state, msg)
+                    if visual and msg.get("phase") == "started":
+                        _start_visual_voice(ws, session_id)
                     try:
+                        phase = "cancelled" if visual and msg.get("phase") == "rejected" else msg.get("phase")
                         avatar.playback_receipt(owner, str(msg.get("intent_id") or ""),
-                                                str(msg.get("phase") or ""),
+                                                str(phase or ""),
                                                 int(msg.get("duration_ms") or 0))
                     except (TypeError, ValueError, OverflowError):
                         pass
@@ -2869,6 +2980,7 @@ async def _quiesce_character():
     from yuiro.netease import official_client as client
 
     client.invalidate()
+    revoke_face(app.state, getattr(app.state, "face_lease", None))
 
     await broadcast_control({"type": "character:switching"})
     tasks = set(_character_workers) | set(_reply_speak_tasks.values())

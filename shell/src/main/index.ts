@@ -1,3 +1,4 @@
+import {registerVisionCapture} from './visionCapture'
 import { app, BrowserWindow, Tray, Menu, MenuItemConstructorOptions, ipcMain, nativeImage, dialog, IpcMainInvokeEvent, screen, session, shell } from 'electron'
 import { join } from 'node:path'
 import { registerDetachedUi } from './detachedUi'
@@ -603,7 +604,7 @@ function registerFadeEscape(): void {
 // ---------------------------------------------------------------------------
 // 开发者调试窗口（从桌宠功能岛「设置 / 日志」打开）
 // ---------------------------------------------------------------------------
-export type DevSection = 'settings' | 'logs' | 'status'
+export type DevSection = 'settings' | 'logs' | 'status' | 'vision'
 
 let devWindow: BrowserWindow | null = null
 
@@ -612,6 +613,7 @@ function createDevWindow(section: DevSection = 'settings'): BrowserWindow {
     if (devWindow.isMinimized()) devWindow.restore()
     devWindow.show()
     devWindow.focus()
+    if (section === 'vision') devWindow.webContents.send('dev:vision')
     return devWindow
   }
   devWindow = new BrowserWindow({
@@ -698,7 +700,7 @@ function registerDevWindow(): void {
     if(devWindow&&!devWindow.isDestroyed())devWindow.webContents.send('shell:event',{type:'song:status',status})
   })
   ipcMain.handle('dev:open', (_e, section: string = 'settings') => {
-    const s: DevSection = section === 'logs' || section === 'status' ? section : 'settings'
+    const s: DevSection = section === 'logs' || section === 'status' || section === 'vision' ? section : 'settings'
     createDevWindow(s)
   })
 
@@ -1067,11 +1069,8 @@ function registerApprovalHandler(): void {
 }
 
 app.whenReady().then(() => {
-  // 麦克风权限：透明无边框桌宠窗口的 getUserMedia 若无此授权会被默认拒绝，
-  // 导致语音「开启后自然收起」。这里显式放行 media（麦克风）请求。
-  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
-    callback(permission === 'media')
-  })
+  registerVisionCapture(session.defaultSession, () => devWindow?.webContents,
+    () => [petWindow?.webContents, devWindow?.webContents, diaryWindow?.webContents])
   // 先恢复上次的窗口外观，再创建窗口 —— 这样首帧尺寸就是用户调过的
   loadUiSettings()
   registerApprovalHandler()

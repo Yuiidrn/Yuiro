@@ -5,12 +5,35 @@ import type { Live2DManifest } from '@shared'
 import { clipBounds,cuesAtStart,parseSongCues,type SongClip,type SongCue } from '../../avatar/songClip'
 import { songAudioKey,saveSongAudio,readSongAudio,deleteSongAudio } from '../../avatar/songAudioStore'
 import { SONG_LIVE_MODELS } from '../../../../shared/songPerformance'
+import {encodeSongCover, safeSongCover, SONG_ALBUM_COVERS} from '../../avatar/songArtwork'
 const props=defineProps<{role:string;model:string;manifest:Live2DManifest|null;ready:boolean;prepare:(cues:SongCue[])=>Promise<void>;desktopHost?:boolean}>()
 const emit=defineEmits<{mouth:[value:number];cue:[value:SongCue];stop:[];ended:[];subtitle:[value:string]}>()
 const library=useLocalStorage<Record<string,SongClip[]>>('yuiro-song-clips-v1',{})
+const albumCovers=useLocalStorage<Record<string,string>>(SONG_ALBUM_COVERS,{})
 const key=computed(()=>`${props.role}:${props.model}`),selected=ref('')
 const slots=computed(()=>library.value[key.value]||[])
 const clip=computed(()=>slots.value.find(x=>x.id===selected.value))
+async function changeCover(event: Event, album: boolean) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  target.value = ''
+  if (!file) return
+  const owner = key.value, id = selected.value
+  try {
+    const cover = await encodeSongCover(file)
+    if (owner !== key.value) return
+    if (album) albumCovers.value = {...albumCovers.value,[owner]:cover}
+    else if (id === selected.value) update('cover',cover)
+    error.value = ''
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '无法读取封面'
+  }
+}
+function removeAlbumCover() {
+  const next = {...albumCovers.value}
+  delete next[key.value]
+  albumCovers.value = next
+}
 const playing=ref(false),preparing=ref(false),error=ref(''),filename=ref(''),vocalName=ref(''),position=ref(0),lyric=ref(''),translation=ref('')
 const cueTime=ref(0),cueText=ref(''),cueTranslation=ref(''),cueMotion=ref(''),cueExpression=ref('')
 const desktopStatus=ref(''),desktopRequest=ref(''),saving=ref(false)
@@ -145,6 +168,14 @@ defineExpose({stop,playSaved})
   <div class="row"><select v-model="selected" aria-label="演出片段"><option value="">选择片段</option><option v-for="s in slots" :key="s.id" :value="s.id">{{s.title}}</option></select><button class="btn" @click="add">新增</button><button class="btn" :disabled="!clip" @click="remove">删除</button></div>
   <template v-if="clip">
    <label>片段名称<input :value="clip.title" :disabled="playing||preparing" @input="update('title',($event.target as HTMLInputElement).value)"/></label>
+   <div class="song-cover-settings">
+    <div><img v-if="safeSongCover(clip.cover)" :src="safeSongCover(clip.cover)" alt="片段封面">
+     <label>片段封面<input type="file" accept="image/png,image/jpeg,image/webp" @change="changeCover($event,false)"></label>
+     <button v-if="clip.cover" class="btn" @click="update('cover','')">移除</button></div>
+    <div><img v-if="safeSongCover(albumCovers[key])" :src="safeSongCover(albumCovers[key])" alt="专辑封面">
+     <label>专辑封面（此舞台的默认封面）<input type="file" accept="image/png,image/jpeg,image/webp" @change="changeCover($event,true)"></label>
+     <button v-if="albumCovers[key]" class="btn" @click="removeAlbumCover">移除</button></div>
+   </div>
    <label>歌曲音频<input type="file" accept="audio/*" @change="choose($event)"/>{{filename||'未选择'}}</label>
    <button v-if="!desktopHost" class="btn" :disabled="playing||preparing||saving" @click="playSaved(selected,false)">读取本机已保存音轨</button>
    <label>可选：同起点人声轨（仅驱动口型，不重复播放）<input type="file" accept="audio/*" @change="choose($event,true)"/>{{vocalName||'未选择：暂用混音能量，乐器声也可能开口'}}</label>
@@ -168,4 +199,5 @@ defineExpose({stop,playSaved})
 </template>
 <style scoped>
 .song-card{display:flex;flex-direction:column;gap:14px;padding:16px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{display:flex;flex-direction:column;gap:6px}input,select,textarea{max-width:100%;background:var(--card-head);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px}textarea{font-family:monospace}
+.song-cover-settings{display:grid;gap:8px;margin:10px 0}.song-cover-settings>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.song-cover-settings img{width:54px;height:54px;object-fit:cover;border-radius:8px}
 </style>
