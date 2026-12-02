@@ -7,6 +7,10 @@
 #   .\scripts\dev_start.ps1 -NoEngine       # 只起壳层
 #   .\scripts\dev_start.ps1 -NoTTS          # 不同步起本地 TTS
 #   .\scripts\dev_start.ps1 -Reload         # 引擎热重载（BGE-M3 子进程可能冲突）
+#   .\scripts\dev_start.ps1 -NoLogWindow    # 不额外弹窗跟踪引擎日志
+#
+# 默认会另开一个 PowerShell 窗口 `Get-Content engine_start.out.log -Wait`，
+# 方便一边看桌宠一边看后端日志（关掉该窗口不影响引擎运行）。
 #
 # 关闭：.\scripts\dev_stop.ps1
 #
@@ -21,7 +25,8 @@ param(
     [switch]$NoShell,
     [switch]$NoEngine,
     [switch]$NoTTS,
-    [switch]$Reload
+    [switch]$Reload,
+    [switch]$NoLogWindow
 )
 
 $ErrorActionPreference = "Stop"
@@ -74,6 +79,30 @@ function Stop-Tree([int]$ProcessId) {
     & taskkill.exe /PID $ProcessId /T /F 2>$null | Out-Null
 }
 
+function Open-EngineLogWindow {
+    param([string]$LogPath)
+    # 用 -EncodedCommand 传脚本：避免路径/中文/引号在多层参数里被转义吃掉。
+    # 窗口里有 -NoExit，用户看到日志后窗口不会自己消失；关窗不影响引擎。
+    $inner = @"
+`$Host.UI.RawUI.WindowTitle = 'Yuiro Engine Log'
+Write-Host '=== Yuiro 引擎日志（实时） ===' -ForegroundColor Cyan
+Write-Host '关闭本窗口不影响引擎运行；要停服务请用 .\scripts\dev_stop.ps1' -ForegroundColor DarkGray
+Write-Host ''
+while (-not (Test-Path -LiteralPath '$LogPath')) { Start-Sleep -Milliseconds 500 }
+Get-Content -LiteralPath '$LogPath' -Tail 40 -Wait
+"@
+    $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($inner))
+    try {
+        Start-Process -FilePath "powershell.exe" `
+            -ArgumentList "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encoded | Out-Null
+        Write-Host "==> 已另开窗口跟踪引擎日志（$LogPath）" -ForegroundColor DarkGray
+    }
+    catch {
+        Write-Host "另开日志窗口失败：$($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "可手动执行: Get-Content '$LogPath' -Tail 40 -Wait" -ForegroundColor Yellow
+    }
+}
+
 # ---- 现状探测 ---------------------------------------------------------------
 $engineAlive = Test-EngineHealth -Port $port
 
@@ -98,6 +127,7 @@ if ($NoEngine) {
 }
 elseif (-not $needEngine) {
     Write-Host "==> 引擎已在运行并健康（端口 $port），直接复用" -ForegroundColor Green
+    if (-not $NoLogWindow) { Open-EngineLogWindow -LogPath $engineOut }
 }
 else {
     Write-Host "==> 启动引擎（端口 $port）"
@@ -105,6 +135,9 @@ else {
     if ($NoTTS) { $engineParams["NoTTS"] = $true }
     if ($Reload) { $engineParams["Reload"] = $true }
     & (Join-Path $root "scripts\engine\engine_start.ps1") @engineParams
+
+    # 尽早开窗：模型加载（BGE-M3）阶段的日志也能看到
+    if (-not $NoLogWindow) { Open-EngineLogWindow -LogPath $engineOut }
 
     if (-not (Wait-EngineReady -Port $port)) {
         Write-Host "引擎 90 秒内未就绪，日志尾部：" -ForegroundColor Red

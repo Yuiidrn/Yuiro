@@ -158,8 +158,11 @@ PY
 再起壳层；**已经在跑且健康的部分直接复用**，不会重复重启。日志：
 `.env-local/engine_start.out.log`、`.env-local/shell_dev.err.log`。
 
+默认还会**另开一个「终端」窗口** `tail -f engine_start.out.log`，方便一边看桌宠一边看后端日志；
+关掉该窗口不影响引擎运行，不想自动开就加 `--no-log`（Windows 用 `-NoLogWindow`）。
+
 Windows 对应 `.\\scripts\\dev_start.ps1` / `.\\scripts\\dev_stop.ps1`，参数一致
-（`-Foreground` / `-NoShell` / `-NoEngine` / `-NoTTS` / `-Reload`）。
+（`-Foreground` / `-NoShell` / `-NoEngine` / `-NoTTS` / `-Reload` / `-NoLogWindow`）。
 
 下面是手动分步方式，排查问题时用。
 

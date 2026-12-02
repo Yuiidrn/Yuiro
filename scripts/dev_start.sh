@@ -7,6 +7,10 @@
 #   ./scripts/dev_start.sh --no-shell   # 只起引擎
 #   ./scripts/dev_start.sh --no-engine  # 只起壳层（引擎已在别处运行）
 #   ./scripts/dev_start.sh --reload     # 引擎热重载（注意 BGE-M3 子进程可能冲突）
+#   ./scripts/dev_start.sh --no-log     # 不另开终端跟踪引擎日志
+#
+# 默认会用 AppleScript 另开一个「终端」窗口 `tail -f engine_start.out.log`，
+# 方便一边看桌宠一边看后端日志（关掉该窗口不影响引擎运行）。
 #
 # 关闭：./scripts/dev_stop.sh
 #
@@ -29,6 +33,7 @@ FG=0
 NO_SHELL=0
 NO_ENGINE=0
 RELOAD=0
+NO_LOG=0
 
 for arg in "$@"; do
   case "$arg" in
@@ -36,8 +41,9 @@ for arg in "$@"; do
     --no-shell) NO_SHELL=1 ;;
     --no-engine) NO_ENGINE=1 ;;
     --reload) RELOAD=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
-    *) echo "未知参数: $arg（可用 --fg / --no-shell / --no-engine / --reload）" >&2; exit 2 ;;
+    --no-log) NO_LOG=1 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "未知参数: $arg（可用 --fg / --no-shell / --no-engine / --reload / --no-log）" >&2; exit 2 ;;
   esac
 done
 
@@ -53,6 +59,26 @@ kill_tree() {
     kill_tree "$child"
   done
   kill -TERM "$pid" 2>/dev/null || true
+}
+
+# 另开一个「终端」窗口实时跟踪引擎日志（关掉窗口不影响引擎）。
+# 没有 osascript（Linux / SSH 无 GUI）时只给提示，不阻断启动。
+open_engine_log_window() {
+  local log="$1"
+  touch "$log" 2>/dev/null || true
+  if command -v osascript >/dev/null 2>&1; then
+    if osascript >/dev/null 2>&1 <<EOF
+tell application "Terminal"
+    activate
+    do script "tail -n 40 -f '$log'"
+end tell
+EOF
+    then
+      echo "==> 已另开「终端」窗口跟踪引擎日志"
+      return 0
+    fi
+  fi
+  echo "    提示: 另开终端执行 tail -f $log"
 }
 
 # ---- 现状探测 ---------------------------------------------------------------
@@ -71,6 +97,7 @@ if [ "$NO_ENGINE" -eq 1 ]; then
   echo "==> 跳过引擎（--no-engine）"
 elif engine_alive; then
   echo "==> 引擎已在运行并健康（端口 $PORT），直接复用"
+  if [ "$NO_LOG" -eq 0 ]; then open_engine_log_window "$ENGINE_OUT"; fi
 else
   if [ ! -x "$ROOT/.venv/bin/python" ] && [ ! -x "$ROOT/.env-local/engine-venv2/bin/python" ]; then
     echo "未找到 Python 虚拟环境，请先执行: ./scripts/setup/mac/bootstrap.sh" >&2
@@ -82,6 +109,9 @@ else
   else
     "$ROOT/scripts/engine/engine_start.sh" --bg
   fi
+
+  # 尽早开窗：模型加载（BGE-M3）阶段的日志也能看到
+  if [ "$NO_LOG" -eq 0 ]; then open_engine_log_window "$ENGINE_OUT"; fi
 
   echo "==> 等待引擎健康检查（首次启动要加载 BGE-M3，通常 20-40 秒）"
   READY=0
@@ -145,6 +175,10 @@ fi
 
 echo ""
 echo "==> 当前状态"
-[ "$NO_ENGINE" -eq 0 ] && echo "    引擎: http://127.0.0.1:$PORT  （日志: tail -f $ENGINE_OUT）"
-[ "$NO_SHELL" -eq 0 ] && [ "$FG" -eq 0 ] && echo "    壳层: tail -f $SHELL_ERR"
+if [ "$NO_ENGINE" -eq 0 ]; then
+  echo "    引擎: http://127.0.0.1:$PORT  （日志: tail -f $ENGINE_OUT）"
+fi
+if [ "$NO_SHELL" -eq 0 ] && [ "$FG" -eq 0 ]; then
+  echo "    壳层: tail -f $SHELL_ERR"
+fi
 echo "    关闭: ./scripts/dev_stop.sh"

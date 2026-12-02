@@ -1,4 +1,4 @@
-# Yuiro 本地环境加载脚本 (PowerShell)
+﻿# Yuiro 本地环境加载脚本 (PowerShell)
 # 用法：在 Yuiro 根目录  PowerShell:  . .\config\env.ps1
 # 作用：把所有 venv / 模型缓存 / 依赖 都指到项目内 .env-local（不占 C 盘）
 
