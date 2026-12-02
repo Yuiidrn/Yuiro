@@ -1,0 +1,1025 @@
+{
+  "actualLLMandFish": true,
+  "seconds": 83,
+  "audioAnchors": [
+    {
+      "time": 11777.5,
+      "args": [
+        "[reply-cue] actual-sentence",
+        1,
+        "happy",
+        "彩虹",
+        "accepted"
+      ]
+    },
+    {
+      "time": 21018.5,
+      "args": [
+        "[reply-cue] actual-sentence",
+        2,
+        "thinking",
+        "犹豫",
+        "blocked"
+      ]
+    },
+    {
+      "time": 53857.30000001192,
+      "args": [
+        "[reply-cue] actual-sentence",
+        5,
+        "thinking",
+        "原来",
+        "accepted"
+      ]
+    },
+    {
+      "time": 63653.40000000596,
+      "args": [
+        "[reply-cue] actual-sentence",
+        7,
+        "happy",
+        "终于",
+        "accepted"
+      ]
+    },
+    {
+      "time": 77497.10000000894,
+      "args": [
+        "[reply-cue] actual-sentence",
+        9,
+        "happy",
+        "笑了",
+        "accepted"
+      ]
+    },
+    {
+      "time": 81243.90000000596,
+      "args": [
+        "[reply-cue] actual-sentence",
+        10,
+        "thinking",
+        "原来",
+        "accepted"
+      ]
+    }
+  ],
+  "motionStarts": [
+    {
+      "time": 5096.5,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "nod",
+        "started"
+      ]
+    },
+    {
+      "time": 10862.5,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "started"
+      ]
+    },
+    {
+      "time": 16291.10000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "surprise",
+        "started"
+      ]
+    },
+    {
+      "time": 53857.60000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "started"
+      ]
+    },
+    {
+      "time": 63659.90000000596,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "started"
+      ]
+    },
+    {
+      "time": 77497.40000000596,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "started"
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "time": 5085.20000000298,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "nod",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 5086.100000008941,
+      "args": [
+        "[avatar-reply] accepted",
+        "neutral",
+        "gesture"
+      ]
+    },
+    {
+      "time": 5096.5,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "nod",
+        "started"
+      ]
+    },
+    {
+      "time": 6713.5,
+      "args": [
+        "[avatar-decision]",
+        "speech",
+        "nod",
+        "higher-priority-owner"
+      ]
+    },
+    {
+      "time": 7208.800000011921,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 7676.300000011921,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "nod",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 9032.800000011921,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 10851.10000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 10851.800000011921,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 10862.5,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "started"
+      ]
+    },
+    {
+      "time": 11777.40000000596,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 11777.5,
+      "args": [
+        "[reply-cue] actual-sentence",
+        1,
+        "happy",
+        "彩虹",
+        "accepted"
+      ]
+    },
+    {
+      "time": 12658.5,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 13198.300000011921,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 14464.60000000894,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 16271,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "surprise",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 16271.40000000596,
+      "args": [
+        "[avatar-reply] accepted",
+        "surprised",
+        "gesture"
+      ]
+    },
+    {
+      "time": 16291.10000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "surprise",
+        "started"
+      ]
+    },
+    {
+      "time": 18080.10000000894,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 18343.20000000298,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "surprise",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 19889.30000001192,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 21018.40000000596,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "higher-priority-owner"
+      ]
+    },
+    {
+      "time": 21018.5,
+      "args": [
+        "[reply-cue] actual-sentence",
+        2,
+        "thinking",
+        "犹豫",
+        "blocked"
+      ]
+    },
+    {
+      "time": 53856.60000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 53857.30000001192,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 53857.30000001192,
+      "args": [
+        "[reply-cue] actual-sentence",
+        5,
+        "thinking",
+        "原来",
+        "accepted"
+      ]
+    },
+    {
+      "time": 53857.60000000894,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "started"
+      ]
+    },
+    {
+      "time": 56191.70000000298,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "thinking",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 63652.30000001192,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 63653.40000000596,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 63653.40000000596,
+      "args": [
+        "[reply-cue] actual-sentence",
+        7,
+        "happy",
+        "终于",
+        "accepted"
+      ]
+    },
+    {
+      "time": 63659.90000000596,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "started"
+      ]
+    },
+    {
+      "time": 66634,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 77496.70000000298,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "selected-full-clip"
+      ]
+    },
+    {
+      "time": 77497.10000000894,
+      "args": [
+        "[avatar-reply] accepted",
+        "happy",
+        "gesture"
+      ]
+    },
+    {
+      "time": 77497.10000000894,
+      "args": [
+        "[reply-cue] actual-sentence",
+        9,
+        "happy",
+        "笑了",
+        "accepted"
+      ]
+    },
+    {
+      "time": 77497.40000000596,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "started"
+      ]
+    },
+    {
+      "time": 80471.30000001192,
+      "args": [
+        "[avatar-decision]",
+        "reply",
+        "celebrate",
+        "sdk-finished"
+      ]
+    },
+    {
+      "time": 81243.80000001192,
+      "args": [
+        "[avatar-reply] accepted",
+        "thinking",
+        "gesture"
+      ]
+    },
+    {
+      "time": 81243.90000000596,
+      "args": [
+        "[reply-cue] actual-sentence",
+        10,
+        "thinking",
+        "原来",
+        "accepted"
+      ]
+    }
+  ],
+  "final": {
+    "trace": [
+      {
+        "time": 5085.20000000298,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "nod",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 5086.100000008941,
+        "args": [
+          "[avatar-reply] accepted",
+          "neutral",
+          "gesture"
+        ]
+      },
+      {
+        "time": 5096.5,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "nod",
+          "started"
+        ]
+      },
+      {
+        "time": 6713.5,
+        "args": [
+          "[avatar-decision]",
+          "speech",
+          "nod",
+          "higher-priority-owner"
+        ]
+      },
+      {
+        "time": 7208.800000011921,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 7676.300000011921,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "nod",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 9032.800000011921,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 10851.10000000894,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 10851.800000011921,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 10862.5,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "started"
+        ]
+      },
+      {
+        "time": 11777.40000000596,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 11777.5,
+        "args": [
+          "[reply-cue] actual-sentence",
+          1,
+          "happy",
+          "彩虹",
+          "accepted"
+        ]
+      },
+      {
+        "time": 12658.5,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 13198.300000011921,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 14464.60000000894,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 16271,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "surprise",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 16271.40000000596,
+        "args": [
+          "[avatar-reply] accepted",
+          "surprised",
+          "gesture"
+        ]
+      },
+      {
+        "time": 16291.10000000894,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "surprise",
+          "started"
+        ]
+      },
+      {
+        "time": 18080.10000000894,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 18343.20000000298,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "surprise",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 19889.30000001192,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 21018.40000000596,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "higher-priority-owner"
+        ]
+      },
+      {
+        "time": 21018.5,
+        "args": [
+          "[reply-cue] actual-sentence",
+          2,
+          "thinking",
+          "犹豫",
+          "blocked"
+        ]
+      },
+      {
+        "time": 53856.60000000894,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 53857.30000001192,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 53857.30000001192,
+        "args": [
+          "[reply-cue] actual-sentence",
+          5,
+          "thinking",
+          "原来",
+          "accepted"
+        ]
+      },
+      {
+        "time": 53857.60000000894,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "started"
+        ]
+      },
+      {
+        "time": 56191.70000000298,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "thinking",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 63652.30000001192,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 63653.40000000596,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 63653.40000000596,
+        "args": [
+          "[reply-cue] actual-sentence",
+          7,
+          "happy",
+          "终于",
+          "accepted"
+        ]
+      },
+      {
+        "time": 63659.90000000596,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "started"
+        ]
+      },
+      {
+        "time": 66634,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 77496.70000000298,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "selected-full-clip"
+        ]
+      },
+      {
+        "time": 77497.10000000894,
+        "args": [
+          "[avatar-reply] accepted",
+          "happy",
+          "gesture"
+        ]
+      },
+      {
+        "time": 77497.10000000894,
+        "args": [
+          "[reply-cue] actual-sentence",
+          9,
+          "happy",
+          "笑了",
+          "accepted"
+        ]
+      },
+      {
+        "time": 77497.40000000596,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "started"
+        ]
+      },
+      {
+        "time": 80471.30000001192,
+        "args": [
+          "[avatar-decision]",
+          "reply",
+          "celebrate",
+          "sdk-finished"
+        ]
+      },
+      {
+        "time": 81243.80000001192,
+        "args": [
+          "[avatar-reply] accepted",
+          "thinking",
+          "gesture"
+        ]
+      },
+      {
+        "time": 81243.90000000596,
+        "args": [
+          "[reply-cue] actual-sentence",
+          10,
+          "thinking",
+          "原来",
+          "accepted"
+        ]
+      }
+    ],
+    "feedback": {
+      "accepted": 14,
+      "slot": "thinking",
+      "pending": false,
+      "active": false,
+      "pose": {}
+    },
+    "companion": {
+      "ready": true,
+      "baselineExpression": "",
+      "afterglow": false,
+      "weight": 0,
+      "glance": {
+        "x": 0.060943241720580923,
+        "y": -0.014636641771233057
+      },
+      "replyMotionOwned": false,
+      "performanceBusy": false,
+      "decisions": [
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 40,
+            "durationMs": 2333,
+            "from": "slot"
+          },
+          "atMs": 10851.10000000894
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 40,
+            "durationMs": 2333
+          },
+          "atMs": 10862.5
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "sdk-finished",
+          "motion": {},
+          "atMs": 13198.20000000298
+        },
+        {
+          "scene": "reply",
+          "slot": "surprise",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 61,
+            "durationMs": 2033,
+            "from": "slot"
+          },
+          "atMs": 16271
+        },
+        {
+          "scene": "reply",
+          "slot": "surprise",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 61,
+            "durationMs": 2033
+          },
+          "atMs": 16291.10000000894
+        },
+        {
+          "scene": "reply",
+          "slot": "surprise",
+          "reason": "sdk-finished",
+          "motion": {},
+          "atMs": 18343.20000000298
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "higher-priority-owner",
+          "motion": null,
+          "atMs": 21018.40000000596
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 40,
+            "durationMs": 2333,
+            "from": "slot"
+          },
+          "atMs": 53856.60000000894
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 40,
+            "durationMs": 2333
+          },
+          "atMs": 53857.60000000894
+        },
+        {
+          "scene": "reply",
+          "slot": "thinking",
+          "reason": "sdk-finished",
+          "motion": {},
+          "atMs": 56191.70000000298
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 22,
+            "durationMs": 2967,
+            "from": "slot"
+          },
+          "atMs": 63652.30000001192
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 22,
+            "durationMs": 2967
+          },
+          "atMs": 63659.90000000596
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "sdk-finished",
+          "motion": {},
+          "atMs": 66634
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 22,
+            "durationMs": 2967,
+            "from": "slot"
+          },
+          "atMs": 77496.70000000298
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 22,
+            "durationMs": 2967
+          },
+          "atMs": 77497.40000000596
+        },
+        {
+          "scene": "reply",
+          "slot": "celebrate",
+          "reason": "sdk-finished",
+          "motion": {},
+          "atMs": 80471.30000001192
+        }
+      ],
+      "settings": {
+        "afterglowEnabled": true,
+        "afterglowMs": 4500,
+        "glanceStrength": 0.55,
+        "replyMotionsEnabled": true,
+        "replyMaxMs": 10000
+      }
+    },
+    "avatar": {
+      "expression": "exp_idle01",
+      "motion": "",
+      "motionIndex": null,
+      "until": 0
+    },
+    "presence": "idle",
+    "elapsed": 83
+  }
+}

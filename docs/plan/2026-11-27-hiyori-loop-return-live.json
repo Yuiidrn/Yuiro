@@ -1,0 +1,62 @@
+{
+  "role": "hiyori",
+  "resource_loop": true,
+  "finished": true,
+  "final_arm_delta": 0.0009769059251993895,
+  "states": [
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "Idle",
+      "motionIndex": 6,
+      "until": 1795768310154
+    },
+    {
+      "expression": "",
+      "motion": "",
+      "motionIndex": null,
+      "until": 0
+    }
+  ]
+}

@@ -9,6 +9,14 @@ from yuiro.audio.speech_text import speech_body
 from yuiro.logger import vlog
 
 
+class SpokenSentence(str):
+    """朗读文本附带同句显示原文，只用作表演线索，不送入TTS。"""
+    def __new__(cls, speech, performance_text):
+        obj = super().__new__(cls, speech)
+        obj.performance_text = performance_text
+        return obj
+
+
 class OutputSentence(str):
     """已验证的中文句子携带同次生成的朗读文本；不以共享音频流ID充当句号。"""
     def __new__(cls, display, speech):
@@ -80,7 +88,7 @@ async def translated_sentences(source, render, check, trace=None):
         if trace:
             trace.mark('lang_render')
         if value and any(c.isalnum() for c in value):
-            yield value
+            yield SpokenSentence(value, clean)
 
 
 async def translated_sentences_prefetch(source, render, check, trace=None, window=3):
@@ -103,7 +111,7 @@ async def translated_sentences_prefetch(source, render, check, trace=None, windo
         check()
         if trace:
             trace.mark('lang_render')
-        return value if value and any(c.isalnum() for c in value) else ''
+        return SpokenSentence(value, clean) if value and any(c.isalnum() for c in value) else ''
 
     async def produce():
         try:

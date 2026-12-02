@@ -52,9 +52,12 @@ cd "$ROOT/engine"
 if [ "$BG" -eq 1 ]; then
   LOG_OUT="$ROOT/.env-local/engine_start.out.log"
   LOG_ERR="$ROOT/.env-local/engine_start.err.log"
-  mkdir -p "$ROOT/.env-local"
+  mkdir -p "$ROOT/.env-local" "$ROOT/.env-local/run"
   nohup "$PY" "${ARGS[@]}" >"$LOG_OUT" 2>"$LOG_ERR" &
-  echo "==> 后台 PID=$!，日志："
+  ENGINE_PID=$!
+  # 供 dev_stop.sh / 一键脚本按 PID 精确回收
+  echo "$ENGINE_PID" >"$ROOT/.env-local/run/engine.pid"
+  echo "==> 后台 PID=$ENGINE_PID，日志："
   echo "    tail -f $LOG_OUT"
   echo "    tail -f $LOG_ERR"
 else

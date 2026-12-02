@@ -542,7 +542,7 @@ class AgentLoop:
                     "text": text,
                     "progress": self._task_progress_line(session_id),
                     # S53：只给语义槽位；具体动作由主进程按当前模型清单解析
-                    "motion_slot": ("greet" if outcome == "success" else "thinking")
+                    "motion_slot": ("nod" if tool == "web_search" and outcome == "success" else "thinking")
                     if results is not None else activity_motion_slot(tool),
                 },
             ))

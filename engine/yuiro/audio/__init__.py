@@ -780,8 +780,9 @@ class TTSTaskManager:
         from yuiro.audio.speech_text import speech_body
         from yuiro.audio.sentence_emotion import sentence_emotion
 
+        performance_text = getattr(text, 'performance_text', str(text))
         text = speech_body(text)
-        emotion = sentence_emotion(text)
+        emotion = sentence_emotion(performance_text)
         if not any(ch.isalnum() for ch in text):
             text = ""  # 引号/Markdown残片保留空序号，不占用远端合成名额。
         epoch = self._epoch
@@ -804,6 +805,8 @@ class TTSTaskManager:
                             if self._sentence_identity and segment.wav:
                                 segment.sentence_index = seq - 1
                                 segment.sentence_start = not audio_started
+                                if not audio_started:
+                                    segment.sentence_text = performance_text[:1600]
                                 if not audio_started and emotion:
                                     segment.sentence_emotion = emotion
                                 audio_started = True
@@ -816,6 +819,7 @@ class TTSTaskManager:
                     if self._sentence_identity:
                         segment.sentence_index = seq - 1
                         segment.sentence_start = True
+                        segment.sentence_text = performance_text[:1600]
                         if emotion:
                             segment.sentence_emotion = emotion
                     delivered = await self._put(seq, segment, epoch)

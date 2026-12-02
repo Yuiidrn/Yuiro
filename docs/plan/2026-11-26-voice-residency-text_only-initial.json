@@ -1,0 +1,31 @@
+{
+  "phase": "text_only",
+  "scope": "process RSS/private snapshots, no microphone/PCM",
+  "retrieval_ok": [
+    true,
+    false,
+    true
+  ],
+  "retrieval_batch_ms": 219.49,
+  "voice_pipeline": {
+    "preload": false,
+    "asr_loaded": false,
+    "vad_loaded": false,
+    "state": "init",
+    "loading_stage": "",
+    "loading_progress": 0.0
+  },
+  "processes": [
+    {
+      "pid": 107672,
+      "rss": 136646656,
+      "private": 618708992
+    },
+    {
+      "pid": 103096,
+      "rss": 546295808,
+      "private": 1309548544
+    }
+  ],
+  "health": 200
+}

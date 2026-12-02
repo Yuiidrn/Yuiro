@@ -4,7 +4,7 @@ const planner=new ctx.exports.AgentReactions(),frame={activity_id:'a',tool:'web_
 assert.equal(planner.plan(frame,0,10000).expression_slot,'thinking')
 assert.equal(planner.plan(frame,20000,10000),null,'同一消息不重复动作')
 const success={...frame,stage:'tool_result',outcome:'success',motion_slot:'greet'}
-assert.equal(planner.plan(success,10,10000).expression_slot,'happy','开始与结果可各回应一次')
+assert.equal(planner.plan(success,10,10000).expression_slot,'thinking','搜索结果进入整理，不固定开心招手')
 assert.equal(planner.plan({...success,activity_id:'b'},1000,10000),null,'密集成功不连续挥手')
 const error=planner.plan({...success,activity_id:'c',outcome:'error',motion_group:'Motion',motion_index:4},20000,10000)
 assert.equal(error.expression_slot,'neutral');assert.equal(error.motion,null);assert.equal(error.motion_slot,null)
@@ -27,3 +27,7 @@ storage.get('yuiro-active-character').value='hiyori'
 assert.equal(p.agentReactionsEnabled.value,false);assert.equal(p.agentCooldownMs.value,7000);assert.equal(p.agentMaxMs.value,2100)
 storage.get('yuiro-active-character').value='hotaru';assert.equal(p.agentCooldownMs.value,19000)
 console.log('Production reaction preferences: role switching restores independent enabled/cooldown/duration settings. Passed.')
+
+planner.reset();const searchReady=planner.plan({...success,activity_id:'search-phases'},100000,10000);assert.equal(searchReady.motion_slot,'nod');assert.equal(searchReady.motion,null,'ignore stale explicit greet motion');planner.reset();assert.equal(planner.plan({...success,tool:'file_read'},100000,10000).expression_slot,'happy');
+
+planner.reset();assert.equal(planner.plan({...success,search_state:'empty'},100000,10000).motion_slot,null,'empty search must not celebrate or nod');

@@ -1,0 +1,37 @@
+{
+  "phase": "first_inference",
+  "scope": "process RSS/private snapshots, no microphone/PCM",
+  "inference": {
+    "fixture": "one second synthetic silence, no real speech",
+    "http": 200,
+    "elapsed_ms": 836.8,
+    "accepted_transcript": true
+  },
+  "retrieval_ok": [
+    true,
+    true,
+    true
+  ],
+  "retrieval_batch_ms": 178.54,
+  "voice_pipeline": {
+    "preload": false,
+    "asr_loaded": true,
+    "vad_loaded": true,
+    "state": "ready",
+    "loading_stage": "ready",
+    "loading_progress": 1.0
+  },
+  "processes": [
+    {
+      "pid": 107672,
+      "rss": 2396270592,
+      "private": 5150728192
+    },
+    {
+      "pid": 103096,
+      "rss": 1714126848,
+      "private": 5468532736
+    }
+  ],
+  "health": 200
+}

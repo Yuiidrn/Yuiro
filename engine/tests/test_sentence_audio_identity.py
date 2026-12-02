@@ -46,6 +46,9 @@ async def test_http_sentence_identity_preserves_boundaries_and_fragments():
         yield 'second'
 
     result = [s async for s in sentence_audio(Provider(), source())]
+    assert result[0].sentence_text == 'first'
+    assert result[2].sentence_text == 'second'
+    assert not hasattr(result[1], 'sentence_text')
     assert [(s.sentence_index, s.sentence_start) for s in result] == [
         (0, True), (0, False), (1, True), (1, False),
     ]
@@ -118,3 +121,28 @@ async def test_voice_manager_does_not_mislabel_continuous_stream(enabled):
     else:
         assert not hasattr(first, 'sentence_index')
         assert not hasattr(second, 'sentence_index')
+
+
+@pytest.mark.asyncio
+async def test_display_semantics_survive_translation_into_audio_sentence():
+    from yuiro.audio.output import SpokenSentence
+    class Provider:
+        async def synthesize_stream(self, text):
+            assert text == 'ようやく芽が出た。'
+            yield AudioSegment(b'audio', 24000, [])
+    async def source():
+        yield SpokenSentence('ようやく芽が出た。', '终于长出了新芽。')
+    result = [s async for s in sentence_audio(Provider(), source())]
+    assert result[0].sentence_text == '终于长出了新芽。'
+
+
+@pytest.mark.asyncio
+async def test_prefetched_translation_keeps_same_sentence_display_text():
+    from yuiro.audio.output import translated_sentences_prefetch
+    async def source():
+        yield '终于看见了希望。'
+    async def render(_text):
+        return 'ようやく希望が見えた。'
+    result = [s async for s in translated_sentences_prefetch(source(), render, lambda: None)]
+    assert str(result[0]) == 'ようやく希望が見えた。'
+    assert result[0].performance_text == '终于看见了希望。'

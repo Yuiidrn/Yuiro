@@ -6,6 +6,7 @@ import { acceptsReplySpeech } from './avatar/replyIdentity'
 import { acceptsReplyRequest } from '../../shared/playback-admission'
 import { SentenceExpression, type SentenceTurn } from './avatar/sentenceExpression'
 import { replyExpression } from './avatar/replyFeedback'
+import { ReplyCueStream,type ReplyCue } from './avatar/replyCues'
 
 import { presenceAfter, mayPresentProactive, type Presence } from './avatar/presence'
 import { contourBands } from './utils/contourBands'
@@ -165,7 +166,7 @@ function scheduleResultHide():void {
 const agentReactions=new AgentReactions()
 const agentReactionPref=useAvatarIdlePref()
 // 自己刚发的消息 → 贴底单条气泡：紧贴输入胶囊上方，仅保留最新一条
-const sentMsg = ref<{ id: number; text: string } | null>(null)
+const sentMsg = ref<{ id: number; text: string; imageSrc?: string } | null>(null)
 const sentIsNew = ref(false)
 let sentTimer = 0
 
@@ -176,19 +177,38 @@ const micLevel = ref(0)
 // ── Composable init ──
 const avatarGeneration=ref(0)
 let confirmedReplyText=''
+let replyCuesEnded=false
 let replyFeedbackShown=false
 let lastReplyExpression:string|undefined
-function presentReplyFeedback(text:string){
-  if(!text.trim()||resultCharacterSwitching)return
-  const expression=replyExpression(text)
-  if(replyFeedbackShown&&(!expression||expression===lastReplyExpression))return
-  const accepted=petComponent.value?.playReplyFeedback?.(expression,!replyFeedbackShown)
-  if(accepted===true){replyFeedbackShown=true;lastReplyExpression=expression}
+const replyCueStream=new ReplyCueStream()
+let replyCueTimer:ReturnType<typeof setTimeout>|undefined
+let replyCueQueue:ReplyCue[]=[]
+function clearReplyCues(){clearTimeout(replyCueTimer);replyCueTimer=undefined;replyCueQueue=[];replyCueStream.reset()}
+function presentReplyFeedback(text:string,full=false){
+  if(!text.trim()||resultCharacterSwitching||replyCuesEnded)return
+  const cues=replyCueStream.consume(text,full)
+  if(!replyFeedbackShown){
+    const expression=cues.shift()?.emotion??replyExpression(text)
+    if(petComponent.value?.playReplyFeedback?.(expression,true)===true){replyFeedbackShown=true;lastReplyExpression=expression}
+  }
+  replyCueQueue.push(...cues);replyCueQueue=replyCueQueue.slice(-16)
+  if(replyCueTimer||!replyCueQueue.length)return
+  const generation=avatarGeneration.value,session=sessionId.value,role=activeCharacter.value,revision=characterRevision.value
+  const tick=()=>{
+    replyCueTimer=undefined
+    if(resultCharacterSwitching||generation!==avatarGeneration.value||session!==sessionId.value||role!==activeCharacter.value||revision!==characterRevision.value){clearReplyCues();return}
+    const cue=replyCueQueue.shift()
+    if(!cue)return
+    if(petComponent.value?.playReplyFeedback?.(cue.emotion,true)===true){replyFeedbackShown=true;lastReplyExpression=cue.emotion}
+    if(replyCueQueue.length)replyCueTimer=setTimeout(tick,1800)
+  }
+  replyCueTimer=setTimeout(tick,1800)
 }
 const sentenceExpression=new SentenceExpression()
 let sentenceOwner:SentenceTurn|null=null
-function clearSentenceExpression(){sentenceExpression.clear();sentenceOwner=null}
-function advanceAvatarGeneration(){confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined;avatarGeneration.value++;agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()}
+let playedCueSentence=-1
+function clearSentenceExpression(){playedCueSentence=-1;clearReplyCues();sentenceExpression.clear();sentenceOwner=null}
+function advanceAvatarGeneration(){replyCuesEnded=false;confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined;avatarGeneration.value++;agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()}
 function receiveSentenceEmotion(frame:Record<string,unknown>){
   if(resultCharacterSwitching||frame.sentence_start!==true||typeof frame.session_id!=='string'||
     frame.session_id!==sessionId.value||!Number.isSafeInteger(frame.generation)||
@@ -213,6 +233,16 @@ function startSentenceExpression(frame:Record<string,unknown>){
     ...(typeof frame.reply_request_id==='string'?{reply_request_id:frame.reply_request_id}:{})}
   const emotion=sentenceExpression.start(turn,Number(frame.sentence_index))
   if(emotion)petComponent.value?.applySentenceEmotion?.(emotion)
+  const index=Number(frame.sentence_index)
+  if(index>playedCueSentence&&typeof frame.sentence_text==='string'){
+    playedCueSentence=index
+    const cues=new ReplyCueStream().consume(frame.sentence_text)
+    const cue=cues.at(-1)
+    if(cue){
+      const accepted=petComponent.value?.playReplyFeedback?.(cue.emotion,true)
+      console.log('[reply-cue] actual-sentence',index,cue.emotion,cue.word,accepted?'accepted':'blocked')
+    }
+  }
 }
 const presence = ref<Presence>('idle')
 let proactiveSpeechVisible=false
@@ -235,11 +265,12 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   if(type==='tts:sentence_judgment')receiveSentenceEmotion(payload)
   if(type==='tts:sentence_start')startSentenceExpression(payload)
   if(type==='llm:reset'){
+    replyCuesEnded=false
     confirmedReplyText=''
-    clearSentenceExpression();hideSpeech();replyFeedbackShown=false;lastReplyExpression=undefined
+    clearSentenceExpression();hideSpeech();replyCuesEnded=false;replyFeedbackShown=false;lastReplyExpression=undefined
     petComponent.value?.cancelPerformance?.()
   }
-  if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))clearSentenceExpression()
+  if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type)){replyCuesEnded=true;clearSentenceExpression()}
   if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))petComponent.value?.finishReplyFeedback?.(type!=='tts:playback_end')
   if (type === 'tts:playback_cancelled' && payload.reply_request_id && payload.reply_request_id===activeReplyRequest) activeReplyRequest = ''
   if (['tts:playback_cancelled','tts:playback_end','tts:playback_empty','tts:interrupted'].includes(type)) visualVoiceRequest = ''
@@ -261,14 +292,14 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   else if (type === 'asr:text') log(`[voice] 识别: ${payload.text}`)
   else if (type === 'asr:error') log(`[voice] 识别失败: ${payload.message}`)
   else if (type === 'asr:dropped') log(`[voice] 本句未进入对话：${String(payload.reason ?? '')}`)
-  else if (type === 'llm:start') {confirmedReplyText='';log(`[voice] LLM 请求: ${payload.input}`)}
+  else if (type === 'llm:start') {replyCuesEnded=false;confirmedReplyText='';log(`[voice] LLM 请求: ${payload.input}`)}
   else if(type==='llm:sentence'){
     presentReplyFeedback(String(payload.text??''))
     confirmedReplyText+=String(payload.text??'')
     clearActivity();showSpeech(confirmedReplyText,true)
   }
   else if (type === 'llm:text') {
-    presentReplyFeedback(String(payload.text??''))
+    presentReplyFeedback(String(payload.text??''),true)
     log(`[voice] LLM 回复: ${payload.text}`)
     // 语音回复也要同步显示在说话云框（气泡）里 —— 否则只有声音没有文字，
     // TTS 一旦出问题（如无声音），用户就完全看不到回复内容了
@@ -764,6 +795,7 @@ async function connectControl(): Promise<void> {
           !(String(msg.type).startsWith('tts:reply_') && msg.reply_request_id === visualVoiceRequest)) return
       if (msg.type === 'character:switching') {
         clearChatImage()
+        if (sentMsg.value?.imageSrc) sentMsg.value = null
         cancelSong('正在切换角色，演出停止')
         clearSentenceExpression()
         agentReactions.reset()
@@ -778,6 +810,7 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'character:changed') {
         void loadModelPath()
       } else if (msg.type === 'session:ready') {
+        replyCuesEnded=false
         confirmedReplyText=''
         replyFeedbackShown=false
         lastReplyExpression=undefined
@@ -792,10 +825,11 @@ async function connectControl(): Promise<void> {
         try { window.localStorage.setItem(SESSION_KEY, sessionId.value) } catch { /* 隐私模式等忽略 */ }
         log(`[ws] 会话已就绪: ${sessionId.value.slice(0, 8)}（gen=${msg.generation ?? 0}）`)
       } else if(msg.type==='chat:reset'){
+        replyCuesEnded=false
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
         confirmedReplyText=''
-        resetPlaybackSession();clearSentenceExpression();hideSpeech()
+        resetPlaybackSession();clearSentenceExpression();hideSpeech();replyCuesEnded=false
         replyFeedbackShown=false;lastReplyExpression=undefined
         petComponent.value?.cancelPerformance?.()
       } else if (msg.type === 'chat:sentence') {
@@ -805,7 +839,7 @@ async function connectControl(): Promise<void> {
         confirmedReplyText+=String(msg.text??'')
         showSpeech(confirmedReplyText,replyTtsEnabled.value)
       } else if (msg.type === 'chat:assistant') {
-        presentReplyFeedback(String(msg.text??''))
+        presentReplyFeedback(String(msg.text??''),true)
         presenceEvent('chat:assistant')
         // 回复走漫画说话云框（只显示当前一条，不堆叠）
         // S39：回复到了 → 收起活动状态行（它只是"进行中"提示）
@@ -1047,6 +1081,7 @@ function scheduleReconnect(delayMs = 3000): void {
 }
 
 onBeforeUnmount(() => {
+  clearReplyCues()
   resetMusicConnect()
   speechSettingsAlive=false;offSpeechSettings?.();offSpeechSettings=null
   window.clearTimeout(presenceTimer)
@@ -1104,27 +1139,7 @@ watch([activeCharacter, characterRevision, sessionId], () => {
 }, {flush:'sync'})
 
 const dockElement = ref<HTMLElement>()
-const dockReserve = ref(100)
-function measureDock(): void {
-  const dock = dockElement.value
-  if (!dock) {dockReserve.value = 100;return}
-  const bottom = Number.parseFloat(getComputedStyle(dock).bottom) || 0
-  const menu = dock.querySelector('.dock-menu-panel')
-  const extra = menu ? Math.max(0, dock.getBoundingClientRect().top - menu.getBoundingClientRect().top) : 0
-  dockReserve.value = Math.max(100, dock.offsetHeight + bottom + extra + 12)
-}
-watch(dockElement, (dock, _, cleanup) => {
-  measureDock()
-  if (!dock) return
-  const observer = new ResizeObserver(measureDock)
-  observer.observe(dock)
-  window.addEventListener('resize', measureDock)
-  cleanup(() => {
-    observer.disconnect()
-    window.removeEventListener('resize', measureDock)
-  })
-}, {flush:'post'})
-watch([dockX,dockY], measureDock, {flush:'post'})
+// 输入、提示和菜单高度仅改变UI，不再压缩模型画布的可用区域。
 
 function onBracketAction(id: string): void {
   switch (id) {
@@ -1269,7 +1284,10 @@ function clearChatImage(): void {
   chatImage.value = ''
   imageLoading.value = false
 }
-watch([activeCharacter, characterRevision, sessionId], clearChatImage, {flush:'sync'})
+watch([activeCharacter, characterRevision, sessionId], () => {
+  clearChatImage()
+  if (sentMsg.value?.imageSrc) sentMsg.value = null
+}, {flush:'sync'})
 async function attachChatImage(file: File): Promise<void> {
   clearChatImage()
   const stamp = imageEpoch
@@ -1324,9 +1342,10 @@ function send(): void {
     advanceAvatarGeneration()
     presenceEvent('chat:sent')
     activeReplyRequest = crypto.randomUUID()
+    const image = chatImage.value
     socket.send(JSON.stringify({type:'chat:user', text:text || '这张图里有什么？',
-      image:chatImage.value, reply_request_id:activeReplyRequest}))
-    showSent(text ? '［图片］' + text : '［图片］')
+      image, reply_request_id:activeReplyRequest}))
+    showSent(text, 'data:image/jpeg;base64,' + image)
     clearChatImage()
   } else {
     if (!text) return
@@ -1410,7 +1429,6 @@ const replyTtsBusy = ref(false)
 
 // 聊天坞「打断 / 语音回复」下拉菜单的开关状态
 const dockMenuOpen = ref(false)
-watch(dockMenuOpen, measureDock, {flush:'post'})
 
 function toggleDockMenu(): void {
   dockMenuOpen.value = !dockMenuOpen.value
@@ -1740,6 +1758,8 @@ function scheduleSpeechEstimateHide(text: string): void {
 
 /** 收起气泡（播完 / 打断 / 新的一条要来）。 */
 function hideSpeech(): void {
+  replyCuesEnded=true
+  clearReplyCues()
   proactiveSpeechVisible=false
   petComponent.value?.finishReplyFeedback?.()
   clearSpeechTimers()
@@ -1808,10 +1828,16 @@ function showSpeech(text: string, holdForPlayback = false): void {
   // 兜底上限：极端情况（引擎中途崩、playback_end 永远不来）也不能让气泡永久挂着。
   // 60s 远大于正常回复（人设要求 ≤100 字；整段朗读也就十几秒）。
   if (speechTimer) clearTimeout(speechTimer)
-  speechTimer = window.setTimeout(() => {
-    log('[speech] 超过 60s 仍未收到播放完毕，强制收起气泡')
+  const checkSpeechEnd=()=>{
+    const budget=playbackBudgetState()
+    if(budget.pending>0||budget.scheduled>0||budget.decode_ahead_seconds>0){
+      speechTimer=window.setTimeout(checkSpeechEnd,15000)
+      return
+    }
+    log('[speech] 兜底检查已无排队/排期音频，收起气泡')
     hideSpeech()
-  }, SPEECH_HARD_CAP_MS)
+  }
+  speechTimer = window.setTimeout(checkSpeechEnd, SPEECH_HARD_CAP_MS)
 }
 
 /** S39：显示工具活动状态行（"进行中"提示；几秒后自动淡出，避免旧状态挂着）。 */
@@ -1830,8 +1856,8 @@ function clearActivity(): void {
 }
 
 /** 展示自己发出的消息（贴底气泡）。回复到达后不再需要长留，超时淡出。 */
-function showSent(text: string): void {
-  sentMsg.value = { id: ++msgIdCounter, text }
+function showSent(text: string, imageSrc?: string): void {
+  sentMsg.value = { id: ++msgIdCounter, text, imageSrc }
   sentIsNew.value = true
   if (sentTimer) clearTimeout(sentTimer)
   sentTimer = window.setTimeout(() => { sentMsg.value = null }, 8000)
@@ -1978,7 +2004,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
         :performance-only="songState.active"
         :presence="presence"
         @receipt="onAvatarReceipt"
-        :bottom-reserve="dockReserve"
+        :bottom-reserve="100"
         :model-path="songState.active?songState.modelPath:modelPath"
         @ready="songHost?.modelReady($event)"
         @failed="(path,message)=>songHost?.modelFailed(path,message)"
@@ -2096,6 +2122,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
         <ChatBubble
           :key="sentMsg.id"
           :text="sentMsg.text"
+          :image-src="sentMsg.imageSrc"
           role="user"
           :index="sentMsg.id"
           :is-new="sentIsNew"
@@ -2107,7 +2134,6 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
       <div class="composer">
         <div v-if="chatOpen && chatImage" class="chat-attachment">
           <img :src="'data:image/jpeg;base64,' + chatImage" alt="待发送图片">
-          <span>发送给当前角色的大脑</span>
           <button class="cbtn" @click="clearChatImage" title="移除图片" aria-label="移除图片">×</button>
         </div>
         <div v-if="chatOpen" class="composer-main">
@@ -2227,9 +2253,6 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
             <span class="ms-item" :class="{ on: pipelineState.tts !== '空闲' }">TTS</span>
             <span class="ms-text">{{ pipelineState.asr }}</span>
           </div>
-          <!-- S51：录音设备的检测与切换（所有语音入口都要能选麦 —— 见 useAudioDevices）。
-               切换在**下次开麦**时生效：当前这条流已经开着，中途换设备只会让人困惑。 -->
-          <MicDevicePicker class="mic-dev" compact label="录音设备" />
         <button v-if="!chatOpen" class="cbtn" @click="toggleVoice">停止语音</button>
         </div>
       </div>
@@ -2487,7 +2510,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
   position: absolute;
   left:clamp(calc(min(90%, var(--dock-w,330px)) / 2),calc(50% + var(--dock-x,0px)),calc(100% - min(90%, var(--dock-w,330px)) / 2));
   /* 整组控件在窗口底部向上排布，模型基于实际高度避让。 */
-  bottom:clamp(8px,calc(34px + var(--dock-y,0px)),min(25vh,140px));
+  bottom:max(40px,clamp(8px,calc(34px + var(--dock-y,0px)),min(25vh,140px)));
   transform: translateX(-50%);
   z-index: 40;
   /* 宽度由调试台「UI」页的「聊天坞」控制（--dock-w 绑在 .shell-root 上） */
@@ -2592,8 +2615,10 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 
 /* 语音状态在输入框下方，参与聊天坞的高度测量。 */
 .composer-voice {
-  position: relative;
-  margin-top: 6px;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -2604,11 +2629,12 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
   border: 1px solid var(--chat-border);
   border-radius: 16px;
   box-shadow: var(--chat-shadow);
+  transform-origin: top;
   animation: voice-expand var(--dur-med) var(--ease-out);
 }
 @keyframes voice-expand {
-  from { opacity: 0; transform: translateY(-6px) scaleY(0.9); }
-  to { opacity: 1; transform: translateY(0) scaleY(1); }
+  from { opacity: 0; transform: scaleY(0.3); }
+  to { opacity: 1; transform: scaleY(1); }
 }
 
 .mic-btn,
@@ -2931,4 +2957,9 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 .voice-error {padding:8px;color:var(--text);font-size:12px}
 .chat-attachment {display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px}
 .chat-attachment img {width:42px;height:42px;object-fit:cover;border-radius:8px}
+/* 抽屉脱离输入行排版，向下出现，不把输入栏向上顶。 */
+.composer-voice{height:32px;box-sizing:border-box;gap:2px;padding:4px 10px;overflow:hidden}
+.composer-voice .mic-bar{height:3px;min-height:3px}.composer-voice .mic-state{font-size:10px;line-height:14px;margin:0;flex-wrap:nowrap;overflow:hidden}
+.composer-voice .ml-row{font-size:10px;line-height:14px}.composer-voice .ml-bar{height:3px}
+.chat-dock.voice-only .composer-voice{padding-right:62px}.composer-voice>.cbtn{position:absolute;right:5px;top:4px;width:auto;height:24px;font-size:10px}
 </style>

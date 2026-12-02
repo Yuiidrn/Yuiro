@@ -1,0 +1,25 @@
+{
+  "health": 200,
+  "active_id": "hotaru",
+  "voice": {
+    "memory_model_ready": true,
+    "model_worker": {
+      "pid": null,
+      "ready": false,
+      "pending": 0,
+      "audio_leases": 0,
+      "metrics": {}
+    },
+    "preload": false,
+    "asr_loaded": false,
+    "vad_loaded": false,
+    "state": "init",
+    "loading_stage": "",
+    "loading_progress": 0.0
+  },
+  "configuration": {
+    "isolate_models": true,
+    "preload": false,
+    "worker_idle_s": 120.0
+  }
+}

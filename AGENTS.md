@@ -40,7 +40,8 @@
 
 - 一键安装依赖：`./scripts/setup/mac/bootstrap.sh`（加 `--voice` 追加语音栈）。完整步骤与平台差异见 **`docs/setup/macos.md`**。
 - 加载环境变量：`source config/env.sh`（对应 Windows 的 `config/env.ps1`）。
-- 启动/停止引擎：`./scripts/engine/engine_start.sh`（`--bg` 后台 / `--reload` 热重载）、`./scripts/engine/engine_stop.sh`。venv 在 `.venv`。
+- **一键启停（前后端）**：`./scripts/dev_start.sh`（`--fg` 壳层前台 / `--no-shell` / `--no-engine` / `--reload`）、`./scripts/dev_stop.sh`；Windows 为 `.\scripts\dev_start.ps1` / `dev_stop.ps1`（`-Foreground` / `-NoShell` / `-NoEngine` / `-NoTTS` / `-Reload`）。启动先等引擎 `/health` 通过再起壳层，已在跑且健康的部分直接复用。
+- 只启停引擎：`./scripts/engine/engine_start.sh`（`--bg` 后台 / `--reload` 热重载）、`./scripts/engine/engine_stop.sh`。venv 在 `.venv`。
 - 壳层：`cd shell && pnpm install && pnpm dev`（`node_modules` 不入库，mac 首次必须装）。
 - API key 不进仓库：Windows 侧 `scripts/setup/mac/export_keys.ps1` 导出到本地 `.secrets/` → mac 侧 `import_keys.py` 写入钥匙串。
 - 平台限制：`system-daemon`（C++/WinRT）与音量/媒体键/SMTC 仅 Windows；mac 保持 `[systemd].backend = "native"`，本地 TTS 用 `edge-tts` 或 `siliconflow`。

@@ -2,6 +2,8 @@
 # 以及 5005 的本地 TTS 服务（yuiro.tts_server.server）、5000 的 GPT-SoVITS 服务（外部 Bundle api.py）。
 # 使用 WMI Terminate（能终止普通 Stop-Process/taskkill 无法结束的 Session 1 进程）。
 $ErrorActionPreference = "SilentlyContinue"
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$enginePidFile = Join-Path $root ".env-local\run\engine.pid"
 $ports = @(8200, 5005, 5000)
 
 Write-Host "==> 查找占用端口 $($ports -join '/') 的进程..."
@@ -27,6 +29,7 @@ $gptPids = @(Get-CimInstance Win32_Process |
 
 $kill = @($listenPids + $enginePids + $ttsPids + $gptPids | Sort-Object -Unique)
 if ($kill.Count -eq 0) {
+    Remove-Item $enginePidFile -Force -ErrorAction SilentlyContinue
     Write-Host "==> 端口 $($ports -join '/') 无占用，无需清理。"
     exit 0
 }
@@ -51,4 +54,5 @@ if ($still.Count -gt 0) {
     Write-Host "WARN: 端口 $($ports -join '/') 仍被占用，可能需管理员权限。"
     exit 1
 }
+Remove-Item $enginePidFile -Force -ErrorAction SilentlyContinue
 Write-Host "==> 引擎与 TTS 服务已停止，端口 $($ports -join '/') 已释放。"

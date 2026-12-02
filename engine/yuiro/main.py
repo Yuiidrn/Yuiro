@@ -547,7 +547,11 @@ def _sentence_emotion(segment):
     if not getattr(segment, 'sentence_start', False):
         return {}
     emotion = getattr(segment, 'sentence_emotion', '')
-    return {'sentence_emotion': emotion} if emotion in {'happy', 'sad', 'excited', 'angry'} else {}
+    result = {'sentence_emotion': emotion} if emotion in {'happy', 'sad', 'excited', 'angry'} else {}
+    text = getattr(segment, 'sentence_text', '')
+    if isinstance(text, str) and text:
+        result['sentence_text'] = text[:1600]
+    return result
 
 
 async def _play_audio(session_id: str, segment: AudioSegment) -> None:
@@ -1599,6 +1603,8 @@ async def _speak_reply(
                             if getattr(part, 'wav', None):
                                 part.sentence_index = sentence_index
                                 part.sentence_start = first
+                                if first:
+                                    part.sentence_text = sentence[:1600]
                                 if first and emotion:
                                     part.sentence_emotion = emotion
                                 first = False

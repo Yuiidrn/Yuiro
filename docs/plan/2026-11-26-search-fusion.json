@@ -1,0 +1,125 @@
+{
+  "scope": "isolated evidence-constrained LLM fusion; not full AgentLoop",
+  "runs": [
+    {
+      "case": "taskgroup",
+      "variant": "baseline",
+      "output": {
+        "answer": "根据提供的摘要，无法获取Python asyncio TaskGroup的官方文档内容或具体说明。",
+        "insufficient": true,
+        "claims": [
+          {
+            "text": "存在一个关于Document asyncio.TaskGroup的提交记录，作者为Guido van Rossum。",
+            "source_id": "S1",
+            "quote": "GH-90908: Document asyncio.TaskGroup (GH-94359)... author: Guido van Rossum"
+          },
+          {
+            "text": "GitHub上的异步任务文档片段提到了asyncio.to_thread和sleep，但未包含TaskGroup的具体定义。",
+            "source_id": "S2",
+            "quote": "asyncio.to_thread(blocking_io),\n               asyncio.sleep(1))"
+          }
+        ]
+      },
+      "claim_count": 2,
+      "valid_source_count": 2,
+      "matched_quote_count": 1,
+      "elapsed_ms": 3028.27
+    },
+    {
+      "case": "fts5",
+      "variant": "baseline",
+      "output": {
+        "answer": "提供的摘要中未包含 SQLite FTS5 bm25 的官方文档链接或内容。现有来源为第三方教程、代码库示例及中文翻译手册，非官方原始文档。",
+        "insufficient": true,
+        "claims": [
+          {
+            "text": "来源 S3 是腾讯云开发者社区发布的《Sqlite 中文开发手册》，属于第三方翻译资料而非官方英文文档。",
+            "source_id": "S3",
+            "quote": "SQLite FTS5 Extension (Full-Text Search) - Sqlite 中文开发手册 - 开发者手册"
+          },
+          {
+            "text": "来源 S1 和 S2 分别为 peewee 库文档片段和 GitHub 上的技能包说明，均非 SQLite 官方网站内容。",
+            "source_id": "S1",
+            "quote": "https://raw.githubusercontent.com/coleifer/peewee/3.0.14/docs/peewee/sqlite_ext.rst#3"
+          }
+        ]
+      },
+      "claim_count": 2,
+      "valid_source_count": 2,
+      "matched_quote_count": 0,
+      "elapsed_ms": 3443.22
+    },
+    {
+      "case": "vue",
+      "variant": "baseline",
+      "output": {
+        "answer": "根据提供的摘要，watch需要显式指定追踪源，而watchEffect会自动追踪回调函数中使用的响应式依赖。",
+        "insufficient": false,
+        "claims": [
+          {
+            "text": "watch requires explicit sources to track.",
+            "source_id": "S1",
+            "quote": "watch requires explicit sources to track"
+          },
+          {
+            "text": "watchEffect automatically tracks dependencies used in the callback.",
+            "source_id": "S1",
+            "quote": "// Automatically tracks count and name\nwatchEffect(() => {\n  console.log(`${name.va"
+          }
+        ]
+      },
+      "claim_count": 2,
+      "valid_source_count": 2,
+      "matched_quote_count": 2,
+      "elapsed_ms": 2265.28
+    },
+    {
+      "case": "news",
+      "variant": "baseline",
+      "output": {
+        "answer": "2026年11月26日，中国牵头推动全球首个生成式人工智能治理国际标准制定；同日港股AI板块反弹，智谱涨超15%，MiniMax公布其视频生成模型H3开源百日数据。",
+        "insufficient": false,
+        "claims": [
+          {
+            "text": "中国牵头推动全球首个生成式人工智能治理国际标准制定",
+            "source_id": "S1",
+            "quote": "中国牵头推动全球首个生成式人工智能治理国际标准制定"
+          },
+          {
+            "text": "MiniMax公布其视频生成模型H3的开源百日数据",
+            "source_id": "S3",
+            "quote": "消息上MiniMax公布其视频生成模型H3的开源百日数据"
+          }
+        ]
+      },
+      "claim_count": 2,
+      "valid_source_count": 2,
+      "matched_quote_count": 2,
+      "elapsed_ms": 3414.35
+    },
+    {
+      "case": "news",
+      "variant": "focused",
+      "output": {
+        "answer": "2026年11月26日，有传闻称Anthropic新一代AI模型提前上线但未获官方证实；同时AWS发布了Strands Decider v2开源决策模型系列。",
+        "insufficient": false,
+        "claims": [
+          {
+            "text": "据mindstudio报道，一批用户声称通过Claude接口获得了Anthropic未发布模型的回复，但官方未予确认。",
+            "source_id": "S1",
+            "quote": "传Anthropic新一代AI模型提前上线 官方未予证实...截至目前，Anthropic未对此公开确认"
+          },
+          {
+            "text": "AWS Strands团队推出了基于Gemma 4的五种尺寸开源决策模型Strands Decider v2。",
+            "source_id": "S2",
+            "quote": "Strands Decider v2 发布五款开源决策模型...AWS Strands 团队推出基于 Gemma 4 的五种尺寸模型"
+          }
+        ]
+      },
+      "claim_count": 2,
+      "valid_source_count": 2,
+      "matched_quote_count": 0,
+      "elapsed_ms": 3225.41
+    }
+  ]
+}

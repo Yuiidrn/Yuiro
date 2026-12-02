@@ -94,7 +94,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   let mouthSliceMs = 20
   // TTS 有序播放队列：后端可能按句流式回传多个 tts:audio 段，
   // 必须 FIFO 串行播放（decodeAudioData 异步，先解码完的段会先 start 导致乱序/重叠）。
-  type SentenceAnchor={session_id:string;generation:number;sentence_index:number;sentence_start:true;sentence_emotion?:string;reply_request_id?:string}
+  type SentenceAnchor={session_id:string;generation:number;sentence_index:number;sentence_start:true;sentence_emotion?:string;sentence_text?:string;reply_request_id?:string}
   type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;sentenceAnchor?:SentenceAnchor}
   let playQueue:PlayItem[]=[]
   let playbackReplyRequest=''
@@ -268,7 +268,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   }
 
   /** 把一段 tts:audio 入队（FIFO），由后台串行播放器严格按顺序播放。 */
-  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown;sentence_index?:unknown;sentence_start?:unknown;sentence_emotion?:unknown;reply_request_id?:unknown}): void {
+  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown;sentence_index?:unknown;sentence_start?:unknown;sentence_emotion?:unknown;sentence_text?:unknown;reply_request_id?:unknown}): void {
     if(disposed){playbackReceipt('audio:playback_finished',identity);return}
     if (!wavBase64) return
     if (!playbackAdmission.accept(turn ?? identity)) {
@@ -294,6 +294,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       && Number(turn.sentence_index)>=0
       ? {session_id:info.session_id,generation:Number(info.generation),sentence_index:Number(turn.sentence_index),sentence_start:true as const,
           ...(typeof turn.sentence_emotion==='string'?{sentence_emotion:turn.sentence_emotion}:{}),
+          ...(typeof turn.sentence_text==='string'?{sentence_text:turn.sentence_text.slice(0,1600)}:{}),
           ...(typeof turn.reply_request_id==='string'?{reply_request_id:turn.reply_request_id}:{})}:undefined
     if(sentenceAnchor)emit('tts:sentence_judgment',sentenceAnchor)
     playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming,sentenceAnchor })
@@ -541,7 +542,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     stream_id?:unknown
     sentence_index?:unknown
     sentence_start?:unknown
-    sentence_emotion?:unknown
+    sentence_emotion?:unknown;sentence_text?:unknown
     reply_request_id?:unknown
   }): void {
     const volumes = Array.isArray(payload.volumes) ? (payload.volumes as number[]) : []

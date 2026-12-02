@@ -128,7 +128,7 @@ function closeScenario(stale,code){
    officialPending:{value:true},mediaRequestId:0,resultCharacterSwitching:false,
    modelConfigRequest:0,isRecording:{value:true},sessionId:{value:'session'},SESSION_KEY:'session-key',
    connClass:{value:'ok'},connSymbol:{value:'●'},localStorage:{removeItem(){}},
-   resetMusicConnect(){},controlReady:true,
+   resetMusicConnect(){},controlReady:true,clearTimeout(){},musicOperationTimer:0,musicStatusPoll:0,
    presenceEvent:e=>effects.push(e),clearResultCard(){},hideSpeech(){},stopPlayback:()=>effects.push('stop'),
    stop:async()=>{},log(){},scheduleReconnect:ms=>effects.push(ms),event:{code}}
  vm.runInNewContext('((event)=>{'+closeHandler.trim().replace(/;$/,'')+')(event)',state)

@@ -1,0 +1,749 @@
+{
+  "head": "04c1e4b",
+  "scope": "idle startup tree, no role switch/microphone/history writes",
+  "config": {
+    "search_enabled": true,
+    "search_timeout_s": 8.0,
+    "refine": false,
+    "tts": "fish"
+  },
+  "snapshots": [
+    {
+      "elapsed_s": 0.51,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709662208,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 287477760,
+          "private": 191660032
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145866752,
+          "private": 201957376
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107565056,
+          "private": 73519104
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 5.77,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709662208,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 284155904,
+          "private": 187875328
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145883136,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107036672,
+          "private": 72953856
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 11.13,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709662208,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 285806592,
+          "private": 189726720
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145891328,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107692032,
+          "private": 74047488
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 16.4,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709662208,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 288157696,
+          "private": 192286720
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145899520,
+          "private": 201932800
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107352064,
+          "private": 73539584
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 21.67,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 284938240,
+          "private": 189145088
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145903616,
+          "private": 201932800
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107515904,
+          "private": 73654272
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 26.95,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 286134272,
+          "private": 190304256
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145911808,
+          "private": 201932800
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107429888,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 32.23,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 289095680,
+          "private": 193605632
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145936384,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107491328,
+          "private": 73625600
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 37.5,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 284561408,
+          "private": 188567552
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145944576,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107429888,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 42.78,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 287313920,
+          "private": 191557632
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145969152,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107442176,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 48.15,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 283381760,
+          "private": 187170816
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145981440,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107921408,
+          "private": 74129408
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 53.48,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 285671424,
+          "private": 189689856
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145989632,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107524096,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 58.79,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 287772672,
+          "private": 192167936
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 145989632,
+          "private": 201957376
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107528192,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    },
+    {
+      "elapsed_s": 64.08,
+      "processes": [
+        {
+          "pid": 101756,
+          "parent": 103748,
+          "name": "python.exe",
+          "rss": 1709670400,
+          "private": 4241723392,
+          "threads": 41,
+          "handles": 434
+        },
+        {
+          "pid": 110520,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151115264,
+          "private": 4702900224,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 100556,
+          "parent": 101756,
+          "name": "python.exe",
+          "rss": 1151021056,
+          "private": 4702732288,
+          "threads": 35,
+          "handles": 323
+        },
+        {
+          "pid": 98284,
+          "name": "electron.exe",
+          "rss": 284307456,
+          "private": 188325888
+        },
+        {
+          "pid": 101072,
+          "name": "electron.exe",
+          "rss": 146006016,
+          "private": 201965568
+        },
+        {
+          "pid": 108536,
+          "name": "electron.exe",
+          "rss": 107528192,
+          "private": 73564160
+        },
+        {
+          "pid": 110356,
+          "name": "electron.exe",
+          "rss": 52023296,
+          "private": 15446016
+        }
+      ]
+    }
+  ],
+  "search": [],
+  "health": 200,
+  "observation": {
+    "pending": 0,
+    "peak": 0,
+    "failures": 0,
+    "closed": false
+  },
+  "search_status": "explicitly skipped"
+}

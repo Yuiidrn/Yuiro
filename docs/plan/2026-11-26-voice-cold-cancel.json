@@ -1,0 +1,62 @@
+[
+  {
+    "cycle": 0,
+    "cancel_ms": 344.89,
+    "state": {
+      "memory_model_ready": true,
+      "model_worker": {
+        "pid": null,
+        "ready": false,
+        "pending": 0,
+        "audio_leases": 0,
+        "metrics": {}
+      },
+      "preload": false,
+      "asr_loaded": false,
+      "vad_loaded": false,
+      "state": "init",
+      "loading_stage": "idle",
+      "loading_progress": 0.0
+    }
+  },
+  {
+    "cycle": 1,
+    "cancel_ms": 402.68,
+    "state": {
+      "memory_model_ready": true,
+      "model_worker": {
+        "pid": null,
+        "ready": false,
+        "pending": 0,
+        "audio_leases": 0,
+        "metrics": {}
+      },
+      "preload": false,
+      "asr_loaded": false,
+      "vad_loaded": false,
+      "state": "init",
+      "loading_stage": "idle",
+      "loading_progress": 0.0
+    }
+  },
+  {
+    "cycle": 2,
+    "cancel_ms": 400.29,
+    "state": {
+      "memory_model_ready": true,
+      "model_worker": {
+        "pid": null,
+        "ready": false,
+        "pending": 0,
+        "audio_leases": 0,
+        "metrics": {}
+      },
+      "preload": false,
+      "asr_loaded": false,
+      "vad_loaded": false,
+      "state": "init",
+      "loading_stage": "idle",
+      "loading_progress": 0.0
+    }
+  }
+]

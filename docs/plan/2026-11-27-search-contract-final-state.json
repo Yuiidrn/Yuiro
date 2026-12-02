@@ -1,0 +1,47 @@
+{
+  "health": 200,
+  "active_id": "hotaru",
+  "voice": {
+    "memory_model_ready": true,
+    "model_worker": {
+      "pid": null,
+      "ready": false,
+      "pending": 0,
+      "audio_leases": 0,
+      "metrics": {}
+    },
+    "preload": false,
+    "asr_loaded": false,
+    "vad_loaded": false,
+    "state": "init",
+    "loading_stage": "",
+    "loading_progress": 0.0
+  },
+  "config": {
+    "isolate_models": true,
+    "preload": false,
+    "worker_idle_s": 120.0
+  },
+  "process_rss_mib": [
+    {
+      "pid": 127504,
+      "rss": 136.52
+    },
+    {
+      "pid": 117424,
+      "rss": 1640.95
+    },
+    {
+      "pid": 100980,
+      "rss": 9.45
+    },
+    {
+      "pid": 126664,
+      "rss": 8.28
+    },
+    {
+      "pid": 129828,
+      "rss": 62.74
+    }
+  ]
+}

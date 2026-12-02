@@ -4,6 +4,7 @@ import { animate } from 'animejs'
 
 const props = defineProps<{
   text: string
+  imageSrc?: string
   role: 'user' | 'assistant'
   index: number
   isNew: boolean
@@ -48,7 +49,7 @@ async function playEnterAnimation(): Promise<void> {
   })
 
   // 逐字弹出：错峰 delay，总时长随字数增长但有上限
-  const charEls = Array.from(el.value.querySelectorAll('.c-char'))
+  const charEls = Array.from(bubble.querySelectorAll('.c-char'))
   const per = 18
   const maxDelay = 900
   const capped = Math.min(charEls.length * per, maxDelay)
@@ -77,7 +78,8 @@ watch(() => props.isNew, (val) => {
 
 <template>
   <div ref="el" :class="bubbleClass">
-    <span class="c-bubble-text">
+    <img v-if="imageSrc" class="c-bubble-image" :src="imageSrc" alt="已发送的图片">
+    <span v-if="text" class="c-bubble-text">
       <span v-for="(ch, i) in chars" :key="i" class="c-char">{{ ch }}</span>
     </span>
   </div>
@@ -127,6 +129,17 @@ watch(() => props.isNew, (val) => {
 
 .c-bubble-text {
   display: inline;
+}
+.c-bubble-image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.c-bubble-image + .c-bubble-text {
+  display: block;
+  margin-top: 4px;
 }
 .c-char {
   display: inline-block;

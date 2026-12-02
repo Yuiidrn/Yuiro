@@ -1,0 +1,14 @@
+[
+  {
+    "case": "cancel",
+    "final_arm_delta": 0.0008684257045388222
+  },
+  {
+    "case": "replace",
+    "final_arm_delta": 0.0009983095806092024
+  },
+  {
+    "case": "direct-preview",
+    "final_arm_delta": 0.0031804144382476807
+  }
+]

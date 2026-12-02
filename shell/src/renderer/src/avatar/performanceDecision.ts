@@ -26,5 +26,5 @@ export function decidePerformance(manifest:Live2DManifest|null,slot:MotionSlot|'
 /** 仅迁移已确认语义，不给没有nod/comfort资源的角色猜动作。 */
 export function replyMotionSlot(expression:string):MotionSlot|'' {
   const slots:Record<string,MotionSlot>={happy:'celebrate',surprised:'surprise',thinking:'thinking',sad:'comfort',angry:'angry'}
-  return slots[expression]??''
+  return slots[expression]??(expression===''?'nod':'')
 }

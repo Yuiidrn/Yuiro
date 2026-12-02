@@ -1,0 +1,136 @@
+{
+  "scope": "single-reviewer diagnostic labels bound to 2026-11-26-search-quality.json; not a general benchmark",
+  "rubric": "2=摘要直接支撑主题说明，1=仅相关/片段不足，0=偏题或无可用说明；强相关P@3阈值为2，缺少结果按0计；官方文档站点命中另算",
+  "gold_docs": {
+    "taskgroup": "https://docs.python.org/3/library/asyncio-task.html",
+    "fts5": "https://sqlite.org/fts5.html",
+    "vue": "https://vuejs.org/guide/essentials/watchers.html"
+  },
+  "facets": {
+    "taskgroup": [
+      "async with的使用形式",
+      "退出上下文等待子任务",
+      "子任务异常时取消其余任务"
+    ],
+    "fts5": [
+      "FTS5使用BM25排序",
+      "分数较小代表更好匹配",
+      "可按列设置权重"
+    ],
+    "vue": [
+      "watch显式指定依赖",
+      "watchEffect自动收集依赖",
+      "异步回调仅同步阶段收集依赖"
+    ]
+  },
+  "runs": [
+    {
+      "case": "taskgroup",
+      "variant": "baseline",
+      "grades": [
+        1,
+        0,
+        1
+      ],
+      "covered_facets": [],
+      "duplicate_groups": [
+        [
+          0,
+          2
+        ]
+      ],
+      "note": "提交邮件重复主题；raw源码节选未给出目标语义"
+    },
+    {
+      "case": "taskgroup",
+      "variant": "focused",
+      "grades": [
+        1
+      ],
+      "covered_facets": [],
+      "duplicate_groups": [],
+      "note": "官方站点Futures页面提及TaskGroup，未给出目标用法"
+    },
+    {
+      "case": "fts5",
+      "variant": "baseline",
+      "grades": [
+        0,
+        2,
+        2
+      ],
+      "covered_facets": [
+        0
+      ],
+      "duplicate_groups": [],
+      "note": "后两项有BM25说明，但不是目标官方页面"
+    },
+    {
+      "case": "fts5",
+      "variant": "focused",
+      "grades": [],
+      "covered_facets": [],
+      "duplicate_groups": [],
+      "note": "空结果"
+    },
+    {
+      "case": "vue",
+      "variant": "baseline",
+      "grades": [
+        2,
+        1,
+        1
+      ],
+      "covered_facets": [
+        0,
+        1
+      ],
+      "duplicate_groups": [
+        [
+          1,
+          2
+        ]
+      ],
+      "note": "首项能支撑显式/自动依赖差异；后两项同文不同revision"
+    },
+    {
+      "case": "vue",
+      "variant": "focused",
+      "grades": [
+        0,
+        0,
+        1
+      ],
+      "covered_facets": [
+        0
+      ],
+      "duplicate_groups": [],
+      "note": "前两项是reactivity基础页，第三项乌克兰语watchers片段仅支持watch指定来源"
+    },
+    {
+      "case": "news",
+      "variant": "baseline",
+      "grades": [
+        2,
+        1,
+        1
+      ],
+      "covered_facets": null,
+      "duplicate_groups": [],
+      "note": "治理消息直接相关；另两项偏股价/广告，日期fresh不等于新闻内容质量高"
+    },
+    {
+      "case": "news",
+      "variant": "focused",
+      "grades": [
+        2,
+        2,
+        1
+      ],
+      "covered_facets": null,
+      "duplicate_groups": [],
+      "note": "传闻相关性可高但真实性未证实；第三项主要是汇总和推测。加入模型发布改变了子主题，不作严格同意图A/B"
+    }
+  ],
+  "dataset_sha256": "c38e85df0a5be9b64970e2a9897a746769efa1ec3330421c2f1ab50601f299b7"
+}

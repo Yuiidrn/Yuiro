@@ -1,0 +1,30 @@
+{
+  "scope": "one real authenticated control turn; no microphone/player",
+  "elapsed_ms": 2828.13,
+  "frames": [
+    {
+      "type": "agent:activity",
+      "search_state": "searching",
+      "text": "正在联网检索…",
+      "kind": null,
+      "generation": 1
+    },
+    {
+      "type": "agent:activity",
+      "search_state": "sources",
+      "text": "已返回 3 条来源，正在核对整理…",
+      "kind": null,
+      "generation": 1
+    },
+    {
+      "type": "agent:result",
+      "search_state": null,
+      "text": null,
+      "kind": "source",
+      "generation": 1,
+      "item_count": 3
+    }
+  ],
+  "answer": "millsage是《BanG Dream!》企划的新乐队，将在2026年推出的手游《Our Notes》中登场。键盘手兼主唱叫汐见萤，首张单曲「鳴らす」已经发售了。",
+  "interrupt_complete": true
+}

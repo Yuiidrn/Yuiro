@@ -2,6 +2,21 @@
 export class LimbReturn {
   private rest:Record<string,number>={}
   private active=false
+  private held:Record<string,number>|null=null
+  /** 用角色已确认idle素材的起始姿态替代moc零值，不猜手臂参数数值。 */
+  seedAuthored(curves:{Id:string;Target?:string;Segments:number[]}[]):number {
+    let count=0
+    for(const curve of curves){
+      if(curve.Target==='Parameter'&&curve.Id in this.rest&&Number.isFinite(curve.Segments?.[1])){
+        this.rest[curve.Id]=curve.Segments[1];count++
+      }
+    }
+    this.active=true;return count
+  }
+  captureTalk(core:any):void {
+    this.held={}
+    for(const id of Object.keys(this.rest))if(!/^ParamBody|^ParamUpperBody/i.test(id))this.held[id]=core.getParameterValueById(id)
+  }
   capture(core:any):void {
     this.clear()
     const parameters=core.getModel().parameters
@@ -23,10 +38,19 @@ export class LimbReturn {
     this.active=false
   }
   cancel():void {this.active=false}
-  clear():void {this.rest={};this.active=false}
+  clear():void {this.rest={};this.active=false;this.held=null}
   /** 在afterMotionUpdate、SDK saveParameters之前调用，避免loadParameters恢复旧姿态。 */
-  step(core:any,dt:number,busy:boolean):void {
-    if(!this.active||busy)return
+  step(core:any,dt:number,busy:boolean,talking=false):void {
+    if(talking){
+      if(!this.held)this.captureTalk(core)
+      const blend=1-Math.exp(-Math.max(0,Math.min(50,dt))/600)
+      for(const [id,from] of Object.entries(this.held!)){
+        const next=from+(this.rest[id]-from)*blend
+        this.held![id]=next;core.setParameterValueById(id,next)
+      }
+    }else this.held=null
+    // 对话躯干由素材/回复姿态负责，回落器不能同时把它拉向idle。
+    if(talking||!this.active||busy)return
     const alpha=1-Math.exp(-Math.max(0,Math.min(50,dt))/180)
     let settled=true
     for(const [id,target] of Object.entries(this.rest)){

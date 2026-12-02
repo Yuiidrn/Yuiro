@@ -1,0 +1,44 @@
+[
+  {
+    "case": "failure",
+    "status": "error",
+    "freshness": null,
+    "repeat_skip": null
+  },
+  {
+    "case": "empty",
+    "status": "empty",
+    "freshness": null,
+    "repeat_skip": null
+  },
+  {
+    "case": "stale",
+    "status": "ok",
+    "freshness": "unverified",
+    "repeat_skip": "done"
+  },
+  {
+    "case": "http_503_then_200",
+    "calls": 2,
+    "result": "ok",
+    "elapsed_ms": 251.27
+  },
+  {
+    "case": "http_401_then_200",
+    "calls": 1,
+    "result": "http_401",
+    "elapsed_ms": 0.6
+  },
+  {
+    "case": "http_402_then_200",
+    "calls": 1,
+    "result": "http_402",
+    "elapsed_ms": 0.4
+  },
+  {
+    "case": "http_429_then_200",
+    "calls": 1,
+    "result": "http_429",
+    "elapsed_ms": 0.56
+  }
+]

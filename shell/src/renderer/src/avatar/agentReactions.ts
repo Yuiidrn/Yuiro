@@ -15,6 +15,7 @@ export class AgentReactions {
     const result=frame.stage==='tool_result'
     if(now-(result?this.lastResult:this.lastStart)<cooldown)return null
     if(result)this.lastResult=now;else this.lastStart=now
+    if(frame.tool==='web_search')return {expression_slot:frame.outcome==='error'?'neutral':'thinking',motion:null,motion_index:null,motion_slot:frame.outcome==='error'||frame.outcome==='waiting'?null:result?(frame.search_state&&frame.search_state!=='sources'?null:'nod'):'thinking',duration_ms:1100,priority:2,source:'activity'}
     return {expression_slot:frame.outcome==='success'?'happy':frame.outcome==='error'?'neutral':'thinking',
       motion:frame.outcome==='waiting'||frame.outcome==='error'?null:frame.motion_group||null,motion_index:frame.motion_index??null,
       motion_slot:frame.outcome==='error'||frame.outcome==='waiting'?null:frame.motion_slot||'thinking',

@@ -87,6 +87,7 @@ function clearAfterglow():void{
   if(afterglow.active())stopExpressionTail(model?.internalModel?.motionManager?.expressionManager)
   afterglow.clear()
 }
+let transitionOwned=false
 let pendingAfterglow='',replyMotionOwned=false,replyMotionPlayed=false
 const performanceDecisions:(PerformanceDecision&{atMs:number})[]=[]
 function recordDecision(decision:PerformanceDecision):void{
@@ -191,15 +192,14 @@ function layoutModel(): void {
   const availW = Math.max(w - zoneX - margin * 2, 40)
   const availH = Math.max(h - (props.preview?(props.previewExact?0:24):Math.max(BOTTOM_RESERVE,props.bottomReserve??BOTTOM_RESERVE)), 40)
   const fit = Math.min(availW / mw, availH / mh) * (props.preview ? (props.previewExact?1:0.85) : appearance.value.fillRatio)
-  const boundedFit = props.preview ? fit : Math.min(fit, availH / mh)
-  const scale = boundedFit > 0 ? boundedFit : 1e-6
+  // 放大允许裁切，不能用高度上限吞掉用户的缩放参数。
+  const scale = fit > 0 ? fit : 1e-6
   model.scale.set(scale, scale)
   model.anchor.set(0.5, 0.5)
   // 水平：可用区正中 + 用户调的水平偏移（调试台「UI」页）
   const cx = zoneX + margin + availW / 2 + (props.preview?0:appearance.value.xOffset)
-  const halfHeight = mh * scale / 2
   const preferredY = availH * (props.preview ? 0.5 : appearance.value.yOffset)
-  const cy = props.preview ? preferredY : Math.min(availH - halfHeight, Math.max(halfHeight, preferredY))
+  const cy = preferredY
   model.x = cx
   model.y = cy
   layout = { cx, cy, w: mw * scale, h: mh * scale }
@@ -474,7 +474,7 @@ async function loadModel(path?: string): Promise<void> {
     }
     limbReturn.capture(internal.coreModel)
     internal.on('afterMotionUpdate',()=>{
-      if(revision===modelRevision)limbReturn.step(internal.coreModel,app?.ticker.deltaMS??16,sdkMotionActive||!mm.isFinished?.())
+      if(revision===modelRevision)limbReturn.step(internal.coreModel,app?.ticker.deltaMS??16,sdkMotionActive||!mm.isFinished?.(),!props.preview&&!props.performanceOnly&&((replyEngaged&&intentLease.accepts(1,Date.now()))||replyMotionOwned||speechGestureActive))
     })
     const gazeIds=new Set<string>(internal.coreModel.getModel().parameters.ids)
     internal.on('beforeModelUpdate',()=>{
@@ -539,6 +539,15 @@ async function loadModel(path?: string): Promise<void> {
     })
     await loadManifest(modelPath, revision)
     if (revision !== modelRevision) return
+    // 日常姿势来自本角色idle素材，避免未播完idle就以moc零值作为双臂下垂的回落点。
+    const idle=idleCandidates(manifest.value,idlePref.maxDurationMs.value,idlePref.fixedMotion.value)[0]
+    const authored=manifest.value?.motions.find(m=>m.group===idle?.group&&m.index===idle?.index)
+    if(authored)try{
+      const response=await fetch(new URL(authored.file,assetUrl).href,{signal:AbortSignal.timeout(2000)})
+      const data=await response.json()
+      if(revision!==modelRevision)return
+      console.log('[avatar-pose] authored idle baseline',authored.file,limbReturn.seedAuthored(data.Curves||[]))
+    }catch(error){console.warn('[avatar-pose] idle baseline unavailable',String(error))}
     releaseToIdle()
     startIdle()
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(revision===modelRevision)emit('ready',modelPath)}))
@@ -721,6 +730,7 @@ let sdkMotionActive = false
 let speechGestureActive = false
 let listeningGestureActive = false
 function cancelPerformance():void{
+  transitionOwned=false
   clearAfterglow();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;companionGlance.reset()
   replyEngaged=false;replyPoseValues={};
   pendingReplyGesture=0;replyNodAt=-Infinity;
@@ -877,7 +887,8 @@ function restorePresenceExpression():void{
     if(reply.from!=='none'){applyExpression(reply.name);return}
   }
   const thinking=idlePref.reactiveEnabled.value&&props.presence==='thinking'?resolveExpression(manifest.value,{expression_slot:'thinking'}):null
-  applyExpression(thinking?.name||expressionBaseline.current())
+  const idle=resolveExpression(manifest.value,{expression_slot:'neutral'})
+  applyExpression(thinking?.name||expressionBaseline.current()||idle.name||'')
 }
 let lastSpeechGestureAt = 0
 let lastListeningGestureAt = -Infinity
@@ -897,7 +908,7 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
     stopModelMotion()
     finishReceipt('cancelled');completeAppearance()
   }
-  if(speechGestureActive&&(!idlePref.reactiveEnabled.value||props.presence!=='speaking')){
+  if(speechGestureActive&&(!idlePref.reactiveEnabled.value||props.presence==='idle'||props.presence==='listening')){
     stopModelMotion()
     finishReceipt('cancelled');completeAppearance()
   }
@@ -947,7 +958,7 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
     return
   }
   const temporary = Number(intent.duration_ms ?? 0) > 0 || !!intent.motion || !!intent.motion_slot
-  const transientExpression=intent.source==='reply-feedback'||intent.source==='sentence-emotion'
+  const transientExpression=intent.source==='reply-feedback'||intent.source==='sentence-emotion'||intent.source==='emotion'
   const priority = Number.isFinite(intent.priority) ? Number(intent.priority) : (temporary ? 3 : 1)
   if (!intentLease.accepts(priority, Date.now())) {
     rejectVision('busy')
@@ -955,6 +966,7 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
     if (!temporary && !transientExpression && expr.from !== 'none') expressionBaseline.update(expr.name, false)
     return
   }
+  transitionOwned=intent.source==='activity'||intent.source==='emotion'
   clearAfterglow();pendingAfterglow=''
   // 表情更新不应让当前整段动作的请求身份、租约和完成回执失效。
   if(!temporary&&(sdkMotionActive||replyMotionOwned)){
@@ -1008,7 +1020,7 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
     motion ? `${motion.group}#${motion.index}` : '(无动作)',
   )
 
-  const holdMs = realMs || (engineMs > 0 ? engineMs : 0) || (motion ? FALLBACK_HOLD_MS : 0)
+  const holdMs = realMs || (engineMs > 0 ? engineMs : 0) || (motion ? FALLBACK_HOLD_MS : intent.source==='emotion' ? 1800 : 0)
   intentLease.hold(priority, Date.now() + holdMs)
   if(intent.intent_id&&holdMs>0){
     activeReceipt={intent_id:intent.intent_id,session_id:intent.session_id||''}
@@ -1093,13 +1105,14 @@ function playClickFeedback():boolean{
     expression_slot:motion.slot==='thinking'?'thinking':['greet','celebrate'].includes(motion.slot)?'happy':undefined,priority:4})
   return true
 }
+let lastReplyMotionAt=-Infinity
 function tryReplyMotion(slot:string):void{
-  if(replyMotionPlayed||!slot)return
+  if(sdkMotionActive||performance.now()-lastReplyMotionAt<4000)return
   const decision=decidePerformance(manifest.value,replyMotionSlot(slot),'reply',idlePref.replyMaxMs.value,
     !idlePref.replyMotionsEnabled.value?'disabled':!intentLease.accepts(1,Date.now())?'higher-priority-owner':'')
   recordDecision(decision)
   if(!decision.motion)return
-  replyMotionPlayed=true
+  replyMotionPlayed=true;lastReplyMotionAt=performance.now()
   const motion=decision.motion
   applyAvatarIntent({expression_slot:slot,motion:motion.group,motion_index:motion.index,duration_ms:motion.durationMs,priority:1,source:'reply-performance'})
 }
@@ -1133,6 +1146,8 @@ defineExpose({
     beginPoseReturn();startIdle()
   },
   playReplyFeedback:(expression_slot?:string,gesture=true)=>{
+    // 工具反馈是低优先级过渡，正文首句到来时让位，不让思考动作锁住回答。
+    if(transitionOwned)cancelPerformance()
     if(!model||props.preview||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now())||(avatarState.value.until>Date.now()&&!replyMotionOwned)){
       recordDecision(decidePerformance(manifest.value,replyMotionSlot(expression_slot||''),'reply',idlePref.replyMaxMs.value,
         !model?'model-not-ready':props.preview?'preview':!idlePref.reactiveEnabled.value?'disabled':'higher-priority-owner'))
@@ -1142,6 +1157,7 @@ defineExpose({
     if(!replyEngaged)replyMotionPlayed=false
     if(expression_slot)applyAvatarIntent({expression_slot,priority:1,source:'reply-feedback'})
     if(!replyEngaged){
+      limbReturn.captureTalk(model.internalModel.coreModel)
       replyGestureSlot=expression_slot||''
       replyPoseValues={...(lastRenderedPose||{})};replyStartedAt=performance.now();motionReturn=null
       stopIdle();
@@ -1240,7 +1256,7 @@ defineExpose({
 
 // 外观变化（调试窗口改窗口尺寸/缩放/偏移）时重新布局
 watch(
-  () => [appearance.value.fillRatio, appearance.value.yOffset,props.bottomReserve] as const,
+  () => [appearance.value.fillRatio, appearance.value.xOffset, appearance.value.yOffset,props.bottomReserve] as const,
   () => layoutModel(),
 )
 

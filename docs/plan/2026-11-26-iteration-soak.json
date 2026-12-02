@@ -1,0 +1,888 @@
+{
+  "scope": "60 minute actual Engine memory/search/role switching/cancelled HTTP reads; no microphone or acoustic playback",
+  "samples": [
+    {
+      "index": 0,
+      "elapsed_s": 0.0,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 428.537,
+      "search": {
+        "http": 200,
+        "status": "ok",
+        "freshness": "fresh",
+        "count": 3,
+        "latency_ms": 593.5
+      },
+      "cancelled_read": true,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 881876992,
+          "private": 2149023744,
+          "handles": 400,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 978239488,
+          "private": 2262683648,
+          "handles": 328,
+          "threads": 39
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 1,
+      "elapsed_s": 20.011,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 5067.487,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738764288,
+          "private": 4245155840,
+          "handles": 466,
+          "threads": 52
+        },
+        {
+          "pid": 103960,
+          "rss": 1702658048,
+          "private": 5494251520,
+          "handles": 345,
+          "threads": 58
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 2,
+      "elapsed_s": 40.008,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 218.488,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738772480,
+          "private": 4245164032,
+          "handles": 464,
+          "threads": 52
+        },
+        {
+          "pid": 103960,
+          "rss": 1702592512,
+          "private": 5454278656,
+          "handles": 342,
+          "threads": 55
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 3,
+      "elapsed_s": 60.002,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 232.906,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738706944,
+          "private": 4245049344,
+          "handles": 463,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1702596608,
+          "private": 5454278656,
+          "handles": 342,
+          "threads": 55
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 4,
+      "elapsed_s": 80.002,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 251.716,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738719232,
+          "private": 4245049344,
+          "handles": 463,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1702596608,
+          "private": 5454278656,
+          "handles": 342,
+          "threads": 55
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 5,
+      "elapsed_s": 100.004,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 601.428,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737908224,
+          "private": 4244975616,
+          "handles": 457,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 3524620288,
+          "private": 5454241792,
+          "handles": 338,
+          "threads": 54
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 6,
+      "elapsed_s": 120.015,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 210.645,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737908224,
+          "private": 4244975616,
+          "handles": 457,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 3319484416,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 7,
+      "elapsed_s": 140.002,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 216.136,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737969664,
+          "private": 4245082112,
+          "handles": 462,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 3153338368,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        },
+        {
+          "pid": 109228,
+          "rss": 9777152,
+          "private": 8044544,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 93332,
+          "rss": 8671232,
+          "private": 1290240,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 105196,
+          "rss": 74186752,
+          "private": 73650176,
+          "handles": 197,
+          "threads": 16
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 8,
+      "elapsed_s": 160.009,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 191.456,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737969664,
+          "private": 4245082112,
+          "handles": 462,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 3038187520,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        },
+        {
+          "pid": 110604,
+          "rss": 9809920,
+          "private": 8093696,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 66168,
+          "rss": 8687616,
+          "private": 1310720,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 69328,
+          "rss": 66588672,
+          "private": 34762752,
+          "handles": 192,
+          "threads": 12
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 9,
+      "elapsed_s": 180.006,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 298.074,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737977856,
+          "private": 4245082112,
+          "handles": 462,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 2935427072,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        },
+        {
+          "pid": 100044,
+          "rss": 9777152,
+          "private": 8052736,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 108048,
+          "rss": 8679424,
+          "private": 1310720,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 100600,
+          "rss": 65486848,
+          "private": 34656256,
+          "handles": 190,
+          "threads": 12
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 10,
+      "elapsed_s": 200.006,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 296.591,
+      "cancelled_read": true,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737928704,
+          "private": 4244975616,
+          "handles": 456,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 2808893440,
+          "private": 5454204928,
+          "handles": 335,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 11,
+      "elapsed_s": 220.014,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 229.665,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737928704,
+          "private": 4244975616,
+          "handles": 457,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 1811492864,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 12,
+      "elapsed_s": 240.014,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 284.907,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737928704,
+          "private": 4244975616,
+          "handles": 457,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 1811492864,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 13,
+      "elapsed_s": 260.012,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 267.027,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1737928704,
+          "private": 4244975616,
+          "handles": 457,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 1811492864,
+          "private": 5454204928,
+          "handles": 336,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 14,
+      "elapsed_s": 280.009,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 257.051,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738010624,
+          "private": 4244938752,
+          "handles": 456,
+          "threads": 46
+        },
+        {
+          "pid": 103960,
+          "rss": 1811812352,
+          "private": 5454516224,
+          "handles": 336,
+          "threads": 54
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 15,
+      "elapsed_s": 300.008,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 250.276,
+      "search": {
+        "http": 200,
+        "status": "ok",
+        "freshness": "fresh",
+        "count": 3,
+        "latency_ms": 469.4
+      },
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738104832,
+          "private": 4244938752,
+          "handles": 457,
+          "threads": 46
+        },
+        {
+          "pid": 103960,
+          "rss": 1811812352,
+          "private": 5454516224,
+          "handles": 336,
+          "threads": 54
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 16,
+      "elapsed_s": 320.001,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 253.196,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738104832,
+          "private": 4244938752,
+          "handles": 457,
+          "threads": 46
+        },
+        {
+          "pid": 103960,
+          "rss": 1811812352,
+          "private": 5454516224,
+          "handles": 336,
+          "threads": 54
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 17,
+      "elapsed_s": 340.003,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 288.361,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738178560,
+          "private": 4245082112,
+          "handles": 461,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1811812352,
+          "private": 5454516224,
+          "handles": 336,
+          "threads": 54
+        },
+        {
+          "pid": 101292,
+          "rss": 9773056,
+          "private": 8028160,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 105300,
+          "rss": 8683520,
+          "private": 1306624,
+          "handles": 97,
+          "threads": 2
+        }
+      ],
+      "error": "NoSuchProcess"
+    },
+    {
+      "index": 18,
+      "elapsed_s": 360.009,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 241.88,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738182656,
+          "private": 4245082112,
+          "handles": 461,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1811812352,
+          "private": 5454516224,
+          "handles": 336,
+          "threads": 54
+        },
+        {
+          "pid": 110260,
+          "rss": 9814016,
+          "private": 8114176,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 109600,
+          "rss": 8675328,
+          "private": 1286144,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 103568,
+          "rss": 72536064,
+          "private": 72224768,
+          "handles": 197,
+          "threads": 16
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 19,
+      "elapsed_s": 380.013,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 237.178,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738182656,
+          "private": 4245082112,
+          "handles": 461,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1811795968,
+          "private": 5454479360,
+          "handles": 334,
+          "threads": 53
+        },
+        {
+          "pid": 104964,
+          "rss": 9768960,
+          "private": 8028160,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 105828,
+          "rss": 8679424,
+          "private": 1294336,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 109584,
+          "rss": 67047424,
+          "private": 35008512,
+          "handles": 192,
+          "threads": 12
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 20,
+      "elapsed_s": 400.001,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 235.623,
+      "cancelled_read": true,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738182656,
+          "private": 4245082112,
+          "handles": 460,
+          "threads": 49
+        },
+        {
+          "pid": 103960,
+          "rss": 1811795968,
+          "private": 5454479360,
+          "handles": 334,
+          "threads": 53
+        },
+        {
+          "pid": 109888,
+          "rss": 9773056,
+          "private": 8032256,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 108916,
+          "rss": 8687616,
+          "private": 1314816,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 100120,
+          "rss": 61435904,
+          "private": 28438528,
+          "handles": 161,
+          "threads": 12
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 21,
+      "elapsed_s": 420.007,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 184.016,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109464,
+          "rss": 1738133504,
+          "private": 4244975616,
+          "handles": 456,
+          "threads": 47
+        },
+        {
+          "pid": 103960,
+          "rss": 1811795968,
+          "private": 5454479360,
+          "handles": 334,
+          "threads": 53
+        }
+      ],
+      "health": 200
+    }
+  ]
+}

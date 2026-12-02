@@ -75,7 +75,7 @@ export interface SpeechPlaybackIdentity extends ReplySpeechIdentity {
   character_id:string;playback_id:string
 }
 export interface SpeechAudioFrame extends SpeechPlaybackIdentity {
-  type:'tts:audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string
+  type:'tts:audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string;sentence_text?:string
 }
 export type SpeechPlaybackReceipt = SpeechPlaybackIdentity & {
   type:'audio:playback_started'|'audio:playback_finished'
@@ -85,7 +85,7 @@ export interface OutputTimingSnapshot {
   input_audit?:Record<string,unknown>;llm_usage?:Record<string,unknown>
 }
 export type ReplySpeechEvent = ReplySpeechIdentity & OutputTimingSnapshot & (
-  {type:'tts:reply_audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string} |
+  {type:'tts:reply_audio';wav:string;sample_rate:number;slice_ms:number;volumes:number[];streaming?:boolean;stream_id?:string;sentence_index?:number;sentence_start?:boolean;sentence_emotion?:string;sentence_text?:string} |
   {type:'tts:reply_start';session_id:string;generation:number} |
   {type:'tts:reply_end';reason?:string}
 )

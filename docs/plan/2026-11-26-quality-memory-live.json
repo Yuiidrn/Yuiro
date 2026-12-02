@@ -1,0 +1,150 @@
+{
+  "scope": "short actual Engine memory/search probe; no microphone or acoustic playback",
+  "samples": [
+    {
+      "index": 0,
+      "elapsed_s": 0.0,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 2833.083,
+      "search": {
+        "http": 200,
+        "status": "ok",
+        "freshness": "fresh",
+        "count": 3,
+        "latency_ms": 462.3
+      },
+      "cancelled_read": true,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109648,
+          "rss": 1724772352,
+          "private": 4228157440,
+          "handles": 453,
+          "threads": 49
+        },
+        {
+          "pid": 111956,
+          "rss": 1724706816,
+          "private": 5514571776,
+          "handles": 344,
+          "threads": 58
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 1,
+      "elapsed_s": 5.004,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 269.592,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109648,
+          "rss": 1724907520,
+          "private": 4228345856,
+          "handles": 463,
+          "threads": 52
+        },
+        {
+          "pid": 111956,
+          "rss": 1724719104,
+          "private": 5475241984,
+          "handles": 345,
+          "threads": 58
+        },
+        {
+          "pid": 101208,
+          "rss": 9629696,
+          "private": 7692288,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 106112,
+          "rss": 8687616,
+          "private": 1310720,
+          "handles": 97,
+          "threads": 2
+        },
+        {
+          "pid": 98952,
+          "rss": 66088960,
+          "private": 34656256,
+          "handles": 192,
+          "threads": 12
+        }
+      ],
+      "health": 200
+    },
+    {
+      "index": 2,
+      "elapsed_s": 10.025,
+      "retrieval_ok": [
+        true,
+        true,
+        true
+      ],
+      "retrieval_batch_ms": 435.963,
+      "observation": {
+        "pending": 0,
+        "peak": 0,
+        "failures": 0,
+        "closed": false
+      },
+      "processes": [
+        {
+          "pid": 109648,
+          "rss": 1724911616,
+          "private": 4228349952,
+          "handles": 463,
+          "threads": 52
+        },
+        {
+          "pid": 111956,
+          "rss": 1724719104,
+          "private": 5475241984,
+          "handles": 345,
+          "threads": 58
+        },
+        {
+          "pid": 107504,
+          "rss": 9625600,
+          "private": 7692288,
+          "handles": 93,
+          "threads": 4
+        },
+        {
+          "pid": 111896,
+          "rss": 8683520,
+          "private": 1298432,
+          "handles": 97,
+          "threads": 2
+        }
+      ],
+      "health": 200
+    }
+  ],
+  "duration_s": 10.736,
+  "restored_role": "hotaru",
+  "restore_status": 200
+}

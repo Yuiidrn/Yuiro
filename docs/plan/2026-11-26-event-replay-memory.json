@@ -1,0 +1,42 @@
+{
+  "scope": "synthetic replay peak allocation, not Engine RSS",
+  "runs": {
+    "before": {
+      "samples": [
+        {
+          "peak_bytes": 37438739,
+          "elapsed_ms": 155.29
+        },
+        {
+          "peak_bytes": 37438707,
+          "elapsed_ms": 157.29
+        },
+        {
+          "peak_bytes": 37438691,
+          "elapsed_ms": 176.92
+        }
+      ],
+      "median_peak_bytes": 37438707,
+      "median_ms": 157.29
+    },
+    "after": {
+      "samples": [
+        {
+          "peak_bytes": 141304,
+          "elapsed_ms": 111.24
+        },
+        {
+          "peak_bytes": 141296,
+          "elapsed_ms": 106.16
+        },
+        {
+          "peak_bytes": 141288,
+          "elapsed_ms": 117.38
+        }
+      ],
+      "median_peak_bytes": 141296,
+      "median_ms": 111.24
+    }
+  },
+  "file_bytes": 12475890
+}

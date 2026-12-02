@@ -32,9 +32,13 @@ $env:PYTHONIOENCODING = "utf-8"
 Write-Host "==> 启动引擎 (PID 见日志) 于 http://127.0.0.1:$port"
 $args = @("-m", "uvicorn", "yuiro.main:app", "--host", "127.0.0.1", "--port", "$port")
 if ($Reload) { $args += "--reload" }
-Start-Process -FilePath $py -ArgumentList $args `
+$engineProc = Start-Process -FilePath $py -ArgumentList $args `
     -WorkingDirectory "$root\engine" `
-    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -NoNewWindow
+    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -NoNewWindow -PassThru
+
+# 记录 PID 供 dev_stop.ps1 精确回收（端口反查在 -reload 多进程时不准）
+New-Item -ItemType Directory -Force -Path "$root\.env-local\run" | Out-Null
+$engineProc.Id | Set-Content -Path "$root\.env-local\run\engine.pid" -Encoding ascii
 
 # 3) 按 config.toml 的 [tts] provider 同步启动对应本地 TTS 服务：
 #    gptsovits -> 外部 GPT-SoVITS Bundle（端口 5000，独立 runtime）

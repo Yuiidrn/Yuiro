@@ -1,0 +1,28 @@
+[
+  {
+    "case": "failure",
+    "status": "pending",
+    "count": null,
+    "dates": [],
+    "calls": 1,
+    "repeat_skip": "asked"
+  },
+  {
+    "case": "empty",
+    "status": "ok",
+    "count": 0,
+    "dates": [],
+    "calls": 1,
+    "repeat_skip": "done"
+  },
+  {
+    "case": "stale",
+    "status": "ok",
+    "count": 1,
+    "dates": [
+      "2001-01-01"
+    ],
+    "calls": 1,
+    "repeat_skip": "done"
+  }
+]

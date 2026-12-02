@@ -1,0 +1,311 @@
+{
+  "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+  "frames": 2354,
+  "armMetrics": {
+    "ParamShoulderR": {
+      "min": 0.20000000298023224,
+      "max": 0.20000000298023224,
+      "jump": 0.0
+    },
+    "ParamShoulderL": {
+      "min": -0.4000000059604645,
+      "max": -0.4000000059604645,
+      "jump": 0.0
+    },
+    "paramArmL_layer3": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "paramArmL_layer": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "paramArmL_layer2": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmL01": {
+      "min": -3,
+      "max": -3,
+      "jump": 0
+    },
+    "paramArmL01_contraction": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmL02": {
+      "min": -0.0020000000949949026,
+      "max": -0.0020000000949949026,
+      "jump": 0.0
+    },
+    "paramArmL02_contraction": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmL05": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmL03": {
+      "min": 2.9800000190734863,
+      "max": 2.9800000190734863,
+      "jump": 0.0
+    },
+    "paramArmL04": {
+      "min": 7,
+      "max": 7,
+      "jump": 0
+    },
+    "paramArmR_layer3": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmR_layer": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmR_layer2": {
+      "min": 1,
+      "max": 1,
+      "jump": 0
+    },
+    "paramArmR01": {
+      "min": -5,
+      "max": -5,
+      "jump": 0
+    },
+    "paramArmR01_contraction": {
+      "min": -8.5,
+      "max": -8.5,
+      "jump": 0.0
+    },
+    "paramArmR02": {
+      "min": -140.8000030517578,
+      "max": -140.79901123046875,
+      "jump": 1.52587890625e-05
+    },
+    "paramArmR02_contraction": {
+      "min": -8.199999809265137,
+      "max": -8.199999809265137,
+      "jump": 0.0
+    },
+    "paramArmR05": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "paramArmR03": {
+      "min": -22,
+      "max": -22,
+      "jump": 0
+    },
+    "paramArmR04": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "hand_l_01": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "hand_l_02": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_03": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_04": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_05": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_06": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_07": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_l_08": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_01": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_02": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_03": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_04": {
+      "min": 0,
+      "max": 0,
+      "jump": 0
+    },
+    "hand_R_05": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_06": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_07": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    },
+    "hand_R_08": {
+      "min": -1,
+      "max": -1,
+      "jump": 0
+    }
+  },
+  "state": {
+    "ready": true,
+    "baselineExpression": "",
+    "afterglow": false,
+    "weight": 0,
+    "glance": {
+      "x": -0.03984437624816961,
+      "y": 0.016180486814750192
+    },
+    "replyMotionOwned": false,
+    "performanceBusy": false,
+    "decisions": [
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 5016.29999999702
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 5033.29999999702
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 8003.29999999702
+      },
+      {
+        "scene": "reply",
+        "slot": "surprise",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 61,
+          "durationMs": 2033,
+          "from": "slot"
+        },
+        "atMs": 13031.20000000298
+      },
+      {
+        "scene": "reply",
+        "slot": "surprise",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 61,
+          "durationMs": 2033
+        },
+        "atMs": 13054.5
+      },
+      {
+        "scene": "reply",
+        "slot": "surprise",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 15093.90000000596
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "selected-full-clip",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967,
+          "from": "slot"
+        },
+        "atMs": 17039.29999999702
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "started",
+        "motion": {
+          "group": "Motion",
+          "index": 22,
+          "durationMs": 2967
+        },
+        "atMs": 17040.09999999404
+      },
+      {
+        "scene": "reply",
+        "slot": "celebrate",
+        "reason": "sdk-finished",
+        "motion": {},
+        "atMs": 20015.40000000596
+      }
+    ],
+    "settings": {
+      "afterglowEnabled": true,
+      "afterglowMs": 4500,
+      "glanceStrength": 0.55,
+      "replyMotionsEnabled": true,
+      "replyMaxMs": 10000
+    }
+  },
+  "limitations": [
+    "受控无音频表演，不代替主观自然度验收",
+    "显式完整动作保持独立手臂所有权"
+  ]
+}

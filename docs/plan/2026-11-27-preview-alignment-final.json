@@ -1,0 +1,48 @@
+[
+  {
+    "automatic": false,
+    "actual": {
+      "x": 1397,
+      "y": 85,
+      "width": 362,
+      "height": 179
+    },
+    "preview": {
+      "x": 1397,
+      "y": 86,
+      "width": 361,
+      "height": 178,
+      "modelWidth": 474.107,
+      "modelHeight": 710.875
+    },
+    "errors_dip": {
+      "x": 0,
+      "y": 1,
+      "width": -1,
+      "height": -1
+    }
+  },
+  {
+    "automatic": true,
+    "actual": {
+      "x": 715,
+      "y": 85,
+      "width": 362,
+      "height": 179
+    },
+    "preview": {
+      "x": 716,
+      "y": 86,
+      "width": 361,
+      "height": 178,
+      "modelWidth": 474.107,
+      "modelHeight": 710.875
+    },
+    "errors_dip": {
+      "x": 1,
+      "y": 1,
+      "width": -1,
+      "height": -1
+    }
+  }
+]

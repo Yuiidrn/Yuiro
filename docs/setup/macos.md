@@ -145,6 +145,24 @@ PY
 
 ## 5. 启动
 
+### 5.0 一键启动（推荐）
+
+```bash
+./scripts/dev_start.sh            # 引擎 + 壳层都后台，脚本打印状态后返回
+./scripts/dev_start.sh --fg       # 壳层前台（看 HMR 日志，Ctrl+C 连带关闭引擎）
+./scripts/dev_start.sh --no-shell # 只起引擎
+./scripts/dev_stop.sh             # 一键关闭（先壳层、后引擎）
+```
+
+脚本会先起引擎并等 `/health` 通过（首次要加载 BGE-M3，约 20-40 秒，期间每 5 秒打印一次进度），
+再起壳层；**已经在跑且健康的部分直接复用**，不会重复重启。日志：
+`.env-local/engine_start.out.log`、`.env-local/shell_dev.err.log`。
+
+Windows 对应 `.\\scripts\\dev_start.ps1` / `.\\scripts\\dev_stop.ps1`，参数一致
+（`-Foreground` / `-NoShell` / `-NoEngine` / `-NoTTS` / `-Reload`）。
+
+下面是手动分步方式，排查问题时用。
+
 ### 5.1 引擎（终端 A）
 
 ```bash
