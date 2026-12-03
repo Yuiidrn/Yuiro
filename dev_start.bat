@@ -1,16 +1,20 @@
 @echo off
+rem NOTE: keep this file ASCII-only.
+rem cmd.exe mis-parses UTF-8 .bat files (multi-byte chars break line offsets),
+rem so any Chinese text here would be executed as a command. All localized
+rem output comes from scripts\dev_start.ps1 instead.
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
 echo ============================================================
-echo   Yuiro 一键启动：后端引擎 + 前端壳层 + 日志窗口
+echo   Yuiro - start engine + shell + log window
 echo ============================================================
 echo.
 
 where powershell >nul 2>nul
 if errorlevel 1 (
-    echo [错误] 找不到 PowerShell，无法启动。
+    echo [ERROR] PowerShell not found.
     pause
     exit /b 1
 )
@@ -20,14 +24,14 @@ set "RC=%ERRORLEVEL%"
 
 echo.
 if not "%RC%"=="0" (
-    echo [失败] 启动过程出错，退出码 %RC%
-    echo 请查看上面的输出，或日志：.env-local\engine_start.err.log
+    echo [FAILED] exit code %RC%
+    echo See output above, or .env-local\engine_start.err.log
     echo.
     pause
     exit /b %RC%
 )
 
-echo [完成] 已启动。本窗口 5 秒后自动关闭，桌宠窗口与日志窗口会保留。
-echo        停止服务请双击 dev_stop.bat
+echo [OK] Started. This window closes in 5 seconds.
+echo      To stop: double-click dev_stop.bat
 ping -n 6 127.0.0.1 >nul
 exit /b 0
