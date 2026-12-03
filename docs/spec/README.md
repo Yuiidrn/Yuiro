@@ -1,6 +1,6 @@
 # Yuiro Spec —— 架构演进规范（长期权威基准）
 
-当前用户指定前置项：[C0 双角色隔离与切换契约](character-cards.md)。先完成 Hiyori / Hotaru 的独立配置、数据、调试台及安全切换，再继续统一 Goal；此增量不替换已有 Session/Agent/Voice/Avatar Runtime。
+从 [当前架构](../../ARCHITECTURE.md) 看源码职责和术语，从 [实施与验收](../plan/README.md) 看当前任务与证据。角色切换的约束见 [C0 双角色隔离与切换](character-cards.md)。
 
 > 本目录是 Yuiro 长期架构演进与开发流程的**权威规范（spec）**。
 > 任何开发任务（含 Coding Agent）在动手前必须先读本目录；与仓库内其他文档冲突时，以本目录为准。
