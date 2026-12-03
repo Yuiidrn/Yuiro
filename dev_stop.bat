@@ -26,6 +26,16 @@ if not "%RC%"=="0" (
     exit /b %RC%
 )
 
-echo [OK] Stopped. This window closes in 3 seconds.
-ping -n 4 127.0.0.1 >nul
-exit /b 0
+echo [OK] Stopped.
+echo.
+set /a N=3
+:countdown
+if %N% leq 0 goto :close
+echo      Closing this window in %N%s ...
+ping -n 2 127.0.0.1 >nul
+set /a N-=1
+goto countdown
+
+:close
+rem `exit` (not `exit /b`) terminates cmd.exe itself so the console closes.
+exit

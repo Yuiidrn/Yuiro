@@ -31,7 +31,17 @@ if not "%RC%"=="0" (
     exit /b %RC%
 )
 
-echo [OK] Started. This window closes in 5 seconds.
+echo [OK] Started. The pet window and log window stay open.
 echo      To stop: double-click dev_stop.bat
-ping -n 6 127.0.0.1 >nul
-exit /b 0
+echo.
+set /a N=5
+:countdown
+if %N% leq 0 goto :close
+echo      Closing this window in %N%s ...
+ping -n 2 127.0.0.1 >nul
+set /a N-=1
+goto countdown
+
+:close
+rem `exit` (not `exit /b`) terminates cmd.exe itself so the console closes.
+exit
