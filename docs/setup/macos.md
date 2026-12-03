@@ -147,6 +147,11 @@ PY
 
 ### 5.0 一键启动（推荐）
 
+**双击启动**：在 Finder 里双击仓库根目录的 `dev_start.command`（停止双击 `dev_stop.command`）。
+首次若提示"无法打开"，右键 → 打开，或先执行 `chmod +x dev_start.command dev_stop.command`。
+
+命令行方式：
+
 ```bash
 ./scripts/dev_start.sh            # 引擎 + 壳层都后台，脚本打印状态后返回
 ./scripts/dev_start.sh --fg       # 壳层前台（看 HMR 日志，Ctrl+C 连带关闭引擎）

@@ -138,6 +138,13 @@ Wave 6 部分（Artifact Store）。Sprint 明细、全局测试状态与**人�
 
 启动本项目需要**先后跑两个进程**：Python 引擎 + Electron 壳层。以下是当前环境（Windows PowerShell）下验证过的步骤：
 
+## 一键启动（推荐）
+
+- **Windows**：双击仓库根目录的 `dev_start.bat`（停止用 `dev_stop.bat`）。会自动起引擎 → 等健康检查 → 起壳层，并**另开一个窗口实时显示后端日志**。
+- **macOS**：双击 `dev_start.command`（停止用 `dev_stop.command`），或用 `./scripts/dev_start.sh --fg`。
+
+需要精细控制时再用下面的分步命令（`--no-shell` / `-NoShell` 只起后端，`-NoLogWindow` 不弹日志窗口）。
+
 ## 0. 每次开新终端先做：加载本地环境
 
 ```powershell
