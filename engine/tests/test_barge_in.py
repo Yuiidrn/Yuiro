@@ -240,3 +240,68 @@ async def test_spawned_turn_dropped_after_interrupt() -> None:
     await asyncio.sleep(0.05)  # 给任务落地（被取消，或自行按代际丢弃）
 
     assert asr.calls == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["keep", "off", "reopen", "ended", "legacy"])
+async def test_interrupt_reports_only_the_input_still_being_recorded(action):
+    events = []
+
+    async def emit(sid, kind, payload):
+        events.append((kind, payload))
+
+    pipe = VoicePipeline(vad=SeqVAD([VADEvent.SpeechStart]), event_callback=emit)
+    pipe.set_input_active("s", True, input_id=7 if action != "legacy" else None)
+    await pipe._process_audio_chunk(bytes(1024), "s")
+    assert events[0][0] == "vad:state"
+    assert events[0][1].get("input_id") == (None if action == "legacy" else 7)
+    task = pipe.interrupt("s")
+    if action in {"off", "reopen"}:
+        pipe.set_input_active("s", False)
+        assert "s" not in pipe._input_ids
+        if action == "reopen":
+            pipe.set_input_active("s", True, input_id=9)
+            pipe._recording["s"] = True
+    elif action == "ended":
+        pipe._recording["s"] = False
+    await task
+    kind, payload = events[-1]
+    assert kind == "tts:interrupted"
+    if action in {"keep", "ended"}:
+        assert payload["input_id"] == 7
+        assert payload["recording"] is (action == "keep")
+    else:
+        assert "input_id" not in payload and "recording" not in payload
+
+
+@pytest.mark.asyncio
+async def test_barge_in_new_input_has_its_own_identity_and_stop_notices():
+    events = []
+
+    async def emit(sid, kind, payload):
+        events.append((kind, payload))
+
+    pipe = VoicePipeline(vad=SeqVAD([VADEvent.SpeechStart]), event_callback=emit,
+                         barge_in_enabled=True)
+    pipe.set_input_active("s", True, input_id=3)
+    pipe._speaking["s"] = True
+    await pipe._process_audio_chunk(bytes(1024), "s")
+    await pipe._interrupt_tasks["s"]
+    assert [k for k, _ in events] == ["vad:state", "tts:interrupted"]
+    assert all(p["input_id"] == 3 for _, p in events)
+    assert events[-1][1]["recording"] and len(pipe._audio["s"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_local_barge_in_preserves_pre_roll_and_partial_window():
+    """同步停播也要保住新一句的句头和下个窗口已到的半帧。"""
+    vad = SeqVAD([VADEvent.Silence, VADEvent.SpeechStart, VADEvent.Silence])
+    pipe = VoicePipeline(vad=vad, barge_in_enabled=True)
+    pipe.set_input_active("s", True, input_id=5)
+    pipe._speaking["s"] = True
+    windows = [bytes([i]) * 1024 for i in (1, 2, 3)]
+    await pipe._process_audio_chunk(windows[0] + windows[1] + windows[2][:512], "s")
+    await pipe._interrupt_tasks["s"]
+    await pipe._process_audio_chunk(windows[2][512:], "s")
+    assert [frame[0] for frame in pipe._audio["s"]] == [1, 2, 3]
+    assert pipe._audio["s"] == windows

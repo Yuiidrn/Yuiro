@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import math
 import os
+import secrets
 import sys
 import time
 import threading
@@ -1003,6 +1004,10 @@ class VoicePipeline:
         self._pending_raw: dict[str, bytearray] = {}  # 加载期累计原始音频（按 session）
         self._input_active: dict[str, bool] = {}
         self._input_epochs: dict[str, int] = {}
+        # 客户端一次开麦的序号。引擎仍独立维护自己的输入与回合代际。
+        self._input_ids: dict[str, int] = {}
+        # 仅保存当前语音段的随机编号和最近一次有效人声时间，不保存声纹。
+        self._live_speech: dict[str, tuple[str, float]] = {}
         self._process_lock: dict[str, asyncio.Lock] = {}
         # S01：语音交互 trace（只观测；见 docs/plan/S01-voice-latency-observatory.md）
         self._traces: dict[str, TraceContext] = {}
@@ -1133,7 +1138,25 @@ class VoicePipeline:
             self._traces.pop(session_id, None)
             trace.emit()
 
-    def set_input_active(self, session_id: str, active: bool) -> None:
+    def active_speech(self) -> tuple[str, str] | None:
+        """仅允许唯一、仍在采集且刚确认人声的输入为视线提供时序。"""
+        if (len(self._input_ids) != 1 or sum(self._input_active.values()) != 1
+                or any(self._speaking.values())):
+            return None
+        sid = next(iter(self._input_ids))
+        signal = self._live_speech.get(sid)
+        if (not signal or not self._recording.get(sid) or self.playback.any_busy()
+                or not 0 <= time.monotonic() - signal[1] <= .32):
+            return None
+        return sid, signal[0]
+
+    def set_input_active(self, session_id: str, active: bool, *, input_id: int | None = None) -> None:
+        if not active or input_id != self._input_ids.get(session_id):
+            self._live_speech.pop(session_id, None)
+        if active and type(input_id) is int and 0 < input_id < 2**53:
+            self._input_ids[session_id] = input_id
+        else:
+            self._input_ids.pop(session_id, None)
         if session_id in self._input_active and self._input_active[session_id] == active:
             return
         self._input_active[session_id] = active
@@ -1233,6 +1256,7 @@ class VoicePipeline:
 
     async def _process_audio_chunk(self, chunk: bytes, session_id: str) -> None:
         input_epoch = self._input_epochs.get(session_id, 0)
+        input_id = self._input_ids.get(session_id)
         # ★★ 打断关闭时：她说话期间**彻底屏蔽输入**（用户明确要求）——
         #    不收音、不累积、不喂 VAD、不产生任何新请求（连"排队等她说完"都不要）。
         #    原话："我需要的是屏蔽桌宠说话时的收音和请求都暂时屏蔽的效果"。
@@ -1243,6 +1267,7 @@ class VoicePipeline:
             self._pcm_in.pop(session_id, None)
             self._audio[session_id] = []
             self._recording[session_id] = False
+            self._live_speech.pop(session_id, None)
             return
         # 前端上行帧长不固定（如 1365 采样），先累积字节，再按 512 采样
         # （int16 1024 字节）切窗喂 VAD，避免整帧越界崩溃。
@@ -1269,12 +1294,22 @@ class VoicePipeline:
                     {"message": f"VAD 处理失败: {exc}"},
                 )
                 return
+            if event == VADEvent.SpeechStart and input_id:
+                self._live_speech[session_id] = (secrets.token_hex(8), -math.inf)
+            elif event == VADEvent.SpeechEnd:
+                self._live_speech.pop(session_id, None)
+            signal = self._live_speech.get(session_id)
+            if (signal and getattr(self._vad, "last_prob", 0) >= .45
+                    and getattr(self._vad, "last_db", -math.inf) >= -48):
+                self._live_speech[session_id] = (signal[0], time.monotonic())
             if event == VADEvent.SpeechStart:
                 await self._emit(
                     session_id,
                     "vad:state",
                     {
                         "state": "active",
+                        **({"speech_id": signal[0]} if signal else {}),
+                        **({"input_id": input_id} if input_id else {}),
                         "prob": round(getattr(self._vad, "last_prob", 0.0), 3),
                         "db": round(getattr(self._vad, "last_db", -120.0), 1),
                     },
@@ -1287,11 +1322,16 @@ class VoicePipeline:
                     f"(prob={getattr(self._vad, 'last_prob', 0.0):.3f}, "
                     f"db={getattr(self._vad, 'last_db', -120.0):.1f})",
                 )
-                # ★ 打断总开关（默认关）：关掉时她在说话期间**不被打断** ——
-                #   这一句仍会被下面的 `_recording` 分支完整累积，等她说完后照常识别
-                #   并回应（靠 `on_speech_end` 里"等 _asr_locked 释放"那段兜住）。
-                #   为什么默认关：当前识别 / 降噪不够可靠，自动打断容易被旁人说话、
-                #   环境噪声误触发，把她正常的回复切碎。
+                # 先接管新一句。同步打断会清理未录音的前置帧和 PCM 半窗。
+                _prev = self._audio.get(session_id, [])
+                self._audio[session_id] = _prev + [frame]
+                self._recording[session_id] = True
+                if _prev:
+                    vlog(
+                        "voice",
+                        f"[{session_id[:8]}] VAD start 补回前置音频 "
+                        f"{len(_prev)} 帧（≈{len(_prev) * 32}ms）",
+                    )
                 if (self._speaking.get(session_id) or self.playback.busy(session_id)) and self._barge_in_enabled:
                     # S03：barge-in 走统一取消入口（main 注入）；未注入时回退本地 interrupt。
                     #
@@ -1315,24 +1355,13 @@ class VoicePipeline:
                 # S01：语音交互 trace 起点（只观测；上一条未正常结束的会兜底输出）
                 trace = self._start_trace(session_id)
                 trace.mark("speech_start")
-                # 前置补白：保留 VAD 确认前已累积的音频（用户开口的头几个字）。
-                # 旧实现是 self._audio[session_id] = [frame]，会整体丢弃判定前的音频，
-                # 导致每次都说漏开头几个字；这里改为拼接并标记为"录音中"。
-                _prev = self._audio.get(session_id, [])
-                self._audio[session_id] = _prev + [frame]
-                self._recording[session_id] = True
-                if _prev:
-                    vlog(
-                        "voice",
-                        f"[{session_id[:8]}] VAD start 补回前置音频 "
-                        f"{len(_prev)} 帧（≈{len(_prev) * 32}ms）",
-                    )
             elif event == VADEvent.SpeechEnd:
                 await self._emit(
                     session_id,
                     "vad:state",
                     {
                         "state": "inactive",
+                        **({"input_id": input_id} if input_id else {}),
                         "prob": round(getattr(self._vad, "last_prob", 0.0), 3),
                         "db": round(getattr(self._vad, "last_db", -120.0), 1),
                     },
@@ -1994,10 +2023,19 @@ class VoicePipeline:
         if loop is None:
             return None
 
-        pending.append(loop.create_task(
-            emit_owned(self, capture_owner(self, session_id),
-                       "tts:interrupted", {"reason": "barge-in"})
-        ))
+        owner = capture_owner(self, session_id)
+        input_id = self._input_ids.get(session_id)
+        input_epoch = self._input_epochs.get(session_id)
+
+        async def notify_interrupted():
+            # 停播与录音是两个生命周期。复核正在保留的输入，关麦或换代不允许恢复。
+            payload: dict = {"reason": "barge-in"}
+            if (input_id and self._input_ids.get(session_id) == input_id
+                    and self._input_epochs.get(session_id) == input_epoch):
+                payload.update(input_id=input_id, recording=bool(self._recording.get(session_id)))
+            await emit_owned(self, owner, "tts:interrupted", payload)
+
+        pending.append(loop.create_task(notify_interrupted()))
         previous = self._interrupt_tasks.get(session_id)
         if previous is not None:
             pending.append(previous)

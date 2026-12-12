@@ -1,0 +1,446 @@
+{
+  "scope": "macOS arm64，受控画布视频，本地管道与进程内 HTTP，时间单位毫秒。各数组内用例次序一致。",
+  "panel": {
+    "liveCount": 2,
+    "trialHit": "1/1",
+    "trialFalseAlarm": "0/1",
+    "stopPreserved": true,
+    "roleIsolation": true,
+    "scene": true,
+    "clear": true,
+    "cycles": 30,
+    "waitingMs": 251,
+    "trackingMs": 126,
+    "delayedMs": 225,
+    "recoveredMs": 125,
+    "frozenFacePosts": 1,
+    "previewReadyP95Ms": 405.3,
+    "stopAndRemoveVideoP95Ms": 1.6
+  },
+  "hotaru": {
+    "label": "cup",
+    "frames": 2045,
+    "mismatches": 0,
+    "interrupts": {
+      "frozen": {
+        "frames": 1,
+        "phases": []
+      },
+      "freezeAfterDetection": {
+        "frames": 3,
+        "phases": []
+      },
+      "swap": {
+        "frames": 5,
+        "phases": []
+      }
+    },
+    "15": {
+      "baseline": {
+        "profile": ["self", "friend", "self", "friend", "self", "friend"],
+        "firstMs": [416, 407, 416, 408, 417, 416],
+        "firstMsMedian": 416.0,
+        "eyeMs": [492, 483, 491, 483, 491, 491],
+        "eyeMsMedian": 491.0,
+        "requestMs": [
+          [10, 137, 260, 385],
+          [10, 136, 259, 384],
+          [11, 135, 260, 386],
+          [11, 136, 259, 384],
+          [11, 138, 259, 385],
+          [10, 134, 260, 385]
+        ],
+        "jpegMarks": [
+          [3, 5, 7, 1],
+          [6, 0, 2, 4],
+          [6, 0, 2, 4],
+          [3, 5, 7, 1],
+          [3, 5, 7, 1],
+          [6, 0, 2, 4]
+        ],
+        "duplicatePairs": 0
+      },
+      "fresh": {
+        "profile": ["self", "friend", "self", "friend", "self", "friend"],
+        "firstMs": [276, 266, 266, 276, 273, 278],
+        "firstMsMedian": 274.5,
+        "eyeMs": [349, 340, 341, 351, 350, 353],
+        "eyeMsMedian": 349.5,
+        "requestMs": [
+          [10, 59, 184, 244],
+          [10, 58, 183, 243],
+          [11, 59, 185, 236],
+          [10, 60, 187, 246],
+          [9, 61, 186, 244],
+          [14, 64, 188, 247]
+        ],
+        "jpegMarks": [
+          [0, 1, 3, 4],
+          [3, 4, 6, 7],
+          [3, 4, 6, 7],
+          [0, 1, 3, 4],
+          [0, 1, 3, 4],
+          [3, 4, 6, 7]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "5": {
+      "baseline": {
+        "profile": ["self"],
+        "firstMs": [413],
+        "firstMsMedian": 413,
+        "eyeMs": [488],
+        "eyeMsMedian": 488,
+        "requestMs": [
+          [10, 133, 258, 385]
+        ],
+        "jpegMarks": [
+          [1, 2, 3, 3]
+        ],
+        "duplicatePairs": 1
+      },
+      "fresh": {
+        "profile": ["self"],
+        "firstMs": [480],
+        "firstMsMedian": 480,
+        "eyeMs": [550],
+        "eyeMsMedian": 550,
+        "requestMs": [
+          [13, 63, 246, 445]
+        ],
+        "jpegMarks": [
+          [6, 7, 0, 1]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "30": {
+      "baseline": {
+        "profile": ["self"],
+        "firstMs": [440],
+        "firstMsMedian": 440,
+        "eyeMs": [516],
+        "eyeMsMedian": 516,
+        "requestMs": [
+          [9, 133, 268, 402]
+        ],
+        "jpegMarks": [
+          [0, 3, 7, 3]
+        ],
+        "duplicatePairs": 0
+      },
+      "fresh": {
+        "profile": ["self"],
+        "firstMs": [279],
+        "firstMsMedian": 279,
+        "eyeMs": [350],
+        "eyeMsMedian": 350,
+        "requestMs": [
+          [12, 62, 185, 238]
+        ],
+        "jpegMarks": [
+          [2, 3, 7, 0]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "motion": {
+      "frames": 1566,
+      "mismatches": 0,
+      "cases": [
+        {
+          "model": "nano",
+          "mode": "fixed",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 258,
+          "lookMs": 689,
+          "eyeError": 0.2576,
+          "eyeEnd": -0.0922,
+          "backMs": 822
+        },
+        {
+          "model": "nano",
+          "mode": "moving",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 258,
+          "lookMs": 692,
+          "eyeError": 0.005,
+          "upMs": 317,
+          "eyeEnd": 0.1685,
+          "backMs": 817
+        },
+        {
+          "model": "nano",
+          "mode": "lost",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 258,
+          "lookMs": 258,
+          "eyeEnd": -0.0853,
+          "backMs": 383
+        },
+        {
+          "model": "tiny",
+          "mode": "fixed",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 258,
+          "lookMs": 692,
+          "eyeError": 0.2578,
+          "eyeEnd": -0.0659,
+          "backMs": 817
+        },
+        {
+          "model": "tiny",
+          "mode": "moving",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 250,
+          "lookMs": 689,
+          "eyeError": 0.0072,
+          "upMs": 297,
+          "eyeEnd": 0.1964,
+          "backMs": 821
+        },
+        {
+          "model": "tiny",
+          "mode": "lost",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 256,
+          "lookMs": 284,
+          "eyeEnd": -0.0613,
+          "backMs": 399
+        }
+      ]
+    }
+  },
+  "hiyori": {
+    "label": "cat",
+    "frames": 2032,
+    "mismatches": 0,
+    "interrupts": {
+      "frozen": {
+        "frames": 1,
+        "phases": []
+      },
+      "freezeAfterDetection": {
+        "frames": 3,
+        "phases": []
+      },
+      "swap": {
+        "frames": 5,
+        "phases": []
+      }
+    },
+    "15": {
+      "baseline": {
+        "profile": ["self", "friend", "self", "friend", "self", "friend"],
+        "firstMs": [409, 419, 417, 418, 408, 427],
+        "firstMsMedian": 417.5,
+        "eyeMs": [484, 486, 494, 498, 483, 493],
+        "eyeMsMedian": 489.5,
+        "requestMs": [
+          [11, 136, 261, 386],
+          [12, 137, 262, 387],
+          [11, 138, 265, 387],
+          [11, 136, 261, 386],
+          [10, 135, 259, 385],
+          [11, 138, 264, 396]
+        ],
+        "jpegMarks": [
+          [3, 5, 7, 1],
+          [5, 7, 1, 3],
+          [5, 7, 1, 3],
+          [2, 4, 6, 0],
+          [2, 4, 6, 0],
+          [4, 6, 0, 2]
+        ],
+        "duplicatePairs": 0
+      },
+      "fresh": {
+        "profile": ["self", "friend", "self", "friend", "self", "friend"],
+        "firstMs": [258, 267, 279, 268, 259, 272],
+        "firstMsMedian": 267.5,
+        "eyeMs": [325, 334, 343, 335, 326, 340],
+        "eyeMsMedian": 334.5,
+        "requestMs": [
+          [10, 59, 185, 236],
+          [12, 61, 186, 246],
+          [12, 62, 187, 247],
+          [11, 61, 186, 245],
+          [11, 61, 186, 236],
+          [9, 58, 183, 243]
+        ],
+        "jpegMarks": [
+          [0, 1, 3, 4],
+          [2, 3, 5, 6],
+          [2, 3, 5, 6],
+          [7, 0, 2, 3],
+          [7, 0, 2, 3],
+          [1, 2, 4, 5]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "5": {
+      "baseline": {
+        "profile": ["self"],
+        "firstMs": [409],
+        "firstMsMedian": 409,
+        "eyeMs": [484],
+        "eyeMsMedian": 484,
+        "requestMs": [
+          [13, 135, 262, 386]
+        ],
+        "jpegMarks": [
+          [7, 0, 1, 1]
+        ],
+        "duplicatePairs": 1
+      },
+      "fresh": {
+        "profile": ["self"],
+        "firstMs": [477],
+        "firstMsMedian": 477,
+        "eyeMs": [552],
+        "eyeMsMedian": 552,
+        "requestMs": [
+          [12, 62, 238, 449]
+        ],
+        "jpegMarks": [
+          [3, 4, 5, 6]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "30": {
+      "baseline": {
+        "profile": ["self"],
+        "firstMs": [426],
+        "firstMsMedian": 426,
+        "eyeMs": [499],
+        "eyeMsMedian": 499,
+        "requestMs": [
+          [10, 136, 268, 401]
+        ],
+        "jpegMarks": [
+          [5, 0, 4, 0]
+        ],
+        "duplicatePairs": 0
+      },
+      "fresh": {
+        "profile": ["self"],
+        "firstMs": [267],
+        "firstMsMedian": 267,
+        "eyeMs": [341],
+        "eyeMsMedian": 341,
+        "requestMs": [
+          [11, 60, 185, 234]
+        ],
+        "jpegMarks": [
+          [6, 7, 3, 4]
+        ],
+        "duplicatePairs": 0
+      }
+    },
+    "motion": {
+      "frames": 1533,
+      "mismatches": 0,
+      "cases": [
+        {
+          "model": "nano",
+          "mode": "fixed",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 253,
+          "lookMs": 558,
+          "eyeError": 0.2433,
+          "eyeEnd": -0.1015,
+          "backMs": 675
+        },
+        {
+          "model": "nano",
+          "mode": "moving",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 253,
+          "lookMs": 548,
+          "eyeError": 0.0462,
+          "upMs": 315,
+          "eyeEnd": 0.1349,
+          "backMs": 665
+        },
+        {
+          "model": "nano",
+          "mode": "lost",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 260,
+          "lookMs": 258,
+          "eyeEnd": -0.0948,
+          "backMs": 366
+        },
+        {
+          "model": "tiny",
+          "mode": "fixed",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 255,
+          "lookMs": 549,
+          "eyeError": 0.242,
+          "eyeEnd": -0.1202,
+          "backMs": 684
+        },
+        {
+          "model": "tiny",
+          "mode": "moving",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 249,
+          "lookMs": 552,
+          "eyeError": 0.0455,
+          "upMs": 383,
+          "eyeEnd": 0.1152,
+          "backMs": 674
+        },
+        {
+          "model": "tiny",
+          "mode": "lost",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "firstMs": 262,
+          "lookMs": 266,
+          "eyeEnd": -0.1131,
+          "backMs": 391
+        }
+      ]
+    }
+  }
+}

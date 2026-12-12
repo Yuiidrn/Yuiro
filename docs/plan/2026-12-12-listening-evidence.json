@@ -1,0 +1,870 @@
+{
+  "环境": "macOS arm64，Electron 33.4.11。普通与插话各每角色一轮，合成音源，静音，无设备输入。",
+  "对照": "1cb2980 的 useVoiceInput.ts，其余使用同一工作区的引擎与画布。先对照再测试。",
+  "计时": "48 kHz 音频图从第一段合成语音开始排期的起点，单位 ms。信号门槛为任意 PCM 采样绝对值超过 320。liftMs、nodMs 为倾听俯仰量过线，drawnDip 为物理前实际头部 Y 最低角度。插话第二次 active 来自本地恢复。",
+  "loopback": [
+    {
+      "role": "hotaru",
+      "barge": false,
+      "rows": [
+        {
+          "baseline": true,
+          "mode": "script-4096",
+          "frames": 58,
+          "sizes": [
+            1365
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 243
+            },
+            {
+              "state": "inactive",
+              "ms": 4259
+            }
+          ],
+          "firstSignalMs": 75,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "nods": 0,
+          "pitchRange": [],
+          "drawnDip": null,
+          "maxHeadStep": 0,
+          "released": true
+        },
+        {
+          "baseline": false,
+          "mode": "worklet",
+          "frames": 154,
+          "sizes": [
+            512
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 155
+            },
+            {
+              "state": "inactive",
+              "ms": 4155
+            }
+          ],
+          "firstSignalMs": 27,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "liftMs": 339,
+          "nodMs": 1685,
+          "nods": 1,
+          "pitchRange": [
+            -2.2095545879950844,
+            1.2293147924595313
+          ],
+          "eyeAtDip": 0.1455998718738556,
+          "headAtDip": -1.0652490854263306,
+          "ownership": "camera",
+          "drawnDip": -2.2095539569854736,
+          "maxHeadStep": 0.1399773359298706,
+          "released": true
+        }
+      ],
+      "drawn": 1363,
+      "mismatches": 0
+    },
+    {
+      "role": "hiyori",
+      "barge": false,
+      "rows": [
+        {
+          "baseline": true,
+          "mode": "script-4096",
+          "frames": 57,
+          "sizes": [
+            1365
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 171
+            },
+            {
+              "state": "inactive",
+              "ms": 4269
+            }
+          ],
+          "firstSignalMs": 85,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "nods": 0,
+          "pitchRange": [],
+          "drawnDip": null,
+          "maxHeadStep": 0,
+          "released": true
+        },
+        {
+          "baseline": false,
+          "mode": "worklet",
+          "frames": 154,
+          "sizes": [
+            512
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 155
+            },
+            {
+              "state": "inactive",
+              "ms": 4155
+            }
+          ],
+          "firstSignalMs": 27,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "liftMs": 339,
+          "nodMs": 1680,
+          "nods": 1,
+          "pitchRange": [
+            -2.2088437881464573,
+            1.2299994097585656
+          ],
+          "eyeAtDip": 1.7589757135283435e-06,
+          "headAtDip": -1.1418379545211792,
+          "ownership": "listener",
+          "drawnDip": -2.2640395164489746,
+          "maxHeadStep": 0.14457887411117554,
+          "released": true
+        }
+      ],
+      "drawn": 1342,
+      "mismatches": 0
+    },
+    {
+      "role": "hotaru",
+      "barge": true,
+      "rows": [
+        {
+          "baseline": true,
+          "mode": "script-4096",
+          "frames": 58,
+          "sizes": [
+            1365
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 235
+            },
+            {
+              "state": "stop",
+              "ms": 240
+            },
+            {
+              "state": "inactive",
+              "ms": 4251
+            }
+          ],
+          "firstSignalMs": 67,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "nods": 0,
+          "pitchRange": [],
+          "drawnDip": null,
+          "maxHeadStep": 0,
+          "released": true
+        },
+        {
+          "baseline": false,
+          "mode": "worklet",
+          "frames": 154,
+          "sizes": [
+            512
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 155
+            },
+            {
+              "state": "stop",
+              "ms": 155
+            },
+            {
+              "state": "active",
+              "ms": 219
+            },
+            {
+              "state": "inactive",
+              "ms": 4155
+            }
+          ],
+          "firstSignalMs": 27,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "liftMs": 373,
+          "nodMs": 1685,
+          "nods": 1,
+          "pitchRange": [
+            -2.2025275090593985,
+            1.23
+          ],
+          "eyeAtDip": 0.1455998718738556,
+          "headAtDip": -1.0686284303665161,
+          "ownership": "camera",
+          "drawnDip": -2.2025277614593506,
+          "maxHeadStep": 0.13874298334121704,
+          "released": true
+        }
+      ],
+      "drawn": 1400,
+      "mismatches": 0
+    },
+    {
+      "role": "hiyori",
+      "barge": true,
+      "rows": [
+        {
+          "baseline": true,
+          "mode": "script-4096",
+          "frames": 57,
+          "sizes": [
+            1365
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 171
+            },
+            {
+              "state": "stop",
+              "ms": 171
+            },
+            {
+              "state": "inactive",
+              "ms": 4189
+            }
+          ],
+          "firstSignalMs": 85,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "nods": 0,
+          "pitchRange": [],
+          "drawnDip": null,
+          "maxHeadStep": 0,
+          "released": true
+        },
+        {
+          "baseline": false,
+          "mode": "worklet",
+          "frames": 154,
+          "sizes": [
+            512
+          ],
+          "events": [
+            {
+              "state": "active",
+              "ms": 149
+            },
+            {
+              "state": "stop",
+              "ms": 149
+            },
+            {
+              "state": "active",
+              "ms": 213
+            },
+            {
+              "state": "inactive",
+              "ms": 4149
+            }
+          ],
+          "firstSignalMs": 21,
+          "pauseMs": 1362,
+          "resumeMs": 1782,
+          "liftMs": 368,
+          "nodMs": 1645,
+          "nods": 1,
+          "pitchRange": [
+            -2.196626909534383,
+            1.2299994097529374
+          ],
+          "eyeAtDip": -1.0234190995106474e-05,
+          "headAtDip": -1.1908375024795532,
+          "ownership": "listener",
+          "drawnDip": -2.303048610687256,
+          "maxHeadStep": 0.13593047857284546,
+          "released": true
+        }
+      ],
+      "drawn": 1337,
+      "mismatches": 0
+    }
+  ],
+  "理论额外等待": "60 秒内 1875 个 32 ms 窗口。每组为 P50 和 P95，单位 ms。旧版按 4096 采样取整，新版按 128 采样块，兼容路径按 1024 采样块。不含采音窗口本身、设备、调度和推理。",
+  "alignment": [
+    {
+      "rate": 8000,
+      "oldMs": [
+        256,
+        480
+      ],
+      "workletMs": [
+        16,
+        16
+      ],
+      "fallbackMs": [
+        64,
+        128
+      ]
+    },
+    {
+      "rate": 16000,
+      "oldMs": [
+        128,
+        224
+      ],
+      "workletMs": [
+        0,
+        0
+      ],
+      "fallbackMs": [
+        32,
+        32
+      ]
+    },
+    {
+      "rate": 22050,
+      "oldMs": [
+        94.331,
+        177.995
+      ],
+      "workletMs": [
+        2.83,
+        5.515
+      ],
+      "fallbackMs": [
+        23.22,
+        44.118
+      ]
+    },
+    {
+      "rate": 44100,
+      "oldMs": [
+        47.964,
+        89.832
+      ],
+      "workletMs": [
+        1.451,
+        2.757
+      ],
+      "fallbackMs": [
+        11.537,
+        22.059
+      ]
+    },
+    {
+      "rate": 48000,
+      "oldMs": [
+        53.333,
+        85.333
+      ],
+      "workletMs": [
+        0,
+        0
+      ],
+      "fallbackMs": [
+        10.667,
+        10.667
+      ]
+    },
+    {
+      "rate": 96000,
+      "oldMs": [
+        53.333,
+        85.333
+      ],
+      "workletMs": [
+        0,
+        0
+      ],
+      "fallbackMs": [
+        0,
+        0
+      ]
+    },
+    {
+      "rate": 192000,
+      "oldMs": [
+        42.667,
+        64
+      ],
+      "workletMs": [
+        0,
+        0
+      ],
+      "fallbackMs": [
+        0,
+        0
+      ]
+    }
+  ],
+  "packagedWorklet": [
+    {
+      "sampleRate": 44100,
+      "received": 62,
+      "silent": true,
+      "valid": true
+    },
+    {
+      "sampleRate": 48000,
+      "received": 62,
+      "silent": true,
+      "valid": true
+    },
+    {
+      "sampleRate": 96000,
+      "received": 62,
+      "silent": true,
+      "valid": true
+    }
+  ],
+  "pairRegression": [
+    {
+      "role": "hotaru",
+      "cases": [
+        {
+          "anchor": "self",
+          "frames": 328,
+          "eyeMs": 172,
+          "headMs": 397,
+          "returnMs": 1431,
+          "transition": [
+            {
+              "ms": 0,
+              "source": "camera",
+              "head": 1.722,
+              "eyeX": 0.111
+            },
+            {
+              "ms": 31,
+              "source": "none",
+              "head": 1.676,
+              "eyeX": 0.106
+            },
+            {
+              "ms": 104,
+              "source": "camera",
+              "head": 1.328,
+              "eyeX": 0.064
+            }
+          ],
+          "leanMs": 330
+        },
+        {
+          "anchor": "friend",
+          "frames": 329,
+          "eyeMs": 183,
+          "headMs": 425,
+          "returnMs": 1424,
+          "transition": [
+            {
+              "ms": 0,
+              "source": "camera",
+              "head": -1.674,
+              "eyeX": -0.116
+            },
+            {
+              "ms": 33,
+              "source": "none",
+              "head": -1.632,
+              "eyeX": -0.111
+            },
+            {
+              "ms": 107,
+              "source": "camera",
+              "head": -1.278,
+              "eyeX": -0.065
+            }
+          ]
+        }
+      ],
+      "timings": {
+        "singleDefault": {
+          "n": 20,
+          "p50": 13,
+          "p95": 14
+        },
+        "disabled": {
+          "n": 20,
+          "p50": 3,
+          "p95": 4
+        },
+        "single": {
+          "n": 20,
+          "p50": 13,
+          "p95": 14
+        },
+        "enabled": {
+          "n": 20,
+          "p50": 23,
+          "p95": 24
+        },
+        "busy": {
+          "n": 20,
+          "p50": 3,
+          "p95": 3
+        }
+      },
+      "panel": [
+        {
+          "mode": "frozen",
+          "samples": [
+            {
+              "ms": 9,
+              "mark": 0,
+              "route": 36
+            }
+          ]
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 13,
+              "mark": 3,
+              "route": 36
+            },
+            {
+              "ms": 135,
+              "mark": 5,
+              "route": 24
+            }
+          ],
+          "firstMs": 172
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 7,
+              "mark": 4,
+              "route": 37
+            },
+            {
+              "ms": 63,
+              "mark": 5,
+              "route": 24
+            }
+          ],
+          "firstMs": 95
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 11,
+              "mark": 4,
+              "route": 34
+            },
+            {
+              "ms": 60,
+              "mark": 5,
+              "route": 23
+            }
+          ],
+          "firstMs": 94
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 10,
+              "mark": 4,
+              "route": 36
+            },
+            {
+              "ms": 134,
+              "mark": 6,
+              "route": 25
+            }
+          ],
+          "firstMs": 166
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 10,
+              "mark": 5,
+              "route": 34
+            },
+            {
+              "ms": 134,
+              "mark": 7,
+              "route": 23
+            }
+          ],
+          "firstMs": 166
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 13,
+              "mark": 6,
+              "route": 36
+            },
+            {
+              "ms": 63,
+              "mark": 7,
+              "route": 24
+            }
+          ],
+          "firstMs": 95
+        }
+      ],
+      "frames": 2472,
+      "mismatches": 0
+    },
+    {
+      "role": "hiyori",
+      "cases": [
+        {
+          "anchor": "self",
+          "frames": 331,
+          "eyeMs": 175,
+          "headMs": 400,
+          "returnMs": 1442,
+          "transition": [
+            {
+              "ms": 0,
+              "source": "camera",
+              "head": 1.725,
+              "eyeX": 0.111
+            },
+            {
+              "ms": 33,
+              "source": "none",
+              "head": 1.686,
+              "eyeX": 0.107
+            },
+            {
+              "ms": 108,
+              "source": "camera",
+              "head": 1.309,
+              "eyeX": 0.06
+            }
+          ],
+          "leanMs": 324
+        },
+        {
+          "anchor": "friend",
+          "frames": 331,
+          "eyeMs": 183,
+          "headMs": 424,
+          "returnMs": 1440,
+          "transition": [
+            {
+              "ms": 0,
+              "source": "camera",
+              "head": -1.672,
+              "eyeX": -0.116
+            },
+            {
+              "ms": 34,
+              "source": "none",
+              "head": -1.632,
+              "eyeX": -0.111
+            },
+            {
+              "ms": 108,
+              "source": "camera",
+              "head": -1.277,
+              "eyeX": -0.065
+            }
+          ]
+        }
+      ],
+      "timings": {
+        "singleDefault": {
+          "n": 20,
+          "p50": 13,
+          "p95": 14
+        },
+        "disabled": {
+          "n": 20,
+          "p50": 3,
+          "p95": 4
+        },
+        "single": {
+          "n": 20,
+          "p50": 13,
+          "p95": 15
+        },
+        "enabled": {
+          "n": 20,
+          "p50": 23,
+          "p95": 23
+        },
+        "busy": {
+          "n": 20,
+          "p50": 3,
+          "p95": 4
+        }
+      },
+      "panel": [
+        {
+          "mode": "frozen",
+          "samples": [
+            {
+              "ms": 11,
+              "mark": 0,
+              "route": 40
+            }
+          ]
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 12,
+              "mark": 3,
+              "route": 38
+            },
+            {
+              "ms": 136,
+              "mark": 5,
+              "route": 24
+            }
+          ],
+          "firstMs": 167
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 9,
+              "mark": 4,
+              "route": 35
+            },
+            {
+              "ms": 58,
+              "mark": 5,
+              "route": 24
+            }
+          ],
+          "firstMs": 90
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 5,
+              "mark": 4,
+              "route": 35
+            },
+            {
+              "ms": 55,
+              "mark": 5,
+              "route": 24
+            }
+          ],
+          "firstMs": 85
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 11,
+              "mark": 4,
+              "route": 37
+            },
+            {
+              "ms": 136,
+              "mark": 6,
+              "route": 26
+            }
+          ],
+          "firstMs": 170
+        },
+        {
+          "mode": "baseline",
+          "samples": [
+            {
+              "ms": 11,
+              "mark": 5,
+              "route": 40
+            },
+            {
+              "ms": 135,
+              "mark": 7,
+              "route": 25
+            }
+          ],
+          "firstMs": 166
+        },
+        {
+          "mode": "fresh",
+          "samples": [
+            {
+              "ms": 11,
+              "mark": 6,
+              "route": 37
+            },
+            {
+              "ms": 62,
+              "mark": 7,
+              "route": 24
+            }
+          ],
+          "firstMs": 92
+        }
+      ],
+      "frames": 2445,
+      "mismatches": 0
+    }
+  ],
+  "outputRegression": {
+    "chunks": {
+      "samples": 32,
+      "bytesP50ms": 0.1,
+      "bytesP95ms": 0.3,
+      "scheduleP50ms": 0.3,
+      "scheduleP95ms": 0.7
+    },
+    "handoff": {
+      "medianMs": 0.4,
+      "early": 8,
+      "total": 8
+    }
+  },
+  "checks": {
+    "pytest": 1517,
+    "node": [
+      "voice_capture_test",
+      "avatar_expression_baseline_test",
+      "avatar_listening_reaction_test",
+      "avatar_tts_waiting_test",
+      "voice_settings_race_test",
+      "companion_dynamics_test",
+      "vision_sampling_test",
+      "attention_response_test",
+      "embodied_performance_test",
+      "gaze-handoff-test",
+      "vision_capture_test",
+      "vision_gesture_trial_test",
+      "vision_window_changes_test",
+      "voice_output_handoff_test",
+      "voice_input_lease_test",
+      "voice_input_lifecycle_test",
+      "voice_playback_receipts_test",
+      "voice_stream_schedule_test",
+      "c0_frontend_test",
+      "motion_start_ownership_test"
+    ],
+    "shell": [
+      "pnpm typecheck",
+      "pnpm build"
+    ]
+  }
+}

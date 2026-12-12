@@ -12,32 +12,88 @@ from fastapi import APIRouter, HTTPException, Request
 from PIL import Image, UnidentifiedImageError
 
 from yuiro.logger import vlog
+from yuiro.vision_reactions import (
+    FRIEND_OBJECT_CARDS,
+    OBJECT_REACTIONS,
+    VISUAL_REACTIONS,
+    WAVE_GREETING,  # noqa: F401 — 兼容现有桌面问候诊断。
+    greeting_outputs,
+    preview_cards,
+    visual_reaction,
+)
+from yuiro.vision_speaker import MouthMeter, SpeakerAttention, speaker_ready
 
 router = APIRouter(prefix="/api/vision")
 MAX_IMAGE = 512 * 1024
 MAX_BODY = MAX_IMAGE * 4 // 3 + 8192
 
-WAVE_GREETING = "你好呀。"
-RETURN_GREETING = "你回来啦。"
-_GREETINGS = {
-    WAVE_GREETING: {"zh": WAVE_GREETING, "en": "Hi there!", "ja": "こんにちは。"},
-    RETURN_GREETING: {"zh": RETURN_GREETING, "en": "Welcome back!", "ja": "おかえり。"},
-}
 
+async def broadcast_visual_intent(state, payload: dict, broadcast, busy) -> None:
+    """视觉交付前后沿用同一观察身份。桌面只收到表演和短期注视目标。"""
+    lease = getattr(state, "face_lease", None)
+    roles = state.characters
+    deadline = payload.get("observation_deadline")
+    focus = payload.get("object_focus") if payload.get("visual_object") else None
+    if (lease is None or lease.observation_id != payload.get("observation_id")
+            or not isinstance(deadline, (int, float))):
+        return
 
-def greeting_outputs(text: str, language) -> tuple[str, str, bool]:
-    variants = _GREETINGS.get(text)
-    if variants is None:
-        return text, text, False
-    caption = variants.get(language.display_language, text)
-    spoken = caption if language.speak_language == "auto" else variants.get(language.speak_language, text)
-    return caption, spoken, True
+    def current():
+        return (state.face_lease is lease and not roles.switching and lease.greet
+                and lease.observation_id == payload.get("observation_id")
+                and (focus is None or (lease.follow and lease.present
+                     and focus.get("observation_id") == lease.attention_id
+                     and focus.get("sequence") == lease.attention_sequence))
+                and lease.owner == (roles.store.active(), roles.revision)
+                and time.monotonic() < min(lease.expires, deadline)
+                and not busy())
+
+    if not current():
+        return
+    avatar = state.avatar
+
+    async def emit_visual_greeting(frame):
+        if not current():
+            avatar.playback_receipt("", frame["intent_id"], "cancelled")
+            return
+        config = state.app_config
+        caption, spoken, localized = greeting_outputs(payload["text"], config.language)
+        speak = lease.voice and not payload.get("visual_object")
+        voice_text = spoken if speak and config.tts.reply_tts_enabled else ""
+        receipt = {"intent_id": frame["intent_id"], "phase": "queued",
+                   "queued_at": time.monotonic(), "voice_text": voice_text,
+                   "voice_phase": "waiting" if voice_text else "muted" if speak else "off",
+                   "localized": localized, "deadline": deadline}
+        if focus and lease.objects and lease.objects.follow_movement:
+            receipt["focus_sequence"] = focus["sequence"]
+            target = {**focus, "moving": True}
+        else:
+            target = focus
+        lease.feedback = receipt
+        remaining = min(lease.expires, deadline) - time.monotonic()
+        sent = await broadcast({
+            **frame, "character_id": lease.owner[0], "character_revision": lease.owner[1],
+            **({"object_focus": target} if target else {}),
+            "expires_at_ms": int((time.time() + remaining) * 1000),
+            "caption": caption if lease.caption else "", "voice": bool(voice_text),
+        })
+        if sent == 0 and receipt["phase"] == "queued":
+            receipt.update(phase="rejected", reason="desktop_offline")
+
+    ok = await avatar.perform("", payload.get("performance") or "greet",
+                              source="vision", broadcast=emit_visual_greeting)
+    if not ok and current() and lease.feedback is None:
+        lease.feedback = {"intent_id": "", "phase": "rejected", "reason": "busy",
+                          "queued_at": time.monotonic()}
 
 
 def visual_playback(lease) -> dict:
     record = lease.feedback
-    if record["phase"] == "queued" and time.monotonic() - record["queued_at"] > 2:
+    now = time.monotonic()
+    if record["phase"] == "queued" and now - record["queued_at"] > 2:
         record.update(phase="timeout", reason="no_receipt")
+    if record["phase"] == "started" and now >= record.get("finish_by", float("inf")):
+        record.update(phase="timeout", reason="no_finish")
     if record.get("voice_phase") == "waiting" and record["phase"] in {"timeout","rejected","cancelled","finished"}:
         record["voice_phase"] = "no_motion"
     return {key: record[key] for key in ("intent_id","phase","reason","start_ms","voice_phase","voice_start_ms")
@@ -101,10 +157,19 @@ def receive_visual_playback(state, msg: dict) -> bool:
         return False
     if phase == "started":
         record["start_ms"] = round((time.monotonic() - (lease.confirmed_at or record["queued_at"])) * 1000)
+        # 桌宠可能在起播后断连。按 SDK 报告的真实时长留出结束回执宽限，避免永久占用。
+        duration = msg.get("duration_ms")
+        duration = duration if type(duration) is int and 0 < duration <= 60_000 else 10_000
+        record["finish_by"] = time.monotonic() + duration / 1000 + 2
     reason = msg.get("reason")
     if isinstance(reason, str) and reason in {"busy", "song_busy", "model_unready", "stale", "no_motion"}:
         record["reason"] = reason
     record["phase"] = phase
+    if "focus_sequence" in record and lease.objects:
+        if phase == "started":
+            lease.objects.start_pursuit(lease, msg.get("focus_ms"))
+        else:
+            lease.objects.pursuit = None
     return True
 
 
@@ -260,32 +325,77 @@ async def analyze(request: Request):
             state.vision_running = False
 
 
+def _cancel_response(state, lease) -> None:
+    """停止或失去已确认的人时，取消仍未交付完的回应和语音。"""
+    lease.observation_id = secrets.token_hex(16)
+    if lease.speech_task and not lease.speech_task.done():
+        lease.speech_task.cancel()
+    ids = {lease.speech_intent_id} if lease.speech_intent_id else set()
+    lease.speech_intent_id = ""
+    if lease.feedback:
+        record = lease.feedback
+        if record["phase"] in {"queued", "started"}:
+            ids.add(record["intent_id"])
+            record["phase"] = "cancelled"
+        if record.get("voice_phase") in {"waiting", "preparing", "sent", "playing"}:
+            record["voice_phase"] = "cancelled"
+        record.pop("voice_ws", None)
+    cancel = getattr(state, "vision_cancel_avatar", None)
+    if cancel:
+        for intent_id in ids:
+            asyncio.create_task(cancel(lease.owner, intent_id))
+
+
+def _release_hand_model(state, lease) -> None:
+    """先撤销访问，等在途识别退出后在线程关闭。复用准备任务的单个槽位和关机等待。"""
+    classifier, lease.wave_classifier = lease.wave_classifier, None
+    if classifier is None or not hasattr(classifier, "close"):
+        return
+    active = [job for name in ("face_job", "wave_job")
+              if (job := getattr(state, name, None)) and not job.done()]
+
+    async def release():
+        started = time.monotonic()
+        try:
+            if active:
+                await asyncio.wait(active)
+            await asyncio.to_thread(classifier.close)
+            vlog("vision", f"手势模型已释放 · {round((time.monotonic()-started)*1000)} ms")
+        except Exception as exc:  # noqa: BLE001 — 释放失败不能重新启用旧模型。
+            vlog("vision", f"手势模型释放失败 type={type(exc).__name__}")
+        finally:
+            if state.wave_job is asyncio.current_task():
+                state.wave_job = None
+
+    state.wave_job = asyncio.create_task(release())
+
+
 def revoke_face(state, lease) -> None:
     if lease and getattr(state, "face_lease", None) is lease:
         state.face_lease = None
         if lease.mode == "observe":
             vlog("vision", f"结束观察 {lease.owner[0]} · 分析 {lease.frames_seen} 帧 · "
-                 f"本人{'已确认' if lease.verified_once else '未确认'} · 点头 {lease.nod_count} · "
+                 f"在场{'已确认' if lease.verified_once else '未确认'} · 点头 {lease.nod_count} · "
                  f"挥手 {lease.wave_count} · 重入 {lease.return_count}")
         if lease.follow:
             broadcast = getattr(state, "vision_attention_broadcast", None)
             if broadcast:
                 asyncio.create_task(broadcast(_attention_frame(lease, "end")))
-        cancel = getattr(state, "vision_cancel_avatar", None)
-        if lease.speech_task and not lease.speech_task.done():
-            lease.speech_task.cancel()
-        cancelled_ids = {lease.speech_intent_id} if lease.speech_intent_id else set()
-        if lease.feedback and lease.feedback["phase"] in {"queued", "started"}:
-            cancelled_ids.add(lease.feedback["intent_id"])
-        if cancel:
-            for intent_id in cancelled_ids:
-                asyncio.create_task(cancel(lease.owner, intent_id))
+        _cancel_response(state, lease)
         if lease.timer:
             lease.timer.cancel()
         lease.samples.clear()
         lease.templates.clear()
+        lease.friend_templates.clear()
+        lease.objects = None
+        if lease.pair is not None:
+            lease.pair.reset()
+            lease.pair = None
+        if lease.speaker is not None:
+            lease.speaker.reset()
+            lease.speaker = lease.mouth = None
         lease.models = None
-        lease.wave_classifier = None
+        _release_hand_model(state, lease)
         lease.wave_track = None
         lease.nod_track = None
 
@@ -316,14 +426,18 @@ def prepare_wave(state, lease) -> None:
         try:
             if not current():
                 return
-            classifier = await asyncio.to_thread(WaveClassifier)
+            if lease.wave_requested:
+                classifier = await asyncio.to_thread(WaveClassifier)
+            else:
+                classifier = await asyncio.to_thread(WaveClassifier, landmarks_only=True)
             if not current():
                 await asyncio.to_thread(classifier.close)
                 return
             lease.wave_classifier = classifier
-            lease.wave_track = WaveTrack()
+            if lease.wave_requested:
+                lease.wave_track = WaveTrack()
             lease.wave_state = "ready"
-            vlog("vision", f"{lease.owner[0]} · 挥手就绪 · {round((time.monotonic()-started)*1000)} ms")
+            vlog("vision", f"{lease.owner[0]} · 手势就绪 · {round((time.monotonic()-started)*1000)} ms")
         except Exception as exc:  # noqa: BLE001 — 可选模型准备失败仍须让本人观察继续。
             if current():
                 lease.wave_state = "unavailable"
@@ -335,65 +449,180 @@ def prepare_wave(state, lease) -> None:
     state.wave_job = asyncio.create_task(prepare())
 
 
+def _template_version(state):
+    if getattr(state, "face_template_write", None) is not None:
+        raise HTTPException(409, "正在更新人脸模板，请稍后再试")
+    return getattr(state, "face_template_version", 0)
+
+
+async def _change_template(state, operation, *args):
+    """提交后系统写入不可中断，HTTP 取消时仍保留写入占用，防止旧写覆盖新模板。"""
+    state.face_template_version = _template_version(state) + 1
+    job = asyncio.create_task(asyncio.to_thread(operation, *args))
+    state.face_template_write = job
+
+    def finished(task):
+        if state.face_template_write is task:
+            state.face_template_write = None
+        if not task.cancelled() and task.exception() is not None:
+            vlog("vision", f"人脸模板更新失败 type={type(task.exception()).__name__}")
+
+    job.add_done_callback(finished)
+    try:
+        await asyncio.shield(job)
+    except Exception:  # noqa: BLE001 — 不将系统钥匙串错误详情暴露到响应。
+        raise HTTPException(503, "系统钥匙串未能更新人脸模板") from None
+
+
 @router.get("/face/status")
 async def face_status(request: Request):
     import importlib.util
 
-    from yuiro.vision_face import MODEL_FILES, load_template, model_dir
+    from yuiro.vision_face import MODEL_FILES, load_template, model_dir, template_key
     from yuiro.vision_gesture import wave_ready
+    from yuiro.vision_objects import MODELS, objects_ready
 
     state = _authorize(request)
     role, revision = _identity(state)
+    version = _template_version(state)
     ready = importlib.util.find_spec("cv2") is not None and all(
         (model_dir() / x).is_file() for x in MODEL_FILES
     )
-    try:
-        enrolled = bool(await asyncio.to_thread(load_template, role)) if ready else False
-    except Exception:
-        return {"ready": ready, "enrolled": False, "detail": "无法读取系统钥匙串"}
-    return {"ready": ready, "enrolled": enrolled, "wave_ready": wave_ready(),
+    unreadable = []
+
+    async def enrolled(profile: str) -> bool:
+        if not ready:
+            return False
+        try:
+            return bool(await asyncio.to_thread(load_template, template_key(role, profile)))
+        except Exception:  # noqa: BLE001 — 模板读取失败不阻断另一槽位和离线试演。
+            unreadable.append(profile)
+            return False
+
+    primary, friend = await enrolled("self"), await enrolled("friend")
+    if (role, revision) != _identity(state) or version != getattr(state, "face_template_version", 0):
+        raise HTTPException(409, "角色或模板已变化")
+    detectors = [name for name in MODELS if objects_ready(name)]
+    language = getattr(state.app_config, "language", None)
+    return {"ready": ready, "enrolled": primary, "wave_ready": wave_ready(),
+            "unreadable": unreadable,
+            "detail": "部分模板无法读取，请检查系统钥匙串或删除异常模板" if unreadable else "",
+            "speaker_ready": ready and speaker_ready(),
+            "friend_enrolled": friend, "pair_attention": True, "objects_ready": "nano" in detectors,
+            "object_models": detectors, "pair_objects": True, "lift_objects": True,
+            "reactions": preview_cards(VISUAL_REACTIONS, language),
+            "friend_objects": preview_cards(FRIEND_OBJECT_CARDS, language),
             "character_id": role, "revision": revision}
 
 
+# 熟人的写操作用独立路径，旧版引擎只认原路径，不能忽略新参数后误写本人。
+@router.post("/face/{profile}/start")
 @router.post("/face/start")
 async def face_start(request: Request, mode: str, revision: int, greet: bool = False,
                      caption: bool = True, return_after_s: int = 30, wave: bool = False,
-                     voice: bool = False, follow: bool = False, nod: bool = False):
-    from yuiro.vision_face import MODEL_FILES, FaceLease, NodTrack, load_template, model_dir
+                     voice: bool = False, follow: bool = False, nod: bool = False,
+                     profile: str = "self", consent: bool = False, familiar: bool = False,
+                     objects: bool = False, object_model: str = "nano",
+                     follow_objects: bool = False, pair_attention: bool = False,
+                     speaker_attention: bool = False, pair_objects: bool = False,
+                     lift_objects: bool = False):
+    from yuiro.vision_face import (
+        MODEL_FILES,
+        FaceLease,
+        NodTrack,
+        load_template,
+        model_dir,
+        template_key,
+    )
     from yuiro.vision_gesture import wave_ready
 
     state = _authorize(request)
     owner = _identity(state)
     if revision != owner[1] or mode not in {"enroll", "observe"}:
         raise HTTPException(409, "角色或模式已变化")
+    if profile not in {"self", "friend"} or (mode != "enroll" and profile != "self"):
+        raise HTTPException(422, "无效的录入对象")
+    if speaker_attention and not pair_attention:
+        raise HTTPException(422, "观察说话动作需要开启双人同框注视")
+    if pair_objects and not (pair_attention and objects):
+        raise HTTPException(422, "同框看物品需要开启双人同框注视和物品识别")
+    if lift_objects and not (mode == "observe" and objects and follow_objects and greet and follow):
+        raise HTTPException(422, "观察举起动作需要开启物品识别、桌面回应、注视和跟随移动")
+    if speaker_attention and not speaker_ready():
+        raise HTTPException(503, "请先安装本地嘴部测量模型")
+    if pair_attention and (mode != "observe" or not familiar or not follow):
+        raise HTTPException(422, "双人同框注视需要双模板观察和随镜头注视")
+    if profile == "friend" and not consent:
+        raise HTTPException(422, "录入熟人前须获得对方同意")
+    if objects and mode == "observe":
+        from yuiro.vision_objects import MODELS, objects_ready
+
+        if object_model not in MODELS:
+            raise HTTPException(422, "不支持的物品模型")
+        if not objects_ready(object_model):
+            raise HTTPException(503, "本地物品模型尚未安装")
     if not 2 <= return_after_s <= 900:
         raise HTTPException(422, "招呼间隔须为 2–900 秒")
-    if wave and mode == "observe" and not wave_ready():
+    if (wave or lift_objects) and mode == "observe" and not wave_ready():
         raise HTTPException(503, "本地手势模型尚未安装")
     if not all((model_dir() / x).is_file() for x in MODEL_FILES):
         raise HTTPException(503, "人脸模型尚未安装")
     active = getattr(state, "face_lease", None)
     if active:
         raise HTTPException(409, "已有一项人脸会话，请先停止")
+    version = _template_version(state)
     try:
         templates = await asyncio.to_thread(load_template, owner[0])
-    except Exception:
+        friends = (await asyncio.to_thread(load_template, template_key(owner[0], "friend"))
+                   if mode == "enroll" or familiar else [])
+    except Exception:  # noqa: BLE001 — 系统钥匙串错误不可外传。
         raise HTTPException(503, "系统钥匙串不可用") from None
     if owner != _identity(state) or getattr(state, "face_lease", None):
         raise HTTPException(409, "人脸会话已变化")
-    if mode == "observe" and not templates:
+    if (mode == "observe" or profile == "friend") and not templates:
         raise HTTPException(409, "请先录入本人")
+    if mode == "observe" and familiar and not friends:
+        raise HTTPException(409, "请先录入熟人")
+    mouth = None
+    if speaker_attention:
+        try:
+            mouth = await asyncio.to_thread(MouthMeter)
+        except Exception as exc:
+            vlog("vision", f"说话动作模型不可用 type={type(exc).__name__}")
+            raise HTTPException(503, "说话动作模型未能加载，请检查安装或关闭实验") from None
     if (await request.is_disconnected() or owner != _identity(state)
+            or version != getattr(state, "face_template_version", 0)
             or getattr(state, "face_lease", None)):
         raise HTTPException(409, "人脸会话已变化")
     lease = FaceLease(owner, mode, greet=greet and mode == "observe",
                       caption=caption, voice=voice and greet and mode == "observe",
-                      return_after_s=return_after_s, templates=templates)
+                      return_after_s=return_after_s, templates=templates,
+                      friend_templates=friends, enroll_profile=profile)
+    if objects and mode == "observe":
+        from yuiro.vision_scene import ObjectObservation
+
+        lease.objects = ObjectObservation(
+            model=object_model, follow_movement=follow_objects and follow and greet,
+            pair_objects=pair_objects, lift_objects=lift_objects,
+        )
+    if pair_attention:
+        from yuiro.vision_face import PARALLEL_PAIR
+        from yuiro.vision_pair import PairAttention
+
+        lease.pair = PairAttention()
+        vlog("vision", "双人逐帧复核 · " + ("同帧并行" if PARALLEL_PAIR else "串行"))
+        if mouth is not None:
+            lease.mouth = mouth
+            lease.speaker = SpeakerAttention()
+            vlog("vision", "双人说话动作观察已就绪")
     lease.follow = follow and mode == "observe"
     if nod and mode == "observe":
         lease.nod_track = NodTrack()
-    if wave and mode == "observe":
+    if (wave or lift_objects) and mode == "observe":
+        lease.wave_requested = wave
         lease.wave_state = "waiting_face"
+        if lift_objects:
+            vlog("vision", "已开启单人举起动作观察")
     state.face_lease = lease
     renew_face(state, lease)
     if mode == "observe":
@@ -410,26 +639,24 @@ async def face_stop(request: Request):
     return {"ok": True}
 
 
+@router.delete("/face/{profile}/template")
 @router.delete("/face/template")
-async def face_delete(request: Request, revision: int):
-    from yuiro.vision_face import delete_template
+async def face_delete(request: Request, revision: int, profile: str = "self"):
+    from yuiro.vision_face import delete_template, template_key
 
     state = _authorize(request)
     owner = _identity(state)
     if revision != owner[1]:
         raise HTTPException(409, "角色已变化")
+    if profile not in {"self", "friend"}:
+        raise HTTPException(422, "无效的录入对象")
     revoke_face(state, getattr(state, "face_lease", None))
-    try:
-        delete_template(owner[0])
-    except Exception:
-        raise HTTPException(503, "无法删除系统钥匙串中的模板") from None
+    await _change_template(state, delete_template, template_key(owner[0], profile))
     return {"ok": True}
 
 
 @router.post("/face/frame")
 async def face_frame(request: Request, lines: bool = False):
-    from yuiro.vision_face import SAMPLE_COUNT, FaceModels, save_template
-
     state = _authorize(request)
     lease = getattr(state, "face_lease", None)
 
@@ -448,44 +675,91 @@ async def face_frame(request: Request, lines: bool = False):
     if not current():
         raise HTTPException(409, "人脸会话已停止")
     job = getattr(state, "face_job", None)
-    if job and not job.done():
-        renew_face(state, lease)
-        return {"state": "busy"}
     renew_face(state, lease)
+    if lease.processing_frame or (job and not job.done()):
+        return {"state": "busy"}
+    # 广播、裁决也属于本帧。后来的请求不排队，取消时仍让在途的推理线程独占模型。
+    lease.processing_frame = True
+    try:
+        return await _process_face_frame(request, state, lease, current, data, lines)
+    finally:
+        lease.processing_frame = False
+
+
+async def _process_face_frame(request, state, lease, current, data, lines):
+    from yuiro.vision_face import (
+        SAMPLE_COUNT,
+        THRESHOLD,
+        FaceModels,
+        save_template,
+        similarity,
+        template_key,
+    )
+    from yuiro.vision_pair import MAX_GAP, MAX_INFERENCE
+
+    def interaction_busy():
+        check = getattr(state, "vision_interaction_busy", None)
+        return bool(check and check())
+
     started = time.monotonic()
     models = lease.models
-    classifier = lease.wave_classifier
+    # 上一帧的可选手部任务超时仍会占用原生实例，不能并发调用。
+    classifier = None if getattr(state, "wave_job", None) else lease.wave_classifier
     continuous = lease.present and (not lease.last_frame or started - lease.last_frame <= 1.4)
-    busy_check = getattr(state, "vision_interaction_busy", None)
     optional_analysis = (lease.wave_state in {"waiting_face", "loading", "ready"}
-                         or lease.wave_track is not None or lease.nod_track is not None)
-    yielding = bool(optional_analysis and busy_check and busy_check())
+                         or lease.wave_track is not None or lease.nod_track is not None
+                         or lease.objects is not None or lease.pair is not None)
+    yielding = optional_analysis and interaction_busy()
+    measure_scene = (lease.objects is not None and lease.objects.stage != "unavailable"
+                     and not yielding)
     check_wave = lease.wave_track is not None and continuous and not yielding
-    match = lease.mode == "enroll" or not continuous or started - lease.last_match >= 2
+    check_lift = lease.objects is not None and lease.objects.check_lift
+    # 两人轮流入镜时不能沿用上一人的两秒在场缓存。两个槽位共享同一次特征提取。
+    match = (lease.mode == "enroll" or bool(lease.friend_templates) or not continuous
+             or check_wave or started - lease.last_match >= .5
+             or (lease.objects is not None and not yielding))
+
+    pair_templates = None
+    # 录音期仅给本次授权的两人视线开例外，手势、物品与主动表达继续让位。
+    listener = getattr(state, "vision_listener", None)
+    scope = listener() if yielding and listener and lease.speaker else None
+    mouth = lease.mouth if scope else None
+    if lease.pair is not None and (not yielding or scope):
+        pair_templates = (tuple(lease.templates), tuple(lease.friend_templates))
 
     def inspect():
         active_models = models or FaceModels()
+        if lease.objects is not None:
+            active_models.measure_scene = measure_scene
+            active_models.measure_pair_scene = lease.objects.pair_objects
         if lease.nod_track is not None:
             active_models.measure_nod = not yielding
         jpeg = bytes(data)
         geometry = {} if lines else None
         options = {"lines": geometry} if lines else {}
-        observation = active_models.inspect(jpeg, match=match, **options)
-        palm = None
+        face_options = {**options, "pair_templates": pair_templates} if pair_templates else options
+        if mouth is not None:
+            face_options["mouth"] = mouth
+        observation = active_models.inspect(jpeg, match=match, **face_options)
+        palm = hand = None
         wave_failed = False
         if classifier is not None and check_wave and observation[0] == "visible":
             try:
-                palm = classifier.palm(jpeg, **options)
+                if check_lift:
+                    # 挥手与举物共用同一次推理。未要求辅助线时关键点只在本线程存在。
+                    palm, hand = classifier.grip(jpeg, lines=geometry)
+                else:
+                    palm = classifier.palm(jpeg, **options)
             except Exception as exc:
                 vlog("vision", f"手势识别不可用 type={type(exc).__name__}")
                 wave_failed = True
-        return active_models, observation, palm, wave_failed, geometry
+        return active_models, observation, palm, wave_failed, geometry, hand
 
     job = asyncio.create_task(asyncio.to_thread(inspect))
     state.face_job = job
     job.add_done_callback(lambda task: task.exception() if not task.cancelled() else None)
     try:
-        ready, (detection, vector), palm, wave_failed, guides = await asyncio.shield(job)
+        ready, (detection, vector), palm, wave_failed, guides, hand = await asyncio.shield(job)
     except Exception as exc:
         vlog("vision", f"人脸推理失败 type={type(exc).__name__}")
         revoke_face(state, lease)
@@ -502,43 +776,109 @@ async def face_frame(request: Request, lines: bool = False):
         raise HTTPException(409, "人脸结果已过期")
     lease.models = ready
     now = time.monotonic()
-    if lease.mode == "observe" and now - started > 2:
+    pair_frame = openings = None
+    if detection == "pair_motion":
+        vector, openings = vector
+        detection = "pair"
+    if detection == "pair":
+        pair_frame, vector, detection = vector, None, "multiple"
+    if lease.mode == "observe" and now - started > 2 and lease.pair is None:
         return {"state": "stale", "present": lease.present,
                 "elapsed_ms": round((now - started) * 1000)}
-    if match and vector is not None:
+    if lease.pair is not None and now - started > (MAX_INFERENCE if pair_frame else 2):
+        pair_frame, detection, vector = None, "stale", None
+    if vector is not None:
         lease.last_match = now
     result = {"state": detection, "elapsed_ms": round((now - started) * 1000)}
     if lease.mode == "enroll":
         if guides:
             result["lines"] = guides
         if vector is not None and now - lease.last_sample >= 0.65:
-            if lease.samples and max(float(vector @ sample) for sample in lease.samples) < 0.55:
+            other = lease.templates if lease.enroll_profile == "friend" else lease.friend_templates
+            if similarity(vector, other) >= THRESHOLD:
+                result["state"] = "duplicate"
+                lease.samples.clear()
+            elif lease.samples and similarity(vector, lease.samples) < THRESHOLD:
                 result["state"] = "inconsistent"
             else:
                 lease.samples.append(vector)
                 lease.last_sample = now
         result["samples"] = len(lease.samples)
         if len(lease.samples) >= SAMPLE_COUNT:
-            try:
-                save_template(lease.owner[0], lease.samples)
-            except Exception:
-                revoke_face(state, lease)
-                raise HTTPException(503, "模板未能写入系统钥匙串") from None
+            samples = lease.samples.copy()
             revoke_face(state, lease)
+            await _change_template(
+                state, save_template, template_key(lease.owner[0], lease.enroll_profile), samples
+            )
             result["state"] = "enrolled"
         return result
+    if lease.pair is not None and detection in {"multiple", "stale"}:
+        lease.armed = False
+    previous_profile = lease.profile
     status, entered, score = lease.observe(detection, vector, now)
+    if previous_profile and lease.profile != previous_profile:
+        _cancel_response(state, lease)
     result.update(state=status, entered=entered, present=lease.present, score=score,
                   absence_s=round(lease.observed_absence_s, 1))
     verified = lease.present and status in {"tracking", "verified"}
+    if verified:
+        result["profile"] = lease.profile
     lease.frames_seen += 1
     if verified and not lease.verified_once:
         lease.verified_once = True
-        vlog("vision", f"{lease.owner[0]} · 已确认本人")
-    if optional_analysis and busy_check:
-        yielding = yielding or busy_check()
+        vlog("vision", f"{lease.owner[0]} · 已确认在场")
+    if optional_analysis:
+        yielding = yielding or interaction_busy()
     if yielding:
         result["interaction_busy"] = True
+    # 同框只能控制视线。单人 present、动作和物品表演均保持失效。
+    target = item = pair_geometry = None
+    listening = bool(scope and scope == listener() and now - started <= .16)
+    if lease.speaker and (not listening or pair_frame is None):
+        lease.speaker.lost(started)
+    if lease.pair is not None:
+        if pair_frame is None or (yielding and not listening):
+            lease.pair.reset()
+        else:
+            target = lease.pair.step(pair_frame, started, previous_profile if continuous else "")
+            result["state"] = "pair_confirming"
+            if listening:
+                # 初次或换位的第一帧只能作为基线，不能跳过双模板连续复核。
+                if target is None:
+                    lease.speaker.lost(started)
+                candidate = lease.speaker.step(scope, started, openings)
+                target = candidate if target is not None else None
+                result["state"] = "listening_pair"
+                result["speaker_tracking"] = True
+    # 丢失广播可能被取消。在任何 await 前断开上一人的候选和在途物品推理。
+    shared = (lease.objects is not None and lease.objects.pair_objects and target is not None
+              and not yielding and not listening and not lease.pair.intro and not lease.pair.approach)
+    if shared:
+        result["object"], item, back = lease.objects.pair_step(
+            state, lease, data, started, getattr(ready, "scene_histogram", None)
+        )
+        if back is not None and back != target:
+            lease.pair.look_back(back)
+            target = lease.pair.target
+            vlog("vision", "同框短看结束 · 回看物品一侧")
+    elif lease.objects is not None and (lease.objects.in_pair or not verified or yielding):
+        lease.objects.reset("paused" if yielding else "waiting_face")
+    if target is not None:
+        lease.verified_once = True
+        result.update(state="pair", present=True, focus="self" if target == 0 else "friend")
+        if lines:
+            result["lines"] = {"pair_boxes": [face.box for face in pair_frame]}
+        if item:
+            pair_geometry = {"x": item.x, "y": item.y, "confidence": item.confidence}
+            result["focus"] = "object"
+            if lines:
+                result["lines"]["object_center"] = [(item.x + 1) / 2, (item.y + 1) / 2]
+        else:
+            pair_geometry = pair_frame[target].attention()
+            if listening:
+                pair_geometry["listening"] = {"generation": scope[1], "speech_id": scope[2]}
+            if lines:
+                result["lines"]["pair_target"] = target
     if verified and not yielding and guides:
         result["lines"] = guides
     if verified and not yielding and lease.wave_state == "waiting_face":
@@ -557,18 +897,28 @@ async def face_frame(request: Request, lines: bool = False):
             vlog("vision", f"{lease.owner[0]} · 确认点头 · 第 {lease.nod_count} 次")
     if lease.follow:
         broadcast = getattr(state, "vision_attention_broadcast", None)
-        geometry = getattr(ready, "attention", None)
-        valid = verified and detection == "visible"
+        geometry = pair_geometry
+        if verified and detection == "visible":
+            geometry = getattr(ready, "attention", None)
         if broadcast and current():
-            await broadcast(_attention_frame(lease, "sample" if valid and geometry else "lost",
-                                             geometry if valid else None))
+            # 取帧到失效共用同一预算，推理耗时不能延长同框注视。
+            ttl = round((MAX_GAP - (now - started)) * 1000) if pair_geometry else 1500
+            if result.get("focus") == "object":
+                ttl = min(ttl, round((lease.objects.glance_deadline - now) * 1000))
+            if listening and pair_geometry:
+                ttl = round((.32 - (now - started)) * 1000)
+                await state.vision_listening_attention(
+                    scope, _attention_frame(lease, "sample", geometry, ttl)
+                )
+            else:
+                await broadcast(_attention_frame(lease, "sample" if geometry else "lost", geometry, ttl))
         if not current():
             raise HTTPException(409, "人脸结果已过期")
     if wave_failed:
-        lease.wave_classifier = None
+        _release_hand_model(state, lease)
         lease.wave_track = None
         lease.wave_state = "unavailable"
-    if lease.wave_state != "off":
+    if lease.wave_requested:
         result["wave_state"] = lease.wave_state
         if lease.wave_state == "unavailable":
             result["wave_unavailable"] = True
@@ -592,53 +942,92 @@ async def face_frame(request: Request, lines: bool = False):
                 x, width, _ = tracked_palm
                 left, right = lease.wave_track.bounds(width, face_x)
                 guides["wave_gate"] = [round(v, 4) for v in (left, x, right)]
-    if entered or waved:
+    item = None
+    focus = None
+    observed_at = started
+    if lease.objects is not None and not shared:
+        if not face_location:
+            lease.objects.pursuit = None
+        result["object"], candidate, stamp = lease.objects.step(
+            state, lease, data, started, verified=verified,
+            busy=yielding or state.vision_interaction_busy(),
+            histogram=getattr(ready, "scene_histogram", None),
+            face_y=face_location.get("y") if face_location else None, hand=hand,
+        )
+        if lease.objects.lift_objects:
+            result["object"]["lift_state"] = lease.wave_state
+        pursuit = lease.objects.pursuit
+        if pursuit and "lines" in result:
+            guides["object_center"] = [
+                (pursuit.target.x + 1) / 2, (pursuit.target.y + 1) / 2,
+            ]
+        if candidate and candidate.label in OBJECT_REACTIONS:
+            if guides and "lines" in result:
+                guides["object_center"] = [(candidate.x + 1) / 2, (candidate.y + 1) / 2]
+            if not entered and not waved:
+                item, observed_at = candidate.label, stamp
+                if lease.follow and face_location and lease.attention_sequence:
+                    focus = (lease.attention_id, lease.attention_sequence, candidate.x, candidate.y)
+    if entered or waved or item:
         lease.return_count += int(entered)
         lease.wave_count += int(waved)
-        lease.feedback = None
-        lease.confirmed_at = time.monotonic()
-        decision = await _face_attention(state, lease, current, started, waved=waved and not entered)
+        decision = await _face_attention(
+            state, lease, current, observed_at, waved=waved and not entered, item=item, focus=focus
+        )
         result["attention"] = decision
         result["decision"] = decision["reason"]
-    if lease.feedback is not None:
+        if (focus and lease.objects and lease.objects.follow_movement and lease.feedback
+                and lease.feedback.get("focus_sequence") == lease.attention_sequence
+                and lease.feedback["phase"] in {"queued", "started"}):
+            result["object"]["recheck"] = True
+    if lease.feedback is not None and (
+            "attention" not in result or result["attention"]["code"] == "allowed"):
         result["playback"] = visual_playback(lease)
     result["summary"] = {"frames":lease.frames_seen, "verified":lease.verified_once,
                          "nods":lease.nod_count, "waves":lease.wave_count, "returns":lease.return_count}
     return result
 
 
-def _attention_frame(lease, phase: str, geometry=None) -> dict:
+def _attention_frame(lease, phase: str, geometry=None, ttl_ms: int = 1500) -> dict:
     lease.attention_sequence += 1
     sent = int(time.time() * 1000)
     return {"type": "vision:attention", "character_id": lease.owner[0],
-            "character_revision": lease.owner[1], "observation_id": lease.observation_id,
+            "character_revision": lease.owner[1], "observation_id": lease.attention_id,
             "sequence": lease.attention_sequence, "state": phase,
-            "sent_ms": sent, "valid_until_ms": sent + 1500,
+            "sent_ms": sent, "valid_until_ms": sent + ttl_ms,
             **(geometry or {})}
 
 
-async def _face_attention(state, lease, current, started: float, *, waved=False):
+async def _face_attention(state, lease, current, started: float, *, waved=False,
+                          item=None, focus=None):
     from yuiro.presence.intent import ProactiveIntent
 
-    deadline = started + 2
+    event = "object" if item else "wave" if waved else "return"
+    deadline = started + (0.8 if focus else 2)
     if not current() or time.monotonic() >= deadline:
         code, reason = "stale", "本次观察已过期"
-    elif not waved and lease.observed_absence_s < lease.return_after_s:
+    elif event == "return" and lease.observed_absence_s < lease.return_after_s:
         code, reason = "brief_absence", f"离开未满 {lease.return_after_s} 秒"
     elif not state.app_config.presence.enabled:
         code, reason = "disabled", "主动反馈总开关已关闭"
     elif state.vision_interaction_busy() or state.presence.recently_active(8):
         code, reason = "busy", "正在交互或刚结束一轮交互"
+    elif lease.feedback and visual_playback(lease)["phase"] in {"queued", "started"}:
+        code, reason = "busy", "上一次视觉回应尚未结束"
     else:
+        lease.feedback = None
+        lease.confirmed_at = time.monotonic()
+        reaction = visual_reaction(lease.profile, item, waved=waved)
         intent = ProactiveIntent(
-            text=WAVE_GREETING if waved else RETURN_GREETING,
-            reason="已确认用户挥手" if waved else "已录入用户重新进入视野",
+            text=reaction["text"], performance=reaction["performance"], visual_object=bool(item),
+            object_focus=focus if item and lease.follow else None,
+            reason="稳定物品观察" if item else "已确认用户挥手" if waved else "已录入用户重新进入视野",
             source="vision",
             observation=(lease.observation_id, deadline),
         )
         decision = (await state.presence.submit(intent, visual_wave=waved) if lease.greet
                     else state.presence.preview(intent, visual_wave=waved))
         code, reason = decision.code, decision.reason
-    vlog("vision", f"回应 event={'wave' if waved else 'return'} mode={'live' if lease.greet else 'shadow'} code={code}")
+    vlog("vision", f"回应 event={event} mode={'live' if lease.greet else 'shadow'} code={code}")
     return {"mode": "live" if lease.greet else "shadow", "code": code, "reason": reason,
-            "event": "wave" if waved else "return"}
+            "event": event}

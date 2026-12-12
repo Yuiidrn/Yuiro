@@ -346,8 +346,13 @@ async def _agent_reply(
                                      'character_id': identity[0], 'character_revision': identity[1],
                                      **receipt})
         return ''
+    if session is not None and session.generation != generation:
+        raise asyncio.CancelledError("启动回复前回合已失效")
     if loop is None:
-        return await app.state.chat_responder.reply(text)
+        reply = await app.state.chat_responder.reply(text)
+        if session is not None and session.generation != generation:
+            raise asyncio.CancelledError("单轮回复已失效")
+        return reply
     # 情绪语气提示（M5：主情绪流入 prompt 风格）：作为 style_hint 传给 AgentLoop
     # 拼入人设段——绝不拼在用户消息里，否则会稀释意图识别（裸名词命令受害最大）。
     # S20：用户发言 = 用户在场信号（Presence 据此判断空闲与是否该克制）
@@ -374,6 +379,28 @@ async def _agent_reply(
     # 否则会把半个词念出来（"我现在帮你打开记…" 然后才是 "…事本"）。
     pending = ""
     sent_any = False
+    presented = False
+    # AgentLoop.send 入场时调用一次 session.next_generation()，失效时可能直接
+    # return。不能把这个 EOF 当作正常结束，把残句或空回复兜底语交给下一代。
+    turn_generation = generation + 1 if generation is not None else None
+
+    def check_turn() -> None:
+        if session is not None and session.generation != turn_generation:
+            vlog("agent", f"[{session_id[:8]}] 丢弃旧回合输出 gen={turn_generation}")
+            raise asyncio.CancelledError("旧回合不可继续交付")
+
+    async def deliver_clean(sentence: str) -> None:
+        nonlocal presented
+        clean = strip_debug_notes(sentence)
+        if not clean:
+            return
+        # 气泡逐句直接拼接。净化会去掉两端空格，句间原有的词界要保留；
+        # 朗读侧仍由 speech_body 统一去首尾空白。
+        if presented and sentence.startswith((" ", "\t")):
+            clean = " " + clean
+        await on_sentence(clean)
+        check_turn()
+        presented = True
 
     def _drain(flush: bool = False) -> list[str]:
         """从缓冲里切出可交付的句子；flush=True 时把残句也交出去。
@@ -385,12 +412,13 @@ async def _agent_reply(
         if on_sentence is None:
             return []
         out: list[str] = []
-        while True:
+        # 每个 token 到达时已扫描过安全句界，结尾剩下的短句合成一段，避免碎读。
+        while not flush:
             from yuiro.audio.speech_text import sentence_boundary
 
             limit = 12 if sent_any else 6
             # 跳过过短边界，向后找到足够长度的完整句；不能一直卡在“嗯。”。
-            idx = sentence_boundary(pending, min_len=1 if flush else limit)
+            idx = sentence_boundary(pending, min_len=limit)
             if idx < 0:
                 break
             out.append(pending[: idx + 1])
@@ -423,6 +451,7 @@ async def _agent_reply(
                           and app.state.app_config.language.speak_language == 'ja'
                           and app.state.app_config.language.display_language == 'zh'),
     ):
+        check_turn()
         if chunk.kind == "token":
             if not parts:
                 if trace is not None:
@@ -433,9 +462,7 @@ async def _agent_reply(
                 pending += chunk.content
                 # 出口净化逐句做：调试注记绝不能流到 TTS（S34 的同一条约束）。
                 for sentence in _drain():
-                    clean = strip_debug_notes(sentence)
-                    if clean.strip():
-                        await on_sentence(clean)
+                    await deliver_clean(sentence)
         elif chunk.kind == 'sentence':
             from yuiro.audio.output import OutputSentence
             if trace is not None:
@@ -455,6 +482,7 @@ async def _agent_reply(
             parts.clear()
             pending = ""
             sent_any = False
+            presented = False
             tool_statuses.clear()
         elif chunk.kind == "tool_call":
             vlog("agent", f"[{session_id[:8]}] 工具调用: {chunk.tool_name} {chunk.tool_args}")
@@ -467,6 +495,7 @@ async def _agent_reply(
                 tool_statuses.append(str(json.loads(chunk.content).get("status", "?")))
             except Exception:  # noqa: BLE001 — 非 JSON 纯文本结果，状态未知
                 tool_statuses.append("?")
+    check_turn()
     if trace is not None:
         trace.mark("agent_end")
     vlog("agent", f"[{session_id[:8]}] AgentLoop 流式结束，共 {len(parts)} 段")
@@ -496,10 +525,10 @@ async def _agent_reply(
                 await on_sentence(clean_reply)
         else:
             for sentence in _drain(flush=True):
-                clean = strip_debug_notes(sentence)
-                if clean.strip():
-                    await on_sentence(clean)
+                await deliver_clean(sentence)
+    check_turn()
     await _interaction_reward()
+    check_turn()
     # S34：出口净化 —— 模型可能从更早的 history 学到「（本轮操作：…）」格式并自行生成，
     # 此处统一剥离（chat 与 voice 两条链路都经这里，TTS 不会再念出调试注记）。
     if has_debug_notes(reply):
@@ -1730,48 +1759,7 @@ async def _presence_broadcast(payload: dict) -> None:
     这种本可避免的错位。
     """
     if isinstance(payload, dict) and payload.get("source") == "vision":
-        lease = getattr(app.state, "face_lease", None)
-        roles = app.state.characters
-        deadline = payload.get("observation_deadline")
-        if (lease is None or lease.observation_id != payload.get("observation_id")
-                or not isinstance(deadline, (int, float))):
-            return
-
-        def current():
-            return (app.state.face_lease is lease and not roles.switching and lease.greet
-                    and lease.owner == (roles.store.active(), roles.revision)
-                    and time.monotonic() < min(lease.expires, deadline)
-                    and not _vision_interaction_busy())
-
-        if not current():
-            return
-        avatar = app.state.avatar
-
-        async def emit_visual_greeting(frame):
-            if not current():
-                avatar.playback_receipt("", frame["intent_id"], "cancelled")
-                return
-            config = app.state.app_config
-            caption, spoken, localized = greeting_outputs(payload["text"], config.language)
-            voice_text = spoken if lease.voice and config.tts.reply_tts_enabled else ""
-            receipt = {"intent_id": frame["intent_id"], "phase": "queued",
-                       "queued_at": time.monotonic(), "voice_text": voice_text,
-                       "voice_phase": "waiting" if voice_text else "muted" if lease.voice else "off",
-                       "localized": localized, "deadline": deadline}
-            lease.feedback = receipt
-            remaining = min(lease.expires, deadline) - time.monotonic()
-            sent = await _avatar_broadcast({**frame, "character_id": lease.owner[0],
-                                            "character_revision": lease.owner[1],
-                                            "expires_at_ms": int((time.time() + remaining) * 1000),
-                                            "caption": caption if lease.caption else "",
-                                            "voice": bool(voice_text)})
-            if sent == 0 and receipt["phase"] == "queued":
-                receipt.update(phase="rejected", reason="desktop_offline")
-
-        ok = await avatar.perform("", "greet", source="vision", broadcast=emit_visual_greeting)
-        if not ok and current() and lease.feedback is None:
-            lease.feedback = {"intent_id": "", "phase": "rejected", "reason": "busy",
-                              "queued_at": time.monotonic()}
+        await broadcast_visual_intent(app.state, payload, _avatar_broadcast, _vision_interaction_busy)
         return
     if isinstance(payload, dict) and payload.get("type") == "proactive:intent":
         original = str(payload.get("text") or "")
@@ -1836,7 +1824,7 @@ app.add_middleware(
 )
 
 app.include_router(debug_router)
-from yuiro.vision import (MAX_IMAGE, _normalize, describe_image, disconnect_visual_voice, greeting_outputs, receive_visual_playback, receive_visual_voice,
+from yuiro.vision import (MAX_IMAGE, _normalize, broadcast_visual_intent, describe_image, disconnect_visual_voice, receive_visual_playback, receive_visual_voice,
                           revoke_face, router as vision_router)
 
 app.include_router(vision_router)
@@ -1847,13 +1835,41 @@ app.include_router(avatar_semantics_router)
 
 def _vision_interaction_busy() -> bool:
     pipe = app.state.voice_pipeline
-    if any(pipe._recording.values()):
-        return True
+    return any(pipe._recording.values()) or _vision_reply_busy(pipe)
+
+
+def _vision_reply_busy(pipe) -> bool:
     task_groups = (_reply_agent_tasks, _reply_speak_tasks, pipe._turn_tasks,
                    pipe._speak_tasks, pipe._pending_end)
     return any(not task.done() for group in task_groups for task in group.values())
 
 
+def _vision_listener() -> tuple[str, int, str] | None:
+    pipe = app.state.voice_pipeline
+    if _vision_reply_busy(pipe):
+        return None
+    signal = pipe.active_speech()
+    if not signal:
+        return None
+    sid, speech_id = signal
+    session = app.state.sessions.get(sid)
+    if session is None or session.control_ws is None or session.audio_ws is None:
+        return None
+    return sid, session.generation, speech_id
+
+
+async def _send_listening_attention(scope, payload: dict) -> None:
+    if scope != _vision_listener():
+        return
+    session = app.state.sessions.get(scope[0])
+    try:
+        await session.control_ws.send_json(payload)
+    except (RuntimeError, OSError, WebSocketDisconnect):
+        vlog("vision", "倾听视线已丢弃，控制连接已断开")
+
+
+app.state.vision_listener = _vision_listener
+app.state.vision_listening_attention = _send_listening_attention
 app.state.vision_interaction_busy = _vision_interaction_busy
 
 
@@ -2928,7 +2944,7 @@ async def audio_channel(ws: WebSocket) -> None:
                         continue
                     active = msg.get('active') is True
                     pipe = app.state.voice_pipeline
-                    pipe.set_input_active(session_id, active)
+                    pipe.set_input_active(session_id, active, input_id=msg.get("input_id"))
                     if not active:
                         while not pcm_queue.empty():
                             pcm_queue.get_nowait()

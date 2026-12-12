@@ -3,6 +3,7 @@ import {computed, nextTick, onBeforeUnmount, ref, shallowRef, watch} from 'vue'
 import {useLocalStorage} from '@vueuse/core'
 import {ENGINE_DEBUG_BASE} from '@shared'
 import Live2DCanvas from '../../components/Live2DCanvas.vue'
+import type {PreviewSide} from '../../avatar/cameraAttention'
 import GestureTrialCard from './GestureTrialCard.vue'
 import RecognitionLines from './RecognitionLines.vue'
 import VisionResponseHistory from './VisionResponseHistory.vue'
@@ -10,7 +11,8 @@ import {updateResponses, type VisionResponse} from '../visionResponses'
 import RegionPicker from './RegionPicker.vue'
 import FrozenWindowCrop from './FrozenWindowCrop.vue'
 import type {GestureSample} from '../gestureTrial'
-import {FaceSampling} from '../faceSampling'
+import {changeFaceLease, FaceSampling, NextCameraFrame} from '../faceSampling'
+import {PairChangeProbe} from '../pairChangeProbe'
 import {api} from '../api'
 import {pixelRegion, windowRegion, scenePeriod, type ChangeRegion, type SceneSample} from '../windowChanges'
 
@@ -72,7 +74,61 @@ let epoch = 0
 let alive = true
 let pending: AbortController | undefined
 
-const faceStatus = ref<{ready:boolean; enrolled:boolean; wave_ready?:boolean; detail?:string}>()
+type Profile = 'self' | 'friend'
+type DemoReaction = {text:string;performance:string}
+const subjectNames:Record<string,string> = {
+  self:'本人', friend:'熟人', cat:'猫咪', dog:'小狗', book:'书', cup:'杯子', phone:'手机',
+}
+const faceStatus = ref<{
+  ready:boolean; enrolled:boolean; wave_ready?:boolean; lift_objects?:boolean; detail?:string
+  friend_enrolled?:boolean; pair_attention?:boolean; pair_objects?:boolean; speaker_ready?:boolean; objects_ready?:boolean; unreadable?:Profile[]
+  object_models?:Array<'nano'|'tiny'>
+  reactions?:Record<string,DemoReaction>
+  friend_objects?:Record<string,DemoReaction>
+}>()
+const recognizeFriend = ref(false)
+const pairAttention = ref(false)
+const speakerAttention = ref(false)
+const freshVideo = typeof HTMLVideoElement.prototype.requestVideoFrameCallback === 'function'
+watch(pairAttention, active => {if (!active) speakerAttention.value = false}, {flush:'sync'})
+const observeObjects = ref(false)
+const pairObjects = ref(false)
+watch([pairAttention,observeObjects], ([pair,objects])=>{
+  if (!pair || !objects) pairObjects.value = false
+}, {flush:'sync'})
+const objectModels = computed(()=>faceStatus.value?.object_models??(faceStatus.value?.objects_ready?['nano']:[]))
+const objectModel = ref<'nano'|'tiny'>('nano')
+const followObjects = ref(true)
+const objectReport = ref('')
+const demoSubject = ref('self')
+const demoProfile = ref<Profile>('self')
+const demoProfiles = ['self','friend'] as const
+const friendObject = computed(()=>faceStatus.value?.friend_objects?.[demoSubject.value])
+const demoReaction = computed(()=>demoProfile.value==='friend' && friendObject.value
+  ? friendObject.value : faceStatus.value?.reactions?.[demoSubject.value])
+const demoObject = computed(()=>!!demoReaction.value && !['self','friend'].includes(demoSubject.value))
+const demoSide = ref<PreviewSide>('right')
+const demoSides = ['left','right'] as const
+const demoMarker = ref<HTMLElement>()
+let markerFrame = 0
+function stopMarker() {
+  cancelAnimationFrame(markerFrame)
+  if (demoMarker.value) demoMarker.value.hidden = true
+}
+function moveMarker() {
+  const marker = demoMarker.value
+  const point = demoCanvas.value?.getPreviewPoint()
+  if (!point || !marker) {stopMarker(); return}
+  marker.hidden = false
+  marker.style.left = (point.x+1)*50+'%'
+  marker.style.top = (point.y+1)*50+'%'
+  markerFrame = requestAnimationFrame(moveMarker)
+}
+const objectStages:Record<string,string> = {
+  waiting_face:'确认有人在场后再观察物品', paused:'对话中，暂停物品识别',
+  loading:'正在加载本地物品模型', searching:'等待物品出现', confirmed:'已连续确认',
+  unavailable:'物品模型不可用，仍可识别人脸和动作',
+}
 const faceMode = ref<'enroll'|'observe'|''>('')
 const faceGreeting = ref(false)
 const legacyReturnAfter = useLocalStorage('yuiro-vision-return-after-s', 30)
@@ -114,11 +170,19 @@ function clearSummary() {
 const nodCopy: Record<string,string> = {waiting:'等你正对镜头', settling:'保持自然姿势片刻',
   ready:'可以轻轻点头', lowering:'正在低头', lowered:'抬回原位', confirmed:'看到你点头了', paused:'对话中，稍后继续观察点头'}
 const followCamera=useLocalStorage('yuiro-vision-follow-camera',true)
+const liftObjects = ref(false)
+const canLift = computed(() => freshVideo && observeObjects.value && followObjects.value &&
+  faceGreeting.value && followCamera.value && faceStatus.value?.wave_ready && faceStatus.value.lift_objects)
+watch(canLift, enabled => { if (!enabled) liftObjects.value = false }, {flush:'sync'})
+watch([recognizeFriend, followCamera], ([friend, follow]) => {
+  if (!friend || !follow) pairAttention.value = false
+}, {flush:'sync'})
 const waveUnavailable = ref(false)
 const faceReport = ref('')
 const faceStateLabel = ref('')
 const waveReport = ref('')
 const facePeriod = ref(0)
+const fastSpeakerCamera = ref(false)
 const faceRestMs = ref(0)
 const trialFrame = ref<GestureSample>()
 const settingsPage = ref<'recognition'|'response'>('recognition')
@@ -131,14 +195,17 @@ function clearLines() {
   lines.value = undefined
 }
 watch(showLines,()=>{lineRevision++;clearLines()},{flush:'sync'})
-const waveCopy: Record<string,string> = {waiting_face:'先看向镜头，确认本人', preparing:'本人已确认，正在准备挥手识别', searching:'等待单手张掌',
+const waveCopy: Record<string,string> = {waiting_face:'请先看向镜头', preparing:'已确认在场，正在准备挥手识别', searching:'等待单手张掌',
   tracking:'已检测到手掌，请左右摆动', confirmed:'已确认挥手', paused:'对话中，稍后继续观察挥手'}
 const demo = ref(false)
 const demoStatus = ref('')
 const demoCanvas = ref<InstanceType<typeof Live2DCanvas>>()
 let demoEpoch = 0
+let demoLibrary: ReturnType<typeof api.getPerformances> | undefined
 let faceToken = ''
 let faceTimer = 0
+let pairProbe: PairChangeProbe | undefined
+let nextCameraFrame: NextCameraFrame | undefined
 let faceEpoch = 0
 let faceRequest: AbortController | undefined
 
@@ -153,6 +220,11 @@ async function faceApi(path:string, method='GET', token='', body?:Blob, signal?:
   return result
 }
 
+async function releaseFace(token:string) {
+  try {await faceApi('lease','DELETE',token)}
+  catch {console.warn('[vision] 观察已停止，未收到租约释放确认')}
+}
+
 function stopFace() {
   clearLines()
   trialFrame.value = undefined
@@ -163,9 +235,14 @@ function stopFace() {
   faceRequest?.abort()
   faceRequest = undefined
   clearTimeout(faceTimer)
+  pairProbe?.stop()
+  pairProbe = undefined
+  nextCameraFrame?.cancel()
+  nextCameraFrame = undefined
   faceMode.value = ''
   faceReport.value = ''
   faceStateLabel.value = ''
+  objectReport.value = ''
   waveReport.value = ''
   facePeriod.value = 0
   faceRestMs.value = 0
@@ -173,50 +250,85 @@ function stopFace() {
   waveUnavailable.value = false
   const token = faceToken
   faceToken = ''
-  if (token) void faceApi('lease','DELETE',token).catch(() => {})
+  if (token) void changeFaceLease(()=>releaseFace(token))
 }
 
 async function refreshFace() {
   const stamp = epoch
   try {
     const result = await faceApi('status')
-    if (stamp === epoch) faceStatus.value = result
+    if (stamp !== epoch || (result.revision != null && result.revision !== props.revision)
+      || (result.character_id && result.character_id !== props.role)) return
+    faceStatus.value = result
+    if (!result.friend_enrolled) recognizeFriend.value = false
+    if (!objectModels.value.length) observeObjects.value = false
+    if (!objectModels.value.includes(objectModel.value))
+      objectModel.value = objectModels.value.includes('tiny')?'tiny':'nano'
   } catch (cause) {if (stamp === epoch) showError(cause)}
 }
 
-async function clearFace() {
-  if (!window.confirm('删除当前角色的人脸模板？')) return
+async function clearFace(profile:Profile = 'self') {
+  if (!window.confirm('删除当前角色的' + subjectNames[profile] + '模板？其他模板会保留。')) return
   stopFace()
   const stamp = epoch
   try {
-    await faceApi('template?revision=' + props.revision,'DELETE')
+    const path = profile === 'friend' ? 'friend/template' : 'template'
+    const revision = props.revision
+    await changeFaceLease(async()=>{
+      if(stamp===epoch) await faceApi(path + '?revision=' + revision,'DELETE')
+    })
     if (stamp === epoch) await refreshFace()
   } catch (cause) {if (stamp === epoch) showError(cause)}
 }
 
-async function startFace(mode:'enroll'|'observe') {
+async function startFace(mode:'enroll'|'observe', profile:Profile='self') {
   if (!camera.value || faceMode.value) return
-  if (mode === 'enroll' && !window.confirm('录入本人？请确保只有你在画面中。本机钥匙串只保存比对模板。')) return
+  const prompt = profile === 'friend'
+    ? '请让对方确认同意录入熟人模板，且只有对方在画面中。'
+    : '录入本人？请确保只有你在画面中。'
+  if (mode === 'enroll' && !window.confirm(prompt + '仅在本机钥匙串保存当前角色的比对模板，可随时删除。')) return
   const stamp = ++faceEpoch
+  error.value = ''
   faceMode.value = mode
   const useWave = mode === 'observe' && observeWave.value && faceStatus.value?.wave_ready === true
-  faceReport.value = '正在建立本地识别会话'
+  const useObjects = mode === 'observe' && observeObjects.value && objectModels.value.includes(objectModel.value)
+  const familiar = mode === 'observe' && recognizeFriend.value && faceStatus.value?.friend_enrolled === true
+  const pair = familiar && followCamera.value && pairAttention.value && !!faceStatus.value?.pair_attention
+  const shared = pair && freshVideo && useObjects && pairObjects.value && !!faceStatus.value?.pair_objects
+  const speaker = pair && freshVideo && speakerAttention.value && !!faceStatus.value?.speaker_ready
+  faceReport.value = speaker ? '正在加载本地嘴部测量模型' : '正在建立本地识别会话'
   try {
-    const controller = new AbortController()
-    faceRequest = controller
     const params = new URLSearchParams({mode, revision: String(props.revision),
+      consent:String(mode==='enroll' && profile==='friend'),
+      pair_attention:String(pair), pair_objects:String(shared), speaker_attention:String(speaker),
+      familiar:String(familiar), objects:String(useObjects),
+      object_model:objectModel.value,
+      follow_objects:String(useObjects && followCamera.value && faceGreeting.value && followObjects.value),
+      lift_objects:String(useObjects && !!canLift.value && liftObjects.value),
       greet: String(faceGreeting.value), caption: String(greetingCaption.value),
       return_after_s: String(returnAfter.value), wave: String(useWave), nod:String(observeNod.value),
       voice: String(greetingVoice.value),follow:String(followCamera.value)})
-    const result = await faceApi('start?' + params, 'POST', '', undefined,
-      AbortSignal.any([controller.signal, AbortSignal.timeout(useWave ? 16_000 : 4500)]))
-    if (stamp !== faceEpoch) {
-      void faceApi('lease','DELETE',result.token).catch(() => {})
-      return
-    }
-    faceToken = result.token
+    const path = profile === 'friend' ? 'friend/start' : 'start'
+    const result = await changeFaceLease(async()=>{
+      if (stamp !== faceEpoch) return
+      // 建租约请求不含图像。即使已停止也要取回令牌，避免丢失已创建的租约。
+      const lease = await faceApi(path + '?' + params,'POST','',undefined,
+        AbortSignal.timeout(useWave || speaker ? 16_000 : 4500))
+      if (stamp !== faceEpoch) {
+        await releaseFace(lease.token)
+        return
+      }
+      faceToken = lease.token
+      return lease
+    })
+    if (stamp !== faceEpoch || !result) return
     let sampleHands = useWave && result.wave_state == null
-    const sampling = new FaceSampling()
+    let sampleObjects = false
+    // 低帧率下提前取帧对嘴部动作判断帮助有限。只在本次观察开始时读设备设置。
+    const sampling = new FaceSampling(stream?.getVideoTracks()[0]?.getSettings?.().frameRate)
+    fastSpeakerCamera.value = sampling.canPreferFresh
+    const probe = shared ? new PairChangeProbe() : undefined
+    pairProbe = probe
     if (mode === 'observe') {
       summaryOwner = props.role
       liveSummary.value = {frames:0, verified:false, nods:0, waves:0, returns:0,
@@ -228,15 +340,19 @@ async function startFace(mode:'enroll'|'observe') {
       if (stamp !== faceEpoch) return
       const source = video.value
       if (!source?.videoWidth) {stopFace();error.value='摄像头画面尚未就绪';return}
-      const scale = sampleHands
+      const scale = sampleHands || sampleObjects
         ? Math.min(1, 416 / source.videoWidth, 312 / source.videoHeight)
         : Math.min(1, 320 / source.videoWidth, 240 / source.videoHeight)
       const width = Math.max(1, Math.round(source.videoWidth * scale))
       const height = Math.max(1, Math.round(source.videoHeight * scale))
       if (canvas.width !== width || canvas.height !== height) {canvas.width=width;canvas.height=height}
       const start = performance.now()
-      context.drawImage(source, 0, 0, width, height)
       try {
+        context.drawImage(source, 0, 0, width, height)
+        // 包括录入与仅人脸观察，定格的预览不能充当连续样本。
+        const next = typeof source.requestVideoFrameCallback === 'function'
+          ? new NextCameraFrame(source, performance.now()) : undefined
+        nextCameraFrame = next
         const blob = await new Promise<Blob|null>(resolve => canvas.toBlob(resolve,'image/jpeg',.75))
         if (stamp !== faceEpoch) return
         if (!blob) throw new Error('相机帧编码失败')
@@ -260,12 +376,32 @@ async function startFace(mode:'enroll'|'observe') {
             waveStage:data.wave_stage,
             nods:data.summary?.nods, waves:data.summary?.waves}
         }
-        const labels:Record<string,string> = {enrolled:'录入完成',absent:'画面无人脸',multiple:'多人入镜，暂停判断',
-          quality:'请靠近并改善光照',unknown:'未确认本人',confirming:'正在复核',
-          verified:'已确认本人',tracking:'在场跟踪',inconsistent:'样本不一致',visible:'检测到单人',
+        const who = data.profile === 'friend' ? '熟人' : '本人'
+        const labels:Record<string,string> = {enrolled:subjectNames[profile]+'录入完成',absent:'画面无人脸',multiple:'多人入镜，暂停判断',
+          listening_pair:'倾听中 · 等待清晰的说话动作',
+          pair_confirming:'正在复核两人',pair:'双人同框 · 看向'+
+            (data.focus==='object'?'中间的物品':data.focus==='friend'?'熟人':'本人'),
+          quality:'请靠近并改善光照',unknown:'未匹配已选模板',confirming:'正在复核',
+          ambiguous:'两份模板分数接近，暂不回应',duplicate:'与另一份模板相似，请换人或停止录入',
+          verified:'已确认'+who,tracking:who+'在场',inconsistent:'样本不一致',visible:'检测到单人',
           busy:'正在处理上一帧', stale:'已丢弃过期画面'}
-        const label = labels[data.state] || '正在观察'
-        faceStateLabel.value = data.interaction_busy ? '对话进行中，观察已降频' : label
+        const tracking = speaker && data.speaker_tracking===true
+        const label = tracking && data.state==='pair'
+          ? '跟随说话动作 · 看向'+(data.focus==='friend'?'熟人':'本人') : labels[data.state] || '正在观察'
+        faceStateLabel.value = data.interaction_busy && !tracking ? '对话进行中，观察已降频' : label
+        const confirmPair = data.state === 'pair_confirming'
+        const together = tracking || confirmPair || data.state === 'pair'
+        sampleObjects = useObjects && !together && !data.interaction_busy && data.object?.stage !== 'unavailable'
+          && (data.state === 'confirming' || !!data.present)
+        if (data.object) {
+          const {stage, label:object, elapsed_ms} = data.object
+          const name = subjectNames[object]
+          objectReport.value = [name ? (data.object.tracking ? '跟随中 · ' : stage==='confirmed' ? '连续确认 · ' : '看到的物品可能是')+name
+            : objectStages[stage],elapsed_ms==null ? '' : elapsed_ms+' ms'].filter(Boolean).join(' · ')
+          if (data.object.raised) objectReport.value += ' · 手和物品一起抬起'
+          else if (data.object.lift_state==='unavailable') objectReport.value += ' · 手部识别不可用'
+          else if (data.object.lift_state==='loading') objectReport.value += ' · 正在准备手部识别'
+        }
         if (data.state === 'enrolled') {
           stopFace()
           faceReport.value = label
@@ -283,7 +419,7 @@ async function startFace(mode:'enroll'|'observe') {
             `已摆动 ${data.wave_sweeps}/3 段，请向相反方向摆动`
         }
         if (data.wave_unavailable) {waveUnavailable.value = true; waveReport.value = ''}
-        sampleHands = useWave && !waveUnavailable.value && !!data.present && !data.interaction_busy &&
+        sampleHands = useWave && !together && !waveUnavailable.value && !!data.present && !data.interaction_busy &&
           (data.wave_state == null || data.wave_state === 'ready')
         if (data.nod_stage) {
           nodStage.value = data.nod_stage
@@ -296,12 +432,56 @@ async function startFace(mode:'enroll'|'observe') {
           if (last.responses !== responses || last.verified !== data.summary.verified || last.nods !== data.summary.nods ||
               last.waves !== data.summary.waves || last.returns !== data.summary.returns) saveObservation()
         }
+        if (together) {
+          if (useObjects && (!shared || data.interaction_busy)) objectReport.value = '同框时暂停物品识别'
+          else if (shared && data.object?.stage==='waiting_face') objectReport.value = '等两人站稳后再看物品'
+          if (useWave) waveReport.value = '同框时暂停挥手识别'
+        }
+        // 同框物品沿用 320 像素画面。常规节拍下才允许工作线程提示提前取帧。
+        const checkShared = shared && data.state==='pair' && data.object?.recheck===true
         const period = sampling.period(performance.now(), !!data.present, !!data.interaction_busy,
-          data.wave_stage, sampleHands, observeNod.value, followCamera.value)
+          data.wave_stage, sampleHands, !together && observeNod.value, followCamera.value || sampleObjects,
+          confirmPair || checkShared || (sampleObjects && (data.state==='confirming' || data.object?.recheck===true)),
+          !!next && (confirmPair || (checkShared && data.object?.verify_person===true)
+            || (!useWave && (data.state==='confirming' || data.object?.verify_person===true))), tracking && !!next)
         facePeriod.value = period
-        const delay = sampling.nextDelay(period, performance.now()-start)
+        const elapsed = performance.now()-start
+        const delay = sampling.nextDelay(period, elapsed)
         faceRestMs.value = sampling.restMs
-        faceTimer = window.setTimeout(sample, delay)
+        const takeNext = () => {
+          if (stamp !== faceEpoch) return
+          if (!next) {void sample();return}
+          next.ready(sample, () => {
+            if (stamp !== faceEpoch) return
+            stopFace()
+            error.value = '摄像头没有送来新画面，已停止识别。请检查预览后重新开始。'
+          })
+        }
+        const after = sampling.freshAfter(start, period, elapsed)
+        if (next && after != null) {
+          faceTimer = window.setTimeout(takeNext, delay)
+          next.preferFresh(after, () => {
+            if (stamp !== faceEpoch) return
+            clearTimeout(faceTimer)
+            void sample()
+          })
+        } else if (next && probe && data.state==='pair' && data.object?.stage==='searching'
+            && !data.interaction_busy && sampling.checkChange(start, period, elapsed)) {
+          // 复用串行采样的唯一计时器。没有新画面或没有变化，仍按最初期限取帧。
+          faceTimer = window.setTimeout(() => {
+            if (stamp !== faceEpoch) return
+            faceTimer = window.setTimeout(() => {
+              probe.expire()
+              takeNext()
+            }, Math.max(0, start+period-performance.now()))
+            if (next.available) probe.check(canvas, source, () => {
+              if (stamp !== faceEpoch || !next.available) return
+              clearTimeout(faceTimer)
+              sampling.changed(performance.now())
+              takeNext()
+            })
+          }, 112-elapsed)
+        } else faceTimer = window.setTimeout(takeNext, delay)
       } catch (cause) {
         if (stamp === faceEpoch) {stopFace();showError(cause)}
       }
@@ -314,6 +494,7 @@ async function startFace(mode:'enroll'|'observe') {
 
 function stop() {
   epoch++
+  stopMarker()
   demoEpoch++
   demo.value = false
   demoStatus.value = ''
@@ -321,6 +502,14 @@ function stop() {
   faceGreeting.value = false
   observeWave.value = false
   observeNod.value = false
+  recognizeFriend.value = false
+  observeObjects.value = false
+  objectModel.value = 'nano'
+  followObjects.value = true
+  demoSubject.value = 'self'
+  demoProfile.value = 'self'
+  demoSide.value = 'right'
+  demoLibrary = undefined
   void window.yuiro.visionRevoke().catch(() => {})
   selectedReady.value = false
   pending?.abort()
@@ -464,10 +653,26 @@ async function startCamera() {
   const greet = faceGreeting.value
   const wave = observeWave.value
   const nod = observeNod.value
+  const friend = recognizeFriend.value
+  const pair = pairAttention.value
+  const speaker = speakerAttention.value
+  const objects = observeObjects.value
+  const shared = pairObjects.value
+  const detector = objectModel.value
+  const moving = followObjects.value
+  const lift = liftObjects.value
   stop()
   faceGreeting.value = greet
   observeWave.value = wave
   observeNod.value = nod
+  recognizeFriend.value = friend
+  pairAttention.value = pair
+  speakerAttention.value = speaker
+  observeObjects.value = objects
+  pairObjects.value = shared
+  objectModel.value = detector
+  followObjects.value = moving
+  liftObjects.value = lift && !!canLift.value
   starting.value = true
   const stamp = epoch
   try {
@@ -487,24 +692,40 @@ async function startCamera() {
 
 function openDemo() {
   if (!props.modelPath || liveSource.value || starting.value || sourceBusy.value) return
-  if (demo.value) {demoEpoch++; demo.value = false; demoStatus.value = ''; return}
+  if (demo.value) {
+    stopMarker()
+    demoEpoch++
+    demoLibrary = undefined
+    demo.value = false
+    demoStatus.value = ''
+    return
+  }
   demo.value = true
   demoStatus.value = '正在加载角色预览'
 }
 
 async function playDemo() {
+  stopMarker()
   const stamp = ++demoEpoch
   const current = () => alive && demo.value && stamp === demoEpoch
-  demoStatus.value = '正在准备招呼动作'
+  demoStatus.value = '正在准备角色回应'
   try {
-    const result = await api.getPerformances()
+    // 同一次试演共用表演清单。关闭或切角后重新加载角色配置。
+    const result = await (demoLibrary ??= api.getPerformances())
     if (!current()) return
-    const greet = result.performances?.find(item => item.name === 'greet')
-    if (!greet) throw new Error('当前角色没有配置招呼表演')
-    const ok = await demoCanvas.value?.preparePreview({...greet, priority:3}, current)
-    if (current()) demoStatus.value = ok ? '已开始试演' : '当前模型无法试演此动作'
+    const reaction = result.performances?.find(item => item.name === (demoReaction.value?.performance ?? 'greet'))
+    if (!reaction) throw new Error('当前角色没有配置这项表演')
+    const ok = await demoCanvas.value?.preparePreview(
+      {...reaction, performance:reaction.name, priority:3}, current, demoObject.value?demoSide.value:undefined)
+    if (current()) {
+      demoStatus.value = ok ? '已开始试演' : '当前模型无法试演此动作'
+      if (ok && demoObject.value && demoSide.value==='moving') moveMarker()
+    }
   } catch (cause) {
-    if (current()) demoStatus.value = cause instanceof Error ? cause.message : '试演失败'
+    if (current()) {
+      demoLibrary = undefined
+      demoStatus.value = cause instanceof Error ? cause.message : '试演失败'
+    }
   }
 }
 
@@ -830,7 +1051,27 @@ async function placeInChat(jpeg:string) {
     <div v-if="demo" class="vision-demo">
       <Live2DCanvas ref="demoCanvas" :mouth-open="0" :model-path="modelPath" preview
         @ready="playDemo" @failed="(_path, message) => demoStatus = message" />
+      <template v-if="demoObject">
+        <span ref="demoMarker" class="moving-target" aria-hidden="true" hidden></span>
+        <button v-for="side in demoSides" :key="side" type="button" class="object-side"
+          :class="side" :aria-pressed="side===demoSide" @click="demoSide=side; playDemo()">
+          {{side==='left'?'左边':'右边'}} · {{subjectNames[demoSubject]}}
+        </button>
+      </template>
     </div>
+    <div v-if="demo && faceStatus?.reactions" class="vision-actions">
+      <select v-model="demoSubject" aria-label="模拟入镜对象" @change="playDemo">
+        <option v-for="(_, key) in faceStatus.reactions" :key="key" :value="key">{{subjectNames[key]}}</option>
+      </select>
+      <div v-if="demoObject && friendObject" class="demo-profile" role="group" aria-label="模拟谁在镜头前">
+        <button v-for="person in demoProfiles" :key="person" type="button"
+          :aria-pressed="demoProfile===person" @click="demoProfile=person; playDemo()">{{subjectNames[person]}}</button>
+      </div>
+      <button class="btn" @click="playDemo">再次试演</button>
+      <button v-if="demoObject" class="btn moving-preview" @click="demoSide='moving'; playDemo()">移动试演</button>
+      <span class="demo-caption" aria-live="polite">「{{demoReaction?.text}}」</span>
+    </div>
+    <small v-if="demo && demoObject"><template v-if="friendObject">切换本人和熟人，看看同一件物品会引出什么回应。</template>点左右两侧或「移动试演」改变注视方向。</small>
     <p v-if="demoStatus" role="status">{{demoStatus}}</p>
     <div v-if="windows.length" class="vision-actions">
       <select v-model="selected" :disabled="sourceBusy" aria-label="采集窗口" @change="selectWindow"><option value="">选择窗口</option><option v-for="source in windows" :key="source.id" :value="source.id">{{source.name}}</option></select>
@@ -849,14 +1090,17 @@ async function placeInChat(jpeg:string) {
           @click="frame(change)"></button>
       </div>
       <div v-if="camera && showLines" class="line-key">
+        <span v-if="lines?.pair_boxes && lines.pair_target != null" class="hand-key">金框为当前注视对象</span>
         <span v-if="lines?.face" class="face-key">{{lines.box ? '人脸框与五点' : '人脸五点'}}</span>
         <span v-if="lines?.face && observeNod && faceMode==='observe'">虚线 · 点头参考轴{{lines.nose_ratio != null ? ' ／ 白点 · 鼻尖投影' : ''}}{{lines.nod_gate != null ? ' ／ 金线 · 本帧下探或回位门槛' : ''}}</span>
         <span v-if="lines?.hand" class="hand-key">手部骨架 · 21 点</span>
         <span v-if="lines?.wave_gate">白点移过刻线，记一段摆动</span>
-        <span v-if="!lines?.face && !lines?.hand">{{faceMode ? faceStateLabel || '等待有效识别帧' : '录入或开始本人观察后显示识别线'}}</span>
+        <span v-if="!lines?.face && !lines?.hand && !faceMode">录入或开始观察后显示识别线</span>
       </div>
-      <section v-if="camera && (waveReport || nodStage)" class="live-response">
+      <section v-if="camera && faceMode" class="live-response">
         <h4>实时反馈</h4>
+        <p>{{faceStateLabel || '等待有效识别帧'}}</p>
+        <p v-if="objectReport">{{objectReport}}</p>
         <p v-if="waveReport" role="status">{{waveReport}}</p>
         <p v-if="nodStage" class="nod-feedback"><span aria-hidden="true" :class="{lowered:nodStage==='lowered'}">●</span>{{nodCopy[nodStage]}}</p>
       </section>
@@ -896,7 +1140,7 @@ async function placeInChat(jpeg:string) {
           <span>重入 <b>{{lastObservation.returns}}</b> 次</span>
         </div>
         <VisionResponseHistory v-if="lastObservation.responses?.length" :responses="lastObservation.responses" />
-        <small>{{lastObservation.verified ? '本次已确认过本人' : '本次尚未确认本人'}} · 已分析 {{lastObservation.frames}} 帧</small>
+        <small>{{lastObservation.verified ? '已确认在场' : '尚未确认在场'}} · 已分析 {{lastObservation.frames}} 帧</small>
       </div>
     </section>
     <section v-if="windowLive" class="vision-settings">
@@ -923,29 +1167,63 @@ async function placeInChat(jpeg:string) {
       <div v-show="settingsPage==='recognition'" class="settings-group">
         <template v-if="faceStatus?.ready">
           <fieldset class="observation-options">
-            <legend>观察动作</legend>
+            <legend>本次观察</legend>
             <label><input v-model="observeWave" type="checkbox" :disabled="!!faceMode || !faceStatus.wave_ready">识别挥手</label>
             <label><input v-model="observeNod" type="checkbox" :disabled="!!faceMode">点头预览</label>
+            <label><input v-model="recognizeFriend" type="checkbox" :disabled="!!faceMode || !faceStatus.friend_enrolled">同时匹配熟人模板</label>
+            <label v-if="recognizeFriend && faceStatus.pair_attention"><input v-model="pairAttention" type="checkbox" :disabled="!!faceMode || !followCamera">双人同框注视</label>
+            <label v-if="pairAttention && freshVideo && faceStatus.speaker_ready"><input v-model="speakerAttention" type="checkbox" :disabled="!!faceMode">开麦时跟随说话动作（实验）</label>
+            <label><input v-model="observeObjects" type="checkbox" :disabled="!!faceMode || !objectModels.length">识别物品（实验）</label>
+            <label v-if="pairAttention && observeObjects && freshVideo && faceStatus.pair_objects"><input v-model="pairObjects" type="checkbox" :disabled="!!faceMode">同框时看两人之间的物品（实验）</label>
+            <template v-if="observeObjects && faceStatus.object_models">
+              <label>本地模型
+                <select v-model="objectModel" aria-label="本地物品模型" :disabled="!!faceMode">
+                  <option v-if="objectModels.includes('nano')" value="nano">Nano · 低延迟</option>
+                  <option v-if="objectModels.includes('tiny')" value="tiny">Tiny · 较高识别率</option>
+                </select>
+              </label>
+              <label><input v-model="followObjects" type="checkbox" :disabled="!!faceMode">回应时跟随移动的物品</label>
+              <label v-if="canLift"><input v-model="liftObjects" type="checkbox" :disabled="!!faceMode">单人举起物品时抬头（实验）</label>
+            </template>
           </fieldset>
+          <small v-if="observeObjects">金色圆点标记最近确认的位置。请在「桌宠回应」开启随镜头注视和桌面回应。角色会短暂看向物品，再看回你。物品回应不朗读。书和手机仍容易漏检。</small>
+          <small v-else-if="faceStatus.friend_enrolled===undefined">当前引擎仅支持本人。重启更新后的引擎再打开本页，可使用熟人和物品回应。</small>
+          <small v-else-if="!objectModels.length">物品识别需要本地 YOLOX-Nano 或 YOLOX-Tiny 模型。</small>
+          <small v-if="faceStatus.wave_ready || faceStatus.speaker_ready">挥手、举物和说话动作使用 MediaPipe。图像在本机处理，组件会向 Google 发送性能和使用指标。</small>
+          <small v-if="liftObjects">等角色看向手机、杯子或书，再用一只手轻轻举起。仅在跟随期间本机比较手和物品的移动，遮挡时可能看不清。</small>
+          <small v-if="speakerAttention">请先征得两人同意，再手动开麦。结合人声与嘴部开合转移视线，可能看错人。只在本机处理，不做声纹识别，不标记对话。</small>
+          <small v-else-if="pairAttention && faceStatus?.speaker_ready===false">跟随说话动作需安装本地嘴部测量模型与 MediaPipe。</small>
+          <small v-if="pairAttention">请先征得对方同意。两人都匹配时，桌宠先看新来的人，再看回来。此时暂停手势和物品回应。<template v-if="pairObjects">空闲时会短暂看向两人之间的物品。如果物品一直偏向一侧，会抬眼看向那边的人，不判断归属。</template></small>
+          <small v-else-if="recognizeFriend && faceStatus.pair_attention && !followCamera">同框注视需先在「桌宠回应」开启「随镜头注视」。</small>
+          <small v-else-if="recognizeFriend">请轮流入镜。多人同框或匹配不明确时暂停回应。</small>
           <div v-if="!faceMode" class="vision-actions">
-            <button v-if="faceStatus.enrolled" class="btn btn-primary" :disabled="!camera || !scene" @click="startFace('observe')">开始本人观察</button>
+            <button v-if="faceStatus.enrolled" class="btn btn-primary" :disabled="!camera || !scene" @click="startFace('observe')">{{recognizeFriend ? '开始双模板观察' : '开始本人观察'}}</button>
             <button v-else class="btn btn-primary" :disabled="!camera || !scene" @click="startFace('enroll')">录入本人</button>
           </div>
         </template>
         <details v-if="faceMode === 'observe' && faceReport"><summary>当前帧详情</summary><p>{{faceReport}}</p>
-          <small v-if="facePeriod">本人观察采样上限 {{1000/facePeriod}} FPS</small>
+          <small v-if="facePeriod===50">等待新画面复核身份</small>
+          <small v-else-if="facePeriod===90">跟随说话动作 · 仅处理新画面，约 {{fastSpeakerCamera ? '11–13' : '11'}} FPS</small>
+          <small v-else-if="facePeriod">{{recognizeFriend ? '双模板' : '本人'}}观察采样上限 {{1000/facePeriod}} FPS</small>
           <small v-if="faceRestMs"> · 连续慢帧，本次采样间隔额外留出 {{faceRestMs}} ms</small>
         </details>
         <p v-else-if="faceReport" role="status">{{faceReport}}</p>
-        <p v-if="!camera && faceStatus?.ready" class="setup-hint">开启摄像头后，可录入或观察本人。</p>
+        <p v-if="!camera && faceStatus?.ready" class="setup-hint">开启摄像头后可录入或观察。也可关闭镜头试演不同回应。</p>
         <GestureTrialCard :role="role" :revision="revision" :sample="trialFrame" :nod="observeNod" :wave="observeWave" />
         <p v-if="faceStatus?.ready && !faceStatus.wave_ready">挥手需要本地手势模型。</p>
         <p v-if="waveUnavailable" role="status">手势模型运行失败，继续观察本人重入。</p>
-        <details v-if="faceStatus?.enrolled" class="vision-fold">
-          <summary>本角色的人脸模板</summary>
-          <div class="vision-actions">
-            <button class="btn" :disabled="!camera || !scene || !!faceMode" @click="startFace('enroll')">重新录入</button>
-            <button class="btn" :disabled="!!faceMode" @click="clearFace">删除模板</button>
+        <button v-for="slot in faceStatus?.unreadable" :key="slot" class="btn" :disabled="!!faceMode"
+          @click="clearFace(slot)">删除无法读取的{{subjectNames[slot]}}模板</button>
+        <details v-if="faceStatus?.enrolled || faceStatus?.friend_enrolled" class="vision-fold">
+          <summary>本角色的人脸模板{{faceStatus.friend_enrolled===undefined ? '' : faceStatus.friend_enrolled ? ' · 管理熟人' : ' · 录入熟人'}}</summary>
+          <small>只在本机钥匙串保存比对模板。录入熟人需对方同意，匹配结果仅用于互动。</small>
+          <div v-if="faceStatus.enrolled" class="vision-actions">
+            <button class="btn" :disabled="!camera || !scene || !!faceMode" @click="startFace('enroll')">重新录入本人</button>
+            <button class="btn" :disabled="!!faceMode" @click="clearFace('self')">删除本人模板</button>
+          </div>
+          <div v-if="faceStatus.friend_enrolled!==undefined" class="vision-actions">
+            <button class="btn" :disabled="!faceStatus.enrolled || !camera || !scene || !!faceMode" @click="startFace('enroll','friend')">{{faceStatus.friend_enrolled ? '重新录入熟人' : '录入熟人'}}</button>
+            <button v-if="faceStatus.friend_enrolled" class="btn" :disabled="!!faceMode" @click="clearFace('friend')">删除熟人模板</button>
           </div>
         </details>
       </div>
@@ -953,7 +1231,7 @@ async function placeInChat(jpeg:string) {
         <h3>桌面问候</h3>
         <div class="response-options">
           <label><input v-model="followCamera" type="checkbox" :disabled="!!faceMode">随镜头注视</label>
-          <label><input v-model="faceGreeting" type="checkbox" :disabled="!!faceMode">允许桌面招呼动作</label>
+          <label><input v-model="faceGreeting" type="checkbox" :disabled="!!faceMode">允许桌面招呼动作和物品回应</label>
           <label>离开多久后回来招呼
             <select v-model.number="returnAfter" :disabled="!!faceMode">
               <option v-for="seconds in [2,15,30,60,180,300]" :key="seconds" :value="seconds">{{seconds}} 秒</option>
@@ -990,7 +1268,21 @@ async function placeInChat(jpeg:string) {
 .vision-fold[open] summary{margin-bottom:.65em}
 .response-options{display:grid;gap:.65em}
 .vision-preview,.vision-settings{display:grid;gap:12px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.demo-profile{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--input)}
+.demo-profile button{padding:5px 12px;border:1px solid transparent;border-radius:7px;color:inherit;background:none;font:inherit;cursor:pointer}
+.demo-profile button[aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:600}
+.demo-caption{flex-basis:100%;line-height:1.5}
 .vision-demo{height:320px;position:relative;overflow:hidden;border-radius:12px;background:var(--input)}
+.moving-target{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;
+  background:#ffe58c;border-radius:50%;border:2px solid #774922;pointer-events:none;
+  box-shadow:0 0 0 3px #fff9,0 0 0 7px #efb84b66,0 4px 14px #633a2866}
+.object-side{position:absolute;bottom:15%;display:flex;align-items:center;gap:.5em;
+  padding:.55em .75em;border-radius:999px;border:1px solid var(--border);cursor:pointer;
+  font:inherit;font-size:.85em;color:var(--text);background:var(--card)}
+.object-side.left{left:4%}.object-side.right{right:4%}
+.object-side::before{content:'';width:.65em;height:.65em;border-radius:50%;border:1px solid currentColor}
+.object-side[aria-pressed=true]{border-color:var(--accent)}
+.object-side[aria-pressed=true]::before{background:#ffe58c;border-color:#91652d;box-shadow:0 0 0 3px #efb84b45}
 .vision-feed{position:relative;margin:auto;max-width:100%;overflow:hidden;border-radius:12px}
 .watch-outline{position:absolute;box-sizing:border-box;border:1px dashed white;box-shadow:0 0 0 1px #24393d99;pointer-events:none}
 .vision-feed video{display:block}

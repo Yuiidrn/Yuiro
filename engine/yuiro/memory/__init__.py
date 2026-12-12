@@ -20,14 +20,15 @@ import sys
 import time
 from typing import ClassVar
 
-logger = logging.getLogger(__name__)
-
+from yuiro.logger import vlog
 from yuiro.memory.constants import (
     DEFAULT_MODEL,
     DIM,
     EXPLICIT_PREFIX,
     VEC_K,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class Memory:
@@ -345,11 +346,21 @@ class Retriever:
 
     async def retrieve(self, query: str, top_k: int = 3) -> list[Memory]:
         """返回 RRF 融合后的 top-k 记忆，score 为融合分。"""
-        query_vec = await self.embedder.embed(query)
+        memories, _ = await self.retrieve_with_vector(query, top_k)
+        return memories
+
+    async def retrieve_with_vector(
+        self, query: str, top_k: int
+    ) -> tuple[list[Memory], list[float] | None]:
+        """同次检索可把查询向量交给共享编码器的知识库，不跨请求缓存。"""
+        if not await asyncio.to_thread(self.store.has_messages):
+            vlog("memory", "情景库为空，跳过情景检索与编码")
+            return [], None
+        query_vec = await self.embedder.embed(query) if self.store.vec_available else None
         try:
             vector_hits, fts_hits, recent_hits, salient_hits = await asyncio.wait_for(
                 asyncio.gather(
-                    asyncio.to_thread(self.store.vector_search, query_vec, VEC_K),
+                    asyncio.to_thread(self.store.vector_search, query_vec or [], VEC_K),
                     asyncio.to_thread(self.store.fts_search, query, VEC_K),
                     asyncio.to_thread(self.store.recent_search, VEC_K),
                     asyncio.to_thread(self.store.salient_search, VEC_K),
@@ -359,7 +370,7 @@ class Retriever:
         except TimeoutError:
             # 检索超时不阻断对话：返回空记忆，AgentLoop 继续走 LLM
             logger.warning("记忆检索超时（>5s），本次跳过记忆注入")
-            return []
+            return [], query_vec
         scores: dict[int, float] = {}
         meta_by_id: dict[int, dict] = {}
         for hits in (vector_hits, fts_hits, recent_hits, salient_hits):
@@ -395,7 +406,7 @@ class Retriever:
                 )
             except Exception:  # noqa: BLE001, S110 — 计数失败不影响检索
                 pass
-        return memories
+        return memories, query_vec
 
     def close(self) -> None:
         """释放底层存储与嵌入器。"""
@@ -1233,7 +1244,7 @@ class MemorySystem:
         三类结果统一为 Memory 列表；知识库结果以 "（知识库）" 前缀标注。
         """
         k = top_k or self.top_k
-        memories = await self.retriever.retrieve(query, top_k=k)
+        memories, query_vec = await self.retriever.retrieve_with_vector(query, k)
         # [召回修复] 旧逻辑在 retriever 已返回 top-k 之后，又用「查询核心词必须字面
         # 出现在记忆文本」做硬性 LIKE 过滤，会砍掉语义相关但字面不重叠的记忆
         # （如「我想听歌」匹配不到「打开了网易云音乐」），严重损害召回率。
@@ -1250,9 +1261,18 @@ class MemorySystem:
                     ]
             except Exception:  # noqa: BLE001 — 门槛过滤失败回退为不过滤（不阻断对话）
                 pass
-        if self._knowledge is not None:
+        kb = self._knowledge
+        if kb is not None:
             try:
-                for doc in await self._knowledge.retrieve(query, top_k=k):
+                if (
+                    query_vec is not None
+                    and isinstance(kb, KnowledgeStore)
+                    and kb.embedder is self.retriever.embedder
+                ):
+                    docs = await kb.retrieve(query, top_k=k, query_vector=query_vec)
+                else:
+                    docs = await kb.retrieve(query, top_k=k)
+                for doc in docs:
                     # 引用溯源：带来源标注（有 source 时附在尾部）
                     source = doc.get("source", "")
                     text = f"（知识库）{doc['text'][:200]}"
@@ -1265,8 +1285,8 @@ class MemorySystem:
                             meta={"kind": "knowledge", "source": source},
                         )
                     )
-            except Exception:  # noqa: BLE001 — 知识库检索失败不阻断
-                pass
+            except Exception as exc:  # noqa: BLE001 — 知识库检索失败不阻断
+                vlog("memory", f"本次跳过知识库检索结果：{type(exc).__name__}")
         try:
             facts = await self._facts.query(self.facts_subject)
             # 兼容回退：facts subject 改名后（如 "用户" → "Yui"），历史事实仍应可见，
@@ -1283,14 +1303,6 @@ class MemorySystem:
         except Exception:  # noqa: BLE001
             pass
         injected = facts[:self._FACT_INJECT_LIMIT]
-        if injected:
-            try:
-                from yuiro.logger import vlog
-                # vlog("memory",
-                #      f"[事实注入] 共 {len(facts)} 条，注入 {len(injected)} 条："
-                #      + "; ".join(f"{f.get('key','')}={f.get('value','')}" for f in injected))
-            except Exception:  # noqa: BLE001
-                pass
         for f in injected:
             value = f.get("value", "")
             memories.append(
@@ -1306,7 +1318,8 @@ class MemorySystem:
         # 显式记忆通道（S07）：用户明确要求记住的事"总是"注入（不受 top_k / 相关性限制），
         # 否则会被情景检索挤掉——这正是"说了却没记住"的信任缺口来源。
         try:
-            for row in self.store.explicit_search(k=self._EXPLICIT_INJECT_LIMIT):
+            rows = await asyncio.to_thread(self.store.explicit_search, k=self._EXPLICIT_INJECT_LIMIT)
+            for row in rows:
                 text = str(row.get("text", ""))
                 content = (
                     text.removeprefix(EXPLICIT_PREFIX)
@@ -1318,8 +1331,8 @@ class MemorySystem:
                         meta={"kind": "explicit"},
                     )
                 )
-        except Exception:  # noqa: BLE001 — 显式记忆读取失败不阻断
-            pass
+        except Exception as exc:  # noqa: BLE001 — 显式记忆读取失败不阻断
+            vlog("memory", f"本次跳过显式记忆：{type(exc).__name__}")
         return memories
 
     async def forget_text(self, text: str) -> int:
@@ -1525,15 +1538,26 @@ class KnowledgeStore:
         ).fetchall()
         return [dict(r) for r in rows]
 
-    async def retrieve(self, query: str, top_k: int = 3) -> list[dict]:
+    def _has_chunks(self) -> bool:
+        row = self.store.conn.execute("SELECT 1 FROM knowledge_chunks LIMIT 1").fetchone()
+        return row is not None
+
+    async def retrieve(
+        self, query: str, top_k: int = 3, *, query_vector: list[float] | None = None
+    ) -> list[dict]:
         """RRF 融合向量 + FTS 检索，返回 {text, source, score} 列表。"""
         # 空知识库无可召回内容，不为每轮对话支付一次BGE查询编码。
         # 每次读真实表而不缓存空状态，后续导入立即生效。
-        if self.store.conn.execute("SELECT 1 FROM knowledge_chunks LIMIT 1").fetchone() is None:
+        if not await asyncio.to_thread(self._has_chunks):
             return []
-        query_vec = await self.embedder.embed(query)
+        if not self.store.vec_available:
+            query_vector = []
+        elif query_vector is None:
+            query_vector = await self.embedder.embed(query)
+        else:
+            vlog("memory", "知识库复用本次情景查询向量")
         vector_hits, fts_hits = await asyncio.gather(
-            asyncio.to_thread(self._vector_search, query_vec, 8),
+            asyncio.to_thread(self._vector_search, query_vector, 8),
             asyncio.to_thread(self._fts_search, query, 8),
         )
         scores: dict[int, float] = {}

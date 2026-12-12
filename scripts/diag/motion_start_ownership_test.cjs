@@ -7,6 +7,7 @@ const production=source.slice(start,end)
 function fixture(before=false){
  const pending=[],receipts=[],state={motion:'',motionIndex:null},mm={startMotion:()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))}
  const context={model:{internalModel:{motionManager:mm}},modelRevision:1,motionRequestRevision:1,
+  commitPoseHandoff(){},lastRenderedPose:null,idlePlaybackRevision:null,motionReturn:null,limbReturn:{cancel(){}},
   listMotions:()=>[{group:'Motion',count:2}],motionDurationMs:()=>2000,avatarState:{value:state},
   console:{warn(){},log(){}},Math,Number,Promise,exports:{}}
  const code=before?production.replace('||request!==motionRequestRevision||playback!==motionPlaybackRevision',''):production

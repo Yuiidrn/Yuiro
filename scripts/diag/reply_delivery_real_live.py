@@ -60,7 +60,7 @@ async def main():
         const row=frames[face]??={count:0,min:1,max:0,maxAbsError:0};
         const value=internal.coreModel.getParameterValueById('ParamMouthOpenY');
         row.count++;row.min=Math.min(row.min,value);row.max=Math.max(row.max,value);
-        row.maxAbsError=Math.max(row.maxAbsError,Math.abs(value-stage.$props.mouthOpen));
+        row.maxAbsError=Math.max(row.maxAbsError,Math.abs(value-stage.getRenderedMouth()));
       }
       internal.on('beforeModelUpdate',sample);
       window.deliveryMouth={frames,stop:()=>internal.off('beforeModelUpdate',sample)};

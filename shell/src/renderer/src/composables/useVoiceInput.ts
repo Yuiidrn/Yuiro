@@ -1,16 +1,18 @@
-import { inputLevel as measureInputLevel } from '../utils/inputLevel'
+import micCaptureUrl from '../utils/micCapture.ts?worker&url'
+import { MicFrames } from '../utils/micFrames'
+import type { ListeningSample } from '../avatar/listeningReaction'
 import { ref } from 'vue'
 import { PlaybackAdmission } from '../../../shared/playback-admission'
-import type { AudioInputState, SpeechPlaybackIdentity, SpeechPlaybackReceipt } from '../../../shared/engine-protocol'
+import type { AudioInputState, SpeechPlaybackIdentity, SpeechPlaybackReceipt, VoiceInterrupted } from '../../../shared/engine-protocol'
 import { describeMicError, useAudioDevices } from './useAudioDevices'
 
 /**
  * Voice input via mic → WS /ws/audio → engine voice pipeline.
  *
- * - 采音：getUserMedia (mono, AEC, noiseSuppression) → ScriptProcessor(4096)
+ * - 采音：getUserMedia (mono, AEC, noiseSuppression) → AudioWorklet（兼容 ScriptProcessor）
  *   → 线性重采样到 16kHz int16 → 裸二进制帧发 /ws/audio
  * - 下行：接收引擎全链路事件（vad:state / asr:* / llm:* / tts:*），维护
- *   pipelineState 供 UI 显示反馈；tts:audio → 播放 + volumes 驱动 mouthOpen。
+ *   pipelineState 供 UI 显示反馈；tts:audio → 播放 + 画布按播放时钟采样口型。
  *
  * S53：除引擎事件外，本模块还会**本地合成**一个 `tts:playback_end` 事件 ——
  * 引擎的 `tts:end` 只代表音频段已下发完，不代表已播完；气泡/口型之类的 UI
@@ -23,9 +25,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   // Canvas自行采样音频图时钟，避免额外的逐帧ref更新重绘整个聊天界面。
   const playbackClock=()=>audioCtx?.currentTime??0
   // 排队、缓冲与running的音频图均不等于此刻有音源在播放。
-  const playbackActive=():boolean=>{
+  const playbackActive=(now=playbackClock()):boolean=>{
     if(audioCtx?.state!=='running')return false
-    const now=audioCtx.currentTime
     if(streamEntries.length)return streamEntries.some(entry=>entry.start<=now&&entry.end>now)
     return !!currentSource&&mouthVolumes.length>0&&now>=mouthStart&&now<mouthStart+(currentSource.buffer?.duration??0)
   }
@@ -74,7 +75,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       /* 引擎未起：保持原状，不臆测 */
     }
   }
-  const mouthOpen = ref(0)
+  // 兼容只读诊断。画布直接采样，不通过 Vue 逐帧通知聊天界面。
+  const mouthOpen = {get value(){return sampleMouth()}}
   // 引擎语音管线冷启动状态（pipeline:state 事件驱动）
   const engineReady = ref(false)
   let engineLoadFailed = false
@@ -97,16 +99,40 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   let mediaStream: MediaStream | null = null
   let sourceNode: MediaStreamAudioSourceNode | null = null
   let processor: ScriptProcessorNode | null = null
+  let capture: AudioWorkletNode | null = null
+  let captureContext: AudioContext | null = null
+  let captureReady: Promise<void> | null = null
+  let listening: ListeningSample | undefined
+  let vadGeneration = -1
+  let vadTurn = 0
+  let speechId: string | undefined
+  let resumeAfter: number | undefined
+  // 半双工结束时可能仍有采音线程消息在路上。只允许边界之后的样本上行。
+  let mutedThrough = -Infinity
+  function closeMutedInterval() {
+    if (speaking.value && !bargeInEnabled.value && audioCtx) mutedThrough = audioCtx.currentTime
+  }
+  function releaseTurn() {
+    if (turnBusy.value) closeMutedInterval()
+    turnBusy.value = false
+  }
+  function endListening() {
+    vadGeneration = -1
+    speechId = undefined
+    listening = undefined
+    resumeAfter = undefined
+  }
+  const listeningSample = () => speaking.value && vadGeneration === audioGeneration &&
+    audioCtx?.state === 'running' && !turnBusy.value && !pendingSegments && !playbackActive() ? listening : undefined
   let silentSink: GainNode | null = null
   let ws: WebSocket | null = null
-  let mouthRaf = 0
   let mouthStart = 0
   let mouthVolumes: number[] = []
   let mouthSliceMs = 20
   // TTS 有序播放队列：后端可能按句流式回传多个 tts:audio 段，
   // 必须 FIFO 串行播放（decodeAudioData 异步，先解码完的段会先 start 导致乱序/重叠）。
   type SentenceAnchor={session_id:string;generation:number;sentence_index:number;sentence_start:true;sentence_emotion?:string;sentence_text?:string;reply_request_id?:string}
-  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;sentenceAnchor?:SentenceAnchor;replyRequest?:string}
+  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;streamId?:string;sessionId?:unknown;generation?:unknown;sentenceAnchor?:SentenceAnchor;replyRequest?:string}
   let playQueue:PlayItem[]=[]
   let playbackReplyRequest=''
   const maxQueuedBytes=16*1024*1024
@@ -117,7 +143,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     return playQueue.reduce((n,item)=>n+item.wav.length*2+item.volumes.length*8,0)
   }
   const playbackAdmission = new PlaybackAdmission()
-  type StreamEntry=PlayItem&{source:AudioBufferSourceNode;start:number;end:number;started:boolean;epoch:number}
+  type StreamEntry=PlayItem&{source:AudioBufferSourceNode;start:number;end:number;started:boolean;epoch:number;leftRms?:number;rightRms?:number}
   let streamEntries:StreamEntry[]=[]
   let streamCursor=0,streamStartTimer:ReturnType<typeof setTimeout>|undefined
   let streamLastEnd=0
@@ -138,7 +164,6 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   }
   async function waitForRebuffer():Promise<void> {
     if(!streamNeedsRebuffer||engineSentAll||queuedStreamSeconds()>=streamRebufferTarget)return
-    emit('tts:playback_buffering',{})
     // 已经断供时积累约2–4块再续读；单块尾句或故障不能无限等后继。
     await new Promise<void>(resolve=>{
       const timer=setTimeout(done,1500)
@@ -148,6 +173,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         resolve()
       }
       rebufferWake=done
+      emit('tts:playback_buffering',{})
     })
   }
   const streamWaiters:Array<()=>void>=[]
@@ -155,8 +181,9 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     if(entry.started||entry.epoch!==playbackEpoch)return
     entry.started=true
     emit('tts:playback_start',{reply_request_id:entry.replyRequest})
+    if (entry.epoch !== playbackEpoch) return
     if(entry.sentenceAnchor)emit('tts:sentence_start',entry.sentenceAnchor)
-    playbackReceipt('audio:playback_started',entry.identity)
+    if (entry.epoch === playbackEpoch) playbackReceipt('audio:playback_started',entry.identity)
   }
   function tickStreamStarts():void {
     streamStartTimer=undefined
@@ -165,13 +192,15 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     const next=streamEntries.find(entry=>!entry.started)
     if(next)streamStartTimer=setTimeout(tickStreamStarts,Math.max(4,Math.min(25,(next.start-now)*1000)))
   }
+  // 已出队、尚未转交流式音源或尚未播完的整段。打断时立即交还占用。
   let currentPlaybackIdentity:SpeechPlaybackIdentity|undefined
   let voiceSessionId=''
   let audioGeneration=-1
   function playbackReceipt(type:SpeechPlaybackReceipt['type'],identity?:SpeechPlaybackIdentity):void {
     if(identity && ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type,...identity} satisfies SpeechPlaybackReceipt))
   }
-  let playRunning = false
+  let playbackEpoch = 0
+  let drainingEpoch: number | undefined
   // S03：当前正在播放的 source 与唤醒回调 —— 打断时立即停播（本地操作，不等引擎）
   let currentSource: AudioBufferSourceNode | null = null
   let currentPlayResolve: (() => void) | null = null
@@ -192,6 +221,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   /** 播完时向 UI 发一次本地事件（气泡据此收尾）；打断路径不经过这里。 */
   function maybeEmitPlaybackEnd(): void {
+    if (!pendingSegments && playedThisTurn) closeMutedInterval()
     if (!engineSentAll || pendingSegments > 0) return
     engineSentAll = false  // 只发一次
     const request = playbackReplyRequest
@@ -235,56 +265,124 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     })
   }
 
-  function resampleTo16k(input: Float32Array, inputRate: number): Int16Array {
-    const ratio = inputRate / 16000
-    const outLen = Math.max(0, Math.floor(input.length / ratio))
-    const out = new Int16Array(outLen)
-    for (let i = 0; i < outLen; i++) {
-      const pos = i * ratio
-      const idx = Math.floor(pos)
-      const frac = pos - idx
-      const a = input[idx] ?? 0
-      const b = input[idx + 1] ?? a
-      const s = a + (b - a) * frac
-      out[i] = Math.max(-32768, Math.min(32767, Math.round(s * 32767)))
+  // 每张音频图只装载一次。音频线程把完整窗口移交给这里，不持有 WS 和会话。
+  async function connectCapture(context: AudioContext, epoch: number) {
+    const socket = ws
+    mutedThrough = -Infinity
+    const receive = (pcm:Int16Array, level:number, clock:number) => {
+      if (epoch !== inputEpoch || ws !== socket || socket?.readyState !== WebSocket.OPEN ||
+          !speaking.value || disposed) return
+      inputLevel.value = level
+      const playing = playbackActive() || pendingSegments>0
+      if (!bargeInEnabled.value && (turnBusy.value || playing)) {
+        endListening()
+        return
+      }
+      if (clock <= mutedThrough) return
+      if (clock - mutedThrough < .032) {
+        // 保住刚开口的部分，不整帧丢弃。跨界帧不用于点头。
+        pcm.fill(0, 0, Math.ceil((.032 - (clock - mutedThrough)) * 16000))
+        socket.send(pcm.buffer)
+        listening = undefined
+        return
+      }
+      socket.send(pcm.buffer)
+      // 不重放主线程阻塞期间积压的动作。WS 保持原始采样顺序。
+      if (vadGeneration >= 0 && vadGeneration === audioGeneration && !playing && !turnBusy.value) {
+        const age = Math.max(0, context.currentTime - clock)
+        if (resumeAfter !== undefined) {
+          if (clock < resumeAfter || age >= .12) return
+          resumeAfter = undefined
+          emit('vad:state', {state:'active', generation:audioGeneration, input_id:epoch})
+        }
+        listening = age < .12 ? {turn:vadTurn, at:performance.now()-age*1000, level,
+          scope:speechId ? {speech_id:speechId,generation:audioGeneration} : undefined} : undefined
+      }
     }
-    return out
+    let node: AudioNode | undefined
+    if (context.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+      try {
+        if (captureContext !== context || !captureReady) {
+          captureContext = context
+          captureReady = context.audioWorklet.addModule(micCaptureUrl)
+        }
+        await captureReady
+        checkInputEpoch(epoch)
+        const worklet = new AudioWorkletNode(context, 'yuiro-mic', {
+          channelCount:1, channelCountMode:'explicit', numberOfInputs:1, numberOfOutputs:0,
+        })
+        worklet.port.onmessage = ({data}) => receive(data.pcm, data.level, data.clock)
+        worklet.onprocessorerror = () => {
+          if (capture !== worklet || epoch !== inputEpoch) return
+          console.error('[voice] 采音线程异常，释放麦克风')
+          void stop()
+          emit('mic:error', {})
+        }
+        capture = worklet
+        node = worklet
+      } catch {
+        checkInputEpoch(epoch)
+        captureReady = null
+        console.warn('[voice] 独立采音线程不可用，启用兼容采音')
+      }
+    }
+    if (!node) {
+      const frames = new MicFrames(context.sampleRate)
+      processor = context.createScriptProcessor(1024, 1, 1)
+      processor.onaudioprocess = ({inputBuffer}) => {
+        if (epoch === inputEpoch) frames.push(inputBuffer.getChannelData(0),
+          (pcm,level) => receive(pcm,level,context.currentTime))
+      }
+      silentSink = context.createGain()
+      silentSink.gain.value = 0
+      processor.connect(silentSink)
+      silentSink.connect(context.destination)
+      node = processor
+    }
+    sourceNode = context.createMediaStreamSource(mediaStream!)
+    sourceNode.connect(node)
+    console.log('[render][voice] 采音就绪',capture?'AudioWorklet':'ScriptProcessor',context.sampleRate,'→ 16k / 32ms')
   }
 
-  function stopMouthLoop(): void {
-    if (mouthRaf) cancelAnimationFrame(mouthRaf)
-    mouthRaf = 0
-    mouthVolumes = []
-    mouthOpen.value = 0
+  function mouthLevel(rms:number):number {
+    return Number.isFinite(rms)?Math.min(1,Math.max(0,rms*3)):0
   }
 
-  function driveMouth(): void {
-    // 使用音频图时钟；设备冷启动/暂停时墙钟仍走，不能提前消耗口型片。
-    const now=audioCtx?.currentTime??mouthStart
+  // 同一帧的嘴、语句重音和头部使用同一个音频图时刻。无状态采样，掉帧后直接追上。
+  function sampleMouth(now=playbackClock()):number {
+    if(audioCtx?.state!=='running'||!Number.isFinite(now))return 0
     const active=streamEntries.find(entry=>entry.start<=now&&entry.end>now)
-    const elapsed=(now-(active?.start??mouthStart))*1000
-    const idx=Math.floor(elapsed/(active?.sliceMs||mouthSliceMs))
-    const v=streamEntries.length?(active?.volumes[idx]??0):elapsed>0?(mouthVolumes[idx]??0):0
-    // RMS 语音能量约 0.05~0.3 → 映射到 0..1（乘以系数并钳位）
-    mouthOpen.value = audioCtx?.state==='running'?Math.min(1, Math.max(0, v * 3)):0
-    mouthRaf = requestAnimationFrame(driveMouth)
+    if(!active&&(streamEntries.length||!currentSource||now<mouthStart||
+      now>=mouthStart+(currentSource.buffer?.duration??0)))return 0
+    const volumes=active?.volumes??mouthVolumes
+    const slice=active?.sliceMs??mouthSliceMs
+    if(!Number.isFinite(slice)||slice<=0||!volumes.length)return 0
+    const position=(now-(active?.start??mouthStart))*1000/slice
+    const i=Math.floor(position)
+    if(i<0||i>=volumes.length)return 0
+    // 以各片中点为控制点的二次 B 样条。只用已排期的相邻音量，不等下一块。
+    const fraction=position-i
+    const left=.5*(1-fraction)**2, right=.5*fraction**2
+    const center=volumes[i]
+    const prior=i>0?volumes[i-1]:active?.leftRms??center
+    const next=i+1<volumes.length?volumes[i+1]:active?.rightRms??center
+    return left*mouthLevel(prior)+(1-left-right)*mouthLevel(center)+right*mouthLevel(next)
   }
 
-  async function ensureAudioCtxRunning(): Promise<void> {
+  async function ensureAudioCtxRunning(epoch?: number): Promise<void> {
     if(disposed)throw new Error('语音实例已释放')
     if(resettingOutput)await resettingOutput
     if(disposed)throw new Error('语音实例已释放')
+    if (epoch !== undefined && epoch !== playbackEpoch) return
     if (!audioCtx) audioCtx = new AudioContext()
     if (audioCtx.state === 'suspended') await audioCtx.resume()
   }
 
   /** 把一段 tts:audio 入队（FIFO），由后台串行播放器严格按顺序播放。 */
-  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown;sentence_index?:unknown;sentence_start?:unknown;sentence_emotion?:unknown;sentence_text?:unknown;reply_request_id?:unknown}): void {
-    if(disposed){playbackReceipt('audio:playback_finished',identity);return}
-    if (!wavBase64) return
-    if (!playbackAdmission.accept(turn ?? identity)) {
+  function enqueuePlay(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,streaming=false,streamId='',turn?:{session_id?:unknown;generation?:unknown;sentence_index?:unknown;sentence_start?:unknown;sentence_emotion?:unknown;sentence_text?:unknown;reply_request_id?:unknown}): boolean {
+    if (disposed || !wavBase64 || !playbackAdmission.accept(turn ?? identity)) {
       playbackReceipt('audio:playback_finished',identity)
-      return
+      return false
     }
     if(typeof turn?.reply_request_id==='string'&&turn.reply_request_id)playbackReplyRequest=turn.reply_request_id
     if(streaming&&streamId&&streamId!==streamGroup){
@@ -297,7 +395,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       stopPlayback()
       playbackReceipt('audio:playback_finished',identity)
       emit('tts:playback_error',{reason:'audio-buffer-budget'})
-      return
+      return false
     }
     const info=turn ?? identity
     const sentenceAnchor=turn?.sentence_start===true && typeof info?.session_id==='string'
@@ -307,39 +405,55 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           ...(typeof turn.sentence_emotion==='string'?{sentence_emotion:turn.sentence_emotion}:{}),
           ...(typeof turn.sentence_text==='string'?{sentence_text:turn.sentence_text.slice(0,1600)}:{}),
           ...(typeof turn.reply_request_id==='string'?{reply_request_id:turn.reply_request_id}:{})}:undefined
-    if(sentenceAnchor)emit('tts:sentence_judgment',sentenceAnchor)
     playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming,sentenceAnchor,
+      streamId,sessionId:info?.session_id,generation:info?.generation,
       replyRequest:typeof turn?.reply_request_id==='string'?turn.reply_request_id:undefined })
     queuePeakBytes=Math.max(queuePeakBytes,bufferedBytes())
     pendingSegments++
     playedThisTurn = true
+    // 先登记占用，确保同步 UI 事件里的停播也能清掉这一段。
+    const epoch = playbackEpoch
+    if(sentenceAnchor)emit('tts:sentence_judgment',sentenceAnchor)
+    if (epoch !== playbackEpoch) return false
     wakeRebuffer()
     void drainPlayQueue()
+    return epoch === playbackEpoch
   }
 
-  /** 串行播放队列：同一时刻只有一个 bufferSource 在播，按入队顺序串联，杜绝乱序/重叠。 */
+  /** 每代一个消费者。Web Audio 的解码无法中止，打断后的新回合无需等旧 Promise。 */
   async function drainPlayQueue(): Promise<void> {
-    if (playRunning) return
-    playRunning = true
+    const epoch = playbackEpoch
+    if (drainingEpoch === epoch) return
+    if (drainingEpoch !== undefined) console.log('[voice] 播放器已接管新回合，旧回调将丢弃')
+    drainingEpoch = epoch
     try {
-      while (playQueue.length > 0) {
+      while (epoch === playbackEpoch && playQueue.length > 0) {
         if(playQueue[0].streaming&&streamNeedsRebuffer){
           await waitForRebuffer()
+          if (epoch !== playbackEpoch) return
           streamNeedsRebuffer=false
           if(!playQueue.length)break
         }
         const item = playQueue.shift()!
+        currentPlaybackIdentity = item.identity
         if(item.streaming)await scheduleStream(item)
         else {
-          const epoch=playbackEpoch
           if(streamEntries.length)await new Promise<void>(resolve=>streamWaiters.push(resolve))
-          if(epoch!==playbackEpoch){playbackReceipt('audio:playback_finished',item.identity);continue}
+          if (epoch !== playbackEpoch) return
           await playOne(item.wav,item.sampleRate,item.sliceMs,item.volumes,item.identity,item.sentenceAnchor,item.replyRequest)
         }
       }
     } finally {
-      playRunning = false
+      if (drainingEpoch === epoch) drainingEpoch = undefined
     }
+  }
+
+  /** 避免在渲染线程为每个字节调用回调。独占的 ArrayBuffer 可直接交给解码器。 */
+  function wavBuffer(base64: string): ArrayBuffer {
+    const bin = atob(base64)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return bytes.buffer
   }
 
   /** 提前解码并在音频图时钟连续排期，避免每480ms等待onended后再解码造成缝隙。 */
@@ -347,7 +461,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     const epoch=playbackEpoch
     let scheduled=false
     try {
-      await ensureAudioCtxRunning()
+      await ensureAudioCtxRunning(epoch)
       if(epoch!==playbackEpoch)return
       // 最多提前解码约2秒；压缩音频留在有界队列，停播立即唤醒等待者。
       while(streamCursor-audioCtx!.currentTime>maxDecodeAheadSeconds){
@@ -358,8 +472,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         })
         if(epoch!==playbackEpoch)return
       }
-      const raw=Uint8Array.from(atob(item.wav),c=>c.charCodeAt(0))
-      const buffer=await audioCtx!.decodeAudioData(raw.buffer)
+      const buffer = await audioCtx!.decodeAudioData(wavBuffer(item.wav))
       if(epoch!==playbackEpoch)return
       const source=audioCtx!.createBufferSource()
       source.buffer=buffer;source.connect(audioCtx!.destination)
@@ -370,18 +483,20 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         underrunCount++;underrunGapMs+=gapMs
         console.warn('[voice] 流式音频缓冲欠载 gap_ms='+gapMs)
         emit('tts:playback_underrun',{gap_ms:gapMs})
+        if (epoch !== playbackEpoch) return
         streamRebufferTarget=Math.min(1.92,streamRebufferTarget+.48)
       }
       const entry:StreamEntry={...item,source,start,end:start+buffer.duration,started:false,epoch}
       source.onended=()=>{
         if(epoch!==playbackEpoch)return
         if((audioCtx?.currentTime??0)>=entry.start)notifyStreamStart(entry)
+        if (epoch !== playbackEpoch) return
         playbackReceipt('audio:playback_finished',entry.identity)
         streamEntries=streamEntries.filter(x=>x!==entry)
         pendingSegments=Math.max(0,pendingSegments-1)
         if(currentSource===source)currentSource=null
         if(!streamEntries.length){
-          streamCursor=0;stopMouthLoop()
+          streamCursor=0
           if(!engineSentAll){
             streamNeedsRebuffer=true
             emit('tts:playback_buffering',{})
@@ -392,46 +507,54 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       }
       source.start(start)
       scheduled=true
+      currentPlaybackIdentity = undefined // 后续由 streamEntries 持有并归还
+      // 只跨同一流内连续、完整的切片。端点各复制一个数，已结束的音源可立即回收。
+      const prior=streamEntries.at(-1)
+      if(prior&&prior.end===entry.start&&prior.streamId===entry.streamId&&!entry.sentenceAnchor
+        &&prior.sessionId===entry.sessionId&&prior.generation===entry.generation
+        &&prior.replyRequest===entry.replyRequest
+        &&prior.sliceMs===entry.sliceMs&&prior.volumes.length&&entry.volumes.length
+        &&Math.abs((prior.end-prior.start)*1000-prior.volumes.length*prior.sliceMs)<.1){
+        prior.rightRms=entry.volumes[0]
+        entry.leftRms=prior.volumes.at(-1)
+      }
       streamCursor=entry.end;streamLastEnd=entry.end;streamEntries.push(entry);currentSource=source
-      if(!mouthRaf)driveMouth()
       if(!streamStartTimer)tickStreamStarts()
     } catch {
-      emit('tts:playback_error',{reason:'stream-decode-or-schedule'})
+      if (epoch === playbackEpoch) emit('tts:playback_error',{reason:'stream-decode-or-schedule'})
     } finally {
-      if(!scheduled){
+      if (!scheduled && epoch === playbackEpoch) {
+        currentPlaybackIdentity = undefined
         playbackReceipt('audio:playback_finished',item.identity)
-        if(epoch===playbackEpoch){pendingSegments=Math.max(0,pendingSegments-1);maybeEmitPlaybackEnd()}
+        pendingSegments=Math.max(0,pendingSegments-1)
+        maybeEmitPlaybackEnd()
       }
     }
   }
 
   /** 播放单段（await 到该段自然结束再返回，保证串行）。 */
-  let playbackEpoch = 0
   async function playOne(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,sentenceAnchor?:SentenceAnchor,replyRequest?:string): Promise<void> {
     const epoch = playbackEpoch
-    currentPlaybackIdentity=identity
     try {
-      await ensureAudioCtxRunning()
+      await ensureAudioCtxRunning(epoch)
       if (epoch !== playbackEpoch) return
-      const bin = atob(wavBase64)
-      const bytes = new Uint8Array(bin.length)
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-      const buffer = await audioCtx!.decodeAudioData(bytes.buffer.slice(0))
+      const buffer = await audioCtx!.decodeAudioData(wavBuffer(wavBase64))
       if (epoch !== playbackEpoch) return
       const src = audioCtx!.createBufferSource()
       src.buffer = buffer
       src.connect(audioCtx!.destination)
       // 口型驱动：按播放进度取 RMS 音量片（仅作用于当前段）
-      stopMouthLoop()
       mouthVolumes = volumes
       mouthSliceMs = sliceMs || 20
       mouthStart = audioCtx!.currentTime+.02
-      driveMouth()
       await new Promise<void>((resolve) => {
         currentSource = src
-        currentPlayResolve = resolve
         const startAt=mouthStart
         let anchorTimer:ReturnType<typeof setTimeout>|undefined
+        currentPlayResolve = () => {
+          if (anchorTimer !== undefined) clearTimeout(anchorTimer)
+          resolve()
+        }
         let anchorSent=false
         const notifyAnchor=():void=>{
           if(epoch!==playbackEpoch||!sentenceAnchor||anchorSent)return
@@ -441,12 +564,13 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         src.onended = () => {
           if(anchorTimer)clearTimeout(anchorTimer)
           if(epoch===playbackEpoch&&sentenceAnchor&&(audioCtx?.currentTime??0)>=startAt)notifyAnchor()
-          if (epoch === playbackEpoch) stopMouthLoop()
+          if (epoch === playbackEpoch) mouthVolumes=[]
           resolve()
         }
         src.start(startAt)
         emit('tts:playback_start', {reply_request_id:replyRequest})
         if(sentenceAnchor)notifyAnchor()
+        if (epoch !== playbackEpoch) return
         // S01：真正开始出声时回执（端到端 TTFA 观测点；引擎按 session 关联 trace）
         if (ws && ws.readyState === WebSocket.OPEN) {
           if(identity)playbackReceipt('audio:playback_started',identity)
@@ -458,13 +582,13 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         currentPlayResolve = null
       }
     } catch {
-      if (epoch === playbackEpoch) stopMouthLoop()
+      if (epoch === playbackEpoch) mouthVolumes=[]
     } finally {
-      playbackReceipt('audio:playback_finished',identity)
-      if(currentPlaybackIdentity===identity)currentPlaybackIdentity=undefined
       // S53：这一段（含解码失败）结束 → 计数减一；若引擎已说"没有更多段"，
       // 此刻就是"她真的说完了"的瞬间（气泡据此收尾）。
       if (epoch === playbackEpoch) {
+        currentPlaybackIdentity = undefined
+        playbackReceipt('audio:playback_finished',identity)
         pendingSegments = Math.max(0, pendingSegments - 1)
         maybeEmitPlaybackEnd()
       }
@@ -473,10 +597,10 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   /** S03：barge-in 立即停播 —— 清空队列 + 停止当前段 + 停口型（本地操作，不等引擎）。 */
   function stopPlayback(): void {
+    if (pendingSegments) closeMutedInterval()
     playbackAdmission.cancel()
     const cancelledReplyRequest=playbackReplyRequest
     playbackReplyRequest=''
-    emit('tts:playback_cancelled', {reply_request_id:cancelledReplyRequest})
     playbackEpoch++
     for(const wake of [...decodeWake])wake()
     wakeRebuffer(true)
@@ -488,14 +612,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     for(const entry of streamEntries){
       entry.source.onended=null
       try{entry.source.stop()}catch{/* 取消尚未出声的排期也必须停止。 */}
-      playbackReceipt('audio:playback_finished',entry.identity)
     }
-    streamEntries=[];streamCursor=0;streamLastEnd=0
-    for(const resolve of streamWaiters.splice(0))resolve()
-    playbackReceipt('audio:playback_finished',currentPlaybackIdentity)
-    currentPlaybackIdentity=undefined
-    for(const item of playQueue)playbackReceipt('audio:playback_finished',item.identity)
-    playQueue.length = 0
     const src = currentSource
     if (src) {
       src.onended = null
@@ -507,12 +624,21 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       currentPlayResolve = null
       resolve()  // 唤醒 playOne，让 drainPlayQueue 继续（队列已清空 → 直接退出）
     }
-    stopMouthLoop()
+    mouthVolumes=[]
+    // 先停所有音源和口型，避免队列较长时等逐条 WS 回执才静音。
+    for (const entry of streamEntries) playbackReceipt('audio:playback_finished',entry.identity)
+    streamEntries=[];streamCursor=0;streamLastEnd=0
+    for(const resolve of streamWaiters.splice(0))resolve()
+    playbackReceipt('audio:playback_finished',currentPlaybackIdentity)
+    currentPlaybackIdentity=undefined
+    for(const item of playQueue)playbackReceipt('audio:playback_finished',item.identity)
+    playQueue.length = 0
     // S53：被打断不算"播完"——清掉两个信号，避免气泡把打断误当成正常收尾
     // （打断的收尾由 App.vue 的 tts:interrupted 分支立即处理）。
     engineSentAll = false
     pendingSegments = 0
     playedThisTurn = false
+    emit('tts:playback_cancelled', {reply_request_id:cancelledReplyRequest})
   }
 
   /**
@@ -534,9 +660,11 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     playbackAdmission.reset()
     // 无采音时在权威会话交接释放旧音频图，避免跨角色复用已停顿的设备时钟。
     // 普通stop/回合切换不关闭，开麦时也不能切断同一Context上的输入节点。
-    if(audioCtx&&!mediaStream&&!processor){
+    endListening()
+    if(audioCtx&&!mediaStream&&!processor&&!capture){
       const previous=audioCtx
       audioCtx=null
+      captureContext=null;captureReady=null
       const closing=previous.close().catch(()=>console.warn('[voice] 旧会话音频图关闭失败'))
       resettingOutput=closing
       void closing.then(()=>{if(resettingOutput===closing)resettingOutput=null})
@@ -585,6 +713,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   function handleServerMessage(msg: Record<string, unknown>): void {
     const type = String(msg.type ?? '')
+    if(type==='vad:state'&&(!speaking.value ||
+      (msg.input_id!==undefined && msg.input_id!==inputEpoch)))return
     if(type==='vad:state'||type.startsWith('asr:')||type.startsWith('llm:')||type.startsWith('tts:')){
       if(!voiceSessionId||msg.session_id!==voiceSessionId||
         msg.character_id!==localStorage.getItem('yuiro-active-character')||
@@ -616,11 +746,19 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       }
       case 'vad:state': {
         const state = String(msg.state ?? '')
+        endListening()
+        if (state === 'active') {
+          if (msg.input_id===inputEpoch && typeof msg.speech_id==='string' && msg.speech_id)
+            speechId=msg.speech_id
+          vadGeneration = audioGeneration
+          vadTurn++
+        }
         pipelineState.value.vad = state === 'active' ? '语音检测中' : '静音'
         emit(type, msg)
         break
       }
       case 'asr:start':
+        endListening()
         pipelineState.value.asr = '识别中…'
         turnBusy.value = true
         // 新语音回合开始 → 复位"本轮是否出过声"（TTS 开关关闭时不会再有 tts:start 来复位）
@@ -633,7 +771,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         break
       case 'asr:error':
         pipelineState.value.asr = `识别失败: ${String(msg.message ?? '')}`
-        turnBusy.value = false
+        releaseTurn()
         emit(type, msg)
         break
       case 'asr:dropped': {
@@ -642,7 +780,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         const why = String(msg.reason ?? '')
         pipelineState.value.asr =
           why === 'noise' ? '没听清（判为噪音）' : '未识别到语音'
-        turnBusy.value = false
+        releaseTurn()
         emit(type, msg)
         break
       }
@@ -678,7 +816,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         break
       case 'tts:end':
         pipelineState.value.tts = '空闲'
-        turnBusy.value = false
+        releaseTurn()
         // S53：引擎侧已把音频段**发完**（不是播完）。若本地队列此刻已播空
         // （常见：段少/合成快），立即算播完；否则等最后一段 onended 时再发。
         engineSentAll = true
@@ -687,11 +825,23 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         emit(type, msg)
         break
       case 'tts:interrupted': {
+        const notice = msg as Partial<VoiceInterrupted>
+        const interruptedSpeech = speechId
+        const resume = notice.recording===true && notice.input_id===inputEpoch &&
+          speaking.value && bargeInEnabled.value && vadGeneration>=0
+        endListening()
         // S03：引擎确认打断 —— 立即停播（清队列 + 停当前段 + 停口型）
         pipelineState.value.tts = '已打断'
-        turnBusy.value = false
+        releaseTurn()
         stopPlayback()
         emit(type, msg)
+        // 引擎确认保留了打断用的新一句。旧帧和正在组装的半帧均不得参与新动作。
+        if (resume && audioCtx && notice.input_id===inputEpoch && speaking.value) {
+          vadTurn++
+          vadGeneration=audioGeneration
+          speechId=interruptedSpeech
+          resumeAfter=audioCtx.currentTime+.032
+        }
         break
       }
       case 'tts:audio': {
@@ -703,8 +853,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           !Number.isInteger(identity.generation)||identity.generation<audioGeneration)return
         audioGeneration=identity.generation
         const volumes = Array.isArray(msg.volumes) ? (msg.volumes as number[]) : []
-        emit(type, msg)
-        enqueuePlay(
+        const accepted = enqueuePlay(
           String(msg.wav ?? ''),
           Number(msg.sample_rate ?? 24000),
           Number(msg.slice_ms ?? 20),
@@ -714,6 +863,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           typeof msg.stream_id==='string'?msg.stream_id:'',
           msg,
         )
+        // 被丢弃的迟到帧也不能重新把气泡标为有声。
+        if (accepted) emit(type, msg)
         break
       }
       case 'approval:required': {
@@ -820,7 +971,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       throw new Error('语音通道未就绪')
     }
     engineLoadFailed = false  // 新的开麦请求可以重试上一次失败。
-    ws.send(JSON.stringify({ type: 'audio:input_state', active: true } satisfies AudioInputState))
+    ws.send(JSON.stringify({ type: 'audio:input_state', active: true, input_id: epoch } satisfies AudioInputState))
     // 冷启动门控：引擎语音模型（SenseVoice/BGE-M3）未就绪前【不开麦】，
     // 避免加载期语音堆积成请求队列；等待期间由 pipeline:state 事件推进进度提示。
     if (!engineReady.value) {
@@ -851,34 +1002,22 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       // 而 DOMException 的英文原文（如 OverconstrainedError）没人看得懂。
       throw new Error(describeMicError(e))
     }
-    await ensureAudioCtxRunning()
-    checkInputEpoch(epoch)
-    sourceNode = audioCtx!.createMediaStreamSource(mediaStream)
-    processor = audioCtx!.createScriptProcessor(4096, 1, 1)
-    processor.onaudioprocess = (e) => {
-      // ★ 打断关闭 + 她正在说话（合成 / 播放中）→ **根本不上行**：话筒静默。
-      //   这就是用户要的"屏蔽桌宠说话时的收音"：音频连发都不发出去，
-      //   自然不会产生识别结果，也不会在引擎里排队成"下一个请求"。
-      //   引擎侧还有第二道闸（`_process_audio_chunk` 直接丢弃），双保险。
-      const input = e.inputBuffer.getChannelData(0)
-      inputLevel.value=measureInputLevel(input)
-      if (!bargeInEnabled.value && turnBusy.value) return
-      const pcm = resampleTo16k(input, e.inputBuffer.sampleRate)
-      if (ws && ws.readyState === WebSocket.OPEN && pcm.length > 0) {
-        ws.send(pcm.slice().buffer)
-      }
+    try {
+      await ensureAudioCtxRunning()
+      checkInputEpoch(epoch)
+      await connectCapture(audioCtx!, epoch)
+      checkInputEpoch(epoch)
+    } catch (error) {
+      if (epoch === inputEpoch) await stop()
+      throw error
     }
-    silentSink = audioCtx!.createGain()
-    silentSink.gain.value = 0
-    sourceNode.connect(processor)
-    processor.connect(silentSink)
-    silentSink.connect(audioCtx!.destination)
     speaking.value = true
     emit('mic:start', {})
   }
 
   async function stop(): Promise<void> {
     inputEpoch++
+    endListening()
     resolveEngineWait?.('cancelled')
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'audio:input_state', active: false } satisfies AudioInputState))
@@ -886,7 +1025,15 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     speaking.value = false
     inputLevel.value=0
     // 关闭采音不等于停止已经在播的回复；口型由播放生命周期负责。
-    if(!currentSource)stopMouthLoop()
+    if(!currentSource)mouthVolumes=[]
+    if (capture) {
+      capture.port.onmessage = null
+      capture.onprocessorerror = null
+      capture.port.postMessage('stop')
+      capture.port.close()
+      capture.disconnect()
+      capture = null
+    }
     if (processor) {
       processor.onaudioprocess = null
       processor.disconnect()
@@ -924,6 +1071,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     socket?.close()
     const context=audioCtx
     audioCtx=null
+    captureContext=null;captureReady=null
     const currentClosing=context&&context.state!=='closed'?context.close().catch(()=>{
       console.warn('[voice] 音频图关闭失败')
     }):Promise.resolve()
@@ -941,11 +1089,13 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   return {
     inputLevel,
+    listeningSample,
     speaking,
     turnBusy,
     bargeInEnabled,
     loadBargeIn,
     mouthOpen,
+    sampleMouth,
     playbackClock,
     playbackActive,
     pipelineState,

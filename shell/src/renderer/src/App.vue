@@ -10,7 +10,7 @@ import { ReplyCueStream,type ReplyCue } from './avatar/replyCues'
 import {SemanticWarmup} from './avatar/semanticWarmup'
 import {useEmbodiedPref} from './composables/useEmbodiedPref'
 import type {AvatarSemanticWarmResult} from '../../shared/engine-protocol'
-import type { VisionAttentionFrame,VisionVoiceReceipt,AvatarReactionRequest,AvatarReactionResult } from '../../shared/engine-protocol'
+import type { VisionAttentionFrame,VisionObjectUpdate,VisionVoiceReceipt,AvatarReactionRequest,AvatarReactionResult } from '../../shared/engine-protocol'
 import { canWearOutfit,outfitCompatible } from '../../shared/outfits'
 
 import { presenceAfter, mayPresentProactive, type Presence } from './avatar/presence'
@@ -287,6 +287,7 @@ let sentenceOwner:SentenceTurn|null=null
 let playedCueSentence=-1
 function clearSentenceExpression(){playedCueSentence=-1;clearReplyCues();sentenceExpression.clear();sentenceOwner=null}
 function resetReplyPerformance(){
+  if(speechVisible.value)hideSpeech()
   cancelReaction()
   replyCuesEnded=false;confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined
   agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()
@@ -343,7 +344,7 @@ function presenceEvent(type:string,state?:string){
   if(next==='thinking'||next==='listening')presenceTimer=window.setTimeout(()=>{presence.value='idle'},60000)
 }
 const { theme, toggleTheme } = useTheme()
-const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInEnabled, loadBargeIn:loadVoiceBargeIn, mouthOpen, playbackClock, playbackActive, pipelineState, pipelineLoading, loadingStage, loadingProgress, beginReplyPlayback, resetPlaybackSession, enqueueReplyAudio, endReplyAudio, stopPlayback, playbackBudgetState, dispose: disposeVoice } = useVoiceInput((type, payload) => {
+const { inputLevel:micInputLevel, listeningSample, start, stop, sendInterrupt, turnBusy, bargeInEnabled, loadBargeIn:loadVoiceBargeIn, sampleMouth, playbackClock, playbackActive, pipelineState, pipelineLoading, loadingStage, loadingProgress, beginReplyPlayback, resetPlaybackSession, enqueueReplyAudio, endReplyAudio, stopPlayback, playbackBudgetState, dispose: disposeVoice } = useVoiceInput((type, payload) => {
   if(type==='tts:sentence_judgment')receiveSentenceEmotion(payload)
   if(type==='tts:sentence_start')startSentenceExpression(payload)
   if(type==='llm:reset'){
@@ -436,7 +437,14 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
     if (speechHeldForPlayback) hideSpeech()
   }
   else if (type === 'mic:start') log('[voice] 麦克风已开启，开始监听')
-  else if (type === 'mic:stop') log('[voice] 麦克风已关闭')
+  else if (type === 'mic:stop') {
+    isRecording.value = false
+    if (micRaf) cancelAnimationFrame(micRaf)
+    micRaf = 0
+    micLevel.value = 0
+    log('[voice] 麦克风已关闭')
+  }
+  else if (type === 'mic:error') voiceError.value = '采音中断，请重新开启麦克风'
   else if (type === 'mic:waiting') log(`[voice] 正在准备语音（${String(payload.stage ?? '')}），准备完成后才开始收音`)
 })
 
@@ -952,6 +960,7 @@ async function connectControl(): Promise<void> {
           !acceptsReplyRequest(msg, activeReplyRequest) &&
           !(String(msg.type).startsWith('tts:reply_') && msg.reply_request_id === visualVoiceRequest)) return
       if (msg.type === 'character:switching') {
+        petComponent.value?.clearCameraAttention?.()
         clearChatImage()
         if (sentMsg.value?.imageSrc) sentMsg.value = null
         cancelSong('正在切换角色，演出停止')
@@ -1063,6 +1072,9 @@ async function connectControl(): Promise<void> {
         log(`[emotion] 当前心情: ${emotion}`)
       } else if (msg.type === 'vision:attention') {
         if(!resultCharacterSwitching)petComponent.value?.receiveCameraAttention?.(msg as VisionAttentionFrame,activeCharacter.value,characterRevision.value)
+      } else if (msg.type === 'vision:object_update') {
+        if(!resultCharacterSwitching&&msg.character_id===activeCharacter.value&&msg.character_revision===characterRevision.value)
+          petComponent.value?.receiveObjectUpdate?.(msg as VisionObjectUpdate)
       } else if (msg.type === 'vision:avatar_cancel') {
         const cancel = msg as VisionAvatarCancel
         if (cancel.character_id !== activeCharacter.value || cancel.character_revision !== characterRevision.value) return
@@ -1083,7 +1095,8 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'avatar:intent') {
         if (msg.source === 'vision') {
           const reason = resultCharacterSwitching || msg.character_id !== activeCharacter.value
-            || msg.character_revision !== characterRevision.value || Date.now() > Number(msg.expires_at_ms)
+            || msg.character_revision !== characterRevision.value
+            || !Number.isFinite(msg.expires_at_ms) || Date.now() >= msg.expires_at_ms
             ? 'stale' : !modelReady.value ? 'model_unready' : songState.value.active
               ? 'song_busy' : !canPresentProactive() ? 'busy' : ''
           if (reason) {
@@ -2046,7 +2059,11 @@ function canPresentProactive():boolean{
 function onAvatarReceipt(receipt: AvatarPlaybackReceipt): void {
   if (socket?.readyState===WebSocket.OPEN) sendRaw({...receipt})
   if (visualPendingMotion === receipt.intent_id) visualPendingMotion = undefined
-  if (receipt.phase !== 'started' && visualPlaying?.intentId === receipt.intent_id) visualPlaying = undefined
+  if (receipt.phase !== 'started' && visualPlaying?.intentId === receipt.intent_id) {
+    // 注视丢失可能先于引擎取消到达。只收起同一次视觉回应的气泡。
+    if(receipt.phase==='cancelled'&&proactiveSpeechVisible&&speechText.value===visualPlaying.text)hideSpeech()
+    visualPlaying = undefined
+  }
   const pending = visualCaption
   if (pending?.intentId !== receipt.intent_id) return
   visualCaption = undefined
@@ -2272,7 +2289,9 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
     <div class="pet" :class="shouldFade ? 'fade-hidden' : 'fade-shown'">
       <Live2DCanvas
         v-if="modelReady"
-        :mouth-open="songState.active?songState.mouth:mouthOpen"
+        :mouth-open="songState.active?songState.mouth:0"
+        :sample-mouth="songState.active?undefined:sampleMouth"
+        :listening-sample="listeningSample"
         :playback-clock="playbackClock"
         :playback-active="playbackActive"
         :performance-only="songState.active"

@@ -8,13 +8,15 @@ export function evaluateCore(model:any,input:CoreInput):CoreGeometry {
   if(input.parameters.length!==model.parameters.values.length||input.parts.length!==model.parts.opacities.length||
     !input.parameters.every(Number.isFinite)||!input.parts.every(Number.isFinite))throw Error('Core输入不匹配')
   model.parameters.values.set(input.parameters);model.parts.opacities.set(input.parts)
-  const start=performance.now();model.update();model.drawables.resetDynamicFlags()
+  const start=performance.now();model.update()
   const computed=performance.now(),d=model.drawables
   const vertices=new Float32Array(d.vertexPositions.reduce((n:number,p:Float32Array)=>n+p.length,0))
   let offset=0;for(const positions of d.vertexPositions){vertices.set(positions,offset);offset+=positions.length}
   const result={vertices,opacities:d.opacities.slice(),orders:d.renderOrders.slice(),drawOrders:d.drawOrders.slice(),
     flags:d.dynamicFlags.slice(),multiply:d.multiplyColors?.slice()??new Float32Array(),screen:d.screenColors?.slice()??new Float32Array(),
     computeMs:computed-start,copyMs:0}
+  // 动态标志随帧变化，先与几何一起取样，再为下一帧清空。
+  d.resetDynamicFlags()
   result.copyMs=performance.now()-computed
   return result
 }

@@ -1,0 +1,730 @@
+{
+  "conditions": {
+    "camera": "公开静帧进程内回放，关闭设备，单帧一个结果",
+    "canvas": "Electron 独立窗口，默认镜像，默认注视幅度，三轮",
+    "reference": "同一逻辑下 200 ms 固定采样，关闭亮度变化加速",
+    "latency": "从第一张含目标的帧开始。回看以眼球从负侧回到人脸一侧超过 0.05 计。",
+    "audio": "OfflineAudioContext，旧解码返回人为延迟 120 ms，无真实扬声器"
+  },
+  "canvas": {
+    "hotaru": {
+      "physicsFrames": 4595,
+      "physicsMismatches": 0,
+      "trials": {
+        "fixed": {
+          "object": "cup",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              630,
+              632,
+              634
+            ],
+            "eyeHalfMs": [
+              705,
+              707,
+              709
+            ],
+            "headHalfMs": [
+              955,
+              956,
+              959
+            ],
+            "faceAgainMs": [
+              1455,
+              1447,
+              1450
+            ]
+          },
+          "median": {
+            "firstLookMs": 632,
+            "eyeHalfMs": 707,
+            "headHalfMs": 956,
+            "faceAgainMs": 1450
+          }
+        },
+        "adaptive": {
+          "object": "cup",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              413,
+              405,
+              405
+            ],
+            "eyeHalfMs": [
+              488,
+              480,
+              480
+            ],
+            "headHalfMs": [
+              742,
+              730,
+              730
+            ],
+            "faceAgainMs": [
+              1229,
+              1230,
+              1230
+            ]
+          },
+          "median": {
+            "firstLookMs": 405,
+            "eyeHalfMs": 480,
+            "headHalfMs": 730,
+            "faceAgainMs": 1230
+          }
+        },
+        "warm-fixed": {
+          "object": "cup",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              645,
+              631,
+              628
+            ],
+            "eyeHalfMs": [
+              728,
+              717,
+              712
+            ],
+            "headHalfMs": [
+              971,
+              956,
+              954
+            ],
+            "faceAgainMs": [
+              1470,
+              1455,
+              1453
+            ]
+          },
+          "median": {
+            "firstLookMs": 631,
+            "eyeHalfMs": 717,
+            "headHalfMs": 956,
+            "faceAgainMs": 1455
+          }
+        },
+        "warm-adaptive": {
+          "object": "cup",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              279,
+              275,
+              284
+            ],
+            "eyeHalfMs": [
+              362,
+              358,
+              366
+            ],
+            "headHalfMs": [
+              606,
+              600,
+              609
+            ],
+            "faceAgainMs": [
+              1104,
+              1100,
+              1109
+            ]
+          },
+          "median": {
+            "firstLookMs": 279,
+            "eyeHalfMs": 362,
+            "headHalfMs": 606,
+            "faceAgainMs": 1104
+          }
+        },
+        "swap": {
+          "object": "cup",
+          "receipt": [
+            "started",
+            "cancelled"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              407,
+              410,
+              409
+            ],
+            "eyeHalfMs": [
+              480,
+              483,
+              483
+            ]
+          },
+          "median": {
+            "firstLookMs": 409,
+            "eyeHalfMs": 483
+          }
+        }
+      }
+    },
+    "hiyori": {
+      "physicsFrames": 4269,
+      "physicsMismatches": 0,
+      "trials": {
+        "fixed": {
+          "object": "cat",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              630,
+              631,
+              630
+            ],
+            "eyeHalfMs": [
+              706,
+              705,
+              705
+            ],
+            "headHalfMs": [
+              955,
+              955,
+              955
+            ],
+            "faceAgainMs": [
+              1300,
+              1297,
+              1297
+            ]
+          },
+          "median": {
+            "firstLookMs": 630,
+            "eyeHalfMs": 705,
+            "headHalfMs": 955,
+            "faceAgainMs": 1297
+          }
+        },
+        "adaptive": {
+          "object": "cat",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              411,
+              405,
+              406
+            ],
+            "eyeHalfMs": [
+              485,
+              480,
+              481
+            ],
+            "headHalfMs": [
+              736,
+              730,
+              731
+            ],
+            "faceAgainMs": [
+              1077,
+              1071,
+              1073
+            ]
+          },
+          "median": {
+            "firstLookMs": 406,
+            "eyeHalfMs": 481,
+            "headHalfMs": 731,
+            "faceAgainMs": 1073
+          }
+        },
+        "warm-fixed": {
+          "object": "cat",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              636,
+              633,
+              630
+            ],
+            "eyeHalfMs": [
+              714,
+              708,
+              705
+            ],
+            "headHalfMs": [
+              962,
+              966,
+              963
+            ],
+            "faceAgainMs": [
+              1303,
+              1300,
+              1297
+            ]
+          },
+          "median": {
+            "firstLookMs": 633,
+            "eyeHalfMs": 708,
+            "headHalfMs": 963,
+            "faceAgainMs": 1300
+          }
+        },
+        "warm-adaptive": {
+          "object": "cat",
+          "receipt": [
+            "started",
+            "finished"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              283,
+              276,
+              278
+            ],
+            "eyeHalfMs": [
+              359,
+              350,
+              354
+            ],
+            "headHalfMs": [
+              608,
+              601,
+              612
+            ],
+            "faceAgainMs": [
+              950,
+              943,
+              945
+            ]
+          },
+          "median": {
+            "firstLookMs": 278,
+            "eyeHalfMs": 354,
+            "headHalfMs": 608,
+            "faceAgainMs": 945
+          }
+        },
+        "swap": {
+          "object": "cat",
+          "receipt": [
+            "started",
+            "cancelled"
+          ],
+          "measurements": {
+            "firstLookMs": [
+              408,
+              403,
+              403
+            ],
+            "eyeHalfMs": [
+              480,
+              479,
+              478
+            ]
+          },
+          "median": {
+            "firstLookMs": 403,
+            "eyeHalfMs": 479
+          }
+        }
+      }
+    }
+  },
+  "audio": {
+    "before": {
+      "version": "1cb29801b5b3faad1922891a70a0d0fe2ff30eaf",
+      "electron": "33.4.11",
+      "chunks": {
+        "samples": 32,
+        "bytesP50ms": 1,
+        "bytesP95ms": 1.2,
+        "scheduleP50ms": 1.3,
+        "scheduleP95ms": 1.7
+      },
+      "handoff": {
+        "medianMs": 121.75,
+        "early": 0,
+        "total": 8
+      },
+      "validation": {
+        "sampleRate": 44100,
+        "delayMs": 120,
+        "startReserveSamples": 882,
+        "streamTrials": 4,
+        "nonStreamTrials": 4,
+        "nextScheduleMs": [
+          123,
+          121.2,
+          123.2,
+          121.4,
+          122,
+          120.6,
+          123.1,
+          121.5
+        ],
+        "oldAfter": [
+          0
+        ],
+        "nextSamples": [
+          17640
+        ],
+        "pending": [
+          0
+        ],
+        "errors": [
+          0
+        ]
+      }
+    },
+    "after": {
+      "version": "workspace",
+      "electron": "33.4.11",
+      "chunks": {
+        "samples": 32,
+        "bytesP50ms": 0.1,
+        "bytesP95ms": 0.3,
+        "scheduleP50ms": 0.3,
+        "scheduleP95ms": 0.7
+      },
+      "handoff": {
+        "medianMs": 0.4,
+        "early": 8,
+        "total": 8
+      },
+      "validation": {
+        "sampleRate": 44100,
+        "delayMs": 120,
+        "startReserveSamples": 882,
+        "streamTrials": 4,
+        "nonStreamTrials": 4,
+        "nextScheduleMs": [
+          0.4,
+          0.5,
+          0.8,
+          0.4,
+          0.4,
+          0.4,
+          0.2,
+          0.3
+        ],
+        "oldAfter": [
+          0
+        ],
+        "nextSamples": [
+          17640
+        ],
+        "pending": [
+          0
+        ],
+        "errors": [
+          0
+        ]
+      }
+    }
+  },
+  "objectReplay": {
+    "model": "yolox_nano.onnx",
+    "threshold": 0.6,
+    "threshold_overrides": {
+      "book": 0.4
+    },
+    "labels": {
+      "coffee.png": "cup",
+      "chelsea.png": "cat",
+      "brick.png": null
+    },
+    "init_ms": 34.51,
+    "first_ms": 12.36,
+    "frames": 60,
+    "p50_ms": 10.4,
+    "p95_ms": 12.88,
+    "label_reference": {
+      "frames": 60,
+      "p50_ms": 10.47,
+      "p95_ms": 12.46
+    },
+    "offset_crops": {
+      "coffee.png": {
+        "crops": 4,
+        "correct_quadrant": 4,
+        "offset_px": [
+          9.42,
+          8.57,
+          8.88,
+          8.61
+        ]
+      },
+      "chelsea.png": {
+        "crops": 4,
+        "correct_quadrant": 4,
+        "offset_px": [
+          11.55,
+          5.74,
+          9.21,
+          5.33
+        ]
+      }
+    },
+    "coco128": {
+      "cat": {
+        "present": 4,
+        "hit": 3,
+        "false": 0,
+        "inside_box": 3
+      },
+      "dog": {
+        "present": 9,
+        "hit": 4,
+        "false": 2,
+        "inside_box": 3
+      },
+      "cup": {
+        "present": 10,
+        "hit": 4,
+        "false": 0,
+        "inside_box": 4
+      },
+      "phone": {
+        "present": 5,
+        "hit": 0,
+        "false": 0,
+        "inside_box": 0
+      },
+      "book": {
+        "present": 6,
+        "hit": 0,
+        "false": 0,
+        "inside_box": 0
+      }
+    },
+    "center_error": {
+      "hits": 11,
+      "median_diagonal_pct": 0.822,
+      "max_diagonal_pct": 31.956
+    }
+  },
+  "val2017": {
+    "images": 345,
+    "sha256": "c3beaea416151fa11c64c8b0debb619eb595cad5d1887f069e4d2007114a5a44",
+    "model_sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+    "default_threshold": 0.6,
+    "baseline": {
+      "thresholds": {},
+      "counts": {
+        "cat": {
+          "present": 25,
+          "hit": 14,
+          "inside": 14,
+          "false": 1
+        },
+        "dog": {
+          "present": 23,
+          "hit": 13,
+          "inside": 13,
+          "false": 0
+        },
+        "cup": {
+          "present": 42,
+          "hit": 12,
+          "inside": 12,
+          "false": 1
+        },
+        "phone": {
+          "present": 49,
+          "hit": 7,
+          "inside": 7,
+          "false": 0
+        },
+        "book": {
+          "present": 68,
+          "hit": 2,
+          "inside": 2,
+          "false": 0
+        }
+      },
+      "large": {
+        "phone": {
+          "present": 13,
+          "hit": 3
+        },
+        "book": {
+          "present": 32,
+          "hit": 1
+        }
+      },
+      "unannotated": [
+        [
+          480212,
+          "cup"
+        ],
+        [
+          355240,
+          "cat"
+        ]
+      ],
+      "p50_p95_ms": [
+        9.79,
+        10.95
+      ]
+    },
+    "experimental": {
+      "thresholds": {
+        "book": 0.4,
+        "phone": 0.4
+      },
+      "counts": {
+        "cat": {
+          "present": 25,
+          "hit": 14,
+          "inside": 14,
+          "false": 1
+        },
+        "dog": {
+          "present": 23,
+          "hit": 13,
+          "inside": 13,
+          "false": 0
+        },
+        "cup": {
+          "present": 42,
+          "hit": 12,
+          "inside": 12,
+          "false": 1
+        },
+        "phone": {
+          "present": 49,
+          "hit": 9,
+          "inside": 9,
+          "false": 1
+        },
+        "book": {
+          "present": 68,
+          "hit": 5,
+          "inside": 5,
+          "false": 0
+        }
+      },
+      "large": {
+        "phone": {
+          "present": 13,
+          "hit": 4
+        },
+        "book": {
+          "present": 32,
+          "hit": 3
+        }
+      },
+      "unannotated": [
+        [
+          480212,
+          "cup"
+        ],
+        [
+          355240,
+          "cat"
+        ],
+        [
+          297562,
+          "phone"
+        ]
+      ],
+      "p50_p95_ms": [
+        9.98,
+        11.4
+      ]
+    },
+    "production": {
+      "thresholds": {
+        "book": 0.4
+      },
+      "counts": {
+        "cat": {
+          "present": 25,
+          "hit": 14,
+          "inside": 14,
+          "false": 1
+        },
+        "dog": {
+          "present": 23,
+          "hit": 13,
+          "inside": 13,
+          "false": 0
+        },
+        "cup": {
+          "present": 42,
+          "hit": 12,
+          "inside": 12,
+          "false": 1
+        },
+        "phone": {
+          "present": 49,
+          "hit": 7,
+          "inside": 7,
+          "false": 0
+        },
+        "book": {
+          "present": 68,
+          "hit": 5,
+          "inside": 5,
+          "false": 0
+        }
+      },
+      "large": {
+        "phone": {
+          "present": 13,
+          "hit": 3
+        },
+        "book": {
+          "present": 32,
+          "hit": 3
+        }
+      },
+      "unannotated": [
+        [
+          480212,
+          "cup"
+        ],
+        [
+          355240,
+          "cat"
+        ]
+      ],
+      "p50_p95_ms": [
+        10.11,
+        11.76
+      ]
+    }
+  },
+  "panel": {
+    "liveCount": 2,
+    "trialHit": "1/1",
+    "trialFalseAlarm": "0/1",
+    "stopPreserved": true,
+    "roleIsolation": true,
+    "scene": true,
+    "clear": true,
+    "cycles": 30,
+    "waitingMs": 251,
+    "trackingMs": 126,
+    "delayedMs": 225,
+    "recoveredMs": 127,
+    "previewReadyP95Ms": 405.4,
+    "stopAndRemoveVideoP95Ms": 1.4
+  }
+}

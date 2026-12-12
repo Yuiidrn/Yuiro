@@ -141,6 +141,10 @@ class SQLiteVecStore:
         self.conn.commit()
         return rowid
 
+    def has_messages(self) -> bool:
+        """只读一行，新增、整理或遗忘后无需维护额外的空库标记。"""
+        return self.conn.execute("SELECT 1 FROM messages LIMIT 1").fetchone() is not None
+
     @staticmethod
     def _fts_query(text: str) -> str:
         """trigram 短语查询，双引号包裹并转义内部引号。"""

@@ -93,22 +93,24 @@ class TTSProvider:
 
     @staticmethod
     def _decode_audio_to_pcm(audio_bytes: bytes) -> tuple[np.ndarray, int]:
-        """把 edge-tts 的 mp3 字节解码为 float32 单声道 PCM + 实际采样率。
+        """将整句 WAV 或 Edge TTS 的 MP3 解码为原采样率的单声道 PCM。
 
-        edge-tts 只输出 mp3（ID3 头）；miniaudio 纯 Python wheel 解码，
-        无 ffmpeg 系统依赖。解码失败返回空数组（volumes 不驱动口型但不崩溃）。
+        miniaudio.decode 默认重采样到 44.1 kHz，但下发的原音频未被重采样。
+        按格式读取原始帧，确保音频、上报的采样率与口型时间轴一致。
         """
         try:
             import miniaudio
 
-            decoded = miniaudio.decode(
-                audio_bytes,
-                output_format=miniaudio.SampleFormat.FLOAT32,
-                nchannels=1,
-            )
-            samples = np.frombuffer(decoded.samples, dtype=np.float32).copy()
+            if audio_bytes.startswith(b"RIFF"):
+                decoded = miniaudio.wav_read_f32(audio_bytes)
+            else:
+                decoded = miniaudio.mp3_read_f32(audio_bytes)
+            samples = np.frombuffer(decoded.samples, dtype=np.float32)
+            if decoded.nchannels > 1:
+                samples = samples.reshape(-1, decoded.nchannels).mean(axis=1)
             return samples, int(decoded.sample_rate)
-        except Exception:  # noqa: BLE001 — 解码失败降级为空音量
+        except Exception as exc:  # noqa: BLE001 — 解码失败只降级口型，保留原音频
+            vlog("tts", f"整句音频解码失败，跳过口型计算（{type(exc).__name__}）")
             return np.zeros(0, dtype=np.float32), 24000
 
     async def synthesize_segment(self, text: str) -> AudioSegment:

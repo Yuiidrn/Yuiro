@@ -46,5 +46,9 @@ class PlaybackLeases:
             self._pending.pop(session_id, None)
         return bool(pending)
 
+    def any_busy(self) -> bool:
+        """任一播放端还在发声时，不将外放当作当前说话人的依据。"""
+        return any(self.busy(sid) for sid in tuple(self._pending))
+
     def clear(self, session_id: str) -> None:
         self._pending.pop(session_id, None)

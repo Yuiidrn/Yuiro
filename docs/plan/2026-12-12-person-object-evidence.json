@@ -1,0 +1,512 @@
+{
+  "scope": "macOS arm64，公开样图与本地回放。时间单位毫秒，俯仰角单位度。数据说明见同名验收文档。",
+  "hotaru": {
+    "before": {
+      "label": "cup",
+      "profiles": [
+        "self",
+        "friend",
+        "self",
+        "friend",
+        "self",
+        "friend"
+      ],
+      "firstMs": [
+        269,
+        259,
+        273,
+        269,
+        266,
+        268
+      ],
+      "firstMsMedian": 268.5,
+      "eyeMs": [
+        344,
+        334,
+        344,
+        343,
+        341,
+        344
+      ],
+      "eyeMsMedian": 343.5
+    },
+    "after": {
+      "label": "cup",
+      "profiles": [
+        "self",
+        "friend",
+        "self",
+        "friend",
+        "self",
+        "friend"
+      ],
+      "firstMs": [
+        258,
+        269,
+        270,
+        261,
+        265,
+        269
+      ],
+      "firstMsMedian": 267.0,
+      "eyeMs": [
+        335,
+        344,
+        344,
+        333,
+        339,
+        344
+      ],
+      "eyeMsMedian": 341.5,
+      "performances": [
+        "smile",
+        "question",
+        "smile",
+        "question",
+        "smile",
+        "question"
+      ],
+      "interrupts": {
+        "frozen": {
+          "frames": 1,
+          "phases": []
+        },
+        "freezeAfterDetection": {
+          "frames": 3,
+          "phases": []
+        },
+        "swap": {
+          "frames": 5,
+          "phases": []
+        }
+      }
+    },
+    "canvas": {
+      "frames": 2229,
+      "mismatches": 0,
+      "requests": 1,
+      "previews": 20,
+      "returns": [
+        {
+          "subject": "cat",
+          "held": 566,
+          "before": 0.031,
+          "peak": 2.31,
+          "end": 0.006,
+          "eye": 0.126,
+          "expression": "exp_surprised01"
+        },
+        {
+          "subject": "dog",
+          "held": 707,
+          "before": 0.001,
+          "peak": -2.598,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_kime01"
+        },
+        {
+          "subject": "cup",
+          "held": 709,
+          "before": 0,
+          "peak": -1.799,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_smile01"
+        },
+        {
+          "subject": "book",
+          "held": 926,
+          "before": 0,
+          "peak": -0.9,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_thinking01"
+        },
+        {
+          "subject": "phone",
+          "held": 817,
+          "before": 0,
+          "peak": 1.5,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_question01"
+        },
+        {
+          "subject": "friend/cat",
+          "held": 708,
+          "before": 0,
+          "peak": -2.598,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_kime01"
+        },
+        {
+          "subject": "friend/dog",
+          "held": 709,
+          "before": 0,
+          "peak": -1.799,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_smile01"
+        },
+        {
+          "subject": "friend/cup",
+          "held": 817,
+          "before": 0,
+          "peak": 1.499,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_question01"
+        },
+        {
+          "subject": "friend/book",
+          "held": 566,
+          "before": 0,
+          "peak": 2.3,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_surprised01"
+        },
+        {
+          "subject": "friend/phone",
+          "held": 707,
+          "before": 0,
+          "peak": -2.098,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "exp_smile01"
+        }
+      ]
+    },
+    "moving": {
+      "frames": 1588,
+      "mismatches": 0,
+      "cases": [
+        {
+          "mode": "fixed",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.2576,
+          "backMs": 826
+        },
+        {
+          "mode": "moving",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.008,
+          "backMs": 817
+        },
+        {
+          "mode": "lost",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": null,
+          "backMs": 376
+        },
+        {
+          "mode": "fixed",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.2578,
+          "backMs": 816
+        },
+        {
+          "mode": "moving",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.0079,
+          "backMs": 824
+        },
+        {
+          "mode": "lost",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": null,
+          "backMs": 383
+        }
+      ]
+    }
+  },
+  "hiyori": {
+    "before": {
+      "label": "cat",
+      "profiles": [
+        "self",
+        "friend",
+        "self",
+        "friend",
+        "self",
+        "friend"
+      ],
+      "firstMs": [
+        260,
+        269,
+        259,
+        258,
+        265,
+        265
+      ],
+      "firstMsMedian": 262.5,
+      "eyeMs": [
+        334,
+        335,
+        334,
+        327,
+        342,
+        333
+      ],
+      "eyeMsMedian": 334.0
+    },
+    "after": {
+      "label": "cat",
+      "profiles": [
+        "self",
+        "friend",
+        "self",
+        "friend",
+        "self",
+        "friend"
+      ],
+      "firstMs": [
+        258,
+        258,
+        267,
+        265,
+        268,
+        258
+      ],
+      "firstMsMedian": 261.5,
+      "eyeMs": [
+        325,
+        323,
+        343,
+        340,
+        343,
+        325
+      ],
+      "eyeMsMedian": 332.5,
+      "performances": [
+        "surprise",
+        "celebrate",
+        "surprise",
+        "celebrate",
+        "surprise",
+        "celebrate"
+      ],
+      "interrupts": {
+        "frozen": {
+          "frames": 1,
+          "phases": []
+        },
+        "freezeAfterDetection": {
+          "frames": 3,
+          "phases": []
+        },
+        "swap": {
+          "frames": 5,
+          "phases": []
+        }
+      }
+    },
+    "canvas": {
+      "frames": 2087,
+      "mismatches": 0,
+      "requests": 1,
+      "previews": 20,
+      "returns": [
+        {
+          "subject": "cat",
+          "held": 567,
+          "before": 0.03,
+          "peak": 2.31,
+          "end": 0.006,
+          "eye": 0.126,
+          "expression": "surprised"
+        },
+        {
+          "subject": "dog",
+          "held": 708,
+          "before": 0.001,
+          "peak": -2.599,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "playful"
+        },
+        {
+          "subject": "cup",
+          "held": 709,
+          "before": 0,
+          "peak": -1.799,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "happy"
+        },
+        {
+          "subject": "book",
+          "held": 924,
+          "before": 0,
+          "peak": -0.899,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "think"
+        },
+        {
+          "subject": "phone",
+          "held": 817,
+          "before": 0,
+          "peak": 1.499,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "think"
+        },
+        {
+          "subject": "friend/cat",
+          "held": 708,
+          "before": 0,
+          "peak": -2.597,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "playful"
+        },
+        {
+          "subject": "friend/dog",
+          "held": 701,
+          "before": 0,
+          "peak": -1.8,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "happy"
+        },
+        {
+          "subject": "friend/cup",
+          "held": 816,
+          "before": 0,
+          "peak": 1.499,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "think"
+        },
+        {
+          "subject": "friend/book",
+          "held": 565,
+          "before": 0,
+          "peak": 2.298,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "surprised"
+        },
+        {
+          "subject": "friend/phone",
+          "held": 708,
+          "before": 0,
+          "peak": -2.097,
+          "end": 0,
+          "eye": 0.126,
+          "expression": "happy"
+        }
+      ]
+    },
+    "moving": {
+      "frames": 1490,
+      "mismatches": 0,
+      "cases": [
+        {
+          "mode": "fixed",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.2436,
+          "backMs": 676
+        },
+        {
+          "mode": "moving",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.0524,
+          "backMs": 674
+        },
+        {
+          "mode": "lost",
+          "model": "nano",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": null,
+          "backMs": 374
+        },
+        {
+          "mode": "fixed",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.2429,
+          "backMs": 691
+        },
+        {
+          "mode": "moving",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": 0.0522,
+          "backMs": 674
+        },
+        {
+          "mode": "lost",
+          "model": "tiny",
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "eyeError": null,
+          "backMs": 392
+        }
+      ]
+    }
+  },
+  "panel": {
+    "liveCount": 2,
+    "trialHit": "1/1",
+    "trialFalseAlarm": "0/1",
+    "stopPreserved": true,
+    "roleIsolation": true,
+    "scene": true,
+    "clear": true,
+    "cycles": 30,
+    "waitingMs": 253,
+    "trackingMs": 130,
+    "delayedMs": 234,
+    "recoveredMs": 129,
+    "frozenFacePosts": 1,
+    "previewReadyP95Ms": 410.1,
+    "stopAndRemoveVideoP95Ms": 1.9
+  }
+}

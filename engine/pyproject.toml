@@ -17,6 +17,7 @@ dependencies = [
     "funasr>=1.2",
     "modelscope>=1.20",
     "edge-tts>=6.1",
+    "miniaudio>=1.61",
     "numpy>=1.26",
     "Pillow>=10.4",
     "sqlite-vec>=0.1",

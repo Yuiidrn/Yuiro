@@ -1,0 +1,2562 @@
+{
+  "releaseColumns": [
+    "revoke_ms",
+    "joined_ms"
+  ],
+  "sync": [
+    [
+      946.122,
+      946.13
+    ],
+    [
+      636.543,
+      636.551
+    ],
+    [
+      914.631,
+      914.637
+    ],
+    [
+      537.57,
+      537.576
+    ],
+    [
+      7600.275,
+      7600.281
+    ],
+    [
+      1076.985,
+      1076.99
+    ],
+    [
+      2221.635,
+      2221.645
+    ],
+    [
+      1195.804,
+      1195.808
+    ],
+    [
+      871.193,
+      871.199
+    ],
+    [
+      1864.202,
+      1864.21
+    ],
+    [
+      3.675,
+      3.68
+    ],
+    [
+      3.005,
+      3.009
+    ]
+  ],
+  "background": [
+    [
+      0.1,
+      1101.62
+    ],
+    [
+      0.171,
+      19433.791
+    ],
+    [
+      0.127,
+      1425.584
+    ],
+    [
+      0.078,
+      4447.268
+    ],
+    [
+      0.162,
+      1038.274
+    ],
+    [
+      0.065,
+      2479.874
+    ],
+    [
+      0.073,
+      5456.065
+    ],
+    [
+      0.091,
+      1414.931
+    ],
+    [
+      0.098,
+      1092.744
+    ],
+    [
+      0.057,
+      1427.037
+    ],
+    [
+      0.077,
+      1010.483
+    ],
+    [
+      0.081,
+      624.052
+    ]
+  ],
+  "speech": [
+    {
+      "revoke": 0.067,
+      "tick": 15.011,
+      "audio": 99.8,
+      "still_closing": true,
+      "joined": 726.267
+    },
+    {
+      "revoke": 0.081,
+      "tick": 11.145,
+      "audio": 84.3,
+      "still_closing": true,
+      "joined": 632.634
+    },
+    {
+      "revoke": 0.089,
+      "tick": 11.161,
+      "audio": 84.1,
+      "still_closing": true,
+      "joined": 1371.123
+    },
+    {
+      "revoke": 0.09,
+      "tick": 11.174,
+      "audio": 84.2,
+      "still_closing": true,
+      "joined": 1244.416
+    },
+    {
+      "revoke": 0.11,
+      "tick": 11.162,
+      "audio": 85.1,
+      "still_closing": true,
+      "joined": 424.103
+    },
+    {
+      "revoke": 0.059,
+      "tick": 10.818,
+      "audio": 84.4,
+      "still_closing": true,
+      "joined": 8252.573
+    },
+    {
+      "revoke": 0.071,
+      "tick": 11.172,
+      "audio": 85.0,
+      "still_closing": true,
+      "joined": 372.987
+    },
+    {
+      "revoke": 0.083,
+      "tick": 11.146,
+      "audio": 84.7,
+      "still_closing": true,
+      "joined": 1017.96
+    },
+    {
+      "revoke": 0.074,
+      "tick": 10.9,
+      "audio": 84.9,
+      "still_closing": true,
+      "joined": 4353.219
+    },
+    {
+      "revoke": 0.086,
+      "tick": 11.111,
+      "audio": 84.1,
+      "still_closing": true,
+      "joined": 8091.348
+    },
+    {
+      "revoke": 0.061,
+      "tick": 10.248,
+      "audio": 84.1,
+      "still_closing": true,
+      "joined": 2260.749
+    },
+    {
+      "revoke": 0.092,
+      "tick": 10.523,
+      "audio": 84.6,
+      "still_closing": true,
+      "joined": 661.905
+    }
+  ],
+  "scaleTest": [
+    [
+      "nano",
+      180,
+      "self",
+      "up",
+      "-H-o"
+    ],
+    [
+      "nano",
+      180,
+      "self",
+      "pan",
+      "-H-o"
+    ],
+    [
+      "nano",
+      180,
+      "self",
+      "down",
+      "o-H-"
+    ],
+    [
+      "nano",
+      180,
+      "friend",
+      "up",
+      "-H--"
+    ],
+    [
+      "nano",
+      180,
+      "friend",
+      "pan",
+      "-H--"
+    ],
+    [
+      "nano",
+      180,
+      "friend",
+      "down",
+      "--H-"
+    ],
+    [
+      "nano",
+      188,
+      "self",
+      "up",
+      "----"
+    ],
+    [
+      "nano",
+      188,
+      "self",
+      "pan",
+      "----"
+    ],
+    [
+      "nano",
+      188,
+      "self",
+      "down",
+      "----"
+    ],
+    [
+      "nano",
+      188,
+      "friend",
+      "up",
+      "----"
+    ],
+    [
+      "nano",
+      188,
+      "friend",
+      "pan",
+      "----"
+    ],
+    [
+      "nano",
+      188,
+      "friend",
+      "down",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "self",
+      "up",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "self",
+      "pan",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "self",
+      "down",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "friend",
+      "up",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "friend",
+      "pan",
+      "----"
+    ],
+    [
+      "nano",
+      196,
+      "friend",
+      "down",
+      "----"
+    ],
+    [
+      "nano",
+      204,
+      "self",
+      "up",
+      "HHL-"
+    ],
+    [
+      "nano",
+      204,
+      "self",
+      "pan",
+      "HHo-"
+    ],
+    [
+      "nano",
+      204,
+      "self",
+      "down",
+      "-HHH"
+    ],
+    [
+      "nano",
+      204,
+      "friend",
+      "up",
+      "HHL-"
+    ],
+    [
+      "nano",
+      204,
+      "friend",
+      "pan",
+      "-HH-"
+    ],
+    [
+      "nano",
+      204,
+      "friend",
+      "down",
+      "-HHH"
+    ],
+    [
+      "nano",
+      212,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "nano",
+      212,
+      "self",
+      "pan",
+      "-HHH"
+    ],
+    [
+      "nano",
+      212,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "nano",
+      212,
+      "friend",
+      "up",
+      "-Ho-"
+    ],
+    [
+      "nano",
+      212,
+      "friend",
+      "pan",
+      "-H--"
+    ],
+    [
+      "nano",
+      212,
+      "friend",
+      "down",
+      "-oH-"
+    ],
+    [
+      "nano",
+      220,
+      "self",
+      "up",
+      "HHoo"
+    ],
+    [
+      "nano",
+      220,
+      "self",
+      "pan",
+      "-Hoo"
+    ],
+    [
+      "nano",
+      220,
+      "self",
+      "down",
+      "ooHH"
+    ],
+    [
+      "nano",
+      220,
+      "friend",
+      "up",
+      "-Ho-"
+    ],
+    [
+      "nano",
+      220,
+      "friend",
+      "pan",
+      "-Ho-"
+    ],
+    [
+      "nano",
+      220,
+      "friend",
+      "down",
+      "-oH-"
+    ],
+    [
+      "nano",
+      228,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "nano",
+      228,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "nano",
+      228,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "nano",
+      228,
+      "friend",
+      "up",
+      "H-oH"
+    ],
+    [
+      "nano",
+      228,
+      "friend",
+      "pan",
+      "H-HH"
+    ],
+    [
+      "nano",
+      228,
+      "friend",
+      "down",
+      "Ho-H"
+    ],
+    [
+      "nano",
+      236,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "nano",
+      236,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "nano",
+      236,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "nano",
+      236,
+      "friend",
+      "up",
+      "HHLH"
+    ],
+    [
+      "nano",
+      236,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "nano",
+      236,
+      "friend",
+      "down",
+      "HHHH"
+    ],
+    [
+      "nano",
+      244,
+      "self",
+      "up",
+      "HHoH"
+    ],
+    [
+      "nano",
+      244,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "nano",
+      244,
+      "self",
+      "down",
+      "HoHH"
+    ],
+    [
+      "nano",
+      244,
+      "friend",
+      "up",
+      "HHoH"
+    ],
+    [
+      "nano",
+      244,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "nano",
+      244,
+      "friend",
+      "down",
+      "HoHH"
+    ],
+    [
+      "tiny",
+      180,
+      "self",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      180,
+      "self",
+      "pan",
+      "HHoo"
+    ],
+    [
+      "tiny",
+      180,
+      "self",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      180,
+      "friend",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      180,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      180,
+      "friend",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      188,
+      "self",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      188,
+      "self",
+      "pan",
+      "HHHo"
+    ],
+    [
+      "tiny",
+      188,
+      "self",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      188,
+      "friend",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      188,
+      "friend",
+      "pan",
+      "HHHo"
+    ],
+    [
+      "tiny",
+      188,
+      "friend",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      196,
+      "self",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      196,
+      "self",
+      "pan",
+      "HHHo"
+    ],
+    [
+      "tiny",
+      196,
+      "self",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      196,
+      "friend",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      196,
+      "friend",
+      "pan",
+      "HHHo"
+    ],
+    [
+      "tiny",
+      196,
+      "friend",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      204,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      204,
+      "self",
+      "pan",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      204,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      204,
+      "friend",
+      "up",
+      "HHLo"
+    ],
+    [
+      "tiny",
+      204,
+      "friend",
+      "pan",
+      "HHHo"
+    ],
+    [
+      "tiny",
+      204,
+      "friend",
+      "down",
+      "oHHH"
+    ],
+    [
+      "tiny",
+      212,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      212,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      212,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      212,
+      "friend",
+      "up",
+      "HHoo"
+    ],
+    [
+      "tiny",
+      212,
+      "friend",
+      "pan",
+      "HHoo"
+    ],
+    [
+      "tiny",
+      212,
+      "friend",
+      "down",
+      "ooHH"
+    ],
+    [
+      "tiny",
+      220,
+      "self",
+      "up",
+      "HHoo"
+    ],
+    [
+      "tiny",
+      220,
+      "self",
+      "pan",
+      "HHoo"
+    ],
+    [
+      "tiny",
+      220,
+      "self",
+      "down",
+      "ooHH"
+    ],
+    [
+      "tiny",
+      220,
+      "friend",
+      "up",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      220,
+      "friend",
+      "pan",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      220,
+      "friend",
+      "down",
+      "HoHH"
+    ],
+    [
+      "tiny",
+      228,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      228,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      228,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      228,
+      "friend",
+      "up",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      228,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      228,
+      "friend",
+      "down",
+      "HoHH"
+    ],
+    [
+      "tiny",
+      236,
+      "self",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      236,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      236,
+      "self",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      236,
+      "friend",
+      "up",
+      "HHLH"
+    ],
+    [
+      "tiny",
+      236,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      236,
+      "friend",
+      "down",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      244,
+      "self",
+      "up",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      244,
+      "self",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      244,
+      "self",
+      "down",
+      "HoHH"
+    ],
+    [
+      "tiny",
+      244,
+      "friend",
+      "up",
+      "HHoH"
+    ],
+    [
+      "tiny",
+      244,
+      "friend",
+      "pan",
+      "HHHH"
+    ],
+    [
+      "tiny",
+      244,
+      "friend",
+      "down",
+      "HoHH"
+    ]
+  ],
+  "canvas": [
+    {
+      "role": "hotaru",
+      "profile": "self",
+      "cases": [
+        {
+          "role": "hotaru",
+          "mode": "off",
+          "first": 207,
+          "last": 1007,
+          "back": 1124,
+          "peak": 0.5167948603630066,
+          "samples": [
+            [
+              0,
+              16,
+              null,
+              null
+            ],
+            [
+              0,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              0,
+              15,
+              null,
+              "phone"
+            ],
+            [
+              0,
+              15,
+              null,
+              "phone"
+            ],
+            [
+              20,
+              19,
+              null,
+              "phone"
+            ],
+            [
+              40,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              18,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              18,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              15,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              17,
+              null,
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 37
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 46
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 30
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 35
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 4,
+          "stopMs": 3.99
+        },
+        {
+          "role": "hotaru",
+          "mode": "lift",
+          "first": 206,
+          "last": 1006,
+          "back": 1130,
+          "peak": 3.03676438331604,
+          "samples": [
+            [
+              0,
+              15,
+              "ready",
+              null
+            ],
+            [
+              0,
+              24,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              20,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              19,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              25,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 50
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 37
+            },
+            {
+              "phone": 40,
+              "lift": true,
+              "ms": 32
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 39
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 44
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 43
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.5
+        },
+        {
+          "role": "hotaru",
+          "mode": "still",
+          "first": 199,
+          "last": 1007,
+          "back": 1132,
+          "peak": -0.48513805866241455,
+          "samples": [
+            [
+              0,
+              16,
+              "ready",
+              null
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              19,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 34
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 40
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 40
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 45
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 2,
+          "stopMs": 1.97
+        },
+        {
+          "role": "hotaru",
+          "mode": "pan",
+          "first": 210,
+          "last": 1007,
+          "back": 1132,
+          "peak": 0.4039032459259033,
+          "samples": [
+            [
+              0,
+              24,
+              "ready",
+              null
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              23,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              19,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              14,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 49
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 40
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 35
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 2,
+          "stopMs": 1.89
+        },
+        {
+          "role": "hotaru",
+          "mode": "lower",
+          "first": 199,
+          "last": 1008,
+          "back": 1133,
+          "peak": 0.3553465008735657,
+          "samples": [
+            [
+              60,
+              16,
+              "ready",
+              null
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              14,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              20,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              33,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              20,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 34
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 31
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 32
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 39
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.48
+        },
+        {
+          "role": "hotaru",
+          "mode": "wave",
+          "first": 291,
+          "last": 1091,
+          "back": 1216,
+          "peak": 2.9820518493652344,
+          "samples": [
+            [
+              0,
+              26,
+              "ready",
+              null
+            ],
+            [
+              0,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              28,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              28,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              26,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 43
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 41
+            },
+            {
+              "phone": 40,
+              "lift": true,
+              "ms": 46
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 43
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 47
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 48
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 0,
+          "stopMs": 1.13
+        }
+      ],
+      "frames": 3622,
+      "mismatches": 0
+    },
+    {
+      "role": "hiyori",
+      "profile": "friend",
+      "cases": [
+        {
+          "role": "hiyori",
+          "mode": "off",
+          "first": 208,
+          "last": 899,
+          "back": 1024,
+          "peak": 0.40441587567329407,
+          "samples": [
+            [
+              0,
+              16,
+              null,
+              null
+            ],
+            [
+              0,
+              46,
+              null,
+              "phone"
+            ],
+            [
+              0,
+              14,
+              null,
+              "phone"
+            ],
+            [
+              0,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              20,
+              19,
+              null,
+              "phone"
+            ],
+            [
+              40,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              14,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              17,
+              null,
+              "phone"
+            ],
+            [
+              60,
+              16,
+              null,
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 39
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 29
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.27
+        },
+        {
+          "role": "hiyori",
+          "mode": "lift",
+          "first": 208,
+          "last": 899,
+          "back": 1025,
+          "peak": 2.9789280891418457,
+          "samples": [
+            [
+              0,
+              17,
+              "ready",
+              null
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 40
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 40,
+              "lift": true,
+              "ms": 36
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 31
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 37
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.64
+        },
+        {
+          "role": "hiyori",
+          "mode": "still",
+          "first": 208,
+          "last": 898,
+          "back": 1023,
+          "peak": -0.40142717957496643,
+          "samples": [
+            [
+              0,
+              19,
+              "ready",
+              null
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              39,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              19,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              20,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              20,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              19,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 35
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 40
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 37
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.18
+        },
+        {
+          "role": "hiyori",
+          "mode": "pan",
+          "first": 207,
+          "last": 898,
+          "back": 1024,
+          "peak": 0.30504682660102844,
+          "samples": [
+            [
+              0,
+              25,
+              "ready",
+              null
+            ],
+            [
+              0,
+              25,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              23,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              24,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              20,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              18,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              21,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 39
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 34
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 45
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 41
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 2.22
+        },
+        {
+          "role": "hiyori",
+          "mode": "lower",
+          "first": 199,
+          "last": 891,
+          "back": 1025,
+          "peak": 0.25776541233062744,
+          "samples": [
+            [
+              60,
+              18,
+              "ready",
+              null
+            ],
+            [
+              60,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              14,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              16,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              15,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              19,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              17,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 36
+            },
+            {
+              "phone": 40,
+              "lift": false,
+              "ms": 34
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 38
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 28
+            },
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 36
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.24
+        },
+        {
+          "role": "hiyori",
+          "mode": "wave",
+          "first": 285,
+          "last": 977,
+          "back": 1101,
+          "peak": 2.927507162094116,
+          "samples": [
+            [
+              0,
+              25,
+              "ready",
+              null
+            ],
+            [
+              0,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              0,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              20,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              40,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              28,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              28,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              28,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              25,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              26,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              27,
+              "ready",
+              "phone"
+            ],
+            [
+              60,
+              26,
+              "ready",
+              "phone"
+            ]
+          ],
+          "updates": [
+            {
+              "phone": 0,
+              "lift": false,
+              "ms": 45
+            },
+            {
+              "phone": 20,
+              "lift": false,
+              "ms": 41
+            },
+            {
+              "phone": 40,
+              "lift": true,
+              "ms": 41
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 45
+            },
+            {
+              "phone": 60,
+              "lift": false,
+              "ms": 44
+            }
+          ],
+          "phases": [
+            "started",
+            "finished"
+          ],
+          "endDelay": 1,
+          "stopMs": 1.1
+        }
+      ],
+      "frames": 2811,
+      "mismatches": 0
+    }
+  ],
+  "panel": [
+    {
+      "role": "hotaru",
+      "frames": 2021,
+      "mismatches": 0,
+      "interrupts": {
+        "frozen": {
+          "frames": 1,
+          "phases": []
+        },
+        "freezeAfterDetection": {
+          "frames": 3,
+          "phases": []
+        },
+        "swap": {
+          "frames": 5,
+          "phases": []
+        }
+      }
+    },
+    {
+      "role": "hiyori",
+      "frames": 1997,
+      "mismatches": 0,
+      "interrupts": {
+        "frozen": {
+          "frames": 1,
+          "phases": []
+        },
+        "freezeAfterDetection": {
+          "frames": 3,
+          "phases": []
+        },
+        "swap": {
+          "frames": 5,
+          "phases": []
+        }
+      }
+    }
+  ]
+}

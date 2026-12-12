@@ -1,14 +1,29 @@
 """可选本地手势识别。只保留短时掌心轨迹，不记录图像或关键点。"""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import weakref
+import zipfile
 from dataclasses import dataclass
 
 from yuiro.vision_face import model_dir
+from yuiro.vision_lift import HandReading, hand_sample
 
 MODEL_NAME = "gesture_recognizer.task"
+MODEL_SIZE = 8_373_440
+MODEL_SHA256 = "97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482"
+
+
+def _landmark_model() -> bytes:
+    """用安装器固定版本中的手部定位模型。先校验整包，再在内存读取固定成员。"""
+    with (model_dir() / MODEL_NAME).open("rb") as stream:
+        data = stream.read(MODEL_SIZE + 1)
+    if len(data) != MODEL_SIZE or hashlib.sha256(data).hexdigest() != MODEL_SHA256:
+        raise ValueError("手势模型校验失败，请重新下载")
+    with zipfile.ZipFile(io.BytesIO(data)) as package:
+        return package.read("hand_landmarker.task")
 
 
 def wave_ready() -> bool:
@@ -70,21 +85,30 @@ class WaveTrack:
 
 
 class WaveClassifier:
-    def __init__(self):
+    def __init__(self, *, landmarks_only: bool = False):
         import mediapipe as mp
 
         vision = mp.tasks.vision
         self._mp = mp
-        self._recognizer = vision.GestureRecognizer.create_from_options(
-            vision.GestureRecognizerOptions(
-                base_options=mp.tasks.BaseOptions(model_asset_path=str(model_dir() / MODEL_NAME)),
-                num_hands=2,
+        self._landmarks_only = landmarks_only
+        if landmarks_only:
+            self._recognizer = vision.HandLandmarker.create_from_options(
+                vision.HandLandmarkerOptions(
+                    base_options=mp.tasks.BaseOptions(model_asset_buffer=_landmark_model()),
+                    num_hands=2,
+                )
             )
-        )
+        else:
+            self._recognizer = vision.GestureRecognizer.create_from_options(
+                vision.GestureRecognizerOptions(
+                    base_options=mp.tasks.BaseOptions(model_asset_path=str(model_dir() / MODEL_NAME)),
+                    num_hands=2,
+                )
+            )
         self.close = weakref.finalize(self, self._recognizer.close)
         self.close.atexit = False
 
-    def palm(self, jpeg: bytes, *, lines: dict | None = None) -> tuple[float, float, str] | None:
+    def _recognize(self, jpeg: bytes, *, mirror: bool = False):
         import numpy as np
         from PIL import Image
 
@@ -93,11 +117,34 @@ class WaveClassifier:
                 return None
             frame.thumbnail((416, 312))
             rgb = np.asarray(frame.convert("RGB"))
+        if mirror:
+            rgb = np.ascontiguousarray(rgb[:, ::-1])
         image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=rgb)
-        result = self._recognizer.recognize(image)
+        if self._landmarks_only:
+            return self._recognizer.detect(image)
+        return self._recognizer.recognize(image)
+
+    def palm(self, jpeg: bytes, *, lines: dict | None = None) -> tuple[float, float, str] | None:
+        result = self._recognize(jpeg)
+        if result is None:
+            return None
         if lines is not None and len(result.hand_landmarks) == 1:
             lines["hand"] = [[round(p.x, 4), round(p.y, 4)] for p in result.hand_landmarks[0]]
-        return palm_position(result)
+        return None if self._landmarks_only else palm_position(result)
+
+    def grip(
+        self, jpeg: bytes, *, lines: dict | None = None, mirror: bool = False,
+    ) -> tuple[tuple[float, float, str] | None, HandReading]:
+        """跟随时共用原图手势。镜像复核只还原握持几何，不可用于挥手或辅助线。"""
+        result = self._recognize(jpeg, mirror=mirror)
+        if result is None or len(result.hand_landmarks) != 1:
+            return None, HandReading(None, result is not None and not result.hand_landmarks)
+        points = [[round(1-p.x if mirror else p.x, 4), round(p.y, 4)]
+                  for p in result.hand_landmarks[0]]
+        if lines is not None and not mirror:
+            lines["hand"] = points
+        palm = None if mirror or self._landmarks_only else palm_position(result)
+        return palm, HandReading(hand_sample(points))
 
 
 def palm_position(result) -> tuple[float, float, str] | None:

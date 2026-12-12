@@ -207,11 +207,12 @@ console.log('Actual reply handlers: stale frames cannot enqueue or end; accepted
 
 const resetPerformance=appSource.match(/function resetReplyPerformance\(\)\{[\s\S]*?\n\}/)[0]
 let reactionCancellations=0
-Object.assign(audioContext,{replyCuesEnded:false,confirmedReplyText:'',replyFeedbackShown:false,lastReplyExpression:undefined,
+Object.assign(audioContext,{speechVisible:{value:true},hideSpeech:()=>{audioContext.speechVisible.value=false},replyCuesEnded:false,confirmedReplyText:'',replyFeedbackShown:false,lastReplyExpression:undefined,
  cancelReaction:()=>reactionCancellations++,
  agentReactions:{reset(){}},clearSentenceExpression(){},petComponent:{value:{cancelPerformance(){}}}})
 vm.runInNewContext(resetPerformance+'; resetReplyPerformance(); resetReplyPerformance();',audioContext)
 assert.equal(audioContext.avatarGeneration.value,3,'本地重置与未生成的音乐请求不推进服务端代际')
+assert.equal(audioContext.speechVisible.value,false,'重置同时收回播放中的气泡')
 assert.equal(reactionCancellations,2,'每次回合重置都撤销旧语义候选')
 audioContext.msg.generation=4;replyHandler('tts:reply_audio',audioContext)
 assert.equal(audioEffects.at(-1),'queued')

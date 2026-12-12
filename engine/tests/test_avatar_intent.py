@@ -48,7 +48,9 @@ async def test_none_emotion_means_neutral() -> None:
     rt = AvatarRuntime(expression_map={"neutral": ""}, broadcast=bc)
     await rt.push_emotion("s", None)
     assert sent[0]["emotion"] == "neutral"
-    assert sent[0]["expression"] == ""
+    # 让当前角色按 neutral 槽位选表情，显式空串会跳过槽位解析并复位。
+    assert sent[0]["expression_slot"] == "neutral"
+    assert "expression" not in sent[0]
 
 
 @pytest.mark.asyncio

@@ -28,6 +28,8 @@ export interface DiaryInteractionRequest {type:"diary:interact";request_id:numbe
 export interface AvatarPlaybackReceipt {
   type:'avatar:receipt';intent_id:string;session_id:string;
   phase:'started'|'finished'|'cancelled'|'rejected';duration_ms?:number
+  /** 只有真正开始看实物时才申请在本次停留内更新目标。 */
+  focus_ms?:number
   reason?:'busy'|'song_busy'|'model_unready'|'stale'|'no_motion'
 }
 
@@ -40,12 +42,37 @@ export interface VisionVoiceReceipt {
   phase:'playing'|'finished'|'cancelled'|'empty'|'failed'
 }
 
-/** 本人观察的短期几何信号，不承载图像/模板或情绪诊断。 */
+/** 已确认在场者的短期几何信号，不承载图像、模板或情绪诊断。 */
+/** 仅在本段语音有效的视线。与人脸槽位和说话内容无关。 */
+export interface ListeningScope { speech_id:string; generation:number }
 export interface VisionAttentionFrame {
+  listening?:ListeningScope
   type:'vision:attention';character_id:string;character_revision:number;observation_id:string;
   sequence:number;state:'sample'|'lost'|'end';sent_ms:number;valid_until_ms:number;
   x?:number;y?:number;confidence?:number
 }
+
+/** 仅限已通过裁决的视觉 avatar:intent。关联当前人脸帧，不传物品名或图像。 */
+export interface VisionObjectFocus {
+  observation_id: string
+  sequence: number
+  moving?: boolean
+  /** 原始相机坐标，左上 (-1,-1)，右下 (1,1)。镜像由角色设置决定。 */
+  x: number
+  y: number
+}
+
+/** 只更新正在播放的注视目标，不触发新表演。帧序与本次人脸检测一致。 */
+export type VisionObjectUpdate = {
+  type: 'vision:object_update'
+  intent_id: string
+  character_id: string
+  character_revision: number
+  observation_id: string
+  sequence: number
+  sampled_ms: number
+  valid_until_ms: number
+} & ({state:'sample'; x:number; y:number; lift?:true} | {state:'lost'})
 
 /** 可选本地侧路，不持有对话、不参与TTS排期。 */
 export interface AvatarReactionRequest {text:string;character_id:string;character_revision:number;kind?:'react'|'say'}
@@ -61,7 +88,14 @@ export type AvatarReactionResult = {
 export interface ReplySpeechIdentity { session_id:string;generation:number;reply_request_id?:string;character_id?:string }
 export interface ControlInterrupt { type:'interrupt' }
 /** 音频连接可继续接收播放回执；录音结束独立释放模型使用租约。 */
-export interface AudioInputState { type:'audio:input_state';active:boolean }
+export interface AudioInputState { type:'audio:input_state';active:boolean;input_id?:number }
+/** input_id 只在当前音频连接内有效。停播不能凭旧代际的电平恢复倾听。 */
+export interface VoiceActivity extends ReplySpeechIdentity {
+  type:'vad:state';state:'active'|'inactive';input_id?:number;speech_id?:string
+}
+export interface VoiceInterrupted extends ReplySpeechIdentity {
+  type:'tts:interrupted';reason?:string;input_id?:number;recording?:boolean
+}
 export interface ReplyPresentation extends ReplySpeechIdentity {
   type:'chat:sentence'|'chat:reset'|'llm:sentence'|'llm:reset';text?:string;sentence_index?:number
 }

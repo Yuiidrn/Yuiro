@@ -30,8 +30,129 @@ assert(a.accept({...sample,state:'lost',sequence:2},'hotaru',3,now));assert.equa
 assert.equal(a.accept(sample,'hotaru',3,now),false,'late pre-loss sample cannot revive gaze')
 assert(a.accept({...sample,sequence:3},'hotaru',3,now));assert(a.accept({...sample,state:'end',sequence:4},'hotaru',3,now))
 assert.equal(a.accept({...sample,sequence:5},'hotaru',3,now),false,'stopped observation never reopens')
+assert(!a.accept({...sample,sequence:6,sent_ms:now+180},'hotaru',3,now))
 assert(a.accept({...sample,observation_id:'new',sequence:1},'hotaru',3,now));a.clear();assert.equal(a.target(now),null)
 console.log('Camera admission: owner/revision/TTL/finite bounds, lost/stop/late-frame fences and restart passed')
+
+{
+ const camera=new CameraAttention()
+ assert(camera.accept({...sample,sent_ms:now+60000,valid_until_ms:now+61500},'hotaru',3,now+60000,10))
+ camera.beginGlance({observation_id:'o',sequence:1,x:.2,y:.4},'question',10)
+ assert.equal(camera.target(now,20),null,'大幅回拨后立即撤销旧目标')
+ assert(camera.accept({...sample,state:'end',sequence:2},'hotaru',3,now,21))
+ assert(camera.accept({...sample,observation_id:'next'},'hotaru',3,now,22))
+ assert.equal(camera.look(now,23,false),null,'新会话不继承旧表演')
+ assert.equal(camera.target(now+1400,1523),null,'小幅回拨时仍按单调时钟到期')
+}
+console.log('系统校时后撤销旧表演、恢复新观察和单调时钟到期通过')
+
+// 必须先用当前帧准入。开始后允许同一次观察更新人脸，物品落点仍固定在当时的位置。
+{
+ const camera=new CameraAttention()
+ const focus={observation_id:'o',sequence:1,x:-.8,y:.6}
+ const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-8,`${actual} ≠ ${expected}`)
+ assert(!camera.matches(focus,now))
+ assert(camera.accept(sample,'hotaru',3,now))
+ assert(camera.matches(focus,now))
+ for(const patch of [{observation_id:'other'},{sequence:0},{sequence:2},{sequence:'1'},
+                     {x:NaN},{x:1.001},{y:-1.001},{y:Infinity},{x:'0'}]){
+   assert(!camera.matches({...focus,...patch},now),'拒绝其他观察、跨帧和非法物品坐标')
+ }
+ assert(camera.matches({...focus,x:-1,y:1},now))
+ const expired=new CameraAttention()
+ assert(expired.accept(sample,'hotaru',3,now,0))
+ assert(!expired.matches(focus,sample.valid_until_ms+1,1501),'过期物品不能获得新的注视')
+ assert(!expired.matches(focus,now,1502),'回拨不能恢复已过期的目标')
+ const start=35 // 表演时钟与帧有效期的时间原点不同
+ const duration=camera.beginGlance(focus,'question',start)
+ assert(duration>810 && duration<2000)
+ const object=camera.look(now+450,start+450,false),mirror=camera.look(now+450,start+450,true)
+ assert(object.object && mirror.object)
+ close(object.target[0],-.8*.30);close(object.target[1],-.6*.24)
+ close(mirror.target[0],-object.target[0]);close(mirror.target[1],object.target[1])
+ assert(object.tilt>3);close(mirror.tilt,-object.tilt)
+ const newer={...sample,sequence:2,x:.4,y:.2,sent_ms:now+500,valid_until_ms:now+2000}
+ assert(camera.accept(newer,'hotaru',3,now+500))
+ assert(!camera.matches(focus,now+500),'旧帧不可重复开始')
+ close(camera.look(now+600,start+600,false).target[0],object.target[0])
+ const face=camera.look(now+1000,start+1000,false)
+ assert(!face.object);close(face.target[0],.4*.16);close(face.target[1],-.2*.13);close(face.tilt,0)
+ assert.equal(camera.look(now+2001,start+1000,false),null,'音画时钟暂停也不能延长人脸有效期')
+ assert(camera.accept({...newer,observation_id:'other',sequence:1},'hotaru',3,now+500))
+ assert.equal(camera.look(now+500,start+500,false),null,'另一次观察不能继承已有物品表演')
+ camera.clear()
+ assert(!camera.looking && !camera.matches(focus,now))
+}
+console.log('物品注视的同帧准入、边界、镜像侧头、同次观察回看和时钟隔离通过')
+
+{
+ const camera=new CameraAttention()
+ assert(camera.accept(sample,'hotaru',3,now))
+ const origin={observation_id:'o',sequence:1,x:0,y:0,moving:true}
+ camera.beginGlance(origin,'thinking',0)
+ const update=(sequence,x,clock)=>{
+   const frame={...sample,sequence,sent_ms:now+clock,valid_until_ms:now+clock+1500}
+   assert(camera.accept(frame,'hotaru',3,now+clock))
+   return camera.update({...frame,type:'vision:object_update',state:'sample',x,y:0,
+     intent_id:'test',sampled_ms:now+clock-15,valid_until_ms:now+clock+205},'test',now+clock,clock)
+ }
+ assert(update(2,.01,125))
+ assert(update(3,.02,250))
+ const xAt=t=>camera.look(now+t,t,false).target[0]/.30
+ assert(Math.abs(xAt(335)-.02)<1e-6,'小幅抖动不放大')
+ assert(update(4,.32,375))
+ assert(xAt(455)>.32&&xAt(455)<=.420001,'明显移动的提前量须有上限')
+ assert(update(5,.08,500))
+ assert(Math.abs(xAt(580)-.08)<1e-6,'掉头时不能继续外推')
+ assert(!update(6,.07,850),'画面停顿后，即使尚未重绘也不能重新接住断供的目标')
+ assert(!camera.look(now+850,850,false).object)
+ assert.equal(camera.look(now+1380,1380,false).pitch,0,'断供后不能在原排期点头')
+ camera.clear()
+ assert(camera.accept(sample,'hotaru',3,now))
+ camera.beginGlance(origin,'thinking',0)
+ for(let i=1;i<=6;i++)assert(update(i+1,.03*i,125*i))
+ const returned=camera.look(now+1380,1380,false)
+ assert(!returned.object&&returned.pitch<-.89,'正常跟随结束后不再要求位置续传')
+ camera.clear()
+ assert(!camera.requestedFocusMs)
+ camera.beginGlance('moving','smile',0)
+ assert(camera.previewPoint(10).x>.7&&camera.previewPoint(900).y<0&&camera.previewPoint(1700).x<-.7)
+ assert(!camera.requestedFocusMs&&!camera.previewPoint(1800),'闭镜试演不得申请额外采集')
+}
+
+{
+ const camera=new CameraAttention()
+ const origin={observation_id:'o',sequence:1,x:0,y:.5,moving:true}
+ const setup=()=>{
+   camera.clear()
+   assert(camera.accept(sample,'hotaru',3,now,0))
+   camera.beginGlance(origin,'question',0)
+ }
+ const move=(seq,at,extra={})=>{
+   const frame={...sample,sequence:seq,sent_ms:now+at,valid_until_ms:now+at+1500}
+   assert(camera.accept(frame,'hotaru',3,now+at,at))
+   return camera.update({...frame,type:'vision:object_update',state:'sample',x:0,y:.3,
+     intent_id:'i',sampled_ms:now+at-15,valid_until_ms:now+at+205,...extra},'i',now+at,at)
+ }
+ const pitch=t=>camera.look(now+t,t,false).pitch
+ setup()
+ assert(!move(2,100,{intent_id:'other',lift:true}))
+ assert(move(3,140,{lift:'true'}))
+ assert.equal(pitch(290),0)
+ assert(move(4,350,{lift:true}))
+ assert(move(5,450,{lift:true}))
+ assert(Math.abs(pitch(540)-2.8)<.001,'重复提示不能重播抬头')
+ assert(move(6,550,{state:'lost'}))
+ assert.equal(pitch(560),0)
+ setup()
+ assert(move(2,200))
+ assert(move(3,440))
+ assert(move(4,670,{lift:true}))
+ assert.equal(pitch(770),0,'回看前来不及完成的动作不补播')
+ assert.equal(camera.requestedFocusMs,810)
+ assert(!camera.look(now+812,812,false).object)
+ console.log('举物提示只消费一次，身份、时间、丢失和原时限检查通过')
+}
 
 const {AttentionPursuit}=load(root+'attentionPursuit.ts'),p=new AttentionPursuit()
 p.step([.2,.1],16);assert(p.eyeX>p.headX&&p.headX>0,'eyes lead head')
@@ -64,13 +185,13 @@ assert.equal(rhythm.count,beforeGap,'unbounded silent interval is not an artisti
 rhythm.reset();assert.equal(rhythm.count,0)
 console.log('Speech rhythm: actual envelope, phrase restarts, syllable suppression, ownership, non-playing and cancellation passed')
 const voice=fs.readFileSync('shell/src/renderer/src/composables/useVoiceInput.ts','utf8')
-const mouthDriver=voice.slice(voice.indexOf('  function driveMouth(): void {'),voice.indexOf('  async function ensureAudioCtxRunning'))
-const playback={audioCtx:{state:'running',currentTime:10.04},mouthStart:10,mouthSliceMs:20,mouthVolumes:[.3,.4,.5],streamEntries:[],mouthOpen:{value:0},playbackClock:{value:0},requestAnimationFrame:()=>1,mouthRaf:0}
+const mouthDriver=voice.slice(voice.indexOf('  function mouthLevel('),voice.indexOf('  async function ensureAudioCtxRunning'))
+const playback={audioCtx:{state:'running',currentTime:10.04},mouthStart:10,mouthSliceMs:20,mouthVolumes:[.4,.4,.5],streamEntries:[],currentSource:{buffer:{duration:1}}}
 vm.runInNewContext(ts.transpileModule(mouthDriver,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,playback)
 const clockSource=voice.match(/const playbackClock=\(\)=>[^\n]+/)[0]
 vm.runInNewContext(clockSource+';this.clock=playbackClock',playback)
-playback.driveMouth();assert.equal(playback.clock(),10.04);assert.equal(playback.mouthOpen.value,1)
-playback.audioCtx.state='suspended';playback.driveMouth();assert.equal(playback.mouthOpen.value,0,'suspended output cannot emit a fresh speech beat')
+assert.equal(playback.clock(),10.04);assert.equal(playback.sampleMouth(),1)
+playback.audioCtx.state='suspended';assert.equal(playback.sampleMouth(),0,'suspended output cannot emit a fresh speech beat')
 assert.equal(playback.clock(),10.04,'output graph clock must not be advanced by the wall clock')
 const activeSource=voice.slice(voice.indexOf('  const playbackActive='),voice.indexOf('  const speaking ='))
 vm.runInNewContext(compileActive(activeSource)+';this.active=playbackActive',playback)
@@ -94,3 +215,24 @@ prefs.set('headAmount',.65);storage.get('yuiro-active-character').value='hiyori'
 assert.equal(prefs.config.value.gazeAmount,1.2);assert.equal(prefs.config.value.semantic,true)
 prefs.set('gazeAmount',Infinity);assert.equal(prefs.config.value.gazeAmount,.7)
 console.log('Embodied preferences: three controls persist per role, fractional values retained, experimental semantics off by default, invalid amplitude bounded')
+
+{
+ let scope={speech_id:'s1',generation:7}
+ const mic=new CameraAttention(()=>scope&&{scope,turn:3,level:.4,at:10})
+ const listening={...scope}
+ const event={...sample,listening}
+ assert(!a.accept(event,'hotaru',3,now,11),'未开麦不接收语音绑定注视')
+ assert(mic.accept(event,'hotaru',3,now,11))
+ assert(mic.target(now,12))
+ scope={...scope,generation:8}
+ assert(!mic.target(now,13),'代际变化立即放开视线')
+ assert(!mic.accept({...event,sequence:2},'hotaru',3,now,14))
+ scope={speech_id:'s2',generation:7}
+ assert(!mic.accept({...event,sequence:3},'hotaru',3,now,15),'同一轮中的旧语音片段失效')
+ assert(mic.accept({...event,listening:scope,sequence:4},'hotaru',3,now,16))
+ assert(!mic.target(now,155),'采音停滞不得重放表演')
+ assert(mic.accept({...event,listening:scope,sequence:5},'hotaru',3,now,18))
+ scope=undefined
+ assert(!mic.target(now,19))
+ console.log('双人倾听视线随语音段、采音和代际释放')
+}

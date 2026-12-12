@@ -1,0 +1,3744 @@
+{
+ "original": [
+  {
+   "role": "hotaru",
+   "rows": [
+    {
+     "mode": "single",
+     "updates": 87,
+     "scheduled": 166.19999980926514,
+     "frames": 304,
+     "onset": [
+      8,
+      8,
+      7.999999999999773
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.75,
+     "p95": 0.5699999928474426,
+     "total": 28.259999975562096,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.11999999731779099,
+      0.11999999731779099,
+      0.11999999731779099,
+      0.11999999731779099
+     ]
+    },
+    {
+     "mode": "stream",
+     "updates": 87,
+     "scheduled": 21.299999713897723,
+     "frames": 304,
+     "onset": [
+      13.333333333333286,
+      5.333333333333485,
+      10.666666666667197
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.75,
+     "p95": 0.5699999928474426,
+     "total": 28.259999975562096,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.47999998927116394,
+      0.47999998927116394,
+      0.47999998927116394,
+      0.47999998927116394
+     ]
+    },
+    {
+     "mode": "cancel",
+     "updates": 19,
+     "scheduled": 20.800000190734437,
+     "frames": 72,
+     "onset": [
+      8.00000000000054,
+      null,
+      null
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.8700000047683716,
+     "p95": 0.5699999928474426,
+     "total": 6.419999971985817,
+     "quiet": 0,
+     "after": 0,
+     "cancelled": 5.333333333333599,
+     "boundaries": [
+      0,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "frames": 687,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "rows": [
+    {
+     "mode": "single",
+     "updates": 87,
+     "scheduled": 30.100000381469727,
+     "frames": 303,
+     "onset": [
+      8.000000000000014,
+      8,
+      18.666666666666742
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.75,
+     "p95": 0.5699999928474426,
+     "total": 28.259999975562096,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.11999999731779099,
+      0.11999999731779099,
+      0.47999998927116394,
+      0.47999998927116394
+     ]
+    },
+    {
+     "mode": "stream",
+     "updates": 87,
+     "scheduled": 21.799999713897723,
+     "frames": 304,
+     "onset": [
+      13.333333333333286,
+      7.999999999999886,
+      18.666666666666288
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.75,
+     "p95": 0.5699999928474426,
+     "total": 28.259999975562096,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.47999998927116394,
+      0.47999998927116394,
+      0.47999998927116394,
+      0.47999998927116394
+     ]
+    },
+    {
+     "mode": "cancel",
+     "updates": 19,
+     "scheduled": 20.899999618529847,
+     "frames": 71,
+     "onset": [
+      13.333333333333286,
+      null,
+      null
+     ],
+     "peak": 0.9300000071525574,
+     "largest": 0.8700000047683716,
+     "p95": 0.5699999928474426,
+     "total": 6.419999971985817,
+     "quiet": 0,
+     "after": 0,
+     "cancelled": 10.666666666666401,
+     "boundaries": [
+      0,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "frames": 683,
+   "mismatches": 0
+  }
+ ],
+ "sampled": [
+  {
+   "role": "hotaru",
+   "rows": [
+    {
+     "mode": "single",
+     "updates": 0,
+     "scheduled": 136.30000019073486,
+     "frames": 305,
+     "onset": [
+      8.000000000000014,
+      2.6666666666666288,
+      -10.666666666666742
+     ],
+     "peak": 0.8303999900817871,
+     "largest": 0.3381333351135254,
+     "p95": 0.20159998536109924,
+     "total": 21.444133460521698,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.2136666625738144,
+      0.22166666388511658,
+      0.2136666625738144,
+      0.2136666625738144
+     ]
+    },
+    {
+     "mode": "stream",
+     "updates": 0,
+     "scheduled": 21.299999713897723,
+     "frames": 303,
+     "onset": [
+      2.6666666666664582,
+      7.999999999999886,
+      -10.666666666666515
+     ],
+     "peak": 0.8303999900817871,
+     "largest": 0.2816000133752823,
+     "p95": 0.20693334937095642,
+     "total": 21.544399857521057,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.24300000071525574,
+      0.22166666388511658,
+      0.2136666625738144,
+      0.24300000071525574
+     ]
+    },
+    {
+     "mode": "cancel",
+     "updates": 0,
+     "scheduled": 20.900000095367005,
+     "frames": 71,
+     "onset": [
+      2.666666666666913,
+      null,
+      null
+     ],
+     "peak": 0.816266655921936,
+     "largest": 0.7598000168800354,
+     "p95": 0.25066664814949036,
+     "total": 4.969999969005585,
+     "quiet": 0,
+     "after": 0,
+     "cancelled": 5.333333333332803,
+     "boundaries": [
+      0,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "frames": 685,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "rows": [
+    {
+     "mode": "single",
+     "updates": 0,
+     "scheduled": 26,
+     "frames": 311,
+     "onset": [
+      2.666666666666657,
+      8,
+      -10.666666666666742
+     ],
+     "peak": 0.8303999900817871,
+     "largest": 0.3201332986354828,
+     "p95": 0.2194666862487793,
+     "total": 21.5827998816967,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.2136666625738144,
+      0.22166666388511658,
+      0.2136666625738144,
+      0.24300000071525574
+     ]
+    },
+    {
+     "mode": "stream",
+     "updates": 0,
+     "scheduled": 21.500000000000018,
+     "frames": 304,
+     "onset": [
+      8.0000000000001,
+      2.6666666666666288,
+      -10.66666666666697
+     ],
+     "peak": 0.8303999900817871,
+     "largest": 0.40880000591278076,
+     "p95": 0.2157333493232727,
+     "total": 21.37000000476837,
+     "quiet": 0,
+     "after": 0,
+     "boundaries": [
+      0.3240666687488556,
+      0.22166666388511658,
+      0.2136666625738144,
+      0.24300000071525574
+     ]
+    },
+    {
+     "mode": "cancel",
+     "updates": 0,
+     "scheduled": 21.099999904632142,
+     "frames": 71,
+     "onset": [
+      2.666666666666913,
+      null,
+      null
+     ],
+     "peak": 0.816266655921936,
+     "largest": 0.7221999764442444,
+     "p95": 0.20693334937095642,
+     "total": 4.985999882221222,
+     "quiet": 0,
+     "after": 0,
+     "cancelled": 5.3333333333336554,
+     "boundaries": [
+      0,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "frames": 692,
+   "mismatches": 0
+  }
+ ],
+ "speech": [
+  {
+   "role": "hotaru",
+   "rows": [
+    {
+     "mode": "a",
+     "frames": 307,
+     "updates": 0,
+     "after": 0,
+     "lag": 1,
+     "relativeRms": 0.9696401019402369,
+     "peak": 0.3476140797138214,
+     "p95": 0.037966907024383545,
+     "stepped": 0.06128745898604393
+    },
+    {
+     "mode": "b",
+     "frames": 303,
+     "updates": 0,
+     "after": 0,
+     "lag": 1,
+     "relativeRms": 0.9885266064387476,
+     "peak": 0.9091559648513794,
+     "p95": 0.11803632974624634,
+     "stepped": 0.19288502633571625
+    }
+   ],
+   "frames": 765,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "rows": [
+    {
+     "mode": "a",
+     "frames": 306,
+     "updates": 0,
+     "after": 0,
+     "lag": 1,
+     "relativeRms": 0.9878337689508868,
+     "peak": 0.3403380513191223,
+     "p95": 0.040267765522003174,
+     "stepped": 0.06128745898604393
+    },
+    {
+     "mode": "b",
+     "frames": 303,
+     "updates": 0,
+     "after": 0,
+     "lag": -1,
+     "relativeRms": 0.9817684478479585,
+     "peak": 0.9091559648513794,
+     "p95": 0.12190648913383484,
+     "stepped": 0.19288502633571625
+    }
+   ],
+   "frames": 614,
+   "mismatches": 0
+  }
+ ],
+ "oldPair": [
+  {
+   "role": "hotaru",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 8,
+       "mark": 0,
+       "route": 39
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 3,
+       "route": 36
+      },
+      {
+       "ms": 137,
+       "mark": 5,
+       "route": 25
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 4,
+       "route": 40
+      },
+      {
+       "ms": 63,
+       "mark": 5,
+       "route": 26
+      }
+     ],
+     "firstMs": 94
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 4,
+       "route": 34
+      },
+      {
+       "ms": 65,
+       "mark": 5,
+       "route": 25
+      }
+     ],
+     "firstMs": 95
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 4,
+       "route": 36
+      },
+      {
+       "ms": 137,
+       "mark": 6,
+       "route": 25
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 5,
+       "route": 35
+      },
+      {
+       "ms": 137,
+       "mark": 7,
+       "route": 29
+      }
+     ],
+     "firstMs": 177
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 6,
+       "route": 40
+      },
+      {
+       "ms": 63,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 95
+    },
+    {
+     "mode": "shared",
+     "label": "cup",
+     "frames": [
+      [
+       9,
+       null,
+       null,
+       40
+      ],
+      [
+       60,
+       "friend",
+       null,
+       25
+      ],
+      [
+       259,
+       "friend",
+       null,
+       27
+      ],
+      [
+       458,
+       "friend",
+       null,
+       25
+      ],
+      [
+       659,
+       "friend",
+       null,
+       26
+      ],
+      [
+       859,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1062,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1259,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1459,
+       "self",
+       null,
+       26
+      ],
+      [
+       1584,
+       "self",
+       null,
+       24
+      ],
+      [
+       1784,
+       "self",
+       null,
+       26
+      ],
+      [
+       1985,
+       "self",
+       null,
+       25
+      ],
+      [
+       2110,
+       "self",
+       "cup",
+       24
+      ],
+      [
+       2160,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2362,
+       "object",
+       "cup",
+       27
+      ],
+      [
+       2560,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2760,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2960,
+       "self",
+       "cup",
+       28
+      ],
+      [
+       3166,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       3367,
+       "self",
+       "cup",
+       26
+      ],
+      [
+       3567,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       3767,
+       "self",
+       "cup",
+       25
+      ]
+     ],
+     "shown": 1816,
+     "gaze": 2275,
+     "back": 3074
+    },
+    {
+     "mode": "removed",
+     "label": "cup",
+     "frames": [
+      [
+       9,
+       null,
+       null,
+       44
+      ],
+      [
+       68,
+       "friend",
+       null,
+       25
+      ],
+      [
+       267,
+       "friend",
+       null,
+       26
+      ],
+      [
+       467,
+       "friend",
+       null,
+       25
+      ],
+      [
+       668,
+       "friend",
+       null,
+       25
+      ],
+      [
+       871,
+       "friend",
+       null,
+       28
+      ],
+      [
+       1068,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1270,
+       "self",
+       null,
+       28
+      ],
+      [
+       1392,
+       "self",
+       null,
+       26
+      ],
+      [
+       1592,
+       "self",
+       null,
+       25
+      ],
+      [
+       1792,
+       "self",
+       null,
+       25
+      ],
+      [
+       1992,
+       "self",
+       null,
+       25
+      ],
+      [
+       2117,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       2168,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2375,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2575,
+       "object",
+       "cup",
+       26
+      ],
+      [
+       2776,
+       "self",
+       null,
+       25
+      ],
+      [
+       2978,
+       "self",
+       null,
+       27
+      ],
+      [
+       3176,
+       "self",
+       null,
+       25
+      ],
+      [
+       3375,
+       "self",
+       null,
+       26
+      ],
+      [
+       3576,
+       "self",
+       null,
+       26
+      ],
+      [
+       3776,
+       "self",
+       null,
+       26
+      ]
+     ],
+     "shown": 1825,
+     "removed": 2283,
+     "gaze": 2282,
+     "back": 2899
+    }
+   ],
+   "frames": 1715,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 14,
+       "mark": 0,
+       "route": 40
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 3,
+       "route": 40
+      },
+      {
+       "ms": 136,
+       "mark": 5,
+       "route": 25
+      }
+     ],
+     "firstMs": 168
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 38
+      },
+      {
+       "ms": 60,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 4,
+       "route": 38
+      },
+      {
+       "ms": 61,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 4,
+       "route": 39
+      },
+      {
+       "ms": 136,
+       "mark": 6,
+       "route": 26
+      }
+     ],
+     "firstMs": 168
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 6,
+       "mark": 5,
+       "route": 38
+      },
+      {
+       "ms": 130,
+       "mark": 7,
+       "route": 25
+      }
+     ],
+     "firstMs": 163
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 6,
+       "route": 40
+      },
+      {
+       "ms": 61,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "shared",
+     "label": "cat",
+     "frames": [
+      [
+       9,
+       null,
+       null,
+       38
+      ],
+      [
+       59,
+       "friend",
+       null,
+       24
+      ],
+      [
+       258,
+       "friend",
+       null,
+       35
+      ],
+      [
+       457,
+       "friend",
+       null,
+       25
+      ],
+      [
+       658,
+       "friend",
+       null,
+       26
+      ],
+      [
+       858,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1058,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1267,
+       "self",
+       null,
+       27
+      ],
+      [
+       1391,
+       "self",
+       null,
+       25
+      ],
+      [
+       1591,
+       "self",
+       null,
+       27
+      ],
+      [
+       1791,
+       "self",
+       null,
+       26
+      ],
+      [
+       1991,
+       "self",
+       null,
+       25
+      ],
+      [
+       2116,
+       "self",
+       "cat",
+       24
+      ],
+      [
+       2166,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2367,
+       "object",
+       "cat",
+       28
+      ],
+      [
+       2570,
+       "object",
+       "cat",
+       27
+      ],
+      [
+       2774,
+       "object",
+       "cat",
+       27
+      ],
+      [
+       2974,
+       "object",
+       "cat",
+       26
+      ],
+      [
+       3174,
+       "self",
+       "cat",
+       27
+      ],
+      [
+       3375,
+       "self",
+       "cat",
+       28
+      ],
+      [
+       3575,
+       "self",
+       "cat",
+       26
+      ],
+      [
+       3775,
+       "self",
+       "cat",
+       28
+      ]
+     ],
+     "shown": 1823,
+     "gaze": 2276,
+     "back": 3282
+    },
+    {
+     "mode": "removed",
+     "label": "cat",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       39
+      ],
+      [
+       61,
+       "friend",
+       null,
+       25
+      ],
+      [
+       259,
+       "friend",
+       null,
+       27
+      ],
+      [
+       461,
+       "friend",
+       null,
+       27
+      ],
+      [
+       660,
+       "friend",
+       null,
+       27
+      ],
+      [
+       860,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1060,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1260,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1459,
+       "self",
+       null,
+       27
+      ],
+      [
+       1585,
+       "self",
+       null,
+       25
+      ],
+      [
+       1785,
+       "self",
+       null,
+       26
+      ],
+      [
+       1985,
+       "self",
+       null,
+       26
+      ],
+      [
+       2112,
+       "self",
+       "cat",
+       24
+      ],
+      [
+       2160,
+       "object",
+       "cat",
+       23
+      ],
+      [
+       2363,
+       "object",
+       "cat",
+       29
+      ],
+      [
+       2568,
+       "object",
+       "cat",
+       26
+      ],
+      [
+       2768,
+       "self",
+       null,
+       23
+      ],
+      [
+       2969,
+       "self",
+       null,
+       29
+      ],
+      [
+       3168,
+       "self",
+       null,
+       26
+      ],
+      [
+       3368,
+       "self",
+       null,
+       28
+      ],
+      [
+       3568,
+       "self",
+       null,
+       26
+      ],
+      [
+       3768,
+       "self",
+       null,
+       26
+      ]
+     ],
+     "shown": 1818,
+     "removed": 2276,
+     "gaze": 2275,
+     "back": 2900
+    }
+   ],
+   "frames": 1688,
+   "mismatches": 0
+  }
+ ],
+ "frequentPair": [
+  {
+   "role": "hotaru",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 10,
+       "mark": 0,
+       "route": 39
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 3,
+       "route": 37
+      },
+      {
+       "ms": 136,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 165
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 15,
+       "mark": 4,
+       "route": 39
+      },
+      {
+       "ms": 62,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 94
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 10,
+       "mark": 4,
+       "route": 36
+      },
+      {
+       "ms": 60,
+       "mark": 5,
+       "route": 26
+      }
+     ],
+     "firstMs": 91
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 4,
+       "route": 37
+      },
+      {
+       "ms": 138,
+       "mark": 6,
+       "route": 39
+      }
+     ],
+     "firstMs": 187
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 5,
+       "route": 37
+      },
+      {
+       "ms": 137,
+       "mark": 7,
+       "route": 29
+      }
+     ],
+     "firstMs": 179
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 6,
+       "route": 38
+      },
+      {
+       "ms": 59,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 91
+    },
+    {
+     "mode": "shared",
+     "label": "cup",
+     "frames": [
+      [
+       12,
+       null,
+       null,
+       38
+      ],
+      [
+       59,
+       "friend",
+       null,
+       24
+      ],
+      [
+       259,
+       "friend",
+       null,
+       38
+      ],
+      [
+       459,
+       "friend",
+       null,
+       25
+      ],
+      [
+       667,
+       "friend",
+       null,
+       26
+      ],
+      [
+       866,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1067,
+       "friend",
+       null,
+       31
+      ],
+      [
+       1268,
+       "self",
+       null,
+       30
+      ],
+      [
+       1391,
+       "self",
+       null,
+       26
+      ],
+      [
+       1592,
+       "self",
+       null,
+       26
+      ],
+      [
+       1792,
+       "self",
+       null,
+       35
+      ],
+      [
+       1993,
+       "self",
+       null,
+       33
+      ],
+      [
+       2117,
+       "self",
+       "cup",
+       32
+      ],
+      [
+       2168,
+       "object",
+       "cup",
+       37
+      ],
+      [
+       2294,
+       "object",
+       "cup",
+       40
+      ],
+      [
+       2418,
+       "object",
+       "cup",
+       37
+      ],
+      [
+       2545,
+       "object",
+       "cup",
+       37
+      ],
+      [
+       2668,
+       "object",
+       "cup",
+       33
+      ],
+      [
+       2802,
+       "self",
+       "cup",
+       32
+      ],
+      [
+       2925,
+       "self",
+       "cup",
+       26
+      ],
+      [
+       3125,
+       "self",
+       "cup",
+       27
+      ],
+      [
+       3327,
+       "self",
+       "cup",
+       51
+      ]
+     ],
+     "shown": 1834,
+     "gaze": 2300,
+     "back": 2932
+    },
+    {
+     "mode": "removed",
+     "label": "cup",
+     "frames": [
+      [
+       10,
+       null,
+       null,
+       51
+      ],
+      [
+       70,
+       "friend",
+       null,
+       35
+      ],
+      [
+       277,
+       "friend",
+       null,
+       29
+      ],
+      [
+       476,
+       "friend",
+       null,
+       27
+      ],
+      [
+       677,
+       "friend",
+       null,
+       30
+      ],
+      [
+       877,
+       "friend",
+       null,
+       51
+      ],
+      [
+       1077,
+       "friend",
+       null,
+       52
+      ],
+      [
+       1277,
+       "self",
+       null,
+       41
+      ],
+      [
+       1401,
+       "self",
+       null,
+       33
+      ],
+      [
+       1603,
+       "self",
+       null,
+       34
+      ],
+      [
+       1802,
+       "self",
+       null,
+       35
+      ],
+      [
+       2002,
+       "self",
+       null,
+       32
+      ],
+      [
+       2135,
+       "self",
+       "cup",
+       30
+      ],
+      [
+       2184,
+       "object",
+       "cup",
+       29
+      ],
+      [
+       2310,
+       "object",
+       "cup",
+       28
+      ],
+      [
+       2434,
+       "object",
+       "cup",
+       29
+      ],
+      [
+       2560,
+       "self",
+       null,
+       26
+      ],
+      [
+       2759,
+       "self",
+       null,
+       27
+      ],
+      [
+       2962,
+       "self",
+       null,
+       23
+      ],
+      [
+       3168,
+       "self",
+       null,
+       25
+      ],
+      [
+       3367,
+       "self",
+       null,
+       24
+      ],
+      [
+       3568,
+       "self",
+       null,
+       25
+      ]
+     ],
+     "shown": 1851,
+     "removed": 2310,
+     "gaze": 2308,
+     "back": 2683
+    }
+   ],
+   "frames": 1635,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 0,
+       "route": 36
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 3,
+       "route": 40
+      },
+      {
+       "ms": 133,
+       "mark": 5,
+       "route": 25
+      }
+     ],
+     "firstMs": 165
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 36
+      },
+      {
+       "ms": 62,
+       "mark": 5,
+       "route": 23
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 6,
+       "mark": 4,
+       "route": 35
+      },
+      {
+       "ms": 54,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 85
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 5,
+       "mark": 4,
+       "route": 39
+      },
+      {
+       "ms": 129,
+       "mark": 6,
+       "route": 25
+      }
+     ],
+     "firstMs": 160
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 5,
+       "route": 34
+      },
+      {
+       "ms": 136,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 6,
+       "route": 36
+      },
+      {
+       "ms": 61,
+       "mark": 7,
+       "route": 23
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "shared",
+     "label": "cat",
+     "frames": [
+      [
+       9,
+       null,
+       null,
+       36
+      ],
+      [
+       58,
+       "friend",
+       null,
+       23
+      ],
+      [
+       258,
+       "friend",
+       null,
+       26
+      ],
+      [
+       458,
+       "friend",
+       null,
+       26
+      ],
+      [
+       658,
+       "friend",
+       null,
+       25
+      ],
+      [
+       858,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1058,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1257,
+       "friend",
+       null,
+       28
+      ],
+      [
+       1459,
+       "self",
+       null,
+       27
+      ],
+      [
+       1583,
+       "self",
+       null,
+       26
+      ],
+      [
+       1784,
+       "self",
+       null,
+       26
+      ],
+      [
+       1991,
+       "self",
+       null,
+       26
+      ],
+      [
+       2116,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       2166,
+       "object",
+       "cat",
+       22
+      ],
+      [
+       2292,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2416,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2545,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2666,
+       "object",
+       "cat",
+       31
+      ],
+      [
+       2792,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2918,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       3050,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       3250,
+       "self",
+       "cat",
+       26
+      ]
+     ],
+     "shown": 1816,
+     "gaze": 2278,
+     "back": 3182
+    },
+    {
+     "mode": "removed",
+     "label": "cat",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       37
+      ],
+      [
+       61,
+       "friend",
+       null,
+       23
+      ],
+      [
+       260,
+       "friend",
+       null,
+       25
+      ],
+      [
+       461,
+       "friend",
+       null,
+       26
+      ],
+      [
+       661,
+       "friend",
+       null,
+       26
+      ],
+      [
+       862,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1064,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1261,
+       "self",
+       null,
+       24
+      ],
+      [
+       1386,
+       "self",
+       null,
+       24
+      ],
+      [
+       1586,
+       "self",
+       null,
+       26
+      ],
+      [
+       1786,
+       "self",
+       null,
+       25
+      ],
+      [
+       1994,
+       "self",
+       null,
+       26
+      ],
+      [
+       2119,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       2168,
+       "object",
+       "cat",
+       22
+      ],
+      [
+       2294,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2418,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2544,
+       "self",
+       null,
+       25
+      ],
+      [
+       2746,
+       "self",
+       null,
+       26
+      ],
+      [
+       2945,
+       "self",
+       null,
+       25
+      ],
+      [
+       3152,
+       "self",
+       null,
+       25
+      ],
+      [
+       3352,
+       "self",
+       null,
+       26
+      ],
+      [
+       3553,
+       "self",
+       null,
+       26
+      ]
+     ],
+     "shown": 1818,
+     "removed": 2285,
+     "gaze": 2276,
+     "back": 2668
+    }
+   ],
+   "frames": 1598,
+   "mismatches": 0
+  }
+ ],
+ "changedPair": [
+  {
+   "role": "hotaru",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 0,
+       "route": 39
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 3,
+       "route": 37
+      },
+      {
+       "ms": 137,
+       "mark": 5,
+       "route": 27
+      }
+     ],
+     "firstMs": 170
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 18,
+       "mark": 4,
+       "route": 52
+      },
+      {
+       "ms": 84,
+       "mark": 5,
+       "route": 35
+      }
+     ],
+     "firstMs": 124
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 38
+      },
+      {
+       "ms": 60,
+       "mark": 5,
+       "route": 40
+      }
+     ],
+     "firstMs": 110
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 4,
+       "route": 40
+      },
+      {
+       "ms": 137,
+       "mark": 6,
+       "route": 26
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 10,
+       "mark": 5,
+       "route": 46
+      },
+      {
+       "ms": 135,
+       "mark": 7,
+       "route": 28
+      }
+     ],
+     "firstMs": 175
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 6,
+       "route": 40
+      },
+      {
+       "ms": 62,
+       "mark": 7,
+       "route": 25
+      }
+     ],
+     "firstMs": 94
+    },
+    {
+     "mode": "shared",
+     "label": "cup",
+     "frames": [
+      [
+       10,
+       null,
+       null,
+       40
+      ],
+      [
+       60,
+       "friend",
+       null,
+       27
+      ],
+      [
+       258,
+       "friend",
+       null,
+       25
+      ],
+      [
+       460,
+       "friend",
+       null,
+       34
+      ],
+      [
+       658,
+       "friend",
+       null,
+       29
+      ],
+      [
+       860,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1059,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1261,
+       "self",
+       null,
+       32
+      ],
+      [
+       1393,
+       "self",
+       null,
+       33
+      ],
+      [
+       1593,
+       "self",
+       null,
+       36
+      ],
+      [
+       1792,
+       "self",
+       null,
+       26
+      ],
+      [
+       1992,
+       "self",
+       null,
+       26
+      ],
+      [
+       2117,
+       "self",
+       "cup",
+       27
+      ],
+      [
+       2175,
+       "object",
+       "cup",
+       26
+      ],
+      [
+       2300,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2425,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2550,
+       "object",
+       "cup",
+       26
+      ],
+      [
+       2675,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2800,
+       "self",
+       "cup",
+       24
+      ],
+      [
+       2925,
+       "self",
+       "cup",
+       24
+      ],
+      [
+       3126,
+       "self",
+       "cup",
+       31
+      ],
+      [
+       3325,
+       "self",
+       "cup",
+       28
+      ]
+     ],
+     "shown": 1824,
+     "gaze": 2290,
+     "back": 2923
+    },
+    {
+     "mode": "removed",
+     "label": "cup",
+     "frames": [
+      [
+       10,
+       null,
+       null,
+       40
+      ],
+      [
+       60,
+       "friend",
+       null,
+       28
+      ],
+      [
+       259,
+       "friend",
+       null,
+       26
+      ],
+      [
+       459,
+       "friend",
+       null,
+       25
+      ],
+      [
+       660,
+       "friend",
+       null,
+       25
+      ],
+      [
+       860,
+       "friend",
+       null,
+       29
+      ],
+      [
+       1060,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1260,
+       "self",
+       null,
+       26
+      ],
+      [
+       1385,
+       "self",
+       null,
+       24
+      ],
+      [
+       1586,
+       "self",
+       null,
+       27
+      ],
+      [
+       1793,
+       "self",
+       null,
+       26
+      ],
+      [
+       1992,
+       "self",
+       null,
+       25
+      ],
+      [
+       2119,
+       "self",
+       "cup",
+       29
+      ],
+      [
+       2168,
+       "object",
+       "cup",
+       26
+      ],
+      [
+       2292,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2417,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2485,
+       "self",
+       null,
+       23
+      ],
+      [
+       2686,
+       "self",
+       null,
+       27
+      ],
+      [
+       2885,
+       "self",
+       null,
+       24
+      ],
+      [
+       3093,
+       "self",
+       null,
+       25
+      ],
+      [
+       3292,
+       "self",
+       null,
+       27
+      ],
+      [
+       3493,
+       "self",
+       null,
+       25
+      ]
+     ],
+     "shown": 1826,
+     "removed": 2291,
+     "gaze": 2283,
+     "back": 2608
+    }
+   ],
+   "frames": 1653,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 8,
+       "mark": 0,
+       "route": 40
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 3,
+       "route": 36
+      },
+      {
+       "ms": 135,
+       "mark": 5,
+       "route": 26
+      }
+     ],
+     "firstMs": 168
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 39
+      },
+      {
+       "ms": 59,
+       "mark": 5,
+       "route": 23
+      }
+     ],
+     "firstMs": 91
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 6,
+       "mark": 4,
+       "route": 37
+      },
+      {
+       "ms": 58,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 87
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 38
+      },
+      {
+       "ms": 136,
+       "mark": 6,
+       "route": 25
+      }
+     ],
+     "firstMs": 167
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 10,
+       "mark": 5,
+       "route": 36
+      },
+      {
+       "ms": 135,
+       "mark": 7,
+       "route": 25
+      }
+     ],
+     "firstMs": 167
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 6,
+       "route": 40
+      },
+      {
+       "ms": 61,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "shared",
+     "label": "cat",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       39
+      ],
+      [
+       60,
+       "friend",
+       null,
+       25
+      ],
+      [
+       259,
+       "friend",
+       null,
+       27
+      ],
+      [
+       459,
+       "friend",
+       null,
+       25
+      ],
+      [
+       659,
+       "friend",
+       null,
+       26
+      ],
+      [
+       860,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1059,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1259,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1459,
+       "self",
+       null,
+       26
+      ],
+      [
+       1584,
+       "self",
+       null,
+       24
+      ],
+      [
+       1785,
+       "self",
+       null,
+       27
+      ],
+      [
+       1985,
+       "self",
+       null,
+       27
+      ],
+      [
+       2118,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       2167,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2292,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2418,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2543,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2667,
+       "object",
+       "cat",
+       28
+      ],
+      [
+       2793,
+       "object",
+       "cat",
+       28
+      ],
+      [
+       2918,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       3042,
+       "self",
+       "cat",
+       26
+      ],
+      [
+       3243,
+       "self",
+       "cat",
+       27
+      ]
+     ],
+     "shown": 1817,
+     "gaze": 2276,
+     "back": 3175
+    },
+    {
+     "mode": "removed",
+     "label": "cat",
+     "frames": [
+      [
+       12,
+       null,
+       null,
+       37
+      ],
+      [
+       61,
+       "friend",
+       null,
+       24
+      ],
+      [
+       261,
+       "friend",
+       null,
+       26
+      ],
+      [
+       461,
+       "friend",
+       null,
+       26
+      ],
+      [
+       661,
+       "friend",
+       null,
+       27
+      ],
+      [
+       861,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1062,
+       "friend",
+       null,
+       30
+      ],
+      [
+       1261,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1461,
+       "self",
+       null,
+       26
+      ],
+      [
+       1586,
+       "self",
+       null,
+       24
+      ],
+      [
+       1787,
+       "self",
+       null,
+       25
+      ],
+      [
+       1996,
+       "self",
+       null,
+       32
+      ],
+      [
+       2118,
+       "self",
+       "cat",
+       26
+      ],
+      [
+       2168,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2294,
+       "object",
+       "cat",
+       26
+      ],
+      [
+       2419,
+       "object",
+       "cat",
+       26
+      ],
+      [
+       2478,
+       "self",
+       null,
+       25
+      ],
+      [
+       2678,
+       "self",
+       null,
+       25
+      ],
+      [
+       2879,
+       "self",
+       null,
+       26
+      ],
+      [
+       3087,
+       "self",
+       null,
+       35
+      ],
+      [
+       3289,
+       "self",
+       null,
+       31
+      ],
+      [
+       3486,
+       "self",
+       null,
+       28
+      ]
+     ],
+     "shown": 1819,
+     "removed": 2285,
+     "gaze": 2276,
+     "back": 2600
+    }
+   ],
+   "frames": 1592,
+   "mismatches": 0
+  }
+ ],
+ "fullPair": [
+  {
+   "role": "hotaru",
+   "cases": [
+    {
+     "anchor": "self",
+     "frames": 326,
+     "eyeMs": 173,
+     "headMs": 398,
+     "returnMs": 1414,
+     "transition": [
+      {
+       "ms": 0,
+       "source": "camera",
+       "head": 1.727,
+       "eyeX": 0.111
+      },
+      {
+       "ms": 31,
+       "source": "none",
+       "head": 1.687,
+       "eyeX": 0.106
+      },
+      {
+       "ms": 106,
+       "source": "camera",
+       "head": 1.32,
+       "eyeX": 0.062
+      }
+     ],
+     "leanMs": 323
+    },
+    {
+     "anchor": "friend",
+     "frames": 326,
+     "eyeMs": 183,
+     "headMs": 425,
+     "returnMs": 1408,
+     "transition": [
+      {
+       "ms": 0,
+       "source": "camera",
+       "head": -1.666,
+       "eyeX": -0.116
+      },
+      {
+       "ms": 33,
+       "source": "none",
+       "head": -1.634,
+       "eyeX": -0.112
+      },
+      {
+       "ms": 108,
+       "source": "camera",
+       "head": -1.279,
+       "eyeX": -0.066
+      }
+     ]
+    }
+   ],
+   "timings": {
+    "singleDefault": {
+     "n": 20,
+     "p50": 13,
+     "p95": 14
+    },
+    "disabled": {
+     "n": 20,
+     "p50": 3,
+     "p95": 3
+    },
+    "single": {
+     "n": 20,
+     "p50": 13,
+     "p95": 14
+    },
+    "enabled": {
+     "n": 20,
+     "p50": 23,
+     "p95": 25
+    },
+    "busy": {
+     "n": 20,
+     "p50": 3,
+     "p95": 3
+    }
+   },
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 15,
+       "mark": 0,
+       "route": 37
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 3,
+       "route": 37
+      },
+      {
+       "ms": 134,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 166
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 7,
+       "mark": 4,
+       "route": 36
+      },
+      {
+       "ms": 57,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 88
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 37
+      },
+      {
+       "ms": 60,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 4,
+       "route": 35
+      },
+      {
+       "ms": 137,
+       "mark": 6,
+       "route": 25
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 15,
+       "mark": 5,
+       "route": 38
+      },
+      {
+       "ms": 137,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 169
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 6,
+       "route": 37
+      },
+      {
+       "ms": 62,
+       "mark": 7,
+       "route": 23
+      }
+     ],
+     "firstMs": 94
+    },
+    {
+     "mode": "shared",
+     "label": "cup",
+     "frames": [
+      [
+       14,
+       null,
+       null,
+       40
+      ],
+      [
+       63,
+       "friend",
+       null,
+       23
+      ],
+      [
+       263,
+       "friend",
+       null,
+       25
+      ],
+      [
+       463,
+       "friend",
+       null,
+       25
+      ],
+      [
+       663,
+       "friend",
+       null,
+       25
+      ],
+      [
+       864,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1064,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1264,
+       "self",
+       null,
+       26
+      ],
+      [
+       1396,
+       "self",
+       null,
+       24
+      ],
+      [
+       1596,
+       "self",
+       null,
+       26
+      ],
+      [
+       1796,
+       "self",
+       null,
+       27
+      ],
+      [
+       1996,
+       "self",
+       null,
+       25
+      ],
+      [
+       2121,
+       "self",
+       "cup",
+       24
+      ],
+      [
+       2171,
+       "object",
+       "cup",
+       23
+      ],
+      [
+       2297,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2432,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2557,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2679,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2805,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       2929,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       3130,
+       "self",
+       "cup",
+       28
+      ],
+      [
+       3332,
+       "self",
+       "cup",
+       26
+      ]
+     ],
+     "shown": 1829,
+     "gaze": 2286,
+     "back": 2927
+    },
+    {
+     "mode": "removed",
+     "label": "cup",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       35
+      ],
+      [
+       59,
+       "friend",
+       null,
+       23
+      ],
+      [
+       260,
+       "friend",
+       null,
+       26
+      ],
+      [
+       459,
+       "friend",
+       null,
+       24
+      ],
+      [
+       660,
+       "friend",
+       null,
+       25
+      ],
+      [
+       860,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1059,
+       "friend",
+       null,
+       25
+      ],
+      [
+       1262,
+       "self",
+       null,
+       26
+      ],
+      [
+       1383,
+       "self",
+       null,
+       23
+      ],
+      [
+       1584,
+       "self",
+       null,
+       25
+      ],
+      [
+       1788,
+       "self",
+       null,
+       25
+      ],
+      [
+       1984,
+       "self",
+       null,
+       25
+      ],
+      [
+       2109,
+       "self",
+       "cup",
+       25
+      ],
+      [
+       2159,
+       "object",
+       "cup",
+       24
+      ],
+      [
+       2285,
+       "object",
+       "cup",
+       25
+      ],
+      [
+       2352,
+       "self",
+       null,
+       24
+      ],
+      [
+       2559,
+       "self",
+       null,
+       25
+      ],
+      [
+       2759,
+       "self",
+       null,
+       25
+      ],
+      [
+       2960,
+       "self",
+       null,
+       25
+      ],
+      [
+       3160,
+       "self",
+       null,
+       25
+      ],
+      [
+       3359,
+       "self",
+       null,
+       25
+      ],
+      [
+       3560,
+       "self",
+       null,
+       27
+      ]
+     ],
+     "shown": 1825,
+     "removed": 2272,
+     "gaze": 2280,
+     "back": 2467
+    }
+   ],
+   "frames": 3399,
+   "mismatches": 0
+  },
+  {
+   "role": "hiyori",
+   "cases": [
+    {
+     "anchor": "self",
+     "frames": 325,
+     "eyeMs": 173,
+     "headMs": 407,
+     "returnMs": 1407,
+     "transition": [
+      {
+       "ms": 0,
+       "source": "camera",
+       "head": 1.729,
+       "eyeX": 0.111
+      },
+      {
+       "ms": 32,
+       "source": "none",
+       "head": 1.688,
+       "eyeX": 0.106
+      },
+      {
+       "ms": 106,
+       "source": "camera",
+       "head": 1.323,
+       "eyeX": 0.062
+      }
+     ],
+     "leanMs": 316
+    },
+    {
+     "anchor": "friend",
+     "frames": 327,
+     "eyeMs": 180,
+     "headMs": 421,
+     "returnMs": 1404,
+     "transition": [
+      {
+       "ms": 0,
+       "source": "camera",
+       "head": -1.663,
+       "eyeX": -0.116
+      },
+      {
+       "ms": 30,
+       "source": "none",
+       "head": -1.631,
+       "eyeX": -0.112
+      },
+      {
+       "ms": 104,
+       "source": "camera",
+       "head": -1.277,
+       "eyeX": -0.066
+      }
+     ]
+    }
+   ],
+   "timings": {
+    "singleDefault": {
+     "n": 20,
+     "p50": 13,
+     "p95": 14
+    },
+    "disabled": {
+     "n": 20,
+     "p50": 3,
+     "p95": 4
+    },
+    "single": {
+     "n": 20,
+     "p50": 13,
+     "p95": 14
+    },
+    "enabled": {
+     "n": 20,
+     "p50": 22,
+     "p95": 24
+    },
+    "busy": {
+     "n": 20,
+     "p50": 3,
+     "p95": 3
+    }
+   },
+   "panel": [
+    {
+     "mode": "frozen",
+     "samples": [
+      {
+       "ms": 13,
+       "mark": 0,
+       "route": 36
+      }
+     ]
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 3,
+       "route": 39
+      },
+      {
+       "ms": 136,
+       "mark": 5,
+       "route": 25
+      }
+     ],
+     "firstMs": 167
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 37
+      },
+      {
+       "ms": 61,
+       "mark": 5,
+       "route": 23
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 4,
+       "route": 44
+      },
+      {
+       "ms": 62,
+       "mark": 5,
+       "route": 24
+      }
+     ],
+     "firstMs": 93
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 4,
+       "route": 38
+      },
+      {
+       "ms": 135,
+       "mark": 6,
+       "route": 25
+      }
+     ],
+     "firstMs": 168
+    },
+    {
+     "mode": "baseline",
+     "samples": [
+      {
+       "ms": 12,
+       "mark": 5,
+       "route": 39
+      },
+      {
+       "ms": 136,
+       "mark": 7,
+       "route": 27
+      }
+     ],
+     "firstMs": 167
+    },
+    {
+     "mode": "fresh",
+     "samples": [
+      {
+       "ms": 11,
+       "mark": 6,
+       "route": 37
+      },
+      {
+       "ms": 61,
+       "mark": 7,
+       "route": 24
+      }
+     ],
+     "firstMs": 92
+    },
+    {
+     "mode": "shared",
+     "label": "cat",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       35
+      ],
+      [
+       60,
+       "friend",
+       null,
+       31
+      ],
+      [
+       261,
+       "friend",
+       null,
+       26
+      ],
+      [
+       460,
+       "friend",
+       null,
+       25
+      ],
+      [
+       660,
+       "friend",
+       null,
+       25
+      ],
+      [
+       860,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1060,
+       "friend",
+       null,
+       27
+      ],
+      [
+       1260,
+       "self",
+       null,
+       26
+      ],
+      [
+       1384,
+       "self",
+       null,
+       23
+      ],
+      [
+       1586,
+       "self",
+       null,
+       27
+      ],
+      [
+       1786,
+       "self",
+       null,
+       26
+      ],
+      [
+       1986,
+       "self",
+       null,
+       26
+      ],
+      [
+       2111,
+       "self",
+       "cat",
+       26
+      ],
+      [
+       2160,
+       "object",
+       "cat",
+       23
+      ],
+      [
+       2285,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2411,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2536,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2668,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2786,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2910,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       3035,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       3160,
+       "self",
+       "cat",
+       26
+      ]
+     ],
+     "shown": 1818,
+     "gaze": 2277,
+     "back": 3167
+    },
+    {
+     "mode": "removed",
+     "label": "cat",
+     "frames": [
+      [
+       11,
+       null,
+       null,
+       37
+      ],
+      [
+       61,
+       "friend",
+       null,
+       25
+      ],
+      [
+       261,
+       "friend",
+       null,
+       25
+      ],
+      [
+       461,
+       "friend",
+       null,
+       27
+      ],
+      [
+       661,
+       "friend",
+       null,
+       26
+      ],
+      [
+       861,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1062,
+       "friend",
+       null,
+       26
+      ],
+      [
+       1261,
+       "self",
+       null,
+       26
+      ],
+      [
+       1386,
+       "self",
+       null,
+       25
+      ],
+      [
+       1596,
+       "self",
+       null,
+       26
+      ],
+      [
+       1794,
+       "self",
+       null,
+       26
+      ],
+      [
+       1994,
+       "self",
+       null,
+       26
+      ],
+      [
+       2120,
+       "self",
+       "cat",
+       25
+      ],
+      [
+       2169,
+       "object",
+       "cat",
+       23
+      ],
+      [
+       2294,
+       "object",
+       "cat",
+       25
+      ],
+      [
+       2419,
+       "object",
+       "cat",
+       24
+      ],
+      [
+       2478,
+       "self",
+       null,
+       23
+      ],
+      [
+       2678,
+       "self",
+       null,
+       25
+      ],
+      [
+       2888,
+       "self",
+       null,
+       27
+      ],
+      [
+       3085,
+       "self",
+       null,
+       26
+      ],
+      [
+       3286,
+       "self",
+       null,
+       25
+      ],
+      [
+       3486,
+       "self",
+       null,
+       26
+      ]
+     ],
+     "shown": 1827,
+     "removed": 2286,
+     "gaze": 2276,
+     "back": 2601
+    }
+   ],
+   "frames": 3344,
+   "mismatches": 0
+  }
+ ],
+ "contention": {
+  "idle": {
+   "first_audio_ms": {
+    "p50": 85.1,
+    "p95": 85.6
+   },
+   "handoff_to_wav_ms": {
+    "p50": 85.209,
+    "p95": 85.74
+   }
+  },
+  "pair": {
+   "overlap_ms": {
+    "p50": 18.44,
+    "p95": 20.424
+   },
+   "first_audio_ms": {
+    "p50": 85.05,
+    "p95": 85.6
+   },
+   "handoff_to_wav_ms": {
+    "p50": 85.147,
+    "p95": 85.71
+   }
+  }
+ }
+}

@@ -1,14 +1,16 @@
 import {compareGeometry,evaluateCore,type CoreInput,type CoreGeometry} from './coreGeometry'
 
 /** 不进入生产绘制的Core侧车实验；只有一个在途请求，终止即清理。 */
-export async function runCoreWorkerProbe(options:{modelUrl:string;coreUrl:string;epoch:number;input:CoreInput;
+export async function runCoreWorkerProbe(options:{modelUrl:string;coreUrl:string;epoch:number;input:CoreInput;frames?:number;
   ids:string[];minimum:Float32Array;maximum:Float32Array;signal:AbortSignal}){
   const {signal,epoch}=options
+  // 开发环境的模型路径以 /live2d/ 开头，解析同目录的 moc 需要完整基址。
+  const modelUrl=new URL(options.modelUrl,document.baseURI)
   const [settings,source]=await Promise.all([
-    fetch(options.modelUrl,{signal}).then(r=>{if(!r.ok)throw Error('model settings unavailable');return r.json()}),
+    fetch(modelUrl,{signal}).then(r=>{if(!r.ok)throw Error('model settings unavailable');return r.json()}),
     fetch(options.coreUrl,{signal}).then(r=>{if(!r.ok)throw Error('same Core unavailable');return r.text()}),
   ])
-  const mocUrl=new URL(settings.FileReferences.Moc,options.modelUrl).href
+  const mocUrl=new URL(settings.FileReferences.Moc,modelUrl).href
   const bytes=await fetch(mocUrl,{signal}).then(r=>{if(!r.ok)throw Error('moc unavailable');return r.arrayBuffer()})
   if(signal.aborted)throw Error('probe cancelled')
   const core=(globalThis as any).Live2DCubismCore
@@ -47,7 +49,8 @@ export async function runCoreWorkerProbe(options:{modelUrl:string;coreUrl:string
     if(ready.version!==core.Version.csmGetVersion()||JSON.stringify(ready.ids)!==JSON.stringify(Array.from(reference.drawables.ids))||
       JSON.stringify(ready.vertexCounts)!==JSON.stringify(Array.from(reference.drawables.vertexCounts)))throw Error('Core topology/version mismatch')
     const rows=[]
-    for(let frame=0;frame<8;frame++){
+    const count=Math.min(240,Math.max(1,Math.trunc(options.frames??8)||8))
+    for(let frame=0;frame<count;frame++){
       if(signal.aborted)throw Error('Core probe cancelled')
       const parameters=options.input.parameters.slice()
       for(const [id,value] of [['ParamAngleX',Math.sin(frame)*18],['ParamAngleY',Math.cos(frame)*12],

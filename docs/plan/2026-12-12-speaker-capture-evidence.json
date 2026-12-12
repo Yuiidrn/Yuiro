@@ -1,0 +1,1486 @@
+{
+  "fixed25": {
+    "summary": {
+      "samples": 789,
+      "age": [
+        34,
+        55
+      ],
+      "delivered": [
+        61,
+        82
+      ],
+      "firstEye": [
+        622.0,
+        911
+      ],
+      "replyEye": [
+        631.5,
+        1429
+      ],
+      "replyHead": [
+        826.0,
+        1581
+      ],
+      "both": [
+        0,
+        172
+      ],
+      "still": [
+        0,
+        97
+      ],
+      "frames": 13295,
+      "mismatches": 0,
+      "rejected": 0
+    },
+    "rows": [
+      {
+        "case": 1,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 100,
+        "age": [
+          37.0,
+          55
+        ],
+        "delivered": [
+          63.0,
+          82
+        ],
+        "routeMs": [
+          24.5,
+          26
+        ],
+        "firstEye": 906,
+        "replyEye": 442,
+        "replyHead": 645,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1670,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 1,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 100,
+        "age": [
+          34.0,
+          53
+        ],
+        "delivered": [
+          58.0,
+          79
+        ],
+        "routeMs": [
+          24.7,
+          27
+        ],
+        "firstEye": 911,
+        "replyEye": 367,
+        "replyHead": 570,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1650,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 96,
+        "age": [
+          37.0,
+          55
+        ],
+        "delivered": [
+          63.0,
+          82
+        ],
+        "routeMs": [
+          24.5,
+          28.3
+        ],
+        "firstEye": 597,
+        "replyEye": 1429,
+        "replyHead": 1581,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          14
+        ],
+        "frames": 1678,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 97,
+        "age": [
+          34,
+          55
+        ],
+        "delivered": [
+          61,
+          82
+        ],
+        "routeMs": [
+          24.7,
+          27.2
+        ],
+        "firstEye": 599,
+        "replyEye": 861,
+        "replyHead": 1007,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1648,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 102,
+        "age": [
+          35.5,
+          55
+        ],
+        "delivered": [
+          62.0,
+          82
+        ],
+        "routeMs": [
+          24.5,
+          26.2
+        ],
+        "firstEye": 546,
+        "replyEye": 381,
+        "replyHead": 623,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1674,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 100,
+        "age": [
+          31.0,
+          50
+        ],
+        "delivered": [
+          58.0,
+          74
+        ],
+        "routeMs": [
+          24.9,
+          26.6
+        ],
+        "firstEye": 549,
+        "replyEye": 381,
+        "replyHead": 631,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1650,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 97,
+        "age": [
+          34,
+          53
+        ],
+        "delivered": [
+          61,
+          82
+        ],
+        "routeMs": [
+          24.4,
+          26.9
+        ],
+        "firstEye": 645,
+        "replyEye": 826,
+        "replyHead": 1018,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1671,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 97,
+        "age": [
+          34,
+          53
+        ],
+        "delivered": [
+          58,
+          85
+        ],
+        "routeMs": [
+          24.7,
+          27.1
+        ],
+        "firstEye": 911,
+        "replyEye": 821,
+        "replyHead": 1013,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1654,
+        "mismatches": 0,
+        "rejected": 0
+      }
+    ]
+  },
+  "final25": {
+    "summary": {
+      "samples": 861,
+      "age": [
+        18,
+        50
+      ],
+      "delivered": [
+        45,
+        82
+      ],
+      "firstEye": [
+        574.0,
+        1005
+      ],
+      "replyEye": [
+        444.5,
+        850
+      ],
+      "replyHead": [
+        632.5,
+        1042
+      ],
+      "both": [
+        0,
+        189
+      ],
+      "still": [
+        0,
+        109
+      ],
+      "frames": 13546,
+      "mismatches": 0,
+      "rejected": 0
+    },
+    "rows": [
+      {
+        "case": 1,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 113,
+        "age": [
+          15,
+          42
+        ],
+        "delivered": [
+          42,
+          74
+        ],
+        "routeMs": [
+          24.6,
+          31.2
+        ],
+        "firstEye": 530,
+        "replyEye": 450,
+        "replyHead": 647,
+        "carryMs": [],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          12
+        ],
+        "frames": 1702,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 1,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 106,
+        "age": [
+          18.0,
+          50
+        ],
+        "delivered": [
+          47.0,
+          85
+        ],
+        "routeMs": [
+          26,
+          42.6
+        ],
+        "firstEye": 1005,
+        "replyEye": 402,
+        "replyHead": 613,
+        "carryMs": [],
+        "both": [
+          0,
+          23
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1664,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 105,
+        "age": [
+          18,
+          50
+        ],
+        "delivered": [
+          45,
+          82
+        ],
+        "routeMs": [
+          26.3,
+          38
+        ],
+        "firstEye": 546,
+        "replyEye": 381,
+        "replyHead": 554,
+        "carryMs": [],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          15
+        ],
+        "frames": 1715,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 105,
+        "age": [
+          18,
+          50
+        ],
+        "delivered": [
+          45,
+          77
+        ],
+        "routeMs": [
+          25.6,
+          34.7
+        ],
+        "firstEye": 554,
+        "replyEye": 439,
+        "replyHead": 589,
+        "carryMs": [],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          15
+        ],
+        "frames": 1691,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 108,
+        "age": [
+          21.0,
+          53
+        ],
+        "delivered": [
+          55.0,
+          93
+        ],
+        "routeMs": [
+          28.9,
+          48.6
+        ],
+        "firstEye": 535,
+        "replyEye": 477,
+        "replyHead": 714,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          12
+        ],
+        "frames": 1719,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 110,
+        "age": [
+          18.0,
+          45
+        ],
+        "delivered": [
+          42.0,
+          74
+        ],
+        "routeMs": [
+          24.6,
+          28.7
+        ],
+        "firstEye": 885,
+        "replyEye": 367,
+        "replyHead": 618,
+        "carryMs": [],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          12
+        ],
+        "frames": 1667,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 107,
+        "age": [
+          18,
+          50
+        ],
+        "delivered": [
+          45,
+          85
+        ],
+        "routeMs": [
+          25.7,
+          41.1
+        ],
+        "firstEye": 594,
+        "replyEye": 663,
+        "replyHead": 879,
+        "carryMs": [
+          55
+        ],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          15
+        ],
+        "frames": 1707,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 107,
+        "age": [
+          18,
+          45
+        ],
+        "delivered": [
+          42,
+          74
+        ],
+        "routeMs": [
+          24.7,
+          30.6
+        ],
+        "firstEye": 594,
+        "replyEye": 850,
+        "replyHead": 1042,
+        "carryMs": [],
+        "both": [
+          0,
+          24
+        ],
+        "still": [
+          0,
+          15
+        ],
+        "frames": 1681,
+        "mismatches": 0,
+        "rejected": 0
+      }
+    ]
+  },
+  "fixed15": {
+    "summary": {
+      "samples": 780,
+      "age": [
+        63.0,
+        98
+      ],
+      "delivered": [
+        93.0,
+        130
+      ],
+      "firstEye": [
+        683.0,
+        1034
+      ],
+      "replyEye": [
+        475.5,
+        583
+      ],
+      "replyHead": [
+        717.0,
+        762
+      ],
+      "both": [
+        0,
+        175
+      ],
+      "still": [
+        0,
+        98
+      ],
+      "frames": 13795,
+      "mismatches": 0,
+      "rejected": 0
+    },
+    "rows": [
+      {
+        "case": 1,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 96,
+        "age": [
+          63.0,
+          106
+        ],
+        "delivered": [
+          93.0,
+          133
+        ],
+        "routeMs": [
+          25.5,
+          33.1
+        ],
+        "firstEye": 1034,
+        "replyEye": 583,
+        "replyHead": 762,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1720,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 1,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 100,
+        "age": [
+          63.0,
+          98
+        ],
+        "delivered": [
+          93.0,
+          130
+        ],
+        "routeMs": [
+          25.6,
+          36
+        ],
+        "firstEye": 727,
+        "replyEye": 519,
+        "replyHead": 717,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1751,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 96,
+        "age": [
+          63.0,
+          101
+        ],
+        "delivered": [
+          93.0,
+          133
+        ],
+        "routeMs": [
+          25.1,
+          41.9
+        ],
+        "firstEye": 605,
+        "replyEye": 434,
+        "replyHead": 594,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1693,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 2,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": false,
+        "phase": 0,
+        "count": 97,
+        "age": [
+          63,
+          95
+        ],
+        "delivered": [
+          90,
+          119
+        ],
+        "routeMs": [
+          25,
+          27.9
+        ],
+        "firstEye": 599,
+        "replyEye": 397,
+        "replyHead": 549,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          13
+        ],
+        "frames": 1661,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 99,
+        "age": [
+          63,
+          103
+        ],
+        "delivered": [
+          95,
+          135
+        ],
+        "routeMs": [
+          28.1,
+          42.5
+        ],
+        "firstEye": 941,
+        "replyEye": 490,
+        "replyHead": 722,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1700,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 100,
+        "age": [
+          59.5,
+          98
+        ],
+        "delivered": [
+          91.5,
+          127
+        ],
+        "routeMs": [
+          25.4,
+          35.1
+        ],
+        "firstEye": 919,
+        "replyEye": 461,
+        "replyHead": 693,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1720,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 95,
+        "age": [
+          69,
+          101
+        ],
+        "delivered": [
+          95,
+          138
+        ],
+        "routeMs": [
+          28.7,
+          46
+        ],
+        "firstEye": 639,
+        "replyEye": 490,
+        "replyHead": 717,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          14
+        ],
+        "frames": 1827,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 97,
+        "age": [
+          61,
+          101
+        ],
+        "delivered": [
+          87,
+          127
+        ],
+        "routeMs": [
+          25,
+          31
+        ],
+        "firstEye": 623,
+        "replyEye": 450,
+        "replyHead": 717,
+        "carryMs": [
+          15,
+          106
+        ],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          14
+        ],
+        "frames": 1723,
+        "mismatches": 0,
+        "rejected": 0
+      }
+    ]
+  },
+  "recheck15": {
+    "summary": {
+      "samples": 393,
+      "age": [
+        61,
+        98
+      ],
+      "delivered": [
+        90,
+        127
+      ],
+      "firstEye": [
+        594.0,
+        645
+      ],
+      "replyEye": [
+        367.0,
+        485
+      ],
+      "replyHead": [
+        608.5,
+        687
+      ],
+      "both": [
+        0,
+        86
+      ],
+      "still": [
+        0,
+        50
+      ],
+      "frames": 6722,
+      "mismatches": 0,
+      "rejected": 0
+    },
+    "rows": [
+      {
+        "case": 3,
+        "role": "hotaru",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 100,
+        "age": [
+          64.5,
+          98
+        ],
+        "delivered": [
+          90.0,
+          125
+        ],
+        "routeMs": [
+          24.8,
+          27
+        ],
+        "firstEye": 549,
+        "replyEye": 287,
+        "replyHead": 559,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1681,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 3,
+        "role": "hiyori",
+        "reverse": false,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 101,
+        "age": [
+          58,
+          95
+        ],
+        "delivered": [
+          87,
+          122
+        ],
+        "routeMs": [
+          25,
+          27.9
+        ],
+        "firstEye": 557,
+        "replyEye": 274,
+        "replyHead": 546,
+        "carryMs": [],
+        "both": [
+          0,
+          21
+        ],
+        "still": [
+          0,
+          11
+        ],
+        "frames": 1673,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hotaru",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 95,
+        "age": [
+          63,
+          101
+        ],
+        "delivered": [
+          98,
+          135
+        ],
+        "routeMs": [
+          31.8,
+          43.3
+        ],
+        "firstEye": 645,
+        "replyEye": 485,
+        "replyHead": 687,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          14
+        ],
+        "frames": 1706,
+        "mismatches": 0,
+        "rejected": 0
+      },
+      {
+        "case": 4,
+        "role": "hiyori",
+        "reverse": true,
+        "rightFirst": true,
+        "phase": 35,
+        "count": 97,
+        "age": [
+          58,
+          95
+        ],
+        "delivered": [
+          85,
+          127
+        ],
+        "routeMs": [
+          25,
+          28
+        ],
+        "firstEye": 631,
+        "replyEye": 447,
+        "replyHead": 658,
+        "carryMs": [],
+        "both": [
+          0,
+          22
+        ],
+        "still": [
+          0,
+          14
+        ],
+        "frames": 1662,
+        "mismatches": 0,
+        "rejected": 0
+      }
+    ]
+  },
+  "trialFailures": [
+    {
+      "fps": 25,
+      "role": "hotaru",
+      "moves": [
+        {
+          "who": "friend",
+          "active": 28,
+          "hits": 15,
+          "opposite": 0,
+          "firstMs": 530,
+          "eyeMs": 589,
+          "headMs": 565
+        },
+        {
+          "who": "self",
+          "active": 32,
+          "hits": 1,
+          "opposite": 0,
+          "firstMs": 1298,
+          "eyeMs": 1362,
+          "headMs": null
+        }
+      ],
+      "both": [
+        0,
+        24
+      ],
+      "still": [
+        0,
+        15
+      ]
+    },
+    {
+      "fps": 15,
+      "role": "hiyori",
+      "moves": [
+        {
+          "who": "self",
+          "active": 31,
+          "hits": 27,
+          "opposite": 0,
+          "firstMs": 471,
+          "eyeMs": 546,
+          "headMs": 679
+        },
+        {
+          "who": "friend",
+          "active": 34,
+          "hits": 29,
+          "opposite": 0,
+          "firstMs": 397,
+          "eyeMs": 461,
+          "headMs": 706
+        }
+      ],
+      "both": [
+        2,
+        22
+      ],
+      "still": [
+        2,
+        11
+      ]
+    }
+  ],
+  "voice": {
+    "speaker": true,
+    "samples_per_arm": 24,
+    "first_request_ms": 17.728,
+    "summary": {
+      "idle": {
+        "first_audio_ms": {
+          "p50": 84.85,
+          "p95": 85.3
+        },
+        "handoff_to_wav_ms": {
+          "p50": 84.935,
+          "p95": 85.452
+        }
+      },
+      "pair": {
+        "request_ms": {
+          "p50": 0.535,
+          "p95": 0.728
+        },
+        "overlap_ms": {
+          "p50": 11.04,
+          "p95": 11.466
+        },
+        "first_audio_ms": {
+          "p50": 84.2,
+          "p95": 85.6
+        },
+        "handoff_to_wav_ms": {
+          "p50": 84.337,
+          "p95": 85.757
+        }
+      }
+    },
+    "runs": {
+      "idle": [
+        {
+          "first_audio_ms": 85.3,
+          "handoff_to_wav_ms": 85.452
+        },
+        {
+          "first_audio_ms": 85.0,
+          "handoff_to_wav_ms": 85.087
+        },
+        {
+          "first_audio_ms": 84.5,
+          "handoff_to_wav_ms": 84.619
+        },
+        {
+          "first_audio_ms": 84.8,
+          "handoff_to_wav_ms": 84.868
+        },
+        {
+          "first_audio_ms": 85.0,
+          "handoff_to_wav_ms": 85.068
+        },
+        {
+          "first_audio_ms": 83.7,
+          "handoff_to_wav_ms": 83.808
+        },
+        {
+          "first_audio_ms": 85.3,
+          "handoff_to_wav_ms": 85.359
+        },
+        {
+          "first_audio_ms": 84.9,
+          "handoff_to_wav_ms": 84.99
+        },
+        {
+          "first_audio_ms": 85.0,
+          "handoff_to_wav_ms": 85.08
+        },
+        {
+          "first_audio_ms": 84.4,
+          "handoff_to_wav_ms": 84.489
+        },
+        {
+          "first_audio_ms": 85.5,
+          "handoff_to_wav_ms": 85.668
+        },
+        {
+          "first_audio_ms": 84.9,
+          "handoff_to_wav_ms": 84.933
+        },
+        {
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.331
+        },
+        {
+          "first_audio_ms": 84.3,
+          "handoff_to_wav_ms": 84.43
+        },
+        {
+          "first_audio_ms": 85.2,
+          "handoff_to_wav_ms": 85.273
+        },
+        {
+          "first_audio_ms": 85.3,
+          "handoff_to_wav_ms": 85.433
+        },
+        {
+          "first_audio_ms": 84.8,
+          "handoff_to_wav_ms": 84.861
+        },
+        {
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.285
+        },
+        {
+          "first_audio_ms": 84.4,
+          "handoff_to_wav_ms": 84.476
+        },
+        {
+          "first_audio_ms": 84.9,
+          "handoff_to_wav_ms": 84.985
+        },
+        {
+          "first_audio_ms": 85.3,
+          "handoff_to_wav_ms": 85.399
+        },
+        {
+          "first_audio_ms": 84.8,
+          "handoff_to_wav_ms": 84.937
+        },
+        {
+          "first_audio_ms": 84.5,
+          "handoff_to_wav_ms": 84.599
+        },
+        {
+          "first_audio_ms": 83.6,
+          "handoff_to_wav_ms": 83.708
+        }
+      ],
+      "pair": [
+        {
+          "request_ms": 0.441,
+          "overlap_ms": 9.367,
+          "first_audio_ms": 84.4,
+          "handoff_to_wav_ms": 84.527
+        },
+        {
+          "request_ms": 0.413,
+          "overlap_ms": 9.837,
+          "first_audio_ms": 83.4,
+          "handoff_to_wav_ms": 83.582
+        },
+        {
+          "request_ms": 0.728,
+          "overlap_ms": 11.23,
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.342
+        },
+        {
+          "request_ms": 0.583,
+          "overlap_ms": 10.994,
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.332
+        },
+        {
+          "request_ms": 0.57,
+          "overlap_ms": 11.222,
+          "first_audio_ms": 84.7,
+          "handoff_to_wav_ms": 84.824
+        },
+        {
+          "request_ms": 0.533,
+          "overlap_ms": 10.328,
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.377
+        },
+        {
+          "request_ms": 0.712,
+          "overlap_ms": 11.258,
+          "first_audio_ms": 84.0,
+          "handoff_to_wav_ms": 84.204
+        },
+        {
+          "request_ms": 0.497,
+          "overlap_ms": 10.741,
+          "first_audio_ms": 82.4,
+          "handoff_to_wav_ms": 82.578
+        },
+        {
+          "request_ms": 0.509,
+          "overlap_ms": 11.466,
+          "first_audio_ms": 84.6,
+          "handoff_to_wav_ms": 84.704
+        },
+        {
+          "request_ms": 0.51,
+          "overlap_ms": 10.904,
+          "first_audio_ms": 84.8,
+          "handoff_to_wav_ms": 84.931
+        },
+        {
+          "request_ms": 0.533,
+          "overlap_ms": 11.352,
+          "first_audio_ms": 87.9,
+          "handoff_to_wav_ms": 87.997
+        },
+        {
+          "request_ms": 0.672,
+          "overlap_ms": 10.123,
+          "first_audio_ms": 83.0,
+          "handoff_to_wav_ms": 83.184
+        },
+        {
+          "request_ms": 0.543,
+          "overlap_ms": 11.193,
+          "first_audio_ms": 85.6,
+          "handoff_to_wav_ms": 85.757
+        },
+        {
+          "request_ms": 0.666,
+          "overlap_ms": 10.774,
+          "first_audio_ms": 83.6,
+          "handoff_to_wav_ms": 83.729
+        },
+        {
+          "request_ms": 0.929,
+          "overlap_ms": 11.371,
+          "first_audio_ms": 83.9,
+          "handoff_to_wav_ms": 84.166
+        },
+        {
+          "request_ms": 0.554,
+          "overlap_ms": 10.834,
+          "first_audio_ms": 83.3,
+          "handoff_to_wav_ms": 83.538
+        },
+        {
+          "request_ms": 0.644,
+          "overlap_ms": 11.076,
+          "first_audio_ms": 83.7,
+          "handoff_to_wav_ms": 83.888
+        },
+        {
+          "request_ms": 0.468,
+          "overlap_ms": 11.022,
+          "first_audio_ms": 84.7,
+          "handoff_to_wav_ms": 84.813
+        },
+        {
+          "request_ms": 0.672,
+          "overlap_ms": 11.058,
+          "first_audio_ms": 84.2,
+          "handoff_to_wav_ms": 84.397
+        },
+        {
+          "request_ms": 0.46,
+          "overlap_ms": 10.75,
+          "first_audio_ms": 83.3,
+          "handoff_to_wav_ms": 83.407
+        },
+        {
+          "request_ms": 0.506,
+          "overlap_ms": 11.197,
+          "first_audio_ms": 84.1,
+          "handoff_to_wav_ms": 84.257
+        },
+        {
+          "request_ms": 0.489,
+          "overlap_ms": 11.192,
+          "first_audio_ms": 84.3,
+          "handoff_to_wav_ms": 84.475
+        },
+        {
+          "request_ms": 0.515,
+          "overlap_ms": 11.48,
+          "first_audio_ms": 84.6,
+          "handoff_to_wav_ms": 84.77
+        },
+        {
+          "request_ms": 0.537,
+          "overlap_ms": 10.086,
+          "first_audio_ms": 82.8,
+          "handoff_to_wav_ms": 82.919
+        }
+      ]
+    }
+  }
+}

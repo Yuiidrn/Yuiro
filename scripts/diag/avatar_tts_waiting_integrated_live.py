@@ -14,7 +14,7 @@ STATE = """(()=>{const seen=new Set();function find(v){
  return find(v.component?.subTree)||(Array.isArray(v.children)?v.children.map(find).find(Boolean):null)}
  const c=find(document.querySelector('#app')?._vnode);return {
  role:localStorage.getItem('yuiro-active-character'),model:c?.exposed.getModelPath(),
- mouth:c?.props.mouthOpen,state:JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}'),
+ mouth:c?.exposed.getRenderedMouth(),state:JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}'),
  mic:!!document.querySelector('.mic-btn.recording')}})()"""
 
 

@@ -25,11 +25,18 @@ export class GazeActivity {
   reset():void{this.x=NaN;this.y=NaN;this.until=0}
 }
 
-export function applyGaze(core:{getParameterValueById:(id:string)=>number;setParameterValueById:(id:string,v:number)=>void},ids:Set<string>,x:number,y:number,weight:number):void{
-  const values:Record<string,number>={ParamAngleX:x*30,ParamAngleY:y*30,ParamEyeBallX:Math.max(-.8,Math.min(.8,x*2)),ParamEyeBallY:Math.max(-.8,Math.min(.8,y*2))}
+export function applyGaze(core:{getParameterValueById:(id:string)=>number;setParameterValueById:(id:string,v:number)=>void},
+  ids:Set<string>,x:number,y:number,weight:number,eyes?:{eyeX:number;eyeY:number}):void{
+  // 独立眼球轨道已限制目标，交接时允许从素材的实际末帧（可能超出 ±.8）退回。
+  const values:Record<string,number>={ParamAngleX:x*30,ParamAngleY:y*30,
+    ParamEyeBallX:eyes?eyes.eyeX*2:Math.max(-.8,Math.min(.8,x*2)),
+    ParamEyeBallY:eyes?eyes.eyeY*2:Math.max(-.8,Math.min(.8,y*2))}
   for(const [id,target] of Object.entries(values))if(ids.has(id)){
-    const current=core.getParameterValueById(id)
-    core.setParameterValueById(id,current+(target-current)*Math.max(0,Math.min(1,weight)))
+    if(weight>=1)core.setParameterValueById(id,target)
+    else {
+      const current=core.getParameterValueById(id)
+      core.setParameterValueById(id,current+(target-current)*Math.max(0,weight))
+    }
   }
 }
 

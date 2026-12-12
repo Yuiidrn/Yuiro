@@ -81,7 +81,7 @@ async def sample(role):
             started = time.monotonic()
             await evaluate("window.yuiro.relayChat('请向我打个招呼，配合一个合适的小动作，只回复一句话。')")
             for _ in range(360):
-                state = await evaluate("(()=>{const c=__naturalCanvas();return {presence:JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}').presence,mouth:c?.props.mouthOpen,model:c?.exposed.getModelPath(),avatar:c?.exposed.getAvatarState(),visibility:document.visibilityState}})()")
+                state = await evaluate("(()=>{const c=__naturalCanvas();return {presence:JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}').presence,mouth:c?.exposed.getRenderedMouth(),model:c?.exposed.getModelPath(),avatar:c?.exposed.getAvatarState(),visibility:document.visibilityState}})()")
                 samples.append(state)
                 has_end = any(f['type']=='tts:reply_end' for f in frames)
                 if has_end and state.get('presence')=='idle' and any(s.get('presence')=='speaking' for s in samples):break

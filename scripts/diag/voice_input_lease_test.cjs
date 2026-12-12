@@ -2,6 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const ts=require('../../shell/node_modules/typescript'),admission={}
 const compile=source=>ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
 vm.runInNewContext(compile(fs.readFileSync('shell/src/shared/playback-admission.ts','utf8')),{exports:admission})
+const frames={}
+vm.runInNewContext(compile(fs.readFileSync('shell/src/renderer/src/utils/micFrames.ts','utf8')),{exports:frames})
 const sockets=[];let tracksStopped=0,denied=false,initialState='ready'
 class Socket {
  static OPEN=1;static CLOSED=3;readyState=0;sent=[];listeners={}
@@ -13,7 +15,7 @@ class Socket {
  close(){this.readyState=3;this.onclose?.({code:1006})}
 }
 class AudioContext {
- state='running';currentTime=0;destination={}
+ state='running';currentTime=0;destination={};sampleRate=48000
  createMediaStreamSource(){return {connect(){},disconnect(){}}}
  createScriptProcessor(){return {connect(){},disconnect(){},onaudioprocess:null}}
  createGain(){return {gain:{value:0},connect(){},disconnect(){}}}
@@ -24,7 +26,7 @@ const context={exports:{},console,Error,WebSocket:Socket,AudioContext,setTimeout
  localStorage:{getItem:()=> 'hotaru'},window:{yuiro:{getEngineSecret:async()=> 'fixture'}},
  fetch:async()=>({ok:true,json:async()=>({sections:{vad:{barge_in_enabled:false}}})}),
  require:name=>name==='vue'?{ref:value=>({value})}:name.includes('playback-admission')?admission:
- name.includes('useAudioDevices')?{describeMicError:String,useAudioDevices:()=>({openStream:async()=>{
+ name.includes('micFrames')?frames:name.includes('useAudioDevices')?{describeMicError:String,useAudioDevices:()=>({openStream:async()=>{
   if(denied)throw Error('permission denied');return {getTracks:()=>[{stop(){tracksStopped++}}]}
  }})}:{inputLevel:()=>0}}
 vm.runInNewContext(compile(fs.readFileSync('shell/src/renderer/src/composables/useVoiceInput.ts','utf8')),context)

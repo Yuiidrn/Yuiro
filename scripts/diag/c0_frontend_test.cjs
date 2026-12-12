@@ -20,7 +20,7 @@ function extract(file, names) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
   }).outputText;
 }
-const audio = extract('shell/src/renderer/src/composables/useVoiceInput.ts', ['playOne', 'stopPlayback']);
+const audio = extract('shell/src/renderer/src/composables/useVoiceInput.ts', ['wavBuffer', 'playOne', 'stopPlayback', 'closeMutedInterval']);
 const model = extract('shell/src/renderer/src/components/Live2DCanvas.vue', ['loadModel']);
 const config = extract('shell/src/renderer/src/App.vue', ['loadModelPath']);
 const admission = {exports:{}};
@@ -31,7 +31,8 @@ async function audioTest() {
   const result = await vm.runInNewContext(`
     let release, entered, starts=0, playbackEpoch=0;
     const decoding = new Promise(r=>release=r), started=new Promise(r=>entered=r);
-    let audioCtx={destination:{},decodeAudioData(){entered(); return decoding},
+    let mutedThrough=-Infinity,speaking={value:true},bargeInEnabled={value:false};
+    let audioCtx={currentTime:1.5,destination:{},decodeAudioData(){entered(); return decoding},
       createBufferSource(){return {connect(){},start(){starts++},stop(){}}}};
     async function ensureAudioCtxRunning(){}
     function stopMouthLoop(){} function driveMouth(){} function maybeEmitPlaybackEnd(){}
@@ -47,9 +48,10 @@ async function audioTest() {
     (async()=>{
       const old=playOne('AA==',24000,20,[0]); await started;
       stopPlayback(); pendingSegments=7; release({}); await old;
-      return {starts,pendingSegments,currentSource,events};
+      return {starts,pendingSegments,currentSource,events,mutedThrough};
     })()
   `, { PlaybackAdmission:admission.exports.PlaybackAdmission,Uint8Array, atob: s => Buffer.from(s, 'base64').toString('binary'), performance });
+  assert.equal(result.mutedThrough,1.5,'取消播放后屏蔽迟到的采音帧');
   assert.equal(result.starts, 0, 'old decoded audio must not start');
   assert.equal(result.pendingSegments, 7, 'old finally must not decrement new turn');
   assert.equal(result.currentSource, null);

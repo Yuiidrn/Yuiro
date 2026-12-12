@@ -40,7 +40,7 @@ async def main():
   await ev("if(!document.querySelector('.mic-btn'))document.querySelector('[title=聊天]')?.click()");await asyncio.sleep(.4)
   initial=await ev("({role:localStorage.getItem('yuiro-active-character'),recording:!!document.querySelector('.mic-btn.recording')})")
   assert not initial['recording'],'Microphone already active; preserving user state'
-  await ev("window.__findMicAvatar=()=>{const seen=new Set();function find(v){if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(v.component?.type.__name==='Live2DCanvas')return v.component;return find(v.component?.subTree)||(Array.isArray(v.children)?v.children.map(find).find(Boolean):null)}return find(document.querySelector('#app')._vnode)};window.__micAudit={go:false,states:[],timer:setInterval(()=>{const s=JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}');__micAudit.states.push({ms:performance.now(),epochMs:Date.now(),...s,mouth:__findMicAvatar()?.props.mouthOpen})},50)}")
+  await ev("window.__findMicAvatar=()=>{const seen=new Set();function find(v){if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(v.component?.type.__name==='Live2DCanvas')return v.component;return find(v.component?.subTree)||(Array.isArray(v.children)?v.children.map(find).find(Boolean):null)}return find(document.querySelector('#app')._vnode)};window.__micAudit={go:false,states:[],timer:setInterval(()=>{const s=JSON.parse(localStorage.getItem('yuiro-avatar-status')||'{}');__micAudit.states.push({ms:performance.now(),epochMs:Date.now(),...s,mouth:__findMicAvatar()?.exposed.getRenderedMouth()})},50)}")
   ready=False
   try:
    if user_start:print('WAITING_USER_MIC',flush=True)

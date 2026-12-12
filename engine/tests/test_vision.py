@@ -85,7 +85,9 @@ async def test_role_change_cancels_provider_and_discards_output(vision):
 
 
 @pytest.mark.asyncio
-async def test_chat_image_uses_control_session_and_returns_normal_reply(vision, monkeypatch):
+async def test_chat_image_uses_control_session_and_returns_normal_reply(
+    vision, monkeypatch, isolated_app_state
+):
     from unittest.mock import AsyncMock
 
     from starlette.websockets import WebSocketDisconnect
@@ -112,18 +114,17 @@ async def test_chat_image_uses_control_session_and_returns_normal_reply(vision, 
             if event["type"] == "chat:assistant":
                 image_reply.set()
 
-    state = main.app.state
     monkeypatch.setattr(main, "_authorized", lambda _: True)
     monkeypatch.setattr(main, "_send_session_ready", AsyncMock())
     monkeypatch.setattr(main, "_prepare_text_turn", AsyncMock())
     monkeypatch.setattr(main, "_speak_reply", AsyncMock())
     monkeypatch.setattr(main, "_note_memory_idle", lambda: None)
     monkeypatch.setattr(main, "_note_memory_session_end", lambda: None)
-    monkeypatch.setattr(state, "characters", None, raising=False)
-    monkeypatch.setattr(state, "sessions", SessionManager(), raising=False)
-    monkeypatch.setattr(state, "agent_loop", app.state.agent_loop, raising=False)
-    monkeypatch.setattr(state, "output_renderer", None, raising=False)
-    monkeypatch.setattr(state, "voice_pipeline", None, raising=False)
+    isolated_app_state.characters = None
+    isolated_app_state.sessions = SessionManager()
+    isolated_app_state.agent_loop = app.state.agent_loop
+    isolated_app_state.output_renderer = None
+    isolated_app_state.voice_pipeline = None
     await asyncio.wait_for(main.control_channel(Socket()), 3)
     assert any(e["type"] == "chat:assistant" and e["reply_request_id"] == "pic-1"
                and e["text"] == "图上有一张白纸。" for e in events)

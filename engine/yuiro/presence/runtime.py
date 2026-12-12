@@ -70,6 +70,7 @@ class PresenceRuntime:
         self._last_activity = time.monotonic()
         self._last_intervention = 0.0
         self._last_visual_wave = 0.0
+        self._last_visual_object = 0.0
         self._idle_announced = False
         self._task: asyncio.Task | None = None
         self._counters = {"candidates": 0, "delivered": 0, "suppressed": 0, "downgraded": 0}
@@ -208,11 +209,16 @@ class PresenceRuntime:
 
     def preview(self, intent: ProactiveIntent, *, visual_wave: bool = False) -> AttentionDecision:
         """预览同一注意力决策，保留冷却、统计与响应窗口的原状态。"""
+        previous = self._last_visual_wave if visual_wave else self._last_intervention
+        interval = 12 if visual_wave else None
+        if intent.source == "vision" and intent.visual_object:
+            previous = max(self._last_visual_object, self._last_visual_wave, self._last_intervention)
+            interval = 24
         return self._policy.decide(
             intent,
-            last_intervention=self._last_visual_wave if visual_wave else self._last_intervention,
+            last_intervention=previous,
             last_activity=self._last_activity,
-            cooldown_s=12 if visual_wave else None,
+            cooldown_s=interval,
         )
 
     async def submit(
@@ -235,7 +241,9 @@ class PresenceRuntime:
             self._counters["downgraded"] += 1
         self._counters["delivered"] += 1
         now = time.monotonic()
-        if visual_wave:
+        if intent.source == "vision" and intent.visual_object:
+            self._last_visual_object = now
+        elif visual_wave:
             self._last_visual_wave = now
         else:
             self._last_intervention = now
@@ -244,16 +252,19 @@ class PresenceRuntime:
         return decision
 
     async def _deliver(self, intent: ProactiveIntent) -> None:
+        # 视觉文案可能透露观察内容，只记录裁决。动作由带租约校验的广播独占交付。
+        detail = intent.reason if intent.source == "vision" else f"{intent.text!r}（{intent.reason}）"
         vlog(
             "presence",
-            f"[主动表达] {intent.urgency.name}/{intent.channel.value} "
-            f"{intent.text!r}（{intent.reason}）",
+            f"[主动表达] {intent.urgency.name}/{intent.channel.value} {detail}",
         )
         if self._broadcast is not None:
             try:
                 await self._broadcast(intent.to_payload())
             except Exception as exc:  # noqa: BLE001 — 广播失败不影响主链路
                 vlog("presence", f"proactive:intent 广播失败: {exc}")
+        if intent.source == "vision":
+            return
         # S22：voice 通道——真正出声（失败/未注入则内容仍经气泡可见，不丢失）
         if intent.channel is Channel.VOICE and self._voice_speaker is not None:
             try:

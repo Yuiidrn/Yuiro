@@ -5,6 +5,8 @@ type Point = [number, number]
 interface Geometry {
   face?:Point[]; hand?:Point[]; box?:[number,number,number,number]; nose_ratio?:number
   wave_gate?:[number,number,number]; nod_gate?:number
+  pair_boxes?:[number,number,number,number][]; pair_target?:number
+  object_center?:Point
   sweeps?:number; direction?:number
 }
 const props = defineProps<{geometry:Geometry; nod:boolean}>()
@@ -57,6 +59,16 @@ function points(values:Point[], indices:number[]) {
 
 <template>
   <svg class="recognition-lines" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+    <g v-if="geometry.pair_boxes" class="pair-lines">
+      <rect v-for="(box,i) in geometry.pair_boxes" :key="i" class="face-box"
+        :class="{selected:i===geometry.pair_target}" :x="box[0]" :y="box[1]" :width="box[2]" :height="box[3]" />
+    </g>
+    <g v-if="geometry.object_center" class="object-center">
+      <line v-for="size in [14,9,3]" :key="size" :style="{strokeWidth:size}"
+        :stroke="size===9?'#254479':'#ffe58c'"
+        :x1="geometry.object_center[0]" :x2="geometry.object_center[0]"
+        :y1="geometry.object_center[1]" :y2="geometry.object_center[1]" />
+    </g>
     <g v-if="face" class="face-lines">
       <rect v-if="geometry.box" class="face-box" :x="geometry.box[0]" :y="geometry.box[1]"
         :width="geometry.box[2]" :height="geometry.box[3]" />
@@ -93,7 +105,8 @@ function points(values:Point[], indices:number[]) {
 <style scoped>
 .recognition-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 .recognition-lines g{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #172520)}
-.face-lines{stroke:#96ffe3}.hand-lines{stroke:#ffdc81}
+.pair-lines .selected{opacity:1;stroke:#ffdc81;stroke-width:2.5px}
+.pair-lines,.face-lines{stroke:#96ffe3}.hand-lines{stroke:#ffdc81}
 line,polyline{vector-effect:non-scaling-stroke;stroke-width:1.8px}
 .face-box{vector-effect:non-scaling-stroke;stroke-width:1px;opacity:.8}
 .nose-projection,.projection-point{stroke:white}.projection-point{stroke-width:5px}

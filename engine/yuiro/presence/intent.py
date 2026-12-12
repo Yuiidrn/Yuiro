@@ -72,6 +72,8 @@ class ProactiveIntent:
     session_id: str = ""
     source: str = "presence"
     observation: tuple[str, float] | None = None  # 本机视觉观察 ID 与单调时钟截止点
+    visual_object: bool = False  # 实物回应仅动作和可选气泡，不能触发朗读
+    object_focus: tuple[str, int, float, float] | None = None  # 注视会话、帧序、原始画面中心
 
     def downgraded(self, *, urgency: Urgency | None = None,
                    channel: Channel | None = None, reason: str = "") -> ProactiveIntent:
@@ -87,6 +89,8 @@ class ProactiveIntent:
             session_id=self.session_id,
             source=self.source,
             observation=self.observation,
+            visual_object=self.visual_object,
+            object_focus=self.object_focus,
         )
 
     def to_payload(self) -> dict:
@@ -105,4 +109,11 @@ class ProactiveIntent:
             data["session_id"] = self.session_id
         if self.observation is not None:
             data["observation_id"], data["observation_deadline"] = self.observation
+            if self.visual_object:
+                data["visual_object"] = True
+                if self.source == "vision" and self.object_focus is not None:
+                    camera, sequence, x, y = self.object_focus
+                    data["object_focus"] = {
+                        "observation_id": camera, "sequence": sequence, "x": x, "y": y,
+                    }
         return data

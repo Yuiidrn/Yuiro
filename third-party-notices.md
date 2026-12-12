@@ -30,6 +30,7 @@
 | faster-whisper (Systran) | ASR | MIT (Whisper 权重 MIT) |
 | silero-vad | VAD | MIT |
 | BGE-M3 (BAAI) | 记忆向量 | MIT |
+| [YOLOX-Nano / YOLOX-Tiny 0.1.1rc0](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.1.1rc0) | 本地实物识别，权重按需下载 | [上游项目 Apache 2.0](https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE) |
 | Ollama / llama.cpp 模型 | 本地 LLM | 各模型不同（多为允许本地商用） |
 
 > 维护建议：每新增一个模型/组件，在 "第 3 节" 补一行，保持可审计。

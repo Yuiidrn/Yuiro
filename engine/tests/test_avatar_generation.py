@@ -38,7 +38,9 @@ async def test_new_generation_does_not_wait_for_old_action_lease():
     ("hiyori", {"greet": "Idle#6"}, ("Idle", 6)),
     ("hotaru", {}, (None, None)),
 ])
-async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motions, expected):
+async def test_vision_dispatches_scoped_greet_to_avatar(
+    monkeypatch, isolated_app_state, role, motions, expected
+):
     import time
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
@@ -53,20 +55,20 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
     sink = AsyncMock(return_value=1)
     monkeypatch.setattr(main, "_avatar_broadcast", sink)
     monkeypatch.setattr(main, "_vision_interaction_busy", lambda: False)
-    monkeypatch.setattr(main.app.state, "avatar", avatar)
-    monkeypatch.setattr(main.app.state, "characters", roles)
-    monkeypatch.setattr(main.app.state, "face_lease", lease, raising=False)
+    isolated_app_state.avatar = avatar
+    isolated_app_state.characters = roles
+    isolated_app_state.face_lease = lease
     payload = {"type": "proactive:intent", "source": "vision", "text": "",
                "observation_id": lease.observation_id}
     await main._presence_broadcast({**payload, "observation_deadline": time.monotonic() - 1})
     sink.assert_not_awaited()
     payload["observation_deadline"] = time.monotonic() + 2
     replacement = SimpleNamespace(**{**vars(lease), "observation_id": "observation-2"})
-    monkeypatch.setattr(main.app.state, "face_lease", replacement)
+    isolated_app_state.face_lease = replacement
     await main._presence_broadcast(payload)
     sink.assert_not_awaited()
     assert replacement.feedback is None
-    monkeypatch.setattr(main.app.state, "face_lease", lease)
+    isolated_app_state.face_lease = lease
 
     original_perform = avatar.perform
 
@@ -74,7 +76,7 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
         emit = kwargs["broadcast"]
 
         async def delayed_emit(frame):
-            monkeypatch.setattr(main.app.state, "face_lease", replacement)
+            isolated_app_state.face_lease = replacement
             await emit(frame)
 
         return await original_perform(*args, **{**kwargs, "broadcast": delayed_emit})
@@ -84,7 +86,7 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
         await main._presence_broadcast(payload)
     sink.assert_not_awaited()
     assert lease.feedback is None and avatar.current("") is None
-    monkeypatch.setattr(main.app.state, "face_lease", lease)
+    isolated_app_state.face_lease = lease
     await main._presence_broadcast(payload)
     sink.assert_awaited_once()
     frame = sink.await_args.args[0]
@@ -104,7 +106,7 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
 
 
 @pytest.mark.asyncio
-async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypatch):
+async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypatch, isolated_app_state):
     import asyncio
     import time
     from types import SimpleNamespace
@@ -125,9 +127,9 @@ async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypa
     monkeypatch.setattr(main, "_avatar_generation", lambda sid: 7)
     monkeypatch.setattr(main, "_vision_interaction_busy", lambda: False)
     monkeypatch.setattr(main, "_reply_speak_tasks", {})
-    monkeypatch.setattr(main.app.state, "voice_pipeline", SimpleNamespace(_tts=object()))
-    monkeypatch.setattr(main.app.state.app_config.tts, "reply_tts_enabled", True)
-    monkeypatch.setattr(main.app.state, "face_lease", lease, raising=False)
+    isolated_app_state.voice_pipeline = SimpleNamespace(_tts=object())
+    isolated_app_state.app_config = SimpleNamespace(tts=SimpleNamespace(reply_tts_enabled=True))
+    isolated_app_state.face_lease = lease
     lease.feedback["deadline"] = time.monotonic() - 1
     main._start_visual_voice(SimpleNamespace(), "desktop")
     assert lease.speech_task is None
@@ -175,7 +177,9 @@ def test_visual_voice_receipts_follow_socket_role_generation_and_intent():
 
 
 @pytest.mark.asyncio
-async def test_replaced_control_socket_cannot_detach_or_stop_resumed_session(monkeypatch):
+async def test_replaced_control_socket_cannot_detach_or_stop_resumed_session(
+    monkeypatch, isolated_app_state
+):
     import asyncio
     from starlette.websockets import WebSocketDisconnect
     from types import SimpleNamespace
@@ -202,8 +206,9 @@ async def test_replaced_control_socket_cannot_detach_or_stop_resumed_session(mon
     monkeypatch.setattr(main,"_authorized",lambda ws:True)
     monkeypatch.setattr(main,"_send_session_ready",ready)
     monkeypatch.setattr(main,"_note_memory_session_end",lambda:None)
-    monkeypatch.setattr(main.app.state,"sessions",SimpleNamespace(
-        attach_control=lambda ws,**kwargs:session,detach_control=detached.append))
+    isolated_app_state.sessions = SimpleNamespace(
+        attach_control=lambda ws, **kwargs: session, detach_control=detached.append
+    )
     speaker = asyncio.create_task(asyncio.sleep(60))
     monkeypatch.setattr(main,"_reply_speak_tasks",{session.session_id:speaker})
     tasks = []
@@ -227,7 +232,7 @@ async def test_replaced_control_socket_cannot_detach_or_stop_resumed_session(mon
 
 
 @pytest.mark.asyncio
-async def test_character_factory_keeps_generation_binding(monkeypatch, tmp_path):
+async def test_character_factory_keeps_generation_binding(monkeypatch, tmp_path, isolated_app_state):
     import copy
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
@@ -241,8 +246,9 @@ async def test_character_factory_keeps_generation_binding(monkeypatch, tmp_path)
     monkeypatch.setattr(main, '_character_snapshot', lambda: {})
     monkeypatch.setattr(main, '_build_memory', lambda *a, **k: SimpleNamespace(tidy=AsyncMock()))
     monkeypatch.setattr(main, '_build_renderer', lambda *a: None)
-    monkeypatch.setattr(main.app.state, 'sessions', SimpleNamespace(
-        get=lambda sid: SimpleNamespace(generation=7) if sid == 'test' else None))
+    isolated_app_state.sessions = SimpleNamespace(
+        get=lambda sid: SimpleNamespace(generation=7) if sid == 'test' else None
+    )
     bundle = await main._prepare_character('test-role', cfg)
     avatar = bundle['avatar']
     assert avatar._generation_getter('test') == 7

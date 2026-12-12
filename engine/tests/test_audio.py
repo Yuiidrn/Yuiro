@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import asyncio
+import io
+import wave
 
 import numpy as np
 import pytest
@@ -184,6 +186,28 @@ class FakeTTSProvider(TTSProvider):
 
 
 class TestTTSProvider:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(("rate", "channels"), [(16000, 1), (24000, 2), (44100, 1)])
+    async def test_segment_matches_source_rate_and_mouth_timing(self, rate, channels):
+        # 前 20 ms 只有左声道发声，后 20 ms 静音；立体声混单声道后振幅应减半。
+        frames = np.zeros((rate * 40 // 1000, channels), dtype="<i2")
+        frames[:rate * 20 // 1000, 0] = 16384
+        data = io.BytesIO()
+        with wave.open(data, "wb") as wav:
+            wav.setnchannels(channels)
+            wav.setsampwidth(2)
+            wav.setframerate(rate)
+            wav.writeframes(frames.tobytes())
+
+        class LocalWav(TTSProvider):
+            async def _synthesize_audio(self, text):
+                return data.getvalue()
+
+        segment = await LocalWav().synthesize_segment("你好")
+        assert segment.wav == data.getvalue()
+        assert segment.sample_rate == rate
+        assert segment.volumes == pytest.approx([0.5 / channels, 0.0], abs=1e-4)
+
     def test_slice_rms(self) -> None:
         sr = 24000
         audio = np.zeros(sr, dtype=np.float32)

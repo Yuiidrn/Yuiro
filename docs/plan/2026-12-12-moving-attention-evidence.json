@@ -1,0 +1,443 @@
+{
+  "measurement": "macOS arm64，本机受控回放。时间单位毫秒，统计定义见同名验收文档。",
+  "motion": {
+    "cases": 36,
+    "frames": 9994,
+    "physics_mismatches": 0,
+    "rounds": 3,
+    "model": {
+      "nano": {
+        "routeMs": {
+          "n": 75,
+          "p50": 17,
+          "p95": 19
+        },
+        "updateMs": {
+          "n": 27,
+          "p50": 35,
+          "p95": 41
+        },
+        "hotaru": {
+          "fixed": {
+            "firstMs": 407,
+            "lookMs": 691,
+            "eyeError": 0.2576,
+            "backMs": 825
+          },
+          "moving": {
+            "firstMs": 413,
+            "lookMs": 692,
+            "eyeError": 0.0056,
+            "upMs": 317,
+            "backMs": 817
+          },
+          "lost": {
+            "firstMs": 405,
+            "lookMs": 259,
+            "backMs": 383
+          }
+        },
+        "hiyori": {
+          "fixed": {
+            "firstMs": 407,
+            "lookMs": 551,
+            "eyeError": 0.2427,
+            "backMs": 668
+          },
+          "moving": {
+            "firstMs": 409,
+            "lookMs": 550,
+            "eyeError": 0.0471,
+            "upMs": 325,
+            "backMs": 667
+          },
+          "lost": {
+            "firstMs": 404,
+            "lookMs": 250,
+            "backMs": 358
+          }
+        }
+      },
+      "tiny": {
+        "routeMs": {
+          "n": 75,
+          "p50": 18,
+          "p95": 22
+        },
+        "updateMs": {
+          "n": 27,
+          "p50": 42,
+          "p95": 59
+        },
+        "hotaru": {
+          "fixed": {
+            "firstMs": 409,
+            "lookMs": 692,
+            "eyeError": 0.2578,
+            "backMs": 817
+          },
+          "moving": {
+            "firstMs": 412,
+            "lookMs": 691,
+            "eyeError": 0.0065,
+            "upMs": 304,
+            "backMs": 824
+          },
+          "lost": {
+            "firstMs": 412,
+            "lookMs": 258,
+            "backMs": 376
+          }
+        },
+        "hiyori": {
+          "fixed": {
+            "firstMs": 408,
+            "lookMs": 551,
+            "eyeError": 0.2423,
+            "backMs": 683
+          },
+          "moving": {
+            "firstMs": 406,
+            "lookMs": 550,
+            "eyeError": 0.0456,
+            "upMs": 391,
+            "backMs": 675
+          },
+          "lost": {
+            "firstMs": 402,
+            "lookMs": 267,
+            "backMs": 391
+          }
+        }
+      }
+    },
+    "after_clock_fix": {
+      "cases": 12,
+      "frames": 3326,
+      "physics_mismatches": 0
+    }
+  },
+  "focus": {
+    "cases": 10,
+    "frames": 2994,
+    "physics_mismatches": 0,
+    "cancelled": 2
+  },
+  "panel": {
+    "liveCount": 2,
+    "trialHit": "1/1",
+    "trialFalseAlarm": "0/1",
+    "stopPreserved": true,
+    "roleIsolation": true,
+    "scene": true,
+    "clear": true,
+    "cycles": 30,
+    "waitingMs": 251,
+    "trackingMs": 126,
+    "delayedMs": 226,
+    "recoveredMs": 126,
+    "previewReadyP95Ms": 406.6,
+    "stopAndRemoveVideoP95Ms": 1.7
+  },
+  "unseen": {
+    "images": 750,
+    "groups": {
+      "context": 180,
+      "other": 132,
+      "cup": 90,
+      "dog": 80,
+      "phone": 82,
+      "book": 79,
+      "cat": 80,
+      "phone_book": 27
+    },
+    "negative": 312,
+    "split_sha256": "492efebd078676089b6f81ae48da0ba231d25735ace9a57f1bab4da3249ba4f0",
+    "manifest_sha256": "0c8c786cab1e00d8ea511392312201f7abb02873e9d8debe005a5b577d8b87f1",
+    "pillow": "13.0.0",
+    "frames_sha256": "43285aa815635286f1fa743b52abf8b204c4eef786ee3a914fd2efc451b1d8dc",
+    "onnxruntime": "1.32.0",
+    "models": {
+      "nano": [
+        "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+        0.6
+      ],
+      "tiny": [
+        "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+        0.7
+      ]
+    },
+    "thresholds": {
+      "book": 0.4
+    },
+    "min_margin": 0.08,
+    "paired_hits": {
+      "both": 108,
+      "nano_only": 24,
+      "tiny_only": 57,
+      "neither": 249
+    },
+    "nano": {
+      "totals": {
+        "hit": 132,
+        "inside": 127,
+        "false": 11,
+        "negative_false": 6,
+        "abstain": 607
+      },
+      "counts": {
+        "cat": {
+          "present": 99,
+          "hit": 51,
+          "inside": 51,
+          "false": 3
+        },
+        "dog": {
+          "present": 84,
+          "hit": 39,
+          "inside": 39,
+          "false": 3
+        },
+        "cup": {
+          "present": 129,
+          "hit": 30,
+          "inside": 28,
+          "false": 4
+        },
+        "phone": {
+          "present": 109,
+          "hit": 8,
+          "inside": 7,
+          "false": 1
+        },
+        "book": {
+          "present": 106,
+          "hit": 4,
+          "inside": 2,
+          "false": 0
+        }
+      },
+      "large": {
+        "phone": {
+          "present": 1,
+          "hit": 1
+        },
+        "book": {
+          "present": 20,
+          "hit": 3
+        }
+      },
+      "p50_p95_p99_ms": [
+        9.99,
+        12.06,
+        13.76
+      ]
+    },
+    "tiny": {
+      "totals": {
+        "hit": 165,
+        "inside": 158,
+        "false": 10,
+        "negative_false": 3,
+        "abstain": 575
+      },
+      "counts": {
+        "cat": {
+          "present": 99,
+          "hit": 63,
+          "inside": 63,
+          "false": 3
+        },
+        "dog": {
+          "present": 84,
+          "hit": 44,
+          "inside": 44,
+          "false": 5
+        },
+        "cup": {
+          "present": 129,
+          "hit": 31,
+          "inside": 29,
+          "false": 1
+        },
+        "phone": {
+          "present": 109,
+          "hit": 14,
+          "inside": 13,
+          "false": 0
+        },
+        "book": {
+          "present": 106,
+          "hit": 13,
+          "inside": 9,
+          "false": 1
+        }
+      },
+      "large": {
+        "phone": {
+          "present": 1,
+          "hit": 1
+        },
+        "book": {
+          "present": 20,
+          "hit": 4
+        }
+      },
+      "p50_p95_p99_ms": [
+        14.72,
+        18.28,
+        20.35
+      ]
+    }
+  },
+  "first_audio": {
+    "before": {
+      "revision": "1cb29801b5b3faad1922891a70a0d0fe2ff30eaf",
+      "samples": 5,
+      "delays_ms": {
+        "tokens": [
+          10,
+          10,
+          120
+        ],
+        "translation": 25,
+        "tts": 35
+      },
+      "mixed": {
+        "first_sentence_ms": 143.4,
+        "first_audio_ms": 206.1,
+        "sentences": 1,
+        "early": 0
+      },
+      "english": {
+        "first_sentence_ms": 143.9,
+        "first_audio_ms": 206.4,
+        "sentences": 1,
+        "early": 0
+      },
+      "chinese": {
+        "first_sentence_ms": 11.5,
+        "first_audio_ms": 73.4,
+        "sentences": 2,
+        "early": 5
+      },
+      "abbreviation": {
+        "first_sentence_ms": 145.0,
+        "first_audio_ms": 208.4,
+        "sentences": 1,
+        "early": 0
+      }
+    },
+    "after": {
+      "revision": "workspace",
+      "samples": 5,
+      "delays_ms": {
+        "tokens": [
+          10,
+          10,
+          120
+        ],
+        "translation": 25,
+        "tts": 35
+      },
+      "mixed": {
+        "first_sentence_ms": 22.6,
+        "first_audio_ms": 85.9,
+        "sentences": 2,
+        "early": 5
+      },
+      "english": {
+        "first_sentence_ms": 22.4,
+        "first_audio_ms": 85.1,
+        "sentences": 2,
+        "early": 5
+      },
+      "chinese": {
+        "first_sentence_ms": 11.4,
+        "first_audio_ms": 73.1,
+        "sentences": 2,
+        "early": 5
+      },
+      "abbreviation": {
+        "first_sentence_ms": 144.5,
+        "first_audio_ms": 206.1,
+        "sentences": 1,
+        "early": 0
+      }
+    }
+  },
+  "contention": {
+    "fixture": "coffee.png",
+    "sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+    "samples_per_arm": 24,
+    "scope": "单事件循环，ORT CPU 单线程，首音按引擎首包与模拟 WS 收包分别计时。公开样图，合成与翻译使用混输探针固定延时，P95 取最近秩。",
+    "summary": {
+      "idle": {
+        "first_audio_ms": {
+          "p50": 84.85,
+          "p95": 85.7
+        },
+        "handoff_to_wav_ms": {
+          "p50": 84.95,
+          "p95": 85.835
+        }
+      },
+      "nano": {
+        "first_audio_ms": {
+          "p50": 84.1,
+          "p95": 85.0
+        },
+        "first_audio_ms_delta_vs_idle": {
+          "p50": -0.75,
+          "p95": -0.7
+        },
+        "handoff_to_wav_ms": {
+          "p50": 84.247,
+          "p95": 85.13
+        },
+        "handoff_to_wav_ms_delta_vs_idle": {
+          "p50": -0.703,
+          "p95": -0.705
+        },
+        "ort_ms": {
+          "p50": 10.335,
+          "p95": 11.36
+        },
+        "overlap_ms": {
+          "p50": 10.176,
+          "p95": 11.186
+        },
+        "stale_hits_discarded": 24,
+        "extra_busy_jobs": 0
+      },
+      "tiny": {
+        "first_audio_ms": {
+          "p50": 84.55,
+          "p95": 85.5
+        },
+        "first_audio_ms_delta_vs_idle": {
+          "p50": -0.3,
+          "p95": -0.2
+        },
+        "handoff_to_wav_ms": {
+          "p50": 84.756,
+          "p95": 85.625
+        },
+        "handoff_to_wav_ms_delta_vs_idle": {
+          "p50": -0.194,
+          "p95": -0.21
+        },
+        "ort_ms": {
+          "p50": 15.451,
+          "p95": 16.926
+        },
+        "overlap_ms": {
+          "p50": 15.317,
+          "p95": 16.787
+        },
+        "stale_hits_discarded": 24,
+        "extra_busy_jobs": 0
+      }
+    }
+  }
+}

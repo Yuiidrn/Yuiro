@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from yuiro.avatar.performance import (
+    BUILTIN_PERFORMANCE_NAMES,
     DEFAULT_PERFORMANCE_MS,
     PerformanceResolver,
     motion_duration_ms,
@@ -114,9 +115,9 @@ def test_motion_map_keyed_by_emotion_too() -> None:
 
 def test_library_lists_all_with_resolved_fields() -> None:
     lib = PerformanceResolver().library()  # 返回 Performance 对象（非 dict）
-    # 13 个内置：idle/happy/sad/excited/thinking/bored/angry/celebrate/comfort/
-    #             greet/surprise/sing/shy
-    assert len(lib) == 13
+    # 调试台应完整列出工具可点播的表演，每个名字恰好一次。
+    assert [p.name for p in lib] == sorted(BUILTIN_PERFORMANCE_NAMES)
+    assert all(p.builtin for p in lib)
     greet = next(p for p in lib if p.name == "greet")
     assert greet.motion_slot == "greet"
     assert greet.expression_slot == "happy"

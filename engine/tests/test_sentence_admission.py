@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from yuiro.audio.speech_text import sentence_boundary
+from yuiro.config import AppConfig
 
 _SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/diag/tts_sentence_admission.py'
 _SPEC = importlib.util.spec_from_file_location('sentence_admission_diag', _SCRIPT)
@@ -64,14 +65,15 @@ def test_no_punctuation_does_not_cut_words_to_force_latency():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('cancel', [False, True])
-async def test_actual_agent_reply_delivers_before_generation_finishes(monkeypatch, cancel):
-    from yuiro.netease import official_client
-
-    async def no_media(*args):
+async def test_actual_agent_reply_delivers_before_generation_finishes(cancel):
+    async def no_reward():
         return None
 
-    monkeypatch.setattr(official_client, 'control_text', no_media)
-    admitted, finish = asyncio.Event(), asyncio.Event()
+    config = AppConfig()
+    config.netease.enabled = False
+    config.language.direct_bilingual = False
+    admitted = asyncio.get_running_loop().create_future()
+    finish = asyncio.Event()
     sentences = []
 
     class Loop:
@@ -83,18 +85,23 @@ async def test_actual_agent_reply_delivers_before_generation_finishes(monkeypatc
 
     async def receive(text):
         sentences.append(text)
-        admitted.set()
+        if not admitted.done():
+            admitted.set_result(None)
 
-    scope = {'TraceContext': object, 'app': SimpleNamespace(state=SimpleNamespace(agent_loop=Loop(),
-                app_config=SimpleNamespace(language=SimpleNamespace(direct_bilingual=False)))),
-             '_media_identity': lambda sid: {}, '_interaction_reward': no_media,
+    state = SimpleNamespace(agent_loop=Loop(), app_config=config)
+    scope = {'TraceContext': object, 'app': SimpleNamespace(state=state),
+             '_media_identity': lambda sid: ('hiyori', 1, sid), '_interaction_reward': no_reward,
              'vlog': lambda *args: None, 'time': time, 'json': json}
     node = next(n for n in ast.parse(Path('yuiro/main.py').read_text(encoding='utf-8')).body
                 if isinstance(n, ast.AsyncFunctionDef) and n.name == '_agent_reply')
     exec(compile(ast.Module(body=[node], type_ignores=[]), 'actual _agent_reply', 'exec'), scope)  # noqa: S102
     task = asyncio.create_task(scope['_agent_reply']('测试问题', 's', on_sentence=receive))
     try:
-        await asyncio.wait_for(admitted.wait(), 1)
+        # 首句前若任务已抛错，直接报告原始异常，避免误报成句等待超时。
+        done, _ = await asyncio.wait([admitted, task], timeout=1, return_when=asyncio.FIRST_COMPLETED)
+        if task in done:
+            await task
+        assert admitted in done, '首句未在预期时间内交付'
         assert sentences == ['嗯。我正在帮你核对这件事情。']
         assert not task.done(), '首句必须早于LLM完成交付'
         if cancel:
