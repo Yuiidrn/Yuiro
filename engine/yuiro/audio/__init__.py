@@ -261,6 +261,10 @@ class ASRProvider:
         audio_np = np.asarray(audio, dtype=np.float32).reshape(-1)
         kwargs = self._transcribe_kwargs()
         kwargs.update({k: v for k, v in overrides.items() if v is not None})
+        # faster-whisper 用 None 表示自动检测，不接受配置中的 "auto"。
+        language = kwargs.get("language")
+        if isinstance(language, str) and language.strip().lower() in {"", "auto"}:
+            kwargs.pop("language")
         try:
             model = self._load_model()
             segments, _info = model.transcribe(audio_np, **kwargs)

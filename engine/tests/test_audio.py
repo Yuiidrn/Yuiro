@@ -90,6 +90,17 @@ class TestVADEngine:
 
 
 class TestASRProvider:
+    @pytest.mark.parametrize("language", ["auto", "AUTO", ""])
+    def test_auto_language_uses_whisper_detection(self, language: str) -> None:
+        class FakeASRModel:
+            def transcribe(self, audio, **kwargs):
+                assert "language" not in kwargs
+                return iter([]), {}
+
+        provider = ASRProvider(language=language)
+        provider._model = FakeASRModel()
+        provider.transcribe(np.zeros(512, dtype=np.float32))
+
     def test_transcribe_joins_segments(self) -> None:
         class FakeSeg:
             def __init__(self, text: str) -> None:
