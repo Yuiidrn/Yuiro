@@ -29,7 +29,9 @@ media:      *              （未声明的域 = 不限）
 from __future__ import annotations
 
 import fnmatch
+import ntpath
 import os
+import re
 from enum import Enum
 from pathlib import PurePosixPath
 
@@ -90,6 +92,8 @@ def _normalize_path(value: str) -> str:
     raw = value.strip().strip('"').strip("'")
     if not raw:
         return ""
+    if re.match(r"^[a-zA-Z]:[\\/]", raw):
+        return ntpath.normpath(raw).replace("\\", "/").lower()
     posix_abs = raw.startswith("/") and not raw.startswith("//")
     try:
         expanded = os.path.expanduser(raw)
@@ -195,6 +199,16 @@ class CapabilityScope:
         if spec is None:
             return None
         domain, arg_key = spec
+        if tool == "file_move":
+            data = args or {}
+            paths = data.get("paths") or data.get("path") or []
+            if not isinstance(paths, list):
+                paths = [paths]
+            dest = data.get("dest") or data.get("destination") or data.get("target")
+            for value in [*paths, dest]:
+                if value and not self.allows(domain, str(value)):
+                    return f"参数越出 {domain} 授权范围：{value}"
+            return None
         value = (args or {}).get(arg_key)
         if value is None:
             return None

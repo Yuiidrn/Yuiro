@@ -48,6 +48,14 @@ def test_path_traversal_is_normalized_before_check() -> None:
     assert scope.allows("filesystem", "~/Downloads/../../Desktop/secret.txt") is False
 
 
+def test_move_checks_each_source_and_destination() -> None:
+    scope = CapabilityScope({"filesystem": ["D:/allowed/**"]})
+    assert scope.check_tool("file_move", {"paths": ["D:/allowed/a"], "dest": "D:/allowed/b"}) is None
+    assert scope.check_tool("file_move", {"paths": ["D:/allowed/a", "C:\\Windows\\a"], "dest": "D:/allowed/b"})
+    assert scope.check_tool("file_move", {"paths": ["D:/allowed/a"], "destination": "D:/outside"})
+    assert not scope.allows("filesystem", "C:\\other\\..\\Windows\\x")
+
+
 def test_windows_and_posix_separators_are_equivalent() -> None:
     scope = CapabilityScope({"filesystem": ["D:/Project/Yuii/**"]})
     assert scope.allows("filesystem", "D:\\Project\\Yuii\\a.txt") is True
