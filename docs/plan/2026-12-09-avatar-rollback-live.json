@@ -1,0 +1,23 @@
+{
+  "scope": "local controlled frames through actual renderer socket handler; no LLM or sound",
+  "role": "hotaru",
+  "draft": {
+    "active": true,
+    "slot": "nervous",
+    "face": "exp_anxiety01",
+    "body": "Motion"
+  },
+  "retracted": {
+    "active": false,
+    "slot": "",
+    "face": "exp_idle01",
+    "body": ""
+  },
+  "final": {
+    "active": true,
+    "slot": "tearful",
+    "face": "exp_cry05",
+    "body": ""
+  },
+  "passed": true
+}

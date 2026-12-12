@@ -136,7 +136,8 @@ def test_custom_performance_name_enters_library() -> None:
     """自定表演名必须进表演库，否则调试台 / Alt+G 试演不到。"""
     r = PerformanceResolver(performance_map={"wave": "expression6"})
     assert "wave" in r.names()
-    assert len(r.names()) == 14  # 13 内置 + 1 自定
+    from yuiro.avatar.performance import BUILTIN_PERFORMANCE_NAMES
+    assert len(r.names()) == len(BUILTIN_PERFORMANCE_NAMES) + 1
     perf = r.resolve("wave")
     assert perf.expression == "expression6"
     assert perf.motion == "" and perf.motion_slot == ""  # 自定名没有语义槽位
@@ -160,6 +161,27 @@ async def test_perform_sends_expression_and_motion() -> None:
     assert msg["performance"] == "celebrate"
     assert msg["priority"] == int(AvatarPriority.ACTION)
     assert msg["duration_ms"] > 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("name", "face", "motion"), [
+    ("shy", "shy", None), ("affection", "affection", None),
+    ("cry", "cry", "cry"), ("tearful", "tearful", "tearful"),
+    ("tearful_smile", "tearful_smile", "tearful"), ("sobbing", "sobbing", "cry"),
+    ("panic", "panic", "surprise"), ("nervous", "nervous", "nervous"),
+    ("laughing", "laughing", "smile"), ("serious", "determined", "serious"),
+])
+async def test_agent_tool_broadcasts_distinct_asset_kinds(name, face, motion) -> None:
+    from yuiro.tools.avatar_tool import AvatarPerformTool
+
+    rt, broadcast = _rt()
+    tool = AvatarPerformTool(avatar_getter=lambda: rt)
+    assert name in tool.schema()["function"]["parameters"]["properties"]["performance"]["enum"]
+    await tool.run({"performance": name}, "asset-test")
+    message, = broadcast.sent
+    assert message["expression_slot"] == face
+    assert message.get("motion_slot") == motion
+    assert "expression" not in message  # 壳层按模型选素材；显式空串会复位。
 
 
 @pytest.mark.asyncio

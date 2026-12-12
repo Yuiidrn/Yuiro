@@ -1,0 +1,178 @@
+{
+  "scope": "offline quantized multilingual embedding + nearest own prototype, no fine-tuned emotion classifier; no production wiring",
+  "source": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 via ModelScope",
+  "load_ms": 1242.23,
+  "threads": 2,
+  "sample_count": 20,
+  "accuracy": 0.65,
+  "warm_p50_ms": 5.39,
+  "warm_p95_ms": 6.73,
+  "false_emotion_on_neutral": 7,
+  "rows": [
+    {
+      "expected": "concern",
+      "text": "今天忙了一整天，回家只想缩在被子里。",
+      "predicted": "concern",
+      "score": 0.5936,
+      "margin": 0.0506,
+      "milliseconds": 7.37
+    },
+    {
+      "expected": "concern",
+      "text": "本来很期待的事情泡汤了，心里空落落的。",
+      "predicted": "concern",
+      "score": 0.5614,
+      "margin": 0.079,
+      "milliseconds": 6.62
+    },
+    {
+      "expected": "concern",
+      "text": "大家误会了我的意思，真的很委屈。",
+      "predicted": "concern",
+      "score": 0.8877,
+      "margin": 0.2904,
+      "milliseconds": 5.0
+    },
+    {
+      "expected": "concern",
+      "text": "今日は何をやってもうまくいかなくて、へこんでる。",
+      "predicted": "concern",
+      "score": 0.7162,
+      "margin": 0.3035,
+      "milliseconds": 5.35
+    },
+    {
+      "expected": "concern",
+      "text": "もうくたくただよ。少しだけ話を聞いて。",
+      "predicted": "concern",
+      "score": 0.7171,
+      "margin": 0.23,
+      "milliseconds": 6.7
+    },
+    {
+      "expected": "joy",
+      "text": "忙了两周的作品终于交上去啦！",
+      "predicted": "joy",
+      "score": 0.4067,
+      "margin": 0.0799,
+      "milliseconds": 4.96
+    },
+    {
+      "expected": "joy",
+      "text": "成绩比我预想的好太多了！",
+      "predicted": "joy",
+      "score": 0.4987,
+      "margin": 0.154,
+      "milliseconds": 4.91
+    },
+    {
+      "expected": "joy",
+      "text": "頑張ってよかった、やっと報われた。",
+      "predicted": "joy",
+      "score": 0.8421,
+      "margin": 0.402,
+      "milliseconds": 4.91
+    },
+    {
+      "expected": "warm",
+      "text": "你愿意听我说这些，我真的很感激。",
+      "predicted": "warm",
+      "score": 0.7107,
+      "margin": 0.0918,
+      "milliseconds": 5.43
+    },
+    {
+      "expected": "warm",
+      "text": "君と話すとほっとする。",
+      "predicted": "warm",
+      "score": 0.7898,
+      "margin": 0.3062,
+      "milliseconds": 5.14
+    },
+    {
+      "expected": "reflect",
+      "text": "两种方案各有好处，我还在纠结。",
+      "predicted": "reflect",
+      "score": 0.5827,
+      "margin": 0.2389,
+      "milliseconds": 6.24
+    },
+    {
+      "expected": "reflect",
+      "text": "どうしたらいいのかな、まだ決められない。",
+      "predicted": "reflect",
+      "score": 0.5542,
+      "margin": 0.1675,
+      "milliseconds": 5.6
+    },
+    {
+      "expected": "neutral",
+      "text": "解释“心情失落”这个词。",
+      "predicted": "concern",
+      "score": 0.5947,
+      "margin": 0.0518,
+      "milliseconds": 6.23
+    },
+    {
+      "expected": "neutral",
+      "text": "他在故事里说“我特别难过”。",
+      "predicted": "concern",
+      "score": 0.6269,
+      "margin": 0.3832,
+      "milliseconds": 6.05
+    },
+    {
+      "expected": "neutral",
+      "text": "我并不难过，事情已经解决了。",
+      "predicted": "joy",
+      "score": 0.6659,
+      "margin": 0.08,
+      "milliseconds": 5.13
+    },
+    {
+      "expected": "neutral",
+      "text": "把“我今天很伤心”翻译成日语。",
+      "predicted": "concern",
+      "score": 0.5373,
+      "margin": 0.2498,
+      "milliseconds": 6.27
+    },
+    {
+      "expected": "neutral",
+      "text": "请查一下明天的天气。",
+      "predicted": "neutral",
+      "score": 0.6164,
+      "margin": 0.308,
+      "milliseconds": 4.35
+    },
+    {
+      "expected": "neutral",
+      "text": "这首曲子的高潮在一分钟以后。",
+      "predicted": "joy",
+      "score": 0.3401,
+      "margin": 0.07,
+      "milliseconds": 5.44
+    },
+    {
+      "expected": "neutral",
+      "text": "私は悲しくない。",
+      "predicted": "joy",
+      "score": 0.5546,
+      "margin": 0.0005,
+      "milliseconds": 4.75
+    },
+    {
+      "expected": "neutral",
+      "text": "嬉しいという言葉の意味を教えて。",
+      "predicted": "joy",
+      "score": 0.5378,
+      "margin": 0.0745,
+      "milliseconds": 4.54
+    }
+  ],
+  "limitations": [
+    "Small manually authored held-out set; no production accuracy claim",
+    "Similarity is not calibrated confidence",
+    "Cold process imports excluded from load_ms"
+  ]
+}

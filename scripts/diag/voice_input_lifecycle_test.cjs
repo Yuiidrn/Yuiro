@@ -7,7 +7,7 @@ class AudioContext {
  state='running';destination={};currentTime=0
  constructor(){contexts.push(this)}
  async close(){closed++;this.state='closed'}
- async decodeAudioData(){if(decodeGate)await decodeGate;return {}}
+ async decodeAudioData(){if(decodeGate)await decodeGate;return {duration:.48}}
  createBufferSource(){const source={connect(){},start(){},stop(){stopped++},onended:null};sources.push(source);return source}
 }
 const context={exports:{},window:{yuiro:{getEngineSecret:async()=> 'fixture'}},localStorage:{getItem:()=> 'hotaru'},fetch:async()=>({ok:true,json:async()=>({sections:{vad:{barge_in_enabled:true}}})}),AudioContext,performance:{now:()=>0},atob:()=>String.fromCharCode(0),Uint8Array,setTimeout,clearTimeout,
@@ -20,7 +20,8 @@ const voice=context.exports.useVoiceInput(type=>events.push(type)),flush=()=>new
  voice.beginReplyPlayback();voice.enqueueReplyAudio({wav:'AA==',sample_rate:24000,slice_ms:20,volumes:[.2]});await flush()
  assert(events.includes('tts:playback_start'));assert.equal(voice.mouthOpen.value,0,'stalled audio clock must not open mouth')
  rafCallbacks.at(-1)();assert.equal(voice.mouthOpen.value,0)
- contexts[0].currentTime=.01;rafCallbacks.at(-1)();assert(Math.abs(voice.mouthOpen.value-.6)<1e-9)
+ contexts[0].currentTime=.01;rafCallbacks.at(-1)();assert.equal(voice.mouthOpen.value,0,'scheduled 20ms lead-in is not audible yet');assert(!voice.playbackActive())
+ contexts[0].currentTime=.03;rafCallbacks.at(-1)();assert(Math.abs(voice.mouthOpen.value-.6)<1e-9);assert(voice.playbackActive())
  const before=cancelledRaf;await voice.stop()
  assert.equal(stopped,0);assert.equal(cancelledRaf,before);assert(Math.abs(voice.mouthOpen.value-.6)<1e-9)
  assert.equal(voice.inputLevel.value,0);assert(events.includes('mic:stop'))

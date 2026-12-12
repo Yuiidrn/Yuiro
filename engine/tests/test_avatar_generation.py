@@ -48,18 +48,48 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
     avatar = AvatarRuntime(motion_slots=motions)
     roles = SimpleNamespace(switching=False, revision=4, store=SimpleNamespace(active=lambda: role))
     lease = SimpleNamespace(owner=(role, 4), greet=True, expires=time.monotonic() + 5,
-                            feedback=None, confirmed_at=0, voice=False, caption=True)
+                            feedback=None, confirmed_at=0, voice=False, caption=True,
+                            observation_id="observation-1")
     sink = AsyncMock(return_value=1)
     monkeypatch.setattr(main, "_avatar_broadcast", sink)
     monkeypatch.setattr(main, "_vision_interaction_busy", lambda: False)
     monkeypatch.setattr(main.app.state, "avatar", avatar)
     monkeypatch.setattr(main.app.state, "characters", roles)
     monkeypatch.setattr(main.app.state, "face_lease", lease, raising=False)
-    payload = {"type": "proactive:intent", "source": "vision", "text": ""}
+    payload = {"type": "proactive:intent", "source": "vision", "text": "",
+               "observation_id": lease.observation_id}
+    await main._presence_broadcast({**payload, "observation_deadline": time.monotonic() - 1})
+    sink.assert_not_awaited()
+    payload["observation_deadline"] = time.monotonic() + 2
+    replacement = SimpleNamespace(**{**vars(lease), "observation_id": "observation-2"})
+    monkeypatch.setattr(main.app.state, "face_lease", replacement)
+    await main._presence_broadcast(payload)
+    sink.assert_not_awaited()
+    assert replacement.feedback is None
+    monkeypatch.setattr(main.app.state, "face_lease", lease)
+
+    original_perform = avatar.perform
+
+    async def replaced_before_delivery(*args, **kwargs):
+        emit = kwargs["broadcast"]
+
+        async def delayed_emit(frame):
+            monkeypatch.setattr(main.app.state, "face_lease", replacement)
+            await emit(frame)
+
+        return await original_perform(*args, **{**kwargs, "broadcast": delayed_emit})
+
+    with monkeypatch.context() as patch:
+        patch.setattr(avatar, "perform", replaced_before_delivery)
+        await main._presence_broadcast(payload)
+    sink.assert_not_awaited()
+    assert lease.feedback is None and avatar.current("") is None
+    monkeypatch.setattr(main.app.state, "face_lease", lease)
     await main._presence_broadcast(payload)
     sink.assert_awaited_once()
     frame = sink.await_args.args[0]
     assert frame["type"] == "avatar:intent"
+    assert "observation_id" not in frame and "observation_deadline" not in frame
     assert frame["motion_slot"] == "greet"
     assert (frame.get("motion"), frame.get("motion_index")) == expected
     assert (frame["character_id"], frame["character_revision"], frame["caption"]) == (role, 4, "")
@@ -76,6 +106,7 @@ async def test_vision_dispatches_scoped_greet_to_avatar(monkeypatch, role, motio
 @pytest.mark.asyncio
 async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypatch):
     import asyncio
+    import time
     from types import SimpleNamespace
 
     import yuiro.main as main
@@ -86,7 +117,7 @@ async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypa
     pending = asyncio.Event()
     seen = []
 
-    async def speak(ws, sid, text, *, generation, reply_request_id, sentence_iter):
+    async def speak(ws, sid, text, *, generation, reply_request_id, sentence_iter, already_rendered):
         seen.append((sid, generation, reply_request_id, tuple([x async for x in sentence_iter])))
         await pending.wait()
 
@@ -94,7 +125,13 @@ async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypa
     monkeypatch.setattr(main, "_avatar_generation", lambda sid: 7)
     monkeypatch.setattr(main, "_vision_interaction_busy", lambda: False)
     monkeypatch.setattr(main, "_reply_speak_tasks", {})
+    monkeypatch.setattr(main.app.state, "voice_pipeline", SimpleNamespace(_tts=object()))
+    monkeypatch.setattr(main.app.state.app_config.tts, "reply_tts_enabled", True)
     monkeypatch.setattr(main.app.state, "face_lease", lease, raising=False)
+    lease.feedback["deadline"] = time.monotonic() - 1
+    main._start_visual_voice(SimpleNamespace(), "desktop")
+    assert lease.speech_task is None
+    lease.feedback["deadline"] = time.monotonic() + 2
     main._start_visual_voice(SimpleNamespace(), "desktop")
     await asyncio.sleep(0)
     assert seen == [("desktop", 7, "vision-1", ("你回来啦。",))]
@@ -102,6 +139,91 @@ async def test_visual_greeting_speech_uses_session_and_stops_with_lease(monkeypa
     main.revoke_face(main.app.state, lease)
     with pytest.raises(asyncio.CancelledError):
         await lease.speech_task
+
+
+def test_visual_voice_receipts_follow_socket_role_generation_and_intent():
+    import time
+    from types import SimpleNamespace
+    from yuiro.vision import disconnect_visual_voice, receive_visual_voice, visual_playback
+    from yuiro.vision_face import FaceLease
+
+    old, desktop = object(), object()
+    lease = FaceLease(("hotaru", 2), "observe", greet=True, voice=True)
+    lease.confirmed_at = time.monotonic()
+    lease.feedback = {"intent_id":"wave","phase":"started","voice_text":"こんにちは。",
+                      "voice_generation":4,"voice_session":"desk","voice_ws":desktop,
+                      "voice_phase":"sent"}
+    role = SimpleNamespace(store=SimpleNamespace(active=lambda:"hotaru"),revision=2,switching=False)
+    session = SimpleNamespace(control_ws=desktop,generation=4)
+    state = SimpleNamespace(characters=role,face_lease=lease,sessions={"desk":session})
+    def receipt(phase, ws=desktop, **changes):
+        msg = {"intent_id":"wave","generation":4,"phase":phase,**changes}
+        return receive_visual_voice(state,ws,"desk",msg)
+
+    disconnect_visual_voice(state,old)
+    assert not receipt("playing",old) and not receipt("playing",generation=3)
+    assert not receipt("playing",intent_id="previous")
+    role.revision += 1
+    assert not receipt("playing")
+    role.revision -= 1
+    assert receipt("playing") and not receipt("playing")
+    assert set(visual_playback(lease)) == {"intent_id","phase","voice_phase","voice_start_ms"}
+    disconnect_visual_voice(state,desktop)
+    assert visual_playback(lease)["voice_phase"] == "disconnected" and not receipt("finished")
+    lease.feedback.update(voice_ws=desktop,voice_phase="sent")
+    assert receipt("finished") and visual_playback(lease)["voice_phase"] == "empty"
+
+
+@pytest.mark.asyncio
+async def test_replaced_control_socket_cannot_detach_or_stop_resumed_session(monkeypatch):
+    import asyncio
+    from starlette.websockets import WebSocketDisconnect
+    from types import SimpleNamespace
+    from yuiro.approval import get_control_conn
+    import yuiro.main as main
+
+    class Connection:
+        query_params = {"session":"visual-reconnect"}
+        def __init__(self):
+            self.ready, self.closed = asyncio.Event(), asyncio.Event()
+        async def accept(self):
+            pass
+        async def receive_json(self):
+            self.ready.set()
+            await self.closed.wait()
+            raise WebSocketDisconnect()
+
+    old, new = Connection(), Connection()
+    detached = []
+    session = SimpleNamespace(session_id="visual-reconnect", generation=0)
+    async def ready(ws, session):
+        pass
+
+    monkeypatch.setattr(main,"_authorized",lambda ws:True)
+    monkeypatch.setattr(main,"_send_session_ready",ready)
+    monkeypatch.setattr(main,"_note_memory_session_end",lambda:None)
+    monkeypatch.setattr(main.app.state,"sessions",SimpleNamespace(
+        attach_control=lambda ws,**kwargs:session,detach_control=detached.append))
+    speaker = asyncio.create_task(asyncio.sleep(60))
+    monkeypatch.setattr(main,"_reply_speak_tasks",{session.session_id:speaker})
+    tasks = []
+    try:
+        for sock in (old,new):
+            tasks.append(asyncio.create_task(main.control_channel(sock)))
+            await asyncio.wait_for(sock.ready.wait(),1)
+        old.closed.set()
+        await asyncio.wait_for(tasks[0],1)
+        assert get_control_conn(session.session_id) is new
+        assert not speaker.done() and not detached
+        new.closed.set()
+        await asyncio.wait_for(tasks[1],1)
+        assert speaker.cancelled() and detached == [session.session_id]
+        assert get_control_conn(session.session_id) is None
+    finally:
+        old.closed.set()
+        new.closed.set()
+        speaker.cancel()
+        await asyncio.gather(*tasks,speaker,return_exceptions=True)
 
 
 @pytest.mark.asyncio

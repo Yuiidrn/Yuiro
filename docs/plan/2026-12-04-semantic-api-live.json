@@ -1,0 +1,31 @@
+{
+  "scope": "actual local HTTP candidate endpoint, no Agent/TTS or Avatar dispatch",
+  "rows": [
+    {
+      "http": 200,
+      "ms": 6.099999964237213,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 1174.199999988079,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 26.30000001192093,
+      "status": "selected",
+      "category": "concern",
+      "reason": "local-semantic",
+      "score": 0.8877,
+      "margin": 0.2904,
+      "elapsed_ms": 9.13
+    }
+  ],
+  "guard": {
+    "status": "skipped",
+    "reason": "context-guard"
+  }
+}

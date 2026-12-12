@@ -12,7 +12,7 @@ echo.
 where powershell >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] PowerShell not found.
-    pause
+    if not defined YUIRO_NONINTERACTIVE pause
     exit /b 1
 )
 
@@ -22,12 +22,13 @@ set "RC=%ERRORLEVEL%"
 echo.
 if not "%RC%"=="0" (
     echo [WARN] exit code %RC%
-    pause
+    if not defined YUIRO_NONINTERACTIVE pause
     exit /b %RC%
 )
 
 echo [OK] Stopped.
 echo.
+if defined YUIRO_NONINTERACTIVE exit /b 0
 set /a N=3
 :countdown
 if %N% leq 0 goto :close
@@ -37,5 +38,4 @@ set /a N-=1
 goto countdown
 
 :close
-rem `exit` (not `exit /b`) terminates cmd.exe itself so the console closes.
-exit
+exit /b 0

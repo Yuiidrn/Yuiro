@@ -17,12 +17,70 @@ router = APIRouter(prefix="/api/vision")
 MAX_IMAGE = 512 * 1024
 MAX_BODY = MAX_IMAGE * 4 // 3 + 8192
 
+WAVE_GREETING = "你好呀。"
+RETURN_GREETING = "你回来啦。"
+_GREETINGS = {
+    WAVE_GREETING: {"zh": WAVE_GREETING, "en": "Hi there!", "ja": "こんにちは。"},
+    RETURN_GREETING: {"zh": RETURN_GREETING, "en": "Welcome back!", "ja": "おかえり。"},
+}
+
+
+def greeting_outputs(text: str, language) -> tuple[str, str, bool]:
+    variants = _GREETINGS.get(text)
+    if variants is None:
+        return text, text, False
+    caption = variants.get(language.display_language, text)
+    spoken = caption if language.speak_language == "auto" else variants.get(language.speak_language, text)
+    return caption, spoken, True
+
 
 def visual_playback(lease) -> dict:
     record = lease.feedback
     if record["phase"] == "queued" and time.monotonic() - record["queued_at"] > 2:
         record.update(phase="timeout", reason="no_receipt")
-    return {key: value for key, value in record.items() if key not in {"queued_at", "voice_text"}}
+    if record.get("voice_phase") == "waiting" and record["phase"] in {"timeout","rejected","cancelled","finished"}:
+        record["voice_phase"] = "no_motion"
+    return {key: record[key] for key in ("intent_id","phase","reason","start_ms","voice_phase","voice_start_ms")
+            if key in record}
+
+
+def receive_visual_voice(state, ws, session_id: str, msg: dict) -> bool:
+    lease = getattr(state, "face_lease", None)
+    record = lease.feedback if lease else None
+    if not record or time.monotonic() >= lease.expires or state.characters.switching:
+        return False
+    session = state.sessions.get(session_id)
+    if (lease.owner != _identity(state) or msg.get("intent_id") != record["intent_id"]
+            or record.get("voice_ws") is not ws or session_id != record.get("voice_session")
+            or session is None or session.control_ws is not ws
+            or session.generation != record.get("voice_generation")
+            or msg.get("generation") != session.generation):
+        return False
+    phase = msg.get("phase")
+    current = record.get("voice_phase")
+    if current not in ("preparing","sent","playing"):
+        return False
+    if phase == "playing" and current != "playing":
+        record["voice_start_ms"] = round((time.monotonic() - lease.confirmed_at)*1000)
+    elif phase == "finished" and current != "playing":
+        phase = "empty"
+    elif phase not in ("finished","failed","empty","cancelled"):
+        return False
+    record["voice_phase"] = phase
+    if phase != "playing":
+        record.pop("voice_ws", None)
+    return True
+
+
+def disconnect_visual_voice(state, ws) -> None:
+    lease = getattr(state, "face_lease", None)
+    record = lease.feedback if lease else None
+    if record and record.get("voice_ws") is ws:
+        record.pop("voice_ws")
+        if record.get("voice_phase") in {"preparing", "sent", "playing"}:
+            record["voice_phase"] = "disconnected"
+            if lease.speech_task is not None and not lease.speech_task.done():
+                lease.speech_task.cancel()
 
 
 def receive_visual_playback(state, msg: dict) -> bool:
@@ -205,6 +263,14 @@ async def analyze(request: Request):
 def revoke_face(state, lease) -> None:
     if lease and getattr(state, "face_lease", None) is lease:
         state.face_lease = None
+        if lease.mode == "observe":
+            vlog("vision", f"结束观察 {lease.owner[0]} · 分析 {lease.frames_seen} 帧 · "
+                 f"本人{'已确认' if lease.verified_once else '未确认'} · 点头 {lease.nod_count} · "
+                 f"挥手 {lease.wave_count} · 重入 {lease.return_count}")
+        if lease.follow:
+            broadcast = getattr(state, "vision_attention_broadcast", None)
+            if broadcast:
+                asyncio.create_task(broadcast(_attention_frame(lease, "end")))
         cancel = getattr(state, "vision_cancel_avatar", None)
         if lease.speech_task and not lease.speech_task.done():
             lease.speech_task.cancel()
@@ -221,6 +287,7 @@ def revoke_face(state, lease) -> None:
         lease.models = None
         lease.wave_classifier = None
         lease.wave_track = None
+        lease.nod_track = None
 
 
 def renew_face(state, lease) -> None:
@@ -234,9 +301,44 @@ def renew_face(state, lease) -> None:
     )
 
 
+def prepare_wave(state, lease) -> None:
+    """同一时刻仅准备一份模型。旧租约准备期间，新租约继续做人脸观察。"""
+    if getattr(state, "wave_job", None) is not None:
+        return
+    from yuiro.vision_gesture import WaveClassifier, WaveTrack
+
+    def current():
+        return (getattr(state, "face_lease", None) is lease and time.monotonic() < lease.expires
+                and not state.characters.switching and lease.owner == _identity(state))
+
+    async def prepare():
+        started = time.monotonic()
+        try:
+            if not current():
+                return
+            classifier = await asyncio.to_thread(WaveClassifier)
+            if not current():
+                await asyncio.to_thread(classifier.close)
+                return
+            lease.wave_classifier = classifier
+            lease.wave_track = WaveTrack()
+            lease.wave_state = "ready"
+            vlog("vision", f"{lease.owner[0]} · 挥手就绪 · {round((time.monotonic()-started)*1000)} ms")
+        except Exception as exc:  # noqa: BLE001 — 可选模型准备失败仍须让本人观察继续。
+            if current():
+                lease.wave_state = "unavailable"
+                vlog("vision", f"手势模型准备失败 type={type(exc).__name__}")
+        finally:
+            state.wave_job = None
+
+    lease.wave_state = "loading"
+    state.wave_job = asyncio.create_task(prepare())
+
+
 @router.get("/face/status")
 async def face_status(request: Request):
     import importlib.util
+
     from yuiro.vision_face import MODEL_FILES, load_template, model_dir
     from yuiro.vision_gesture import wave_ready
 
@@ -256,9 +358,9 @@ async def face_status(request: Request):
 @router.post("/face/start")
 async def face_start(request: Request, mode: str, revision: int, greet: bool = False,
                      caption: bool = True, return_after_s: int = 30, wave: bool = False,
-                     voice: bool = False):
-    from yuiro.vision_face import FaceLease, MODEL_FILES, load_template, model_dir
-    from yuiro.vision_gesture import WaveClassifier, WaveTrack, wave_ready
+                     voice: bool = False, follow: bool = False, nod: bool = False):
+    from yuiro.vision_face import MODEL_FILES, FaceLease, NodTrack, load_template, model_dir
+    from yuiro.vision_gesture import wave_ready
 
     state = _authorize(request)
     owner = _identity(state)
@@ -281,30 +383,22 @@ async def face_start(request: Request, mode: str, revision: int, greet: bool = F
         raise HTTPException(409, "人脸会话已变化")
     if mode == "observe" and not templates:
         raise HTTPException(409, "请先录入本人")
-    classifier = None
-    if wave and mode == "observe":
-        if getattr(state, "wave_starting", False):
-            raise HTTPException(409, "本地手势模型正在初始化")
-        state.wave_starting = True
-        try:
-            classifier = await asyncio.to_thread(WaveClassifier)
-        except Exception as exc:
-            vlog("vision", f"初始化手势模型失败 type={type(exc).__name__}")
-            raise HTTPException(503, "本地手势模型无法启动") from None
-        finally:
-            state.wave_starting = False
     if (await request.is_disconnected() or owner != _identity(state)
             or getattr(state, "face_lease", None)):
         raise HTTPException(409, "人脸会话已变化")
     lease = FaceLease(owner, mode, greet=greet and mode == "observe",
                       caption=caption, voice=voice and greet and mode == "observe",
                       return_after_s=return_after_s, templates=templates)
-    if classifier is not None:
-        lease.wave_track = WaveTrack()
-        lease.wave_classifier = classifier
+    lease.follow = follow and mode == "observe"
+    if nod and mode == "observe":
+        lease.nod_track = NodTrack()
+    if wave and mode == "observe":
+        lease.wave_state = "waiting_face"
     state.face_lease = lease
     renew_face(state, lease)
-    return {"token": lease.token}
+    if mode == "observe":
+        vlog("vision", f"开始观察 {owner[0]} · 点头{'开' if nod else '关'} · 挥手{'开' if wave else '关'}")
+    return {"token": lease.token, "wave_state": lease.wave_state}
 
 
 @router.delete("/face/lease")
@@ -333,8 +427,8 @@ async def face_delete(request: Request, revision: int):
 
 
 @router.post("/face/frame")
-async def face_frame(request: Request):
-    from yuiro.vision_face import FaceModels, SAMPLE_COUNT, save_template
+async def face_frame(request: Request, lines: bool = False):
+    from yuiro.vision_face import SAMPLE_COUNT, FaceModels, save_template
 
     state = _authorize(request)
     lease = getattr(state, "face_lease", None)
@@ -361,28 +455,37 @@ async def face_frame(request: Request):
     started = time.monotonic()
     models = lease.models
     classifier = lease.wave_classifier
-    check_wave = lease.wave_track is not None and lease.present
-    match = lease.mode == "enroll" or not lease.present or started - lease.last_match >= 2
+    continuous = lease.present and (not lease.last_frame or started - lease.last_frame <= 1.4)
+    busy_check = getattr(state, "vision_interaction_busy", None)
+    optional_analysis = (lease.wave_state in {"waiting_face", "loading", "ready"}
+                         or lease.wave_track is not None or lease.nod_track is not None)
+    yielding = bool(optional_analysis and busy_check and busy_check())
+    check_wave = lease.wave_track is not None and continuous and not yielding
+    match = lease.mode == "enroll" or not continuous or started - lease.last_match >= 2
 
     def inspect():
         active_models = models or FaceModels()
+        if lease.nod_track is not None:
+            active_models.measure_nod = not yielding
         jpeg = bytes(data)
-        observation = active_models.inspect(jpeg, match=match)
+        geometry = {} if lines else None
+        options = {"lines": geometry} if lines else {}
+        observation = active_models.inspect(jpeg, match=match, **options)
         palm = None
         wave_failed = False
         if classifier is not None and check_wave and observation[0] == "visible":
             try:
-                palm = classifier.palm(jpeg)
+                palm = classifier.palm(jpeg, **options)
             except Exception as exc:
                 vlog("vision", f"手势识别不可用 type={type(exc).__name__}")
                 wave_failed = True
-        return active_models, observation, palm, wave_failed
+        return active_models, observation, palm, wave_failed, geometry
 
     job = asyncio.create_task(asyncio.to_thread(inspect))
     state.face_job = job
     job.add_done_callback(lambda task: task.exception() if not task.cancelled() else None)
     try:
-        ready, (detection, vector), palm, wave_failed = await asyncio.shield(job)
+        ready, (detection, vector), palm, wave_failed, guides = await asyncio.shield(job)
     except Exception as exc:
         vlog("vision", f"人脸推理失败 type={type(exc).__name__}")
         revoke_face(state, lease)
@@ -406,6 +509,8 @@ async def face_frame(request: Request):
         lease.last_match = now
     result = {"state": detection, "elapsed_ms": round((now - started) * 1000)}
     if lease.mode == "enroll":
+        if guides:
+            result["lines"] = guides
         if vector is not None and now - lease.last_sample >= 0.65:
             if lease.samples and max(float(vector @ sample) for sample in lease.samples) < 0.55:
                 result["state"] = "inconsistent"
@@ -425,18 +530,71 @@ async def face_frame(request: Request):
     status, entered, score = lease.observe(detection, vector, now)
     result.update(state=status, entered=entered, present=lease.present, score=score,
                   absence_s=round(lease.observed_absence_s, 1))
+    verified = lease.present and status in {"tracking", "verified"}
+    lease.frames_seen += 1
+    if verified and not lease.verified_once:
+        lease.verified_once = True
+        vlog("vision", f"{lease.owner[0]} · 已确认本人")
+    if optional_analysis and busy_check:
+        yielding = yielding or busy_check()
+    if yielding:
+        result["interaction_busy"] = True
+    if verified and not yielding and guides:
+        result["lines"] = guides
+    if verified and not yielding and lease.wave_state == "waiting_face":
+        prepare_wave(state, lease)
+    if lease.nod_track is not None:
+        position = getattr(ready, "nose_position", None) if verified and not yielding else None
+        guide = lease.nod_track.guide(position, now)
+        stage = lease.nod_track.observe(position, now)
+        if guide:
+            result["nod_amplitude"] = guide[0]
+            if guides and "nose_ratio" in guides:
+                guides["nod_gate"] = guide[1]
+        result["nod_stage"] = "paused" if yielding else stage
+        if stage == "confirmed":
+            lease.nod_count += 1
+            vlog("vision", f"{lease.owner[0]} · 确认点头 · 第 {lease.nod_count} 次")
+    if lease.follow:
+        broadcast = getattr(state, "vision_attention_broadcast", None)
+        geometry = getattr(ready, "attention", None)
+        valid = verified and detection == "visible"
+        if broadcast and current():
+            await broadcast(_attention_frame(lease, "sample" if valid and geometry else "lost",
+                                             geometry if valid else None))
+        if not current():
+            raise HTTPException(409, "人脸结果已过期")
     if wave_failed:
         lease.wave_classifier = None
         lease.wave_track = None
-        result["wave_unavailable"] = True
-    waved = lease.wave_track is not None and lease.wave_track.observe(
-        palm if lease.present else None, now
-    )
+        lease.wave_state = "unavailable"
+    if lease.wave_state != "off":
+        result["wave_state"] = lease.wave_state
+        if lease.wave_state == "unavailable":
+            result["wave_unavailable"] = True
+        elif lease.wave_track is None:
+            result["wave_stage"] = "paused" if yielding else "preparing" if verified else "waiting_face"
+    if lease.wave_track is not None and (not verified or yielding) and lease.wave_track.hand:
+        from yuiro.vision_gesture import WaveTrack
+        lease.wave_track = WaveTrack()
+    face_location = getattr(ready, "attention", None)
+    # attention 用 [-1,1]，手部位置和摆幅按画面宽度归一化到 [0,1]。
+    face_x = (face_location["x"] + 1) / 2 if face_location else 0.
+    tracked_palm = palm if verified and not yielding and face_location else None
+    waved = lease.wave_track is not None and lease.wave_track.observe(tracked_palm, now, face_x=face_x)
     if lease.wave_track is not None:
-        result["wave_stage"] = ("waiting_face" if not lease.present else "confirmed" if waved
-                                else "tracking" if palm is not None else "searching")
+        result["wave_stage"] = ("paused" if yielding else "waiting_face" if not lease.present else "confirmed" if waved
+                                else "tracking" if tracked_palm is not None else "searching")
         result["wave_sweeps"] = lease.wave_track.sweeps
+        if lines and tracked_palm is not None:
+            result["wave_direction"] = lease.wave_track.direction
+            if guides and "hand" in guides and not lease.wave_track.latched:
+                x, width, _ = tracked_palm
+                left, right = lease.wave_track.bounds(width, face_x)
+                guides["wave_gate"] = [round(v, 4) for v in (left, x, right)]
     if entered or waved:
+        lease.return_count += int(entered)
+        lease.wave_count += int(waved)
         lease.feedback = None
         lease.confirmed_at = time.monotonic()
         decision = await _face_attention(state, lease, current, started, waved=waved and not entered)
@@ -444,13 +602,26 @@ async def face_frame(request: Request):
         result["decision"] = decision["reason"]
     if lease.feedback is not None:
         result["playback"] = visual_playback(lease)
+    result["summary"] = {"frames":lease.frames_seen, "verified":lease.verified_once,
+                         "nods":lease.nod_count, "waves":lease.wave_count, "returns":lease.return_count}
     return result
+
+
+def _attention_frame(lease, phase: str, geometry=None) -> dict:
+    lease.attention_sequence += 1
+    sent = int(time.time() * 1000)
+    return {"type": "vision:attention", "character_id": lease.owner[0],
+            "character_revision": lease.owner[1], "observation_id": lease.observation_id,
+            "sequence": lease.attention_sequence, "state": phase,
+            "sent_ms": sent, "valid_until_ms": sent + 1500,
+            **(geometry or {})}
 
 
 async def _face_attention(state, lease, current, started: float, *, waved=False):
     from yuiro.presence.intent import ProactiveIntent
 
-    if not current() or time.monotonic() - started > 2:
+    deadline = started + 2
+    if not current() or time.monotonic() >= deadline:
         code, reason = "stale", "本次观察已过期"
     elif not waved and lease.observed_absence_s < lease.return_after_s:
         code, reason = "brief_absence", f"离开未满 {lease.return_after_s} 秒"
@@ -460,9 +631,10 @@ async def _face_attention(state, lease, current, started: float, *, waved=False)
         code, reason = "busy", "正在交互或刚结束一轮交互"
     else:
         intent = ProactiveIntent(
-            text="你好呀。" if waved else "你回来啦。",
+            text=WAVE_GREETING if waved else RETURN_GREETING,
             reason="已确认用户挥手" if waved else "已录入用户重新进入视野",
             source="vision",
+            observation=(lease.observation_id, deadline),
         )
         decision = (await state.presence.submit(intent, visual_wave=waved) if lease.greet
                     else state.presence.preview(intent, visual_wave=waved))

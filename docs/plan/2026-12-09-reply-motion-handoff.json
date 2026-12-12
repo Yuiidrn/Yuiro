@@ -1,0 +1,17 @@
+{
+  "waiting": {
+    "face": "exp_anxiety01",
+    "queued": "nervous"
+  },
+  "latest": {
+    "face": "exp_heart01",
+    "queued": null
+  },
+  "settled": {
+    "face": "exp_heart01",
+    "queued": null
+  },
+  "starts": [
+    "cry"
+  ]
+}

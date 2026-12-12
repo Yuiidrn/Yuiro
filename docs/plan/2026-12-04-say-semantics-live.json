@@ -1,0 +1,180 @@
+{
+  "scope": "controlled confirmed sentence frame -> actual production App/HTTP say model/Avatar, not Agent-generated reply or human naturalness judgement",
+  "role": "hotaru",
+  "results": [
+    {
+      "expected": "surprised",
+      "elapsed_ms": 194.96,
+      "samples": [
+        {
+          "reply": {
+            "accepted": 1,
+            "slot": "",
+            "pending": false,
+            "queuedMotion": null,
+            "active": true,
+            "pose": {
+              "ParamAngleX": -0.5681588053703308,
+              "ParamAngleY": -3.54580020904541,
+              "ParamAngleZ": 4.325772285461426,
+              "ParamBodyAngleX": 4.011918067932129,
+              "ParamBodyAngleZ": -1,
+              "ParamEyeBallX": 0.024733543395996094,
+              "ParamEyeBallY": 0.007069068029522896
+            }
+          },
+          "direction": {
+            "emotion": "",
+            "attention": "engaged",
+            "rhythm": "measured",
+            "intensity": 0.6,
+            "reason": "confirmed-reply",
+            "speaker": "say"
+          },
+          "physics": 0
+        },
+        {
+          "reply": {
+            "accepted": 1,
+            "slot": "",
+            "pending": false,
+            "queuedMotion": null,
+            "active": true,
+            "pose": {
+              "ParamAngleX": -0.5681588053703308,
+              "ParamAngleY": -3.54580020904541,
+              "ParamAngleZ": 4.325772285461426,
+              "ParamBodyAngleX": 4.011918067932129,
+              "ParamBodyAngleZ": -1,
+              "ParamEyeBallX": 0.024733543395996094,
+              "ParamEyeBallY": 0.007069068029522896
+            }
+          },
+          "direction": {
+            "emotion": "",
+            "attention": "engaged",
+            "rhythm": "measured",
+            "intensity": 0.6,
+            "reason": "confirmed-reply",
+            "speaker": "say"
+          },
+          "physics": 0
+        },
+        {
+          "reply": {
+            "accepted": 2,
+            "slot": "surprised",
+            "pending": false,
+            "queuedMotion": "surprised",
+            "active": true,
+            "pose": {
+              "ParamAngleX": -0.5681588053703308,
+              "ParamAngleY": -3.54580020904541,
+              "ParamAngleZ": 4.325772285461426,
+              "ParamBodyAngleX": 4.011918067932129,
+              "ParamBodyAngleZ": -1,
+              "ParamEyeBallX": 0.024733543395996094,
+              "ParamEyeBallY": 0.007069068029522896
+            }
+          },
+          "direction": {
+            "emotion": "surprised",
+            "attention": "engaged",
+            "rhythm": "lively",
+            "intensity": 1,
+            "reason": "local-semantic-delivery",
+            "speaker": "say"
+          },
+          "physics": 0
+        }
+      ]
+    },
+    {
+      "expected": "shy",
+      "elapsed_ms": 177.57,
+      "samples": [
+        {
+          "reply": {
+            "accepted": 3,
+            "slot": "",
+            "pending": false,
+            "queuedMotion": "",
+            "active": true,
+            "pose": {
+              "ParamAngleX": 0.7645293332544315,
+              "ParamAngleY": -5.298464443201551,
+              "ParamAngleZ": 8.451275084349474,
+              "ParamBodyAngleX": 4.381699226269295,
+              "ParamBodyAngleZ": -0.9247115332134447,
+              "ParamEyeBallX": 0.02253148704767227,
+              "ParamEyeBallY": 0.00516785541549325
+            }
+          },
+          "direction": {
+            "emotion": "",
+            "attention": "engaged",
+            "rhythm": "measured",
+            "intensity": 0.6,
+            "reason": "confirmed-reply",
+            "speaker": "say"
+          },
+          "physics": 0
+        },
+        {
+          "reply": {
+            "accepted": 3,
+            "slot": "",
+            "pending": false,
+            "queuedMotion": "",
+            "active": true,
+            "pose": {
+              "ParamAngleX": 0.6499986554902025,
+              "ParamAngleY": -4.327291639337021,
+              "ParamAngleZ": 7.094094578353836,
+              "ParamBodyAngleX": 3.6786947632630294,
+              "ParamBodyAngleZ": -0.7746013456882898,
+              "ParamEyeBallX": 0.02253148704767227,
+              "ParamEyeBallY": 0.00516785541549325
+            }
+          },
+          "direction": {
+            "emotion": "",
+            "attention": "engaged",
+            "rhythm": "measured",
+            "intensity": 0.6,
+            "reason": "confirmed-reply",
+            "speaker": "say"
+          },
+          "physics": 0
+        },
+        {
+          "reply": {
+            "accepted": 4,
+            "slot": "shy",
+            "pending": false,
+            "queuedMotion": "",
+            "active": true,
+            "pose": {
+              "ParamAngleX": 0.4361273294757242,
+              "ParamAngleY": -3.7790872334077,
+              "ParamAngleZ": 6.251293268812154,
+              "ParamBodyAngleX": 3.1714139848440723,
+              "ParamBodyAngleZ": -0.6565670968489997,
+              "ParamEyeBallX": 0.02253148704767227,
+              "ParamEyeBallY": 0.00516785541549325
+            }
+          },
+          "direction": {
+            "emotion": "shy",
+            "attention": "averted",
+            "rhythm": "gentle",
+            "intensity": 0.55,
+            "reason": "local-semantic-delivery",
+            "speaker": "say"
+          },
+          "physics": 0
+        }
+      ]
+    }
+  ]
+}

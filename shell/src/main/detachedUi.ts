@@ -129,13 +129,17 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
   ipcMain.on('detached:action',(e,a:DetachedAction)=>{
     const kind=senderKind(e.sender.id)
     if(!kind||!state||a?.kind!==kind||a.key!==state.key)return
-    if(a.action && !['pick','open_official','client_play','client_pause','client_resume','client_like','client_unlike','previous','next','shuffle','save_queue'].includes(a.action))return
-    const control=a.action==='client_pause'||a.action==='client_resume'||a.action==='client_like'||a.action==='client_unlike'
+    if(a.action && !['pick','open_official','client_play','client_pause','client_resume','client_like','client_unlike','previous','next','shuffle','save_queue','queue_loop','shuffle_loop','music_connect','music_library'].includes(a.action))return
+    const recovery=a.action==='music_connect'?'connect':a.action==='music_library'?'library':null
+    if(recovery&&(kind!=='results'||state.results?.musicNotice?.recovery!==recovery))return
+    const mode=a.action==='queue_loop'||a.action==='shuffle_loop'
+    const control=mode||a.action==='client_pause'||a.action==='client_resume'||a.action==='client_like'||a.action==='client_unlike'
     if(control&&(kind!=='results'||!state.results?.playback))return
+    if(mode&&!state.results?.playback?.playlist_id)return
     const queueAction=a.action==='previous'||a.action==='next'||a.action==='shuffle'||a.action==='save_queue'
     if(queueAction&&(kind!=='results'||state.results?.kind!=='song'||!state.results.items.length))return
     if((kind==='sources'||kind==='songClips')&&a.action&&a.action!=='pick')return
-    if(!a.dismiss&&!control&&!queueAction&&(kind==='speech'||!Number.isInteger(a.index)||a.index!<0||a.index!>=(state[kind]?.items.length??0)))return
+    if(!a.dismiss&&!control&&!queueAction&&!recovery&&(kind==='speech'||!Number.isInteger(a.index)||a.index!<0||a.index!>=(state[kind]?.items.length??0)))return
     getPet()?.webContents.send('detached:action',a)
   })
   screen.on('display-metrics-changed',layout)

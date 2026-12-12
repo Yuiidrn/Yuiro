@@ -1,0 +1,1577 @@
+{
+  "scope": "real formal character switching + controlled appearance, no Agent/TTS/microphone",
+  "rows": [
+    {
+      "role": "hiyori",
+      "concern": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "concern-for-user",
+        "speaker": "react"
+      },
+      "model": "/live2d/hiyori/Hiyori.model3.json",
+      "physics": {
+        "frames": 710,
+        "mismatches": 0,
+        "inputs": {
+          "ParamAngleX": 2.856750249862671,
+          "ParamAngleY": 3.1094727516174316,
+          "ParamAngleZ": 0.32167983055114746,
+          "ParamBodyAngleX": 0.7441938519477844,
+          "ParamBodyAngleZ": 0.31407687067985535
+        },
+        "secondary": {}
+      },
+      "reply_direction": {
+        "emotion": "happy",
+        "attention": "engaged",
+        "rhythm": "lively",
+        "intensity": 0.85,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "settings": {
+        "listening": true,
+        "semantic": false,
+        "camera": true,
+        "mirror": true,
+        "gaze": true,
+        "head": true,
+        "emotion": true,
+        "gazeAmount": 0.7,
+        "headAmount": 1,
+        "emotionAmount": 1
+      },
+      "controlled_emotion_sequence": [
+        {
+          "emotion": "happy",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": -2.1131034532690145,
+                "ParamAngleY": 1.9433109862800488,
+                "ParamAngleZ": -0.933323530752255,
+                "ParamBodyAngleX": 1.2655112739878804,
+                "ParamBodyAngleZ": 0.03378596212052229,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.9352827793789801,
+                "ParamAngleY": 2.2030327352457064,
+                "ParamAngleZ": -0.8741014992768017,
+                "ParamBodyAngleX": 0.8529481416190046,
+                "ParamBodyAngleZ": 0.007116919520059412,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.04741132452559314,
+                "ParamAngleY": 2.198819480158242,
+                "ParamAngleZ": -0.852406654907407,
+                "ParamBodyAngleX": 0.6575796665817922,
+                "ParamBodyAngleZ": 0.004268790413242813,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.8135433294569455,
+                "ParamAngleY": 2.1260667902309867,
+                "ParamAngleZ": -0.8117388293956136,
+                "ParamBodyAngleX": 0.5573318482063129,
+                "ParamBodyAngleZ": 0.019433971936864625,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.4680152044376689,
+                "ParamAngleY": 2.130291226249668,
+                "ParamAngleZ": -0.724309521823942,
+                "ParamBodyAngleX": 0.5342705676756075,
+                "ParamBodyAngleZ": 0.0473731992828542,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.9747602082268743,
+                "ParamAngleY": 2.2228680267522267,
+                "ParamAngleZ": -0.5937336906995173,
+                "ParamBodyAngleX": 0.5489255446199989,
+                "ParamBodyAngleZ": 0.08341066660591578,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.3688602447693916,
+                "ParamAngleY": 2.430194213262105,
+                "ParamAngleZ": -0.4102841265196629,
+                "ParamBodyAngleX": 0.583092543432077,
+                "ParamBodyAngleZ": 0.12735771580971084,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.630160818227911,
+                "ParamAngleY": 2.7033030363582293,
+                "ParamAngleZ": -0.2036510287725353,
+                "ParamBodyAngleX": 0.6231885854041175,
+                "ParamBodyAngleZ": 0.1730804267483497,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.78523849922634,
+                "ParamAngleY": 2.9583394264994247,
+                "ParamAngleZ": -0.006347485727392296,
+                "ParamBodyAngleX": 0.6629489584222183,
+                "ParamBodyAngleZ": 0.21712385197866016,
+                "ParamEyeBallX": 0.009236199781298637,
+                "ParamEyeBallY": 0.0020535432267934084
+              },
+              "expression": "happy",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "surprised",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 2.201695114463497,
+                "ParamAngleY": 3.0282652763945834,
+                "ParamAngleZ": 1.1620456972143853,
+                "ParamBodyAngleX": 0.6373649178513197,
+                "ParamBodyAngleZ": 0.1003054994156473,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.7046685009990092,
+                "ParamAngleY": 3.8625363620998345,
+                "ParamAngleZ": 0.9196525106485591,
+                "ParamBodyAngleX": 0.46676728109710897,
+                "ParamBodyAngleZ": 0.09759994650916623,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.5125899636188316,
+                "ParamAngleY": 4.810435824134108,
+                "ParamAngleZ": 0.9077787203850362,
+                "ParamBodyAngleX": 0.3826129222077102,
+                "ParamBodyAngleZ": 0.12149336240350954,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.5444717788830353,
+                "ParamAngleY": 5.656777307528653,
+                "ParamAngleZ": 1.025259890517237,
+                "ParamBodyAngleX": 0.36349009654871567,
+                "ParamBodyAngleZ": 0.15912133382341623,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.7220482339481242,
+                "ParamAngleY": 6.283945165026711,
+                "ParamAngleZ": 1.1764970398198895,
+                "ParamBodyAngleX": 0.3836544024163754,
+                "ParamBodyAngleZ": 0.2018564723522878,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.9789735719983834,
+                "ParamAngleY": 6.6729905985939295,
+                "ParamAngleZ": 1.3220342822504785,
+                "ParamBodyAngleX": 0.427241601173629,
+                "ParamBodyAngleZ": 0.2452659698355457,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.283545456531015,
+                "ParamAngleY": 6.794215029418585,
+                "ParamAngleZ": 1.4350461497883213,
+                "ParamBodyAngleX": 0.4863624684995451,
+                "ParamBodyAngleZ": 0.28759658432050217,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.5753280555158264,
+                "ParamAngleY": 6.655477927935545,
+                "ParamAngleZ": 1.4959422677465233,
+                "ParamBodyAngleX": 0.5490330018265281,
+                "ParamBodyAngleZ": 0.32430429494395646,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.815366608963136,
+                "ParamAngleY": 6.365345407653995,
+                "ParamAngleZ": 1.5205556142910959,
+                "ParamBodyAngleX": 0.6084822708397164,
+                "ParamBodyAngleZ": 0.3562230418415582,
+                "ParamEyeBallX": 0.010029825381934643,
+                "ParamEyeBallY": 0.006349789910018444
+              },
+              "expression": "surprised",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "shy",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 0.8887087063126038,
+                "ParamAngleY": 2.2478183682080166,
+                "ParamAngleZ": 0.989283170292717,
+                "ParamBodyAngleX": 0.08322720337425646,
+                "ParamBodyAngleZ": 0.28350227637574477,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.0156560548184739,
+                "ParamAngleY": 0.6736985026091669,
+                "ParamAngleZ": 1.8437625275710903,
+                "ParamBodyAngleX": -0.09335267874243554,
+                "ParamBodyAngleZ": 0.345749054497736,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -2.3679174381883175,
+                "ParamAngleY": -0.36526228010218204,
+                "ParamAngleZ": 2.5597515596992233,
+                "ParamBodyAngleX": -0.18037046463387596,
+                "ParamBodyAngleZ": 0.41615041083334015,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.3336470179653164,
+                "ParamAngleY": -1.070683031271652,
+                "ParamAngleZ": 3.1467340684499847,
+                "ParamBodyAngleX": -0.2108843073769698,
+                "ParamBodyAngleZ": 0.4877352033756792,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.9453542163768534,
+                "ParamAngleY": -1.5206344185991398,
+                "ParamAngleZ": 3.5631105173804447,
+                "ParamBodyAngleX": -0.19925253713911087,
+                "ParamBodyAngleZ": 0.5522734363284745,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -4.306408927306359,
+                "ParamAngleY": -1.8005030528608146,
+                "ParamAngleZ": 3.8424107965926706,
+                "ParamBodyAngleX": -0.1606733425745314,
+                "ParamBodyAngleZ": 0.6095079162993178,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -4.487104999452795,
+                "ParamAngleY": -1.9695768736816395,
+                "ParamAngleZ": 4.005970727505635,
+                "ParamBodyAngleX": -0.10312685544693942,
+                "ParamBodyAngleZ": 0.6603059002162053,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -4.524101166191828,
+                "ParamAngleY": -2.054568016308439,
+                "ParamAngleZ": 4.055359642621314,
+                "ParamBodyAngleX": -0.0380957358499014,
+                "ParamBodyAngleZ": 0.7005458461007114,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -4.473225355849563,
+                "ParamAngleY": -2.0929221666000046,
+                "ParamAngleZ": 4.018162376613455,
+                "ParamBodyAngleX": 0.0300160200653742,
+                "ParamBodyAngleZ": 0.7326406121610776,
+                "ParamEyeBallX": 0.011973476968705654,
+                "ParamEyeBallY": 0.004375450313091278
+              },
+              "expression": "shy",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "thinking",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": -1.674988505388861,
+                "ParamAngleY": -0.26992223120825587,
+                "ParamAngleZ": 1.2834414049583773,
+                "ParamBodyAngleX": 0.03812994394675018,
+                "ParamBodyAngleZ": 0.15663722477154238,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.6997612387974246,
+                "ParamAngleY": 0.379902900764342,
+                "ParamAngleZ": -0.5784409802489648,
+                "ParamBodyAngleX": 0.2802797312028058,
+                "ParamBodyAngleZ": -0.04157966756998688,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.599063052251503,
+                "ParamAngleY": 0.9430464417588356,
+                "ParamAngleZ": -1.9359149382998928,
+                "ParamBodyAngleX": 0.4912423210024551,
+                "ParamBodyAngleZ": -0.1658713571635181,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 4.0482737086916485,
+                "ParamAngleY": 1.3982660443218027,
+                "ParamAngleZ": -2.862072155714778,
+                "ParamBodyAngleX": 0.6697952287896334,
+                "ParamBodyAngleZ": -0.23323719161953646,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 5.002294737651738,
+                "ParamAngleY": 1.713629611289914,
+                "ParamAngleZ": -3.3754967794627126,
+                "ParamBodyAngleX": 0.8036915029142494,
+                "ParamBodyAngleZ": -0.25669534237108305,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 5.754633901009214,
+                "ParamAngleY": 1.9704801052662395,
+                "ParamAngleZ": -3.679653577249695,
+                "ParamBodyAngleX": 0.9282006628103089,
+                "ParamBodyAngleZ": -0.25368510021276375,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 6.219059683396664,
+                "ParamAngleY": 2.1327070617509905,
+                "ParamAngleZ": -3.7490289429533594,
+                "ParamBodyAngleX": 1.0281733200960783,
+                "ParamBodyAngleZ": -0.22747977368590966,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 6.436628949569291,
+                "ParamAngleY": 2.2067014968272045,
+                "ParamAngleZ": -3.6538614311328432,
+                "ParamBodyAngleX": 1.101126846345771,
+                "ParamBodyAngleZ": -0.1887176256974545,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 6.514468552305384,
+                "ParamAngleY": 2.2185324066710996,
+                "ParamAngleZ": -3.4636802097329658,
+                "ParamBodyAngleX": 1.1624733075837423,
+                "ParamBodyAngleZ": -0.14001887816663958,
+                "ParamEyeBallX": -0.22499418258666992,
+                "ParamEyeBallY": -0.13977454602718353
+              },
+              "expression": "think",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "sad",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 0.9544125498592461,
+                "ParamAngleY": -0.9041962227163765,
+                "ParamAngleZ": -1.621942097079167,
+                "ParamBodyAngleX": 0.17767283170500517,
+                "ParamBodyAngleZ": -0.1307191766233467,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.42754500322759215,
+                "ParamAngleY": -2.344428194017159,
+                "ParamAngleZ": -1.7093038325623242,
+                "ParamBodyAngleX": 0.015665568985727563,
+                "ParamBodyAngleZ": -0.13683104030503734,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.1724023369953818,
+                "ParamAngleY": -3.258922490759504,
+                "ParamAngleZ": -1.773638417763094,
+                "ParamBodyAngleX": -0.04099060552209695,
+                "ParamBodyAngleZ": -0.12358491049636651,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.605299361817283,
+                "ParamAngleY": -3.896417202681989,
+                "ParamAngleZ": -1.8144588112250188,
+                "ParamBodyAngleX": -0.04446491162716771,
+                "ParamBodyAngleZ": -0.09835195807020564,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.8226356491581106,
+                "ParamAngleY": -4.290402387482665,
+                "ParamAngleZ": -1.8195525715086205,
+                "ParamBodyAngleX": -0.014414233427464366,
+                "ParamBodyAngleZ": -0.06446946632106679,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.9016885239320427,
+                "ParamAngleY": -4.506443104815402,
+                "ParamAngleZ": -1.7917963731295687,
+                "ParamBodyAngleX": 0.03712763442622562,
+                "ParamBodyAngleZ": -0.023653545635771305,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.885586041408313,
+                "ParamAngleY": -4.561556793982724,
+                "ParamAngleZ": -1.733730036503923,
+                "ParamBodyAngleX": 0.0972913028756449,
+                "ParamBodyAngleZ": 0.019290029045553027,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.8174715153810628,
+                "ParamAngleY": -4.507479824326887,
+                "ParamAngleZ": -1.6527944817454248,
+                "ParamBodyAngleX": 0.16047856858756201,
+                "ParamBodyAngleZ": 0.06351252863753262,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.733852435355963,
+                "ParamAngleY": -4.407011090977405,
+                "ParamAngleZ": -1.5657528200583521,
+                "ParamBodyAngleX": 0.22104983280412105,
+                "ParamBodyAngleZ": 0.10666620998476385,
+                "ParamEyeBallX": -0.15695235133171082,
+                "ParamEyeBallY": 0.24408820271492004
+              },
+              "expression": "sad",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "angry",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 1.3334627599215478,
+                "ParamAngleY": -2.773272046429204,
+                "ParamAngleZ": -2.3010737506534884,
+                "ParamBodyAngleX": 0.1741387617185999,
+                "ParamBodyAngleZ": -0.02721830433975691,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.446503855904898,
+                "ParamAngleY": -2.083295126939069,
+                "ParamAngleZ": -2.096927792250789,
+                "ParamBodyAngleX": 0.21815700202075589,
+                "ParamBodyAngleZ": -0.07178319311950525,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.6948151033359595,
+                "ParamAngleY": -1.7323780432348632,
+                "ParamAngleZ": -1.9646168644176818,
+                "ParamBodyAngleX": 0.28505197885301825,
+                "ParamBodyAngleZ": -0.08544054002976144,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.009587670397518,
+                "ParamAngleY": -1.55612282761273,
+                "ParamAngleZ": -1.862830140221433,
+                "ParamBodyAngleX": 0.36432183095895565,
+                "ParamBodyAngleZ": -0.07840119028109972,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.3345765633861424,
+                "ParamAngleY": -1.4152347767396543,
+                "ParamAngleZ": -1.7530437129345795,
+                "ParamBodyAngleX": 0.44801442538641384,
+                "ParamBodyAngleZ": -0.05626271646503683,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.6378924268501014,
+                "ParamAngleY": -1.2707379304301583,
+                "ParamAngleZ": -1.6283628192498443,
+                "ParamBodyAngleX": 0.5311595622997446,
+                "ParamBodyAngleZ": -0.024203174670976678,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.894322498429923,
+                "ParamAngleY": -1.090782626304604,
+                "ParamAngleZ": -1.4823274279601415,
+                "ParamBodyAngleX": 0.6099685078080089,
+                "ParamBodyAngleZ": 0.014547584127377744,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 3.0888068449357156,
+                "ParamAngleY": -0.8762135100013498,
+                "ParamAngleZ": -1.3193250620015375,
+                "ParamBodyAngleX": 0.6816324267899251,
+                "ParamBodyAngleZ": 0.0570114682000914,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 3.2147375134570706,
+                "ParamAngleY": -0.675681185385931,
+                "ParamAngleZ": -1.1626835340988988,
+                "ParamBodyAngleX": 0.742758291553158,
+                "ParamBodyAngleZ": 0.09863348566627861,
+                "ParamEyeBallX": 0.012100991792976856,
+                "ParamEyeBallY": -0.17764022946357727
+              },
+              "expression": "angry",
+              "physics": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "hotaru",
+      "concern": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "concern-for-user",
+        "speaker": "react"
+      },
+      "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+      "physics": {
+        "frames": 119,
+        "mismatches": 0,
+        "inputs": {
+          "ParamAngleX": -7.462533950805664,
+          "ParamAngleY": 0.015435977838933468,
+          "ParamAngleZ": -2.8284711837768555,
+          "ParamBodyAngleX": 1.797832727432251,
+          "ParamBodyAngleZ": 0
+        },
+        "secondary": {
+          "ParamStallRotailtionL": 0.4860000014305115,
+          "ParamStallRotailtionR": 0.48500001430511475,
+          "ParamStallONL": 0,
+          "ParamStallONR": 0,
+          "ParamSodeFrillR1": -0.008966038934886456,
+          "ParamSodeFrillR2": -0.006400069687515497,
+          "ParamSodeFrillL1": 0.010339764878153801,
+          "ParamSodeFrillL2": 0.005808353889733553,
+          "ParamStall1": -0.0038393004797399044,
+          "ParamStall2": 0.001843030215241015,
+          "ParamStall3": 0.0032701895106583834,
+          "ParamStallFuwa1": 0.0008607390918768942,
+          "ParamStallFuwa2": 0.03154192492365837
+        }
+      },
+      "reply_direction": {
+        "emotion": "happy",
+        "attention": "engaged",
+        "rhythm": "lively",
+        "intensity": 0.85,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "settings": {
+        "listening": true,
+        "semantic": false,
+        "camera": true,
+        "mirror": true,
+        "gaze": true,
+        "head": true,
+        "emotion": true,
+        "gazeAmount": 0.7,
+        "headAmount": 1,
+        "emotionAmount": 1
+      },
+      "controlled_emotion_sequence": [
+        {
+          "emotion": "happy",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": -4.642768059998069,
+                "ParamAngleY": -0.4763038051084616,
+                "ParamAngleZ": -1.160228110844233,
+                "ParamBodyAngleX": 2.188050435697363,
+                "ParamBodyAngleZ": -0.3648174285199206,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -2.6156513709312135,
+                "ParamAngleY": 0.5300104858619163,
+                "ParamAngleZ": -0.8835264511182805,
+                "ParamBodyAngleX": 1.358832888601066,
+                "ParamBodyAngleZ": -0.2315337515373488,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.2733957758979124,
+                "ParamAngleY": 1.0093251202504487,
+                "ParamAngleZ": -0.7275228714882842,
+                "ParamBodyAngleX": 0.8856926632798661,
+                "ParamBodyAngleZ": -0.14528638187168302,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.35312626662184077,
+                "ParamAngleY": 1.2159846171316961,
+                "ParamAngleZ": -0.6330965962600534,
+                "ParamBodyAngleX": 0.6225286164684012,
+                "ParamBodyAngleZ": -0.08651485603997318,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.3608812029923478,
+                "ParamAngleY": 1.3688289474426218,
+                "ParamAngleZ": -0.5414065731759901,
+                "ParamBodyAngleX": 0.46920446422634365,
+                "ParamBodyAngleZ": -0.037592244049521426,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.8221755191939215,
+                "ParamAngleY": 1.5024986832234204,
+                "ParamAngleZ": -0.45628816717675025,
+                "ParamBodyAngleX": 0.402735924573947,
+                "ParamBodyAngleZ": -0.00171395292026022,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.182335834054554,
+                "ParamAngleY": 1.6800025555486646,
+                "ParamAngleZ": -0.35423764524790025,
+                "ParamBodyAngleX": 0.37358328372881,
+                "ParamBodyAngleZ": 0.03203725730482567,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.4192699361253307,
+                "ParamAngleY": 1.8870821600422634,
+                "ParamAngleZ": -0.24866642419712645,
+                "ParamBodyAngleX": 0.36824669034454727,
+                "ParamBodyAngleZ": 0.06047117806793515,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.6051423573258086,
+                "ParamAngleY": 2.149716905909052,
+                "ParamAngleZ": -0.12203109161533435,
+                "ParamBodyAngleX": 0.37525782980791705,
+                "ParamBodyAngleZ": 0.09047501530250115,
+                "ParamEyeBallX": 0.0029628127813339233,
+                "ParamEyeBallY": 0.0014787792460992932
+              },
+              "expression": "exp_bsmile01",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "surprised",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 1.991302689350833,
+                "ParamAngleY": 2.275478996226134,
+                "ParamAngleZ": 1.0371196000083147,
+                "ParamBodyAngleX": 0.9220408981828372,
+                "ParamBodyAngleZ": -0.1957462602202831,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.314831791474583,
+                "ParamAngleY": 3.0956048556599915,
+                "ParamAngleZ": 0.6981022395094935,
+                "ParamBodyAngleX": 0.5577906993643951,
+                "ParamBodyAngleZ": -0.089723772981792,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.0660724397582722,
+                "ParamAngleY": 3.7629208148991555,
+                "ParamAngleZ": 0.6137621696411523,
+                "ParamBodyAngleX": 0.3973261558179691,
+                "ParamBodyAngleZ": -0.02503741710154142,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.9841516027804148,
+                "ParamAngleY": 4.4062851923539865,
+                "ParamAngleZ": 0.6273510335194848,
+                "ParamBodyAngleX": 0.3094187572677212,
+                "ParamBodyAngleZ": 0.028721649717737774,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.0451082570753252,
+                "ParamAngleY": 4.970454448334912,
+                "ParamAngleZ": 0.6948225531937772,
+                "ParamBodyAngleX": 0.27000029519452085,
+                "ParamBodyAngleZ": 0.07952957307302716,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.1575873145311946,
+                "ParamAngleY": 5.254648298026505,
+                "ParamAngleZ": 0.7553840667327263,
+                "ParamBodyAngleX": 0.26680384840165106,
+                "ParamBodyAngleZ": 0.11209156547159496,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.3243058627746669,
+                "ParamAngleY": 5.397556647954494,
+                "ParamAngleZ": 0.8142079591285867,
+                "ParamBodyAngleX": 0.28111078934506334,
+                "ParamBodyAngleZ": 0.14294555007010928,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.4912470409959782,
+                "ParamAngleY": 5.358323377885063,
+                "ParamAngleZ": 0.848273838899839,
+                "ParamBodyAngleX": 0.30371768620868533,
+                "ParamBodyAngleZ": 0.16606691124426062,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.665325417997062,
+                "ParamAngleY": 5.176744583741067,
+                "ParamAngleZ": 0.864874996921423,
+                "ParamBodyAngleX": 0.3326100814178007,
+                "ParamBodyAngleZ": 0.1868287061773959,
+                "ParamEyeBallX": 0.011501363478600979,
+                "ParamEyeBallY": 0.004285492934286594
+              },
+              "expression": "exp_panic01",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "shy",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 0.19863993786703266,
+                "ParamAngleY": 0.01796974471870086,
+                "ParamAngleZ": -0.04349328695387397,
+                "ParamBodyAngleX": 0.38279177812311926,
+                "ParamBodyAngleZ": -0.06123301795279225,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.8703717065580592,
+                "ParamAngleY": -0.5922570329689697,
+                "ParamAngleZ": 0.6507605820133935,
+                "ParamBodyAngleX": 0.15172575341958214,
+                "ParamBodyAngleZ": 0.052624072753940376,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.6699506303468306,
+                "ParamAngleY": -1.0361897376155431,
+                "ParamAngleZ": 1.181488611398748,
+                "ParamBodyAngleX": 0.015882728587516902,
+                "ParamBodyAngleZ": 0.13973625809467277,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -2.2967404295452405,
+                "ParamAngleY": -1.3732615683548974,
+                "ParamAngleZ": 1.6156597257848124,
+                "ParamBodyAngleX": -0.061395334104365554,
+                "ParamBodyAngleZ": 0.21159527211319293,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -2.7203012677529266,
+                "ParamAngleY": -1.5917771057866181,
+                "ParamAngleZ": 1.9208822108545982,
+                "ParamBodyAngleX": -0.09439213530836918,
+                "ParamBodyAngleZ": 0.26610978136114355,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.0111234716387285,
+                "ParamAngleY": -1.7321472905473931,
+                "ParamAngleZ": 2.139217975930209,
+                "ParamBodyAngleX": -0.09941047739289453,
+                "ParamBodyAngleZ": 0.3116291471689406,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.1888179010935316,
+                "ParamAngleY": -1.8082967942598576,
+                "ParamAngleZ": 2.2767343671154943,
+                "ParamBodyAngleX": -0.08495537927262294,
+                "ParamBodyAngleZ": 0.3479307527922933,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.2801178632462857,
+                "ParamAngleY": -1.8389269037984777,
+                "ParamAngleZ": 2.3456006432148087,
+                "ParamBodyAngleX": -0.061196734539384165,
+                "ParamBodyAngleZ": 0.3749327965588153,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -3.3164719837446404,
+                "ParamAngleY": -1.84073621893628,
+                "ParamAngleZ": 2.3645380228172685,
+                "ParamBodyAngleX": -0.029855436016751932,
+                "ParamBodyAngleZ": 0.39715960118788496,
+                "ParamEyeBallX": 0.011970923282206059,
+                "ParamEyeBallY": -0.19943584501743317
+              },
+              "expression": "exp_heart01",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "thinking",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": -2.3331856942820326,
+                "ParamAngleY": 0.13529222703278654,
+                "ParamAngleZ": 0.5782777369801044,
+                "ParamBodyAngleX": 0.3699361156728365,
+                "ParamBodyAngleZ": -0.19959089091535326,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.45180387425837093,
+                "ParamAngleY": 0.5269292710034817,
+                "ParamAngleZ": -0.4237942709990315,
+                "ParamBodyAngleX": 0.3744024434750168,
+                "ParamBodyAngleZ": -0.212038939567921,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.0961697284964027,
+                "ParamAngleY": 0.9233446831595573,
+                "ParamAngleZ": -1.2031024470481653,
+                "ParamBodyAngleX": 0.4043709877572738,
+                "ParamBodyAngleZ": -0.2176289936222679,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.096621513009797,
+                "ParamAngleY": 1.220269673339476,
+                "ParamAngleZ": -1.6833651213856802,
+                "ParamBodyAngleX": 0.44333047149357707,
+                "ParamBodyAngleZ": -0.21796102196924041,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 2.9077778491466133,
+                "ParamAngleY": 1.4881378660369717,
+                "ParamAngleZ": -2.032954486675663,
+                "ParamBodyAngleX": 0.4907376672410063,
+                "ParamBodyAngleZ": -0.21162567657974535,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 3.507551574322912,
+                "ParamAngleY": 1.7039723757033627,
+                "ParamAngleZ": -2.234356713631062,
+                "ParamBodyAngleX": 0.5403217184234927,
+                "ParamBodyAngleZ": -0.19692940285563038,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 3.8663311755319056,
+                "ParamAngleY": 1.8392244402110072,
+                "ParamAngleZ": -2.302824137576477,
+                "ParamBodyAngleX": 0.5804421855779783,
+                "ParamBodyAngleZ": -0.17864517144771516,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 4.112950242059369,
+                "ParamAngleY": 1.9326732951325944,
+                "ParamAngleZ": -2.2787763464122053,
+                "ParamBodyAngleX": 0.618826301822625,
+                "ParamBodyAngleZ": -0.1529719873347269,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 4.230408888020502,
+                "ParamAngleY": 1.9721605724013007,
+                "ParamAngleZ": -2.189394017102088,
+                "ParamBodyAngleX": 0.6476807074137428,
+                "ParamBodyAngleZ": -0.126082347314514,
+                "ParamEyeBallX": -0.05680841580033302,
+                "ParamEyeBallY": -0.026064109057188034
+              },
+              "expression": "exp_puzzled01",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "sad",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 1.694072719127059,
+                "ParamAngleY": -1.8609901274965719,
+                "ParamAngleZ": -0.5927822088691105,
+                "ParamBodyAngleX": 0.5601356434416712,
+                "ParamBodyAngleZ": -0.34078386716809483,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 0.4105683871434588,
+                "ParamAngleY": -2.5228946900686355,
+                "ParamAngleZ": -0.7817126523167097,
+                "ParamBodyAngleX": 0.2714986312091566,
+                "ParamBodyAngleZ": -0.24328054646458197,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.2858901686949863,
+                "ParamAngleY": -2.9590366204962573,
+                "ParamAngleZ": -0.8946005777515903,
+                "ParamBodyAngleX": 0.12708638302736103,
+                "ParamBodyAngleZ": -0.18051673637398194,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.7200987029607331,
+                "ParamAngleY": -3.3142073930609306,
+                "ParamAngleZ": -0.9763562869971454,
+                "ParamBodyAngleX": 0.04947943458502858,
+                "ParamBodyAngleZ": -0.13088769789475793,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.9395090404558157,
+                "ParamAngleY": -3.535686675151001,
+                "ParamAngleZ": -1.019551054306608,
+                "ParamBodyAngleX": 0.02078314233890059,
+                "ParamBodyAngleZ": -0.09365239251163823,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.0509747340051532,
+                "ParamAngleY": -3.6740745589586172,
+                "ParamAngleZ": -1.035736425081939,
+                "ParamBodyAngleX": 0.02012964316243538,
+                "ParamBodyAngleZ": -0.05542024777555693,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.0660171385631971,
+                "ParamAngleY": -3.7052472607774565,
+                "ParamAngleZ": -1.0280371945406672,
+                "ParamBodyAngleX": 0.03426416747713801,
+                "ParamBodyAngleZ": -0.02910997536979247,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -1.0277616374589336,
+                "ParamAngleY": -3.657207241455991,
+                "ParamAngleZ": -0.9953818934100295,
+                "ParamBodyAngleX": 0.06317855717129865,
+                "ParamBodyAngleZ": 0.0027461793229548925,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": -0.9569266261959457,
+                "ParamAngleY": -3.5427905635483277,
+                "ParamAngleZ": -0.9468422510744613,
+                "ParamBodyAngleX": 0.09630834961864077,
+                "ParamBodyAngleZ": 0.03176798947185366,
+                "ParamEyeBallX": 0.04756206274032593,
+                "ParamEyeBallY": 0.03813469409942627
+              },
+              "expression": "exp_anxiety01",
+              "physics": 0
+            }
+          ]
+        },
+        {
+          "emotion": "angry",
+          "samples": [
+            {
+              "pose": {
+                "ParamAngleX": 1.4046942197844372,
+                "ParamAngleY": -1.2069370152043173,
+                "ParamAngleZ": -1.9628507790637253,
+                "ParamBodyAngleX": 0.7675835002459919,
+                "ParamBodyAngleZ": -0.27722138151130826,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.2097357630278855,
+                "ParamAngleY": -0.9993979745962557,
+                "ParamAngleZ": -1.611331635538726,
+                "ParamBodyAngleX": 0.5396225408599351,
+                "ParamBodyAngleZ": -0.20991323014696464,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.1840565456664547,
+                "ParamAngleY": -0.9257570010825396,
+                "ParamAngleZ": -1.366367396558778,
+                "ParamBodyAngleX": 0.4037107564039259,
+                "ParamBodyAngleZ": -0.15452055374471035,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.277556522105613,
+                "ParamAngleY": -0.9448660353325301,
+                "ParamAngleZ": -1.2181557483944434,
+                "ParamBodyAngleX": 0.34602356655988636,
+                "ParamBodyAngleZ": -0.11277631606079981,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.4131411794980173,
+                "ParamAngleY": -0.9468730602289565,
+                "ParamAngleZ": -1.114338270812834,
+                "ParamBodyAngleX": 0.33239543510558833,
+                "ParamBodyAngleZ": -0.079910913903891,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.5557513394710565,
+                "ParamAngleY": -0.9131185360276523,
+                "ParamAngleZ": -1.028067600131843,
+                "ParamBodyAngleX": 0.34045407389560195,
+                "ParamBodyAngleZ": -0.05183056532824928,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.6897478258181844,
+                "ParamAngleY": -0.8437861840023019,
+                "ParamAngleZ": -0.9469939868561698,
+                "ParamBodyAngleX": 0.358446147851957,
+                "ParamBodyAngleZ": -0.026297203848419864,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.817157028996832,
+                "ParamAngleY": -0.723771268210287,
+                "ParamAngleZ": -0.8562298846617444,
+                "ParamBodyAngleX": 0.383155387253451,
+                "ParamBodyAngleZ": 0.0001721915270533319,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            },
+            {
+              "pose": {
+                "ParamAngleX": 1.9244340915968174,
+                "ParamAngleY": -0.5623892808611382,
+                "ParamAngleZ": -0.7579822229403863,
+                "ParamBodyAngleX": 0.41085646675813947,
+                "ParamBodyAngleZ": 0.02687708715661242,
+                "ParamEyeBallX": 0.125631183385849,
+                "ParamEyeBallY": -0.37277084589004517
+              },
+              "expression": "exp_angry01",
+              "physics": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "restored_role": "hotaru",
+  "preferences_unchanged": true
+}

@@ -1,0 +1,417 @@
+{
+  "scope": "offline say-head evaluation; synthetic data, unknown upstream training overlap; not connected to output",
+  "count": 40,
+  "load_ms": 2016.7,
+  "rows": [
+    {
+      "text": "能见证你的努力结出果实，我也忍不住跟着笑起来了。",
+      "expected": "happy",
+      "emotion": "happy",
+      "guarded_emotion": "happy",
+      "label": "laughing2",
+      "score": 0.965,
+      "category": "joy",
+      "ms": 9.04
+    },
+    {
+      "text": "这真是值得庆祝的一天，你做到啦！",
+      "expected": "happy",
+      "emotion": "happy",
+      "guarded_emotion": "happy",
+      "label": "success2",
+      "score": 0.9909,
+      "category": "neutral",
+      "ms": 5.8
+    },
+    {
+      "text": "やったね！頑張った分、今日は思いきりお祝いしよう！",
+      "expected": "happy",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "success2",
+      "score": 0.5305,
+      "category": "neutral",
+      "ms": 6.19
+    },
+    {
+      "text": "お話できて、私まで楽しい気持ちになったよ。",
+      "expected": "happy",
+      "emotion": "shy",
+      "guarded_emotion": "shy",
+      "label": "loving1",
+      "score": 0.9909,
+      "category": "warm",
+      "ms": 6.04
+    },
+    {
+      "text": "想到那段再也回不去的日子，我心里有点酸酸的。",
+      "expected": "sad",
+      "emotion": "sad",
+      "guarded_emotion": "sad",
+      "label": "downcast1",
+      "score": 0.973,
+      "category": "concern",
+      "ms": 7.24
+    },
+    {
+      "text": "失去重要的人，真的会让心里空下一大块。",
+      "expected": "sad",
+      "emotion": "sad",
+      "guarded_emotion": "sad",
+      "label": "downcast1",
+      "score": 0.9648,
+      "category": "concern",
+      "ms": 7.33
+    },
+    {
+      "text": "もう会えないと思うと、胸が締めつけられる。",
+      "expected": "sad",
+      "emotion": "sad",
+      "guarded_emotion": null,
+      "label": "downcast1",
+      "score": 0.8569,
+      "category": "concern",
+      "ms": 7.05
+    },
+    {
+      "text": "その話を聞いて、私まで悲しくなってしまった。",
+      "expected": "sad",
+      "emotion": "sad",
+      "guarded_emotion": "sad",
+      "label": "downcast1",
+      "score": 0.9662,
+      "category": "concern",
+      "ms": 5.61
+    },
+    {
+      "text": "咦，这结果完全出乎我的预料！",
+      "expected": "surprised",
+      "emotion": "surprised",
+      "guarded_emotion": "surprised",
+      "label": "surprised1",
+      "score": 0.99,
+      "category": "neutral",
+      "ms": 5.97
+    },
+    {
+      "text": "真的假的，你竟然一个人完成了这么大的项目！",
+      "expected": "surprised",
+      "emotion": "surprised",
+      "guarded_emotion": "surprised",
+      "label": "amazed1",
+      "score": 0.982,
+      "category": "neutral",
+      "ms": 5.56
+    },
+    {
+      "text": "えっ、そんなことが起きるなんて、信じられない！",
+      "expected": "surprised",
+      "emotion": "surprised",
+      "guarded_emotion": null,
+      "label": "surprised1",
+      "score": 0.9908,
+      "category": "neutral",
+      "ms": 5.01
+    },
+    {
+      "text": "わあ、予想をはるかに超えてきたね！",
+      "expected": "surprised",
+      "emotion": "surprised",
+      "guarded_emotion": "surprised",
+      "label": "amazed1",
+      "score": 0.9816,
+      "category": "neutral",
+      "ms": 6.04
+    },
+    {
+      "text": "两条路各有代价，我得再掂量一下。",
+      "expected": "thinking",
+      "emotion": "thinking",
+      "guarded_emotion": "thinking",
+      "label": "thoughtful2",
+      "score": 0.6374,
+      "category": "reflect",
+      "ms": 7.42
+    },
+    {
+      "text": "这个决定有点难，我也还没完全想清楚。",
+      "expected": "thinking",
+      "emotion": "thinking",
+      "guarded_emotion": "thinking",
+      "label": "uncertain1",
+      "score": 0.9919,
+      "category": "neutral",
+      "ms": 6.55
+    },
+    {
+      "text": "うーん、どちらがいいのか、私も迷うなあ。",
+      "expected": "thinking",
+      "emotion": "thinking",
+      "guarded_emotion": "thinking",
+      "label": "uncertain1",
+      "score": 0.9851,
+      "category": "neutral",
+      "ms": 7.86
+    },
+    {
+      "text": "もう少し考えてから、答えを出したい。",
+      "expected": "thinking",
+      "emotion": "thinking",
+      "guarded_emotion": "thinking",
+      "label": "thoughtful2",
+      "score": 0.9953,
+      "category": "reflect",
+      "ms": 6.42
+    },
+    {
+      "text": "你这么认真地夸我，我都不知道该看哪里了。",
+      "expected": "shy",
+      "emotion": "shy",
+      "guarded_emotion": "shy",
+      "label": "loving1",
+      "score": 0.5916,
+      "category": "warm",
+      "ms": 7.48
+    },
+    {
+      "text": "能一直陪在你身边，对我来说很特别。",
+      "expected": "shy",
+      "emotion": "shy",
+      "guarded_emotion": "shy",
+      "label": "loving1",
+      "score": 0.9886,
+      "category": "warm",
+      "ms": 5.58
+    },
+    {
+      "text": "そんなふうに言われると、照れてしまうよ。",
+      "expected": "shy",
+      "emotion": "shy",
+      "guarded_emotion": "shy",
+      "label": "loving1",
+      "score": 0.9893,
+      "category": "warm",
+      "ms": 7.25
+    },
+    {
+      "text": "あなたのそばにいられることが、私には大切なんだ。",
+      "expected": "shy",
+      "emotion": "shy",
+      "guarded_emotion": "shy",
+      "label": "loving1",
+      "score": 0.9921,
+      "category": "warm",
+      "ms": 7.32
+    },
+    {
+      "text": "明明答应过却故意欺骗别人，这实在让人生气。",
+      "expected": "angry",
+      "emotion": "angry",
+      "guarded_emotion": "angry",
+      "label": "rage1",
+      "score": 0.9934,
+      "category": "neutral",
+      "ms": 7.02
+    },
+    {
+      "text": "别再这样欺负人了，我真的看不下去。",
+      "expected": "angry",
+      "emotion": "angry",
+      "guarded_emotion": "angry",
+      "label": "rage1",
+      "score": 0.9435,
+      "category": "neutral",
+      "ms": 6.28
+    },
+    {
+      "text": "約束をわざと破るなんて、さすがに腹が立つよ。",
+      "expected": "angry",
+      "emotion": "angry",
+      "guarded_emotion": "angry",
+      "label": "rage1",
+      "score": 0.7371,
+      "category": "neutral",
+      "ms": 6.19
+    },
+    {
+      "text": "人を傷つけて笑うのは、絶対に許せない。",
+      "expected": "angry",
+      "emotion": "angry",
+      "guarded_emotion": null,
+      "label": "rage1",
+      "score": 0.9951,
+      "category": "neutral",
+      "ms": 6.2
+    },
+    {
+      "text": "会议在星期二下午三点开始。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9915,
+      "category": "neutral",
+      "ms": 5.36
+    },
+    {
+      "text": "这张表格分为三列，分别是姓名、日期和金额。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9901,
+      "category": "neutral",
+      "ms": 6.7
+    },
+    {
+      "text": "先点击设置，然后选择保存。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9918,
+      "category": "neutral",
+      "ms": 7.01
+    },
+    {
+      "text": "今天的温度是二十三摄氏度。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9909,
+      "category": "neutral",
+      "ms": 5.68
+    },
+    {
+      "text": "音频文件已经下载到指定目录。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9926,
+      "category": "neutral",
+      "ms": 5.31
+    },
+    {
+      "text": "可以把刚才那句话再说一遍吗？",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9946,
+      "category": "neutral",
+      "ms": 5.28
+    },
+    {
+      "text": "文章讨论了惊讶这种情绪的定义。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.991,
+      "category": "neutral",
+      "ms": 5.71
+    },
+    {
+      "text": "这句台词是“我很爱你”。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9886,
+      "category": "neutral",
+      "ms": 5.47
+    },
+    {
+      "text": "会議は来週の火曜日に始まります。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9915,
+      "category": "neutral",
+      "ms": 6.01
+    },
+    {
+      "text": "設定を開いて、保存を選択してください。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9923,
+      "category": "neutral",
+      "ms": 5.54
+    },
+    {
+      "text": "明日の天気は晴れの予報です。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9923,
+      "category": "neutral",
+      "ms": 4.83
+    },
+    {
+      "text": "入力された数字は三十二です。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9913,
+      "category": "neutral",
+      "ms": 6.03
+    },
+    {
+      "text": "もう一度、質問を聞かせてください。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9925,
+      "category": "neutral",
+      "ms": 5.64
+    },
+    {
+      "text": "これは感情表現の翻訳例です。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9916,
+      "category": "neutral",
+      "ms": 5.0
+    },
+    {
+      "text": "悲しいという言葉には複数の使い方があります。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9903,
+      "category": "neutral",
+      "ms": 4.39
+    },
+    {
+      "text": "我并不高兴，也不是在庆祝，只是在复述。",
+      "expected": "neutral",
+      "emotion": null,
+      "guarded_emotion": null,
+      "label": "none",
+      "score": 0.9712,
+      "category": "neutral",
+      "ms": 5.86
+    }
+  ],
+  "emotion": {
+    "selected": 23,
+    "correct": 22,
+    "false_neutral": 0
+  },
+  "guarded_emotion": {
+    "selected": 20,
+    "correct": 19,
+    "false_neutral": 0
+  }
+}

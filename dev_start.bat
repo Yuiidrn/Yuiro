@@ -15,7 +15,7 @@ echo.
 where powershell >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] PowerShell not found.
-    pause
+    if not defined YUIRO_NONINTERACTIVE pause
     exit /b 1
 )
 
@@ -27,13 +27,15 @@ if not "%RC%"=="0" (
     echo [FAILED] exit code %RC%
     echo See output above, or .env-local\engine_start.err.log
     echo.
-    pause
+    if not defined YUIRO_NONINTERACTIVE pause
     exit /b %RC%
 )
 
-echo [OK] Started. The pet window and log window stay open.
+echo [OK] Started.
+echo      Codex inspection: dev_start.bat -Inspect -NoLogWindow
 echo      To stop: double-click dev_stop.bat
 echo.
+if defined YUIRO_NONINTERACTIVE exit /b 0
 set /a N=5
 :countdown
 if %N% leq 0 goto :close
@@ -43,5 +45,4 @@ set /a N-=1
 goto countdown
 
 :close
-rem `exit` (not `exit /b`) terminates cmd.exe itself so the console closes.
-exit
+exit /b 0

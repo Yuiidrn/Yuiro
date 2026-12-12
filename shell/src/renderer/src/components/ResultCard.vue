@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
-import type { ClientPlayback, MusicQueueAction } from '../../../shared/detachedUi'
+import type { ClientPlayback, MusicNotice, MusicQueueAction, MusicRecovery, NativeQueueMode } from '../../../shared/detachedUi'
 import { songCandidates } from '../utils/musicQueue'
 import { useUiAppearance } from '../composables/useUiAppearance'
 import {
@@ -38,9 +38,10 @@ const props = defineProps<{
   detached?: boolean
   playback?: ClientPlayback | null
   busy?: boolean
+  musicNotice?: MusicNotice | null
 }>()
 
-const emit = defineEmits<{ pick: [item: ResultCardItem]; official: [item: ResultCardItem]; client:[item:ResultCardItem]; control:[action:'pause'|'resume'|'like'|'unlike']; queue:[action:MusicQueueAction] }>()
+const emit = defineEmits<{ pick: [item: ResultCardItem]; official: [item: ResultCardItem]; client:[item:ResultCardItem]; control:[action:'pause'|'resume'|'like'|'unlike']; queue:[action:MusicQueueAction|NativeQueueMode]; recover:[action:MusicRecovery] }>()
 
 /* ════════════════════════════════════════════════════════════════
  * ① 位置锚点（与 SpeechCloud 刻意保持镜像关系，改一边记得看另一边）
@@ -142,9 +143,18 @@ function hostOf(url?: string): string {
     :style="style">
     <div class="rc-head" :title="title"><Icon v-if="kind==='song'" icon="solar:music-notes-bold" width="15" /><span>{{ title }}</span></div>
     <div v-if="playback" class="rc-playback">
-      <div class="rc-track"><span class="rc-name" :title="playback.name">{{ playback.name }}</span><small>{{ playback.status==='playing'?'播放中':'已暂停' }}</small></div>
+      <div class="rc-track"><span class="rc-name" :title="playback.name">{{ playback.name }}</span><small class="rc-name" :title="playback.playlist_name || undefined">{{ playback.status==='playing'?'播放中':'已暂停' }}{{ playback.playlist_name ? ` · ${playback.playlist_name}` : '' }}</small></div>
       <button class="rc-icon rc-control" :disabled="busy" :title="playback.status==='playing'?'暂停':'继续'" :aria-label="playback.status==='playing'?'暂停':'继续'" @click="emit('control',playback.status==='playing'?'pause':'resume')"><Icon :icon="playback.status==='playing'?'solar:pause-bold':'solar:play-bold'" width="16" /></button>
       <button v-if="typeof playback.liked==='boolean'" class="rc-icon rc-favorite" :disabled="busy" :title="playback.liked?'取消喜欢':'喜欢'" :aria-label="playback.liked?'取消喜欢':'喜欢'" :aria-pressed="playback.liked" @click="emit('control',playback.liked?'unlike':'like')"><Icon :icon="playback.liked?'solar:heart-bold':'solar:heart-linear'" width="16" /></button>
+    </div>
+    <div v-if="musicNotice" class="rc-notice" role="status">
+      <span>{{ musicNotice.text }}</span>
+      <button v-if="musicNotice.recovery" class="rc-official" :disabled="busy" @click="emit('recover', musicNotice.recovery)">{{ musicNotice.recovery==='connect'?'打开并连接网易云':'同步账号歌单' }}</button>
+    </div>
+    <div v-if="playback?.playlist_id" class="rc-toolbar">
+      <span class="rc-meta">{{ busy ? '正在确认…' : playback.mode==='playRandom' ? '随机续播' : playback.mode==='playCycle' ? '列表循环' : '选择续播模式' }}</span>
+      <button class="rc-icon" title="列表循环" aria-label="列表循环" :aria-pressed="playback.mode==='playCycle'" :disabled="busy" @click="emit('queue','queue_loop')"><Icon icon="solar:repeat-bold" width="16" /></button>
+      <button class="rc-icon" title="随机循环" aria-label="随机循环" :aria-pressed="playback.mode==='playRandom'" :disabled="busy" @click="emit('queue','shuffle_loop')"><Icon icon="solar:shuffle-bold" width="16" /></button>
     </div>
     <div v-if="queue.length" class="rc-toolbar">
       <span class="rc-meta" role="status">{{ busy ? '正在确认…' : `${queue.length} 首${daily ? ' · 日推' : ''}` }}</span>
@@ -162,6 +172,15 @@ function hostOf(url?: string): string {
             <Icon icon="solar:play-bold" width="13" />
           </button>
           <button v-if="ui.settings.value.results.showOfficialPage" class="rc-icon" title="打开官方歌曲页" aria-label="打开官方歌曲页" @click="emit('official',it)"><Icon icon="solar:link-bold" width="15" /></button>
+        </li>
+      </template>
+      <template v-else-if="kind==='playlist'">
+        <li v-for="it in items" :key="it.playlist_id" class="rc-song-row">
+          <button class="rc-song-main" :disabled="busy" :title="`播放歌单 ${it.name}`" @click="emit('pick',it)">
+            <Icon icon="solar:music-notes-bold" width="16" />
+            <span class="rc-name rc-track">{{ it.name }}</span>
+            <Icon icon="solar:play-bold" width="14" />
+          </button>
         </li>
       </template>
       <template v-else>
@@ -205,6 +224,7 @@ function hostOf(url?: string): string {
 .rc-players.stacked{flex-direction:column}.rc-players.stacked button{align-self:stretch;text-align:left}
 .rc-playback,.rc-toolbar { display:flex;align-items:center;gap:3px;min-width:0; }
 .rc-playback { padding:5px;background:color-mix(in srgb,var(--panel-accent) 9%,transparent);border-radius:9px }
+.rc-notice { display:grid;gap:4px;padding:6px 4px;overflow-wrap:anywhere;font-size:.92em }
 .rc-toolbar { min-height:32px }
 .rc-track { display:grid;flex:1;min-width:0;line-height:1.35;text-align:left }
 .rc-track small,.rc-meta,.rc-index { opacity:.72;font-size:.82em }

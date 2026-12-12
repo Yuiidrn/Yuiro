@@ -197,3 +197,22 @@ async def test_cold_load_cancel_releases_process_and_blocks_late_unowned_start()
         backend.release_audio()
     finally:
         await asyncio.to_thread(backend.close)
+@pytest.mark.asyncio
+async def test_isolated_pipeline_warmup_only_starts_shared_worker_once():
+    from unittest.mock import Mock
+
+    from yuiro.audio import VoicePipeline
+
+    pipe = VoicePipeline()
+    worker = Mock()
+    pipe._model_backend = worker
+    worker.warmup.side_effect = RuntimeError("fake boot failure")
+    with pytest.raises(RuntimeError, match="fake boot failure"):
+        await pipe.warmup()
+    worker.warmup.assert_called_once()
+    assert pipe._state == pipe.STATE_ERROR
+
+    worker.warmup.side_effect = None
+    await pipe.warmup()
+    assert worker.warmup.call_count == 2
+    assert pipe.is_ready()

@@ -41,6 +41,9 @@ export class LimbReturn {
   clear():void {this.rest={};this.active=false;this.held=null}
   /** 在afterMotionUpdate、SDK saveParameters之前调用，避免loadParameters恢复旧姿态。 */
   step(core:any,dt:number,busy:boolean,talking=false):void {
+    // 完整素材拥有手臂，不能因正在回复而在SDK动作后覆盖回胸前基姿。
+    // 释放旧held，素材结束后从实际末帧平滑回落。
+    if(busy){this.held=null;return}
     if(talking){
       if(!this.held)this.captureTalk(core)
       const blend=1-Math.exp(-Math.max(0,Math.min(50,dt))/600)

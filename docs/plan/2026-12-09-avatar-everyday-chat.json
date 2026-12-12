@@ -1,0 +1,93 @@
+{
+  "scope": "Hotaru 普通文字输入实际 Agent 对话；采样实际角色状态，未指定表演、工具或回复用词",
+  "prompt": "今天多亏有你陪我，听到你说话就觉得很安心。被这样夸的时候，你心里是什么感觉呀？",
+  "rows": [
+    {
+      "seconds": 0.02,
+      "state": {
+        "presence": "thinking",
+        "expression": "exp_thinking01",
+        "feedback": false,
+        "direction": {
+          "emotion": "",
+          "attention": "engaged",
+          "rhythm": "measured",
+          "intensity": 0.6,
+          "reason": "confirmed-reply",
+          "speaker": "say"
+        },
+        "recording": false
+      }
+    },
+    {
+      "seconds": 2.8,
+      "state": {
+        "presence": "idle",
+        "expression": "exp_thinking01",
+        "feedback": true,
+        "direction": {
+          "emotion": "",
+          "attention": "engaged",
+          "rhythm": "measured",
+          "intensity": 0.6,
+          "reason": "confirmed-reply",
+          "speaker": "say"
+        },
+        "recording": false
+      }
+    },
+    {
+      "seconds": 5.36,
+      "state": {
+        "presence": "idle",
+        "expression": "exp_idle01",
+        "feedback": true,
+        "direction": {
+          "emotion": "",
+          "attention": "engaged",
+          "rhythm": "measured",
+          "intensity": 0.6,
+          "reason": "confirmed-reply",
+          "speaker": "say"
+        },
+        "recording": false
+      }
+    },
+    {
+      "seconds": 6.11,
+      "state": {
+        "presence": "speaking",
+        "expression": "exp_idle01",
+        "feedback": true,
+        "direction": {
+          "emotion": "",
+          "attention": "engaged",
+          "rhythm": "measured",
+          "intensity": 0.6,
+          "reason": "confirmed-reply",
+          "speaker": "say"
+        },
+        "recording": false
+      }
+    },
+    {
+      "seconds": 18.17,
+      "state": {
+        "presence": "idle",
+        "expression": "exp_idle01",
+        "feedback": false,
+        "direction": {
+          "emotion": "",
+          "attention": "engaged",
+          "rhythm": "measured",
+          "intensity": 0.6,
+          "reason": "confirmed-reply",
+          "speaker": "say"
+        },
+        "recording": false
+      }
+    }
+  ],
+  "reply_observed": true,
+  "ended_idle": true
+}

@@ -164,6 +164,22 @@ async def _collect(p: OpenAIProvider) -> list[LLMChunk]:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("pieces,visible", [
+    (["眼眶湿了。<thi", "nk>跳过。<reason", "ing>跳过。</reasoning></th", "ink>我含泪微笑。"],
+     ["眼眶湿了。", "我含泪微笑。"]),
+    (["<think>未闭合", "。"], []),
+    (["</thi", "nk>正文"], ["正文"]),
+    (["x < ", "y，以及 <b>文字</b>"], ["x < ", "y，以及 <b>文字</b>"]),
+    (["比较符 <"], ["比较符 ", "<"]),
+    (["可以了。<thi"], ["可以了。"]),
+])
+async def test_stream_only_sends_visible_text_to_sentence_consumers(pieces, visible) -> None:
+    chunks = await _collect(_provider([_FakeChunk(piece) for piece in pieces]))
+    assert [c.content for c in chunks if c.kind == "token"] == visible
+    assert chunks[-1].kind == "done"
+
+
+@pytest.mark.asyncio
 async def test_stream_captures_usage_on_choicesless_chunk() -> None:
     """★ 核心护栏：携带 usage 的 chunk **没有 choices**，usage 仍必须被捕获。
 

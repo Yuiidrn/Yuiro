@@ -47,7 +47,7 @@ async function main() {
   const appSource=fs.readFileSync(path.join(root,'shell/src/renderer/src/App.vue'),'utf8').split('</script>')[0].replace(/^<script[^>]*>/,'');
   const appAst=ts.createSourceFile('App.ts',appSource,ts.ScriptTarget.Latest,true);
   const sender=appAst.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='sendText');
-  let notice='';const scope={controlReady:false,showSpeech:message=>{notice=message;}};
+  let notice='';const scope={controlReady:{value:false},cancelSong(){},showSpeech:message=>{notice=message;}};
   vm.runInNewContext(ts.transpileModule(sender.getText(appAst),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,scope);
   scope.sendText('你好');assert.ok(notice.includes('就绪'),'权威会话未就绪时不能发送');
   assert.equal(shared.acceptsReplyRequest({reply_request_id:'old'},''),false);

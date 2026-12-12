@@ -1,6 +1,6 @@
 # 桌宠视觉功能引入与低延迟优化策略：调研、设计与可行性分析
 
-> 状态：设计提案（未实施）。目标里程碑建议：M3+（依赖 M2 记忆与对话链路稳定）。
+> 本文保留分层调研和候选方向。已交付的图文聊天、局部取图、本人观察与手势调度见[桌面实测](../plan/2026-12-09-vision-observation.md)，镜头注视与角色演出见[表演验收](../plan/2026-12-04-expressive-agent.md)。
 > 关联文档：`ARCHITECTURE.md`（模块契约）、`docs/agent-memory-context-research.md`、`docs/memory-system.md`。
 > 硬件前提：RTX 3060（12GB），已占用：CosyVoice2 TTS ~4.8GB（独立进程）+ ASR/BGE-M3 波动占用——**视觉显存预算必须在此约束下规划**。
 

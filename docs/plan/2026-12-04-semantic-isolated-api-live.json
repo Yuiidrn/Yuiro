@@ -1,0 +1,146 @@
+{
+  "scope": "actual local isolated candidate process; concurrent health probes; no Agent/TTS dispatch",
+  "rows": [
+    {
+      "http": 200,
+      "ms": 29.299999952316284,
+      "health_ms": 18.299999952316284,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 30.69999998807907,
+      "health_ms": 10,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 22.80000001192093,
+      "health_ms": 8.900000035762787,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 27.599999964237213,
+      "health_ms": 7.899999976158142,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 24.700000047683716,
+      "health_ms": 11.200000047683716,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 25.100000023841858,
+      "health_ms": 10.199999988079071,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 29.399999976158142,
+      "health_ms": 10.899999976158142,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 28.100000023841858,
+      "health_ms": 8.400000035762787,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 32.10000002384186,
+      "health_ms": 10.100000023841858,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 29.19999998807907,
+      "health_ms": 11.899999976158142,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 26.19999998807907,
+      "health_ms": 10.899999976158142,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 25.299999952316284,
+      "health_ms": 9.199999988079071,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 25.700000047683716,
+      "health_ms": 9.300000011920929,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 24.899999976158142,
+      "health_ms": 8.300000011920929,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 37.5,
+      "health_ms": 19.19999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 25.80000001192093,
+      "health_ms": 9.699999988079071,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 17.400000035762787,
+      "health_ms": 8.800000011920929,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 28.69999998807907,
+      "health_ms": 19.69999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 36.19999998807907,
+      "health_ms": 9.699999988079071,
+      "status": "selected",
+      "category": "concern",
+      "reason": "local-semantic",
+      "score": 0.8877,
+      "margin": 0.2904,
+      "elapsed_ms": 9.9
+    }
+  ],
+  "guard": {
+    "status": "skipped",
+    "reason": "context-guard"
+  }
+}

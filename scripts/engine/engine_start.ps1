@@ -1,12 +1,13 @@
 ﻿# 启动 Yuiro 引擎（engine-venv2，不带 --reload，避免 uvicorn reloader 与 BGE-M3
-# 多进程 spawn 冲突）。启动前自动清理 8200 端口残留，防止 [Errno 10048]。
+# 多进程 spawn 冲突）。只重启本项目已登记的进程。
 param(
     [switch]$Reload,   # 可选：传入则使用 --reload（注意：可能与 BGE-M3 子进程冲突，不推荐）
     [switch]$NoTTS     # 可选：传入则不同步启动本地 TTS 服务（端口 5005）
 )
 
 $ErrorActionPreference = "Stop"
-$root = "D:\Project\Yuii\desktop-pet\Yuiro"
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $root 'scripts\dev_process.ps1')
 $venv = "$root\.env-local\engine-venv2"
 $py = "$venv\Scripts\python.exe"
 $port = 8200
@@ -26,19 +27,18 @@ $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 
 # 1) 先停掉残留进程，避免端口占用（含 8200 与 5005）
-& "$root\scripts\engine\engine_stop.ps1"
+& "$root\scripts\engine\engine_stop.ps1" -KeepTTS:$NoTTS
+if (Get-YuiroListeners $port) { throw "端口 $port 已被未登记的进程占用。" }
 
 # 2) 用 venv2 启动引擎（不带 --reload）
 Write-Host "==> 启动引擎 (PID 见日志) 于 http://127.0.0.1:$port"
 $args = @("-m", "uvicorn", "yuiro.main:app", "--host", "127.0.0.1", "--port", "$port")
-if ($Reload) { $args += "--reload" }
+if ($Reload) { $args += @("--reload", "--reload-dir", "yuiro") }
 $engineProc = Start-Process -FilePath $py -ArgumentList $args `
     -WorkingDirectory "$root\engine" `
-    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -NoNewWindow -PassThru
+    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -WindowStyle Hidden -PassThru
 
-# 记录 PID 供 dev_stop.ps1 精确回收（端口反查在 -reload 多进程时不准）
-New-Item -ItemType Directory -Force -Path "$root\.env-local\run" | Out-Null
-$engineProc.Id | Set-Content -Path "$root\.env-local\run\engine.pid" -Encoding ascii
+Save-YuiroProcess 'engine' $engineProc @{ reload = [bool]$Reload }
 
 # 3) 按 config.toml 的 [tts] provider 同步启动对应本地 TTS 服务：
 #    gptsovits -> 外部 GPT-SoVITS Bundle（端口 5000，独立 runtime）
@@ -81,20 +81,13 @@ if (-not $NoTTS) {
         $env:TQDM_DISABLE = "1"   # 关掉 tqdm 进度条刷屏
         $activeTtsLog = $ttsLogErr
         Write-Host "==> 启动本地 TTS 服务 (PID 见日志) 于 http://127.0.0.1:$ttsPort"
-        Start-Process -FilePath $py -ArgumentList @("-m", "yuiro.tts_server.server", "--host", "127.0.0.1", "--port", "$ttsPort") `
+        if (Get-YuiroListeners $ttsPort) { throw "端口 $ttsPort 已被未登记的进程占用。" }
+        $ttsProc = Start-Process -FilePath $py -ArgumentList @("-m", "yuiro.tts_server.server", "--host", "127.0.0.1", "--port", "$ttsPort") `
             -WorkingDirectory "$root\engine" `
-            -RedirectStandardOutput $ttsLogOut -RedirectStandardError $ttsLogErr -NoNewWindow
+            -RedirectStandardOutput $ttsLogOut -RedirectStandardError $ttsLogErr -WindowStyle Hidden -PassThru
+        Save-YuiroProcess 'cosyvoice' $ttsProc
     }
     else {
         Write-Host "==> provider=$ttsProvider：云端 TTS（siliconflow/edge-tts 类），engine 直连云端，不启动本地 TTS 服务"
     }
-}
-
-Start-Sleep -Seconds 6
-Write-Host "==> 引擎启动日志尾部："
-if (Test-Path $logErr) { Get-Content $logErr -Tail 15 }
-if (Test-Path $logOut) { Get-Content $logOut -Tail 10 }
-if (-not $NoTTS -and $activeTtsLog) {
-    Write-Host "==> TTS 服务启动日志尾部（$activeTtsLog）："
-    if (Test-Path $activeTtsLog) { Get-Content $activeTtsLog -Tail 20 }
 }

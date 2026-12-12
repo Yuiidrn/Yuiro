@@ -7,6 +7,11 @@ import { acceptsReplyRequest } from '../../shared/playback-admission'
 import { SentenceExpression, type SentenceTurn } from './avatar/sentenceExpression'
 import { replyExpression } from './avatar/replyFeedback'
 import { ReplyCueStream,type ReplyCue } from './avatar/replyCues'
+import {SemanticWarmup} from './avatar/semanticWarmup'
+import {useEmbodiedPref} from './composables/useEmbodiedPref'
+import type {AvatarSemanticWarmResult} from '../../shared/engine-protocol'
+import type { VisionAttentionFrame,VisionVoiceReceipt,AvatarReactionRequest,AvatarReactionResult } from '../../shared/engine-protocol'
+import { canWearOutfit,outfitCompatible } from '../../shared/outfits'
 
 import { presenceAfter, mayPresentProactive, type Presence } from './avatar/presence'
 import { contourBands } from './utils/contourBands'
@@ -15,18 +20,20 @@ import { Icon } from '@iconify/vue'
 import Live2DCanvas from './components/Live2DCanvas.vue'
 import DesktopSongHost from './components/DesktopSongHost.vue'
 import { SONG_LIVE_MODELS } from '../../shared/songPerformance'
+import type {DraftOffer, DraftResult} from '../../shared/visionDraft'
 import type { SongClip } from './avatar/songClip'
 import ChatBubble from './components/ChatBubble.vue'
 import { useSpeechBubblePref } from './composables/useSpeechBubblePref'
 import { useResultCardPref } from './composables/useResultCardPref'
 import { useUiAppearance } from './composables/useUiAppearance'
-import type { DetachedState, ClientPlayback, MusicQueueAction } from '../../shared/detachedUi'
+import type { DetachedState, ClientPlayback, MusicNotice, MusicQueueAction, NativeQueueMode } from '../../shared/detachedUi'
 import { autoplayCandidate, queueTarget, songCandidates } from './utils/musicQueue'
 import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame, AvatarPlaybackReceipt, VisionAvatarCancel } from '../../shared/engine-protocol'
 import { AgentReactions } from './avatar/agentReactions'
 import { useAvatarIdlePref } from './composables/useAvatarIdlePref'
 import { dialogueAnchor } from '../../shared/dialogueLine'
 import BracketMenu from './components/BracketMenu.vue'
+import type {VisionObservation} from '../../shared/visionObservation'
 import MicDevicePicker from './components/MicDevicePicker.vue'
 import type { ResultCardItem } from './composables/useResultCardPref'
 import FadeOnHoverNotice from './components/FadeOnHoverNotice.vue'
@@ -59,6 +66,8 @@ const input = ref('')
 const connClass = ref('off')
 const connSymbol = ref('○')
 const isRecording = ref(false)
+const visionObservation = ref<VisionObservation|null>(null)
+let offObservation:(()=>void)|undefined
 // 日志条目：分级（info/success/error/warning）+ 时间戳，my-neuro 标准件风格
 interface LogItem { id: number; text: string; level: 'info' | 'success' | 'error' | 'warning'; ts: number }
 const logs = ref<LogItem[]>([{ id: 0, text: '[yuiro] 就绪', level: 'info', ts: Date.now() }])
@@ -100,6 +109,15 @@ let speechTtsActive = false         // 本轮是否出现过 TTS 活动（按回
 let replyStreamFinished = false
 let activeReplyRequest = ''
 let visualVoiceRequest = ''
+let visualVoiceStarted = false
+let visualVoiceFailed = false
+function visualVoiceReceipt(phase:VisionVoiceReceipt['phase']) {
+  if (!visualVoiceRequest || (phase==='playing' && visualVoiceStarted)) return
+  if (socket?.readyState===WebSocket.OPEN)
+    sendRaw({type:'vision:voice_receipt',intent_id:visualVoiceRequest,generation:avatarGeneration.value,phase} satisfies VisionVoiceReceipt)
+  visualVoiceStarted = phase==='playing'
+  if (phase!=='playing') visualVoiceRequest=''
+}
 const SPEECH_GRACE_MS = 2500        // 宽限期内没有任何音频 → 认定无声，退回估算
 const SPEECH_TAIL_MS = 200          // 播完后再留一口气，别让末字刚落文字就消失
 const SPEECH_HARD_CAP_MS = 60000    // 兜底上限：等不到"播完"也不能让气泡永久挂着
@@ -124,6 +142,9 @@ function clearSourceCard():void {
 const uiAppearance=useUiAppearance()
 const officialPlayback = ref<ClientPlayback|null>(null)
 const officialPending = ref(false)
+const musicNotice = ref<MusicNotice|null>(null)
+let failedMusicPolls = 0
+let reconnectFromMusicCard = false
 const musicConnecting = ref(false)
 let musicConnectTimer = 0
 let musicConnectRequestId = 0
@@ -150,6 +171,9 @@ function clearMusicCard():void {
   clearTimeout(musicOperationTimer)
   musicStatusPoll = 0
   officialPlayback.value=null
+  musicNotice.value=null
+  failedMusicPolls=0
+  reconnectFromMusicCard=false
   officialPending.value=false
   mediaRequestId++
   resultCard.value = null
@@ -158,7 +182,7 @@ function clearMusicCard():void {
 let resultTimer = 0
 function scheduleResultHide():void {
   if(resultTimer){clearTimeout(resultTimer);resultTimer=0}
-  if(!resultCard.value||officialPlayback.value)return
+  if(!resultCard.value||officialPlayback.value||musicNotice.value?.recovery)return
   const seconds=resultCard.value.kind==='source'?uiAppearance.settings.value.source.seconds:uiAppearance.settings.value.results.seconds
   if(seconds>0)resultTimer=window.setTimeout(()=>{resultCard.value=null;resultTimer=0},seconds*1000)
 }
@@ -180,18 +204,72 @@ let confirmedReplyText=''
 let replyCuesEnded=false
 let replyFeedbackShown=false
 let lastReplyExpression:string|undefined
+let reactionSequence=0
+let reactionController:AbortController|undefined
+function cancelReaction(){reactionSequence++;reactionController?.abort();reactionController=undefined}
+async function reactToUserText(text:string){
+  const sequence=++reactionSequence
+  reactionController?.abort();reactionController=undefined
+  if(resultCharacterSwitching||!text.trim()||petComponent.value?.reactToUser?.(text)||text.length>1600||petComponent.value?.getEmbodimentState?.().settings.listening===false||petComponent.value?.getEmbodimentState?.().settings.semantic!==true)return
+  const generation=avatarGeneration.value,session=sessionId.value,role=activeCharacter.value,revision=characterRevision.value
+  const controller=new AbortController();reactionController=controller
+  try{
+    const request:AvatarReactionRequest={text,character_id:role,character_revision:revision}
+    const response=await fetch('http://127.0.0.1:8200/api/avatar/reaction',{
+      method:'POST',headers:{'Content-Type':'application/json','x-yuiro-secret':await window.yuiro.getEngineSecret()},
+      body:JSON.stringify(request),
+      signal:AbortSignal.any([controller.signal,AbortSignal.timeout(250)])})
+    if(!response.ok)return
+    const result=await response.json() as AvatarReactionResult
+    if(sequence!==reactionSequence||resultCharacterSwitching||generation!==avatarGeneration.value||session!==sessionId.value||role!==activeCharacter.value||revision!==characterRevision.value||replyFeedbackShown||petComponent.value?.getEmbodimentState?.().settings.semantic!==true)return
+    console.log('[avatar-semantics]',result.status,result.reason)
+    if(result.status==='selected'&&typeof result.category==='string')petComponent.value?.reactToSemantic?.(result.category)
+  }catch{/* 侧路无结果不阻断对话，也不延迟音频。 */}
+  finally{if(reactionController===controller)reactionController=undefined}
+}
 const replyCueStream=new ReplyCueStream()
 let replyCueTimer:ReturnType<typeof setTimeout>|undefined
 let replyCueQueue:ReplyCue[]=[]
-function clearReplyCues(){clearTimeout(replyCueTimer);replyCueTimer=undefined;replyCueQueue=[];replyCueStream.reset()}
+let replySemanticSequence=0
+let replySemanticController:AbortController|undefined
+function cancelReplySemantic(){replySemanticSequence++;replySemanticController?.abort();replySemanticController=undefined}
+async function inferReplySemantics(text:string){
+  if(text.length>1600||petComponent.value?.getEmbodimentState?.().settings.semantic!==true)return
+  const sequence=replySemanticSequence,controller=new AbortController()
+  replySemanticController=controller
+  const generation=avatarGeneration.value,session=sessionId.value,role=activeCharacter.value,revision=characterRevision.value
+  const accepted=petComponent.value?.getReplyFeedbackState?.().accepted
+  try{
+    const request:AvatarReactionRequest={text,kind:'say',character_id:role,character_revision:revision}
+    const response=await fetch('http://127.0.0.1:8200/api/avatar/reaction',{
+      method:'POST',headers:{'Content-Type':'application/json','x-yuiro-secret':await window.yuiro.getEngineSecret()},
+      body:JSON.stringify(request),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(250)])})
+    if(!response.ok)return
+    const result=await response.json() as AvatarReactionResult
+    if(controller.signal.aborted||sequence!==replySemanticSequence||replyCuesEnded||resultCharacterSwitching||
+      generation!==avatarGeneration.value||session!==sessionId.value||role!==activeCharacter.value||revision!==characterRevision.value||
+      petComponent.value?.getEmbodimentState?.().settings.semantic!==true||
+      petComponent.value?.getReplyFeedbackState?.().accepted!==accepted||replyCueQueue.length)return
+    if(result.status==='selected'&&result.emotion&&['happy','sad','surprised','shy','thinking','angry'].includes(result.emotion)){
+      const applied=petComponent.value?.playReplyFeedback?.(result.emotion,true,'semantic')===true
+      if(applied){replyFeedbackShown=true;lastReplyExpression=result.emotion}
+      console.log('[avatar-semantics] say',result.emotion,applied?'accepted':'blocked')
+    }
+  }catch{/* 表演侧路弃权，文字与声音始终不等候。 */}
+  finally{if(replySemanticController===controller)replySemanticController=undefined}
+}
+function clearReplyCues(){cancelReplySemantic();clearTimeout(replyCueTimer);replyCueTimer=undefined;replyCueQueue=[];replyCueStream.reset()}
 function presentReplyFeedback(text:string,full=false){
   if(!text.trim()||resultCharacterSwitching||replyCuesEnded)return
+  if(!full)cancelReplySemantic()
   const cues=replyCueStream.consume(text,full)
+  const hasLexical=!!cues.length||!!replyExpression(text)
   if(!replyFeedbackShown){
     const expression=cues.shift()?.emotion??replyExpression(text)
     if(petComponent.value?.playReplyFeedback?.(expression,true)===true){replyFeedbackShown=true;lastReplyExpression=expression}
   }
   replyCueQueue.push(...cues);replyCueQueue=replyCueQueue.slice(-16)
+  if(!full&&!hasLexical&&!replyCueQueue.length)void inferReplySemantics(text)
   if(replyCueTimer||!replyCueQueue.length)return
   const generation=avatarGeneration.value,session=sessionId.value,role=activeCharacter.value,revision=characterRevision.value
   const tick=()=>{
@@ -208,7 +286,11 @@ const sentenceExpression=new SentenceExpression()
 let sentenceOwner:SentenceTurn|null=null
 let playedCueSentence=-1
 function clearSentenceExpression(){playedCueSentence=-1;clearReplyCues();sentenceExpression.clear();sentenceOwner=null}
-function advanceAvatarGeneration(){replyCuesEnded=false;confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined;avatarGeneration.value++;agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()}
+function resetReplyPerformance(){
+  cancelReaction()
+  replyCuesEnded=false;confirmedReplyText='';replyFeedbackShown=false;lastReplyExpression=undefined
+  agentReactions.reset();clearSentenceExpression();petComponent.value?.cancelPerformance?.()
+}
 function receiveSentenceEmotion(frame:Record<string,unknown>){
   if(resultCharacterSwitching||frame.sentence_start!==true||typeof frame.session_id!=='string'||
     frame.session_id!==sessionId.value||!Number.isSafeInteger(frame.generation)||
@@ -248,20 +330,20 @@ const presence = ref<Presence>('idle')
 let proactiveSpeechVisible=false
 let presenceTimer=0
 function presenceEvent(type:string,state?:string){
-  if (visualVoiceRequest && (['chat:sent','asr:start','ws:closed'].includes(type)
+  if (visualVoiceRequest && (['chat:sent','asr:start','control:closed','ws:closed','avatar:reset'].includes(type)
       || (type==='vad:state' && state==='active'))) {
-    visualVoiceRequest = ''
+    visualVoiceReceipt('cancelled')
     stopPlayback()
   }
   if(['chat:sent','asr:start','llm:start','llm:sentence','tts:playback_start','ws:closed'].includes(type)||(type==='vad:state'&&state==='active'))cancelSong()
-  if(proactiveSpeechVisible&&(['chat:sent','asr:start'].includes(type)||(type==='vad:state'&&state==='active'))){hideSpeech();proactiveSpeechVisible=false}
+  if(proactiveSpeechVisible&&(['chat:sent','asr:start','control:closed','avatar:reset'].includes(type)||(type==='vad:state'&&state==='active'))){hideSpeech();proactiveSpeechVisible=false}
   const next=presenceAfter(presence.value,type,state)
   if(next===presence.value)return
   presence.value=next;window.clearTimeout(presenceTimer)
   if(next==='thinking'||next==='listening')presenceTimer=window.setTimeout(()=>{presence.value='idle'},60000)
 }
 const { theme, toggleTheme } = useTheme()
-const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInEnabled, loadBargeIn:loadVoiceBargeIn, mouthOpen, pipelineState, pipelineLoading, loadingStage, loadingProgress, beginReplyPlayback, resetPlaybackSession, enqueueReplyAudio, endReplyAudio, stopPlayback, playbackBudgetState, dispose: disposeVoice } = useVoiceInput((type, payload) => {
+const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInEnabled, loadBargeIn:loadVoiceBargeIn, mouthOpen, playbackClock, playbackActive, pipelineState, pipelineLoading, loadingStage, loadingProgress, beginReplyPlayback, resetPlaybackSession, enqueueReplyAudio, endReplyAudio, stopPlayback, playbackBudgetState, dispose: disposeVoice } = useVoiceInput((type, payload) => {
   if(type==='tts:sentence_judgment')receiveSentenceEmotion(payload)
   if(type==='tts:sentence_start')startSentenceExpression(payload)
   if(type==='llm:reset'){
@@ -273,7 +355,13 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type)){replyCuesEnded=true;clearSentenceExpression()}
   if(['tts:playback_cancelled','tts:interrupted','tts:playback_end','tts:playback_empty','ws:closed'].includes(type))petComponent.value?.finishReplyFeedback?.(type!=='tts:playback_end')
   if (type === 'tts:playback_cancelled' && payload.reply_request_id && payload.reply_request_id===activeReplyRequest) activeReplyRequest = ''
-  if (['tts:playback_cancelled','tts:playback_end','tts:playback_empty','tts:interrupted'].includes(type)) visualVoiceRequest = ''
+  if (visualVoiceRequest && payload.reply_request_id===visualVoiceRequest) {
+    if(type==='tts:playback_start') visualVoiceReceipt('playing')
+    if(type==='tts:playback_end') visualVoiceReceipt(visualVoiceFailed?'failed':'finished')
+    if(type==='tts:playback_empty') visualVoiceReceipt(visualVoiceFailed?'failed':'empty')
+    if(type==='tts:playback_cancelled') visualVoiceReceipt('cancelled')
+  }
+  if(type==='tts:interrupted' && visualVoiceRequest) visualVoiceReceipt('cancelled')
   if (type === 'tts:playback_error' && payload.reason === 'audio-buffer-budget') {
     log('[voice] 音频缓冲超出预算，已停止本轮播放并回收生成')
     if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'interrupt'}))
@@ -283,13 +371,18 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   // 语音链路事件 → 日志面板，让用户看到识别/LLM/TTS 全过程反馈
   if (type === 'vad:state') log(`[voice] VAD ${payload.state}${payload.prob !== undefined ? ` (${payload.prob})` : ''}`)
   else if (type === 'asr:start') {
-    advanceAvatarGeneration()
+    if (acceptsReplySpeech(payload, sessionId.value, avatarGeneration.value))
+      avatarGeneration.value = Number(payload.generation)
+    resetReplyPerformance()
     clearSourceCard()
     log('[voice] 开始识别…')
     // S53：新一轮开始 → 复位"本轮有 TTS 活动"标记（它决定气泡是等播放还是按字数估算）
     speechTtsActive = false
   }
-  else if (type === 'asr:text') log(`[voice] 识别: ${payload.text}`)
+  else if (type === 'asr:text') {
+    log(`[voice] 识别: ${payload.text}`)
+    if(acceptsReplySpeech(payload,sessionId.value,avatarGeneration.value))void reactToUserText(String(payload.text??''))
+  }
   else if (type === 'asr:error') log(`[voice] 识别失败: ${payload.message}`)
   else if (type === 'asr:dropped') log(`[voice] 本句未进入对话：${String(payload.reason ?? '')}`)
   else if (type === 'llm:start') {replyCuesEnded=false;confirmedReplyText='';log(`[voice] LLM 请求: ${payload.input}`)}
@@ -326,11 +419,8 @@ const { inputLevel:micInputLevel, start, stop, sendInterrupt, turnBusy, bargeInE
   else if (type === 'tts:playback_end') {
     log('[voice] 播放完毕，收起气泡')
     if (speechHeldForPlayback) {
-      speechHeldForPlayback = false
-      window.setTimeout(() => {
-        // 期间若来了新的一条（非 hold），它已接管气泡 → 不要误收
-        if (!speechHeldForPlayback) hideSpeech()
-      }, SPEECH_TAIL_MS)
+      clearSpeechTimers()
+      speechTimer = window.setTimeout(hideSpeech, SPEECH_TAIL_MS)
     }
   }
   // 打断必须**可观测**（S03 要求"打断原因日志可查"）——
@@ -419,7 +509,7 @@ usePetDrag(getModelRect, hitModelContour,()=>{if(!resultCharacterSwitching&&!son
 
 // ── WebSocket ──
 let socket: WebSocket | null = null
-let controlReady = false
+const controlReady = ref(false)
 // S02：control 通道断线重连定时器（带 session_id 重连 → 引擎进程内 resume）
 let reconnectTimer = 0
 
@@ -471,6 +561,17 @@ onMounted(() => {
   window.addEventListener('resize', refreshSpeechRect)
   // 调试台「外观」页 → 更换模型 / 试播动作 / 预览表情
   offShellEvent = window.yuiro?.on?.(onShellEvent) ?? null
+  let observationChanged = false
+  offObservation = window.yuiro?.onVisionObservation?.(value=>{
+    observationChanged = true
+    visionObservation.value = value
+  })
+  void window.yuiro?.visionObservationState?.().then(value=>{
+    if (!observationChanged) visionObservation.value=value
+  }).catch(()=>{})
+  offVisionDraft = window.yuiro?.onVisionDraft?.(offer => {
+    void receiveVisionDraft(offer).catch(()=>log('[vision] 聊天草稿交接中断'))
+  }) ?? null
   // S51：接收日记窗口转来的聊天输入 —— 用**桌宠自己的 session** 发出去，
   // 这样对话 history 连续、回复落在桌宠窗口（气泡 + 口型 + TTS）。
   // 标记"这一轮是日记转来的"→ 回复到达时回传给日记窗口当页边批注
@@ -486,12 +587,33 @@ onMounted(() => {
 // S31 修正：debug router 的前缀是 /api（此前误写成 /debug，导致这些调用 404）。
 const ENGINE_API = 'http://127.0.0.1:8200/api'
 
-/* ── 桌宠模型：以引擎配置 persona.model_path 为唯一真相源 ──────────────────
+/* ── 桌宠模型：引擎 persona.model_path 为角色基线，本机衣装作为独立视觉覆盖 ──────────────────
  * 此前 Live2DCanvas 把模型路径写成了常量，导致调试台改 model_path 毫无作用。
  * 现在由这里读取配置并下发给 Live2DCanvas，调试台也就真正能换模型了。 */
 const modelPath = ref('')
+const outfitBase=ref('')
 const activeCharacter = ref('')
 const characterRevision = ref(0)
+const semanticPreferences=useEmbodiedPref()
+const semanticWarmup=new SemanticWarmup(async(body,signal)=>{
+  const response=await fetch('http://127.0.0.1:8200/api/avatar/reaction',{
+    method:'POST',headers:{'Content-Type':'application/json','x-yuiro-secret':await window.yuiro.getEngineSecret()},
+    body:JSON.stringify(body),signal:AbortSignal.any([signal,AbortSignal.timeout(500)])})
+  if(!response.ok)throw Error('semantic warmup '+response.status)
+  return await response.json() as AvatarSemanticWarmResult
+},async()=>{
+  const response=await fetch('http://127.0.0.1:8200/api/avatar/reaction',{
+    method:'DELETE',headers:{'x-yuiro-secret':await window.yuiro.getEngineSecret()},keepalive:true,signal:AbortSignal.timeout(1000)})
+  if(!response.ok)throw Error('semantic release '+response.status)
+},status=>{
+  try{localStorage.setItem('yuiro-avatar-semantic-model',JSON.stringify({role:activeCharacter.value,status,at:Date.now()}))}catch{/* 状态展示不影响对话 */}
+  console.log('[avatar-semantics] model',status)
+})
+function syncSemanticWarmup(){
+  void semanticWarmup.sync(controlReady.value&&!!activeCharacter.value&&semanticPreferences.config.value.semantic,
+    {character_id:activeCharacter.value,character_revision:characterRevision.value})
+}
+watch(()=>[semanticPreferences.config.value.semantic,activeCharacter.value,characterRevision.value],syncSemanticWarmup,{flush:'sync'})
 const songOwner=computed(()=>({characterId:activeCharacter.value,characterRevision:characterRevision.value,
   sessionId:sessionId.value,generation:avatarGeneration.value,modelPath:modelPath.value}))
 let modelConfigRequest = 0
@@ -533,7 +655,11 @@ async function loadModelPath(): Promise<void> {
       characterRevision.value = Number(data?.character?.revision ?? 0)
       if (role) localStorage.setItem('yuiro-active-character', role)
       const p = data?.sections?.persona?.model_path
-      if (typeof p === 'string' && p.trim()) modelPath.value = p.trim()
+      if (typeof p === 'string' && p.trim()) {
+        outfitBase.value=p.trim()
+        const saved=JSON.parse(localStorage.getItem('yuiro-outfits-v1')||'{}')[role]
+        modelPath.value=typeof saved==='string'&&canWearOutfit(role,saved,p.trim())?saved:p.trim()
+      }
     }
   } catch {
     // 引擎未就绪 → 交给 Live2DCanvas 用内置默认模型，不阻断启动
@@ -542,8 +668,36 @@ async function loadModelPath(): Promise<void> {
   }
 }
 
+let outfitRequest=0,manualPreviewActive=false
+async function changeOutfit(path:string,role:string){
+  if(role!==activeCharacter.value||!canWearOutfit(role,path,outfitBase.value))return
+  const ticket=++outfitRequest,revision=characterRevision.value
+  try{
+    const [base,target]=await Promise.all([window.yuiro.inspectPetModel(outfitBase.value),window.yuiro.inspectPetModel(path)])
+    if(ticket!==outfitRequest||role!==activeCharacter.value||revision!==characterRevision.value)return
+    if(!outfitCompatible(base,target)){log('[outfit] 资源布局不兼容，拒绝换装；仍可独立预览');return}
+    cancelSong('切换衣装，结束片段演出');clearReplyCues();petComponent.value?.cancelPerformance();manualPreviewActive=false
+    const saved=JSON.parse(localStorage.getItem('yuiro-outfits-v1')||'{}')
+    saved[role]=path;localStorage.setItem('yuiro-outfits-v1',JSON.stringify(saved))
+    modelPath.value=path;log('[outfit] 同角色换装，不重建会话或语音链路')
+  }catch(error){log('[outfit] 换装失败：'+String(error))}
+}
+function outfitLoadFailed(path:string,message:string){
+  songHost.value?.modelFailed(path,message)
+  if(!songState.value.active&&path===modelPath.value&&path!==outfitBase.value){
+    const saved=JSON.parse(localStorage.getItem('yuiro-outfits-v1')||'{}');delete saved[activeCharacter.value]
+    localStorage.setItem('yuiro-outfits-v1',JSON.stringify(saved));modelPath.value=outfitBase.value
+    log('[outfit] 载入失败，恢复原衣装：'+message)
+  }
+}
+
 /** 调试台 → 桌宠窗口的界面指令（更换模型 / 试播动作 / 预览表情 / 试演表演）。 */
 function onShellEvent(e: ShellEvent): void {
+  if(e.type==='avatar:outfit'){void changeOutfit(e.path,e.characterId);return}
+  if(e.type==='avatar:stop-preview'){
+    if(manualPreviewActive&&e.characterId===activeCharacter.value&&e.modelPath===modelPath.value){manualPreviewActive=false;petComponent.value?.cancelPerformance()}
+    return
+  }
   if(e.type==='song:play'){void songHost.value?.start(e.request);return}
   if(e.type==='song:stop'){songHost.value?.stopRequest(e.requestId);return}
   if ((e.type === 'avatar:model' || e.type === 'avatar:motion'
@@ -557,14 +711,15 @@ function onShellEvent(e: ShellEvent): void {
     log(`[avatar] 更换模型: ${e.path}`)
   } else if (e.type === 'avatar:motion') {
     cancelSong('手动动作优先，演出停止')
-    petComponent.value?.playMotion?.(e.group, e.index)
+    manualPreviewActive=true;petComponent.value?.applyAvatarIntent({motion:e.group,motion_index:e.index,priority:4,source:'manual-preview'})
   } else if (e.type === 'avatar:expression') {
     cancelSong('手动表情优先，演出停止')
-    petComponent.value?.playExpression?.(e.name)
+    manualPreviewActive=true;petComponent.value?.applyAvatarIntent({expression:e.name,duration_ms:1800,priority:4,source:'manual-preview'})
   } else if (e.type === 'avatar:perform') {
     cancelSong('手动表演优先，演出停止')
     if ((e.characterId && e.characterId !== activeCharacter.value)
       || (e.modelPath && e.modelPath !== modelPath.value)) return
+    manualPreviewActive=true
     // S49：调试台「试演」直连通道。与引擎的 avatar:intent 走同一个应用入口，
     // 因此表现逻辑只有一份；区别只是它不需要引擎在线。
     petComponent.value?.applyAvatarIntent?.({
@@ -743,7 +898,7 @@ async function connectControl(): Promise<void> {
   const url = sessionId.value
     ? `${base}${base.includes('?') ? '&' : '?'}session=${encodeURIComponent(sessionId.value)}`
     : base
-  controlReady = false
+  controlReady.value = false
   socket = new WebSocket(url)
   const connectionSocket = socket
   socket.onopen = () => {
@@ -763,7 +918,10 @@ async function connectControl(): Promise<void> {
   }
   socket.onclose = (event) => {
     if (connectionSocket !== socket) return
-    controlReady = false
+    cancelReaction()
+    petComponent.value?.clearCameraAttention?.()
+    controlReady.value = false
+    syncSemanticWarmup()
     resetMusicConnect()
     presenceEvent('control:closed')
     officialPending.value=false
@@ -786,7 +944,7 @@ async function connectControl(): Promise<void> {
   }
   socket.onerror = () => { if (connectionSocket !== socket) return; connClass.value = 'err'; connSymbol.value = '!'; log('[ws] 连接错误') }
   socket.onmessage = (ev) => {
-    if (connectionSocket !== socket) return
+    if (connectionSocket !== socket || connectionSocket.readyState!==WebSocket.OPEN) return
     try {
       const msg = JSON.parse(ev.data as string)
       if ((msg.type === 'chat:assistant' || msg.type === 'chat:sentence' || msg.type === 'chat:reset' ||
@@ -820,18 +978,24 @@ async function connectControl(): Promise<void> {
         // S02：引擎下发会话身份 —— 供 audio 通道绑定同一 AgentSession
         sessionId.value = String(msg.session_id ?? '')
         avatarGeneration.value=Number(msg.generation)||0
-        controlReady = true
+        controlReady.value = true
+        syncSemanticWarmup()
         // S43：写回本地 —— 刷新 / 热重载后仍带同一个 id 连上来（否则每次都是新会话）
         try { window.localStorage.setItem(SESSION_KEY, sessionId.value) } catch { /* 隐私模式等忽略 */ }
         log(`[ws] 会话已就绪: ${sessionId.value.slice(0, 8)}（gen=${msg.generation ?? 0}）`)
+      } else if (msg.type === 'interrupt:complete') {
+        if (acceptsReplySpeech(msg, sessionId.value, avatarGeneration.value))
+          avatarGeneration.value = msg.generation
       } else if(msg.type==='chat:reset'){
-        replyCuesEnded=false
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
-        confirmedReplyText=''
-        resetPlaybackSession();clearSentenceExpression();hideSpeech();replyCuesEnded=false
-        replyFeedbackShown=false;lastReplyExpression=undefined
-        petComponent.value?.cancelPerformance?.()
+        // 同一请求撤回工具前草稿。停掉草稿音频会同步发 cancelled，最终回答仍属于原请求。
+        const continuingRequest=activeReplyRequest
+        resetPlaybackSession()
+        activeReplyRequest=continuingRequest
+        replyStreamFinished=false
+        hideSpeech()
+        resetReplyPerformance()
       } else if (msg.type === 'chat:sentence') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
@@ -864,7 +1028,7 @@ async function connectControl(): Promise<void> {
       } else if (msg.type === 'tts:reply_start') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
         avatarGeneration.value=msg.generation
-        beginReplyPlayback(!!visualVoiceRequest && msg.reply_request_id === visualVoiceRequest)
+        beginReplyPlayback(!!visualVoiceRequest && msg.reply_request_id === visualVoiceRequest,msg.reply_request_id)
         replyStreamFinished = false
         speechTtsActive = true
       } else if (msg.type === 'tts:reply_audio') {
@@ -875,8 +1039,11 @@ async function connectControl(): Promise<void> {
         enqueueReplyAudio(msg)
       } else if (msg.type === 'tts:reply_end') {
         if(!acceptsReplySpeech(msg,sessionId.value,avatarGeneration.value))return
+        // chat:reset 已清理草稿。配对的旧流结束标记不能把最终回答当作空音频收尾。
+        if(msg.reason==='agent_reset')return
         avatarGeneration.value=msg.generation
         if(msg.reason==='provider_error'){
+          if(visualVoiceRequest && msg.reply_request_id===visualVoiceRequest) visualVoiceFailed=true
           log('[speech] 语音连接中断，已保留文字回复')
           showActivity('语音连接中断，文字回复仍可查看')
         }
@@ -894,6 +1061,8 @@ async function connectControl(): Promise<void> {
         const emotion = String(msg.emotion ?? '')
         currentEmotion.value = emotion
         log(`[emotion] 当前心情: ${emotion}`)
+      } else if (msg.type === 'vision:attention') {
+        if(!resultCharacterSwitching)petComponent.value?.receiveCameraAttention?.(msg as VisionAttentionFrame,activeCharacter.value,characterRevision.value)
       } else if (msg.type === 'vision:avatar_cancel') {
         const cancel = msg as VisionAvatarCancel
         if (cancel.character_id !== activeCharacter.value || cancel.character_revision !== characterRevision.value) return
@@ -934,6 +1103,7 @@ async function connectControl(): Promise<void> {
           if(Number(msg.priority??1)<4){log('[song] 演出占用，跳过同回合低优先级表演');return}
           cancelSong('高优先级表演到达，演出停止')
         }
+        manualPreviewActive=false
         // S05：头像意图（表情通道）→ Live2D 应用
         if (msg.emotion) currentEmotion.value = String(msg.emotion)
         petComponent.value?.applyAvatarIntent?.(msg)
@@ -959,32 +1129,44 @@ async function connectControl(): Promise<void> {
           || reply.character_revision !== characterRevision.value || reply.session_id !== sessionId.value
           || reply.request_id !== musicConnectRequestId) return
         resetMusicConnect()
-        showSpeech(reply.note)
+        if (reconnectFromMusicCard) {
+          reconnectFromMusicCard = false
+          showMusicNotice(reply.note, reply.status === 'error' ? 'connect' : undefined)
+        } else showSpeech(reply.note)
       } else if (msg.type === 'media:search-result') {
         const r=msg as ClientSearchReply
         if(resultCharacterSwitching||r.character_id!==activeCharacter.value||r.character_revision!==characterRevision.value||r.session_id!==sessionId.value||r.request_id!==clientSearchRequestId)return
-        if(r.status==='ok'){
+        if (r.status === 'ok' && r.library) {
+          musicNotice.value = null
+          resultCard.value = { title: '网易云账号歌单', kind: 'playlist', items: r.items as ResultCardItem[], note: '' }
+          if (resultTimer) { clearTimeout(resultTimer); resultTimer = 0 }
+        } else if(r.status==='ok'){
+          musicNotice.value = null
           resultCard.value={title:r.items.some(it=>it.source==='netease_client_daily')?'客户端日推 · 随机候选':`客户端搜索：${r.keyword}`,kind:'song',items:r.items as ResultCardItem[],note:''};scheduleResultHide()
           if (r.request_id !== musicAutoplayRequestId || !tryMusicAutoplay(r.keyword)) {
             showSpeech(`在网易云客户端找到了 ${r.items.length} 首候选，请选择歌曲。`)
           }
-        }else showSpeech(r.note||'客户端搜索未完成，未使用其他服务回退。')
+        }else showMusicNotice(r.note || '网易云检索未完成。', 'connect')
       } else if (msg.type === 'media:queue-command') {
         if (!resultCharacterSwitching && msg.character_id === activeCharacter.value
           && msg.character_revision === characterRevision.value && msg.session_id === sessionId.value
           && (msg.action === 'previous' || msg.action === 'next' || msg.action === 'shuffle')) {
           if (resultCard.value?.kind === 'song') runMusicQueue(msg.action)
-          else showSpeech('先搜一首歌，或打开本地歌单，再切歌。')
+          else showMusicNotice('先选择要切歌的列表。', 'library')
         }
-      } else if (msg.type === 'media:state') {
+      } else if (msg.type === 'media:state' || msg.type === 'media:context-result') {
         if(resultCharacterSwitching||msg.character_id!==activeCharacter.value||msg.character_revision!==characterRevision.value
-          ||msg.session_id!==sessionId.value||msg.request_id!==mediaRequestId)return
+          ||msg.session_id!==sessionId.value)return
+        if (msg.type === 'media:context-result') {
+          applyMusicReceipt(msg, false)
+          return
+        }
+        if (msg.request_id!==mediaRequestId)return
         const passive = musicStatusPoll === msg.request_id
         musicStatusPoll = 0
         clearTimeout(musicOperationTimer)
         officialPending.value=false
-        if (!msg.note || msg.state) officialPlayback.value=msg.state??null
-        if(msg.note && !passive)showSpeech(String(msg.note))
+        applyMusicReceipt(msg, passive)
       } else if (msg.type === 'agent:result') {
         if (resultCharacterSwitching || (msg.session_id && msg.session_id !== sessionId.value)) return
         if(msg.kind==='source'&&(!Number.isInteger(msg.generation)||msg.generation<avatarGeneration.value))return
@@ -1081,6 +1263,8 @@ function scheduleReconnect(delayMs = 3000): void {
 }
 
 onBeforeUnmount(() => {
+  void semanticWarmup.sync(false,{character_id:activeCharacter.value,character_revision:characterRevision.value})
+  cancelReaction()
   clearReplyCues()
   resetMusicConnect()
   speechSettingsAlive=false;offSpeechSettings?.();offSpeechSettings=null
@@ -1093,6 +1277,9 @@ onBeforeUnmount(() => {
   offShellEvent = null
   offRelayChat?.()
   offRelayChat = null
+  offVisionDraft?.()
+  offObservation?.()
+  offVisionDraft = null
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = 0 }
   if (speechTimer) { clearTimeout(speechTimer); speechTimer = 0 }
   if (speechGraceTimer) { clearTimeout(speechGraceTimer); speechGraceTimer = 0 }
@@ -1141,7 +1328,7 @@ watch([activeCharacter, characterRevision, sessionId], () => {
 const dockElement = ref<HTMLElement>()
 // 输入、提示和菜单高度仅改变UI，不再压缩模型画布的可用区域。
 
-function onBracketAction(id: string): void {
+function onBracketAction(id: string, observationId?: string): void {
   switch (id) {
     case 'chat':
       toggle('chat')
@@ -1150,7 +1337,9 @@ function onBracketAction(id: string): void {
       void toggleVoice()
       break
     case 'vision':
-      openDev('vision')
+      if (observationId) void window.yuiro.stopVisionObservation(observationId)
+        .catch(()=>log('[vision] 停止请求未送达'))
+      else if (!visionObservation.value) openDev('vision')
       break
     case 'performance':
       openSongClips()
@@ -1171,11 +1360,12 @@ function onBracketAction(id: string): void {
   }
 }
 
-function connectNetease(): void {
+function connectNetease(fromCard = false): void {
   if (musicConnecting.value) return
-  if (socket?.readyState !== WebSocket.OPEN || !controlReady || !sessionId.value
+  if (socket?.readyState !== WebSocket.OPEN || !controlReady.value || !sessionId.value
     || !activeCharacter.value || resultCharacterSwitching) {
-    showSpeech('桌宠引擎正在连接，请稍后再打开网易云音乐。')
+    if (fromCard) showMusicNotice('桌宠引擎正在连接，请稍后重试。', 'connect')
+    else showSpeech('桌宠引擎正在连接，请稍后再打开网易云音乐。')
     return
   }
   const request: ClientConnectRequest = {
@@ -1183,11 +1373,15 @@ function connectNetease(): void {
     character_id: activeCharacter.value, character_revision: characterRevision.value, session_id: sessionId.value,
   }
   socket.send(JSON.stringify(request))
+  reconnectFromMusicCard = fromCard
   musicConnecting.value = true
-  showSpeech('正在连接网易云音乐…')
+  if (fromCard) showMusicNotice('正在连接网易云音乐…')
+  else showSpeech('正在连接网易云音乐…')
   musicConnectTimer = window.setTimeout(() => {
     resetMusicConnect()
-    showSpeech('网易云连接未确认，请检查客户端后重试。')
+    reconnectFromMusicCard = false
+    if (fromCard) showMusicNotice('网易云连接未确认，请检查客户端后重试。', 'connect')
+    else showSpeech('网易云连接未确认，请检查客户端后重试。')
   }, 30000)
 }
 
@@ -1223,10 +1417,11 @@ function sendText(text: string, bilingualOrder?:'ja_first'|'zh_first'|'baseline'
     return
   }
   cancelSong()
-  if (!controlReady) { showSpeech('(引擎正在就绪，请稍后重发)'); return }
+  if (!controlReady.value) { showSpeech('(引擎正在就绪，请稍后重发)'); return }
   clearSourceCard()
   const queueCommand = t.replace(/[。！!]+$/, '')
   if (queueCommand === '/歌单') { openSavedMusicQueue(); return }
+  if (queueCommand === '/同步歌单') { syncOfficialLibrary(); return }
   if (queueCommand === '/清空歌单') {
     if (!activeCharacter.value || resultCharacterSwitching) return
     localStorage.removeItem(musicQueueKey())
@@ -1263,8 +1458,9 @@ function sendText(text: string, bilingualOrder?:'ja_first'|'zh_first'|'baseline'
   if (socket && socket.readyState === WebSocket.OPEN) {
     // S51：带上联网开关意图 —— 引擎据此**只在这一轮**注入 web_search 工具
     // （关闭时工具不放进 schema，模型看不到它，自然不会去调）。
-    advanceAvatarGeneration()
+    resetReplyPerformance()
     presenceEvent('chat:sent')
+    void reactToUserText(t)
     activeReplyRequest = crypto.randomUUID()
     socket.send(JSON.stringify({ type: 'chat:user', text: t, web_search: webSearchOn.value,
       stream_reply: true, reply_request_id: activeReplyRequest,
@@ -1279,6 +1475,29 @@ const imagePicker = ref<HTMLInputElement>()
 const chatImage = ref('')
 const imageLoading = ref(false)
 let imageEpoch = 0
+let offVisionDraft:(()=>void)|null=null
+async function receiveVisionDraft(offer:DraftOffer): Promise<void> {
+  const session = sessionId.value
+  const stamp = imageEpoch
+  const current = () => controlReady.value && !!session && sessionId.value === session &&
+    !resultCharacterSwitching && activeCharacter.value === offer.role &&
+    characterRevision.value === offer.revision && Date.now() < offer.expires
+  const occupied = () => !!chatImage.value || imageLoading.value
+  let result:DraftResult = 'stale'
+  try {
+    if (!current()) return
+    if (occupied()) {result='occupied'; return}
+    const jpeg = await window.yuiro.takeVisionDraft(offer.id)
+    if (!jpeg || !current() || stamp !== imageEpoch) return
+    if (occupied()) {result='occupied'; return}
+    chatImage.value = jpeg
+    if (!chatOpen.value) toggle('chat')
+    else nextTick(focusChatInput)
+    result = 'attached'
+  } finally {
+    await window.yuiro.finishVisionDraft(offer.id,result)
+  }
+}
 function clearChatImage(): void {
   imageEpoch++
   chatImage.value = ''
@@ -1332,14 +1551,14 @@ function send(): void {
   if (imageLoading.value) return
   const text = input.value.trim()
   if (chatImage.value) {
-    if (!controlReady || resultCharacterSwitching || socket?.readyState !== WebSocket.OPEN) {
+    if (!controlReady.value || resultCharacterSwitching || socket?.readyState !== WebSocket.OPEN) {
       showSpeech('引擎尚未就绪，图片仍保留在输入框。')
       return
     }
     if (text.length > 500) {showSpeech('图片问题最多 500 字。'); return}
     cancelSong()
     clearSourceCard()
-    advanceAvatarGeneration()
+    resetReplyPerformance()
     presenceEvent('chat:sent')
     activeReplyRequest = crypto.randomUUID()
     const image = chatImage.value
@@ -1590,7 +1809,14 @@ function pickResultItem(it: ResultCardItem, mode:'pick'|'open_official'|'client_
   }
   // 前端点选统一使用官方客户端；旧取流/mpv 实现留在后端兼容路径。
   if(mode==='pick'){
-    if(card.kind==='playlist'){showSpeech('请在网易云客户端打开歌单；当前仅支持明确歌曲 ID 的直达播放。');return}
+    if (card.kind === 'playlist') {
+      const id = String(it.playlist_id ?? '')
+      if (officialPending.value || !/^(?:liked|[1-9]\d{0,19})$/.test(id)) return
+      if (resultTimer) { clearTimeout(resultTimer); resultTimer = 0 }
+      stopPlayback()
+      sendOfficial({ type:'media:play', kind:'playlist', playlist_id:id })
+      return
+    }
     mode='client_play'
   }
   if(officialPending.value)return
@@ -1649,9 +1875,33 @@ function pickResultItem(it: ResultCardItem, mode:'pick'|'open_official'|'client_
   }
 }
 
+function showMusicNotice(text: string, recovery?: MusicNotice['recovery']): void {
+  if (!resultCard.value) resultCard.value = { title: '网易云音乐', kind: 'song', items: [], note: '' }
+  musicNotice.value = { text, recovery }
+  scheduleResultHide()
+}
+
+function applyMusicReceipt(receipt: {
+  state?: ClientPlayback | null; note?: string; recovery?: MusicNotice['recovery']; preserve_state?: boolean
+}, passive: boolean): void {
+  if (receipt.preserve_state && passive && ++failedMusicPolls < 2) return
+  const recoveringPoll = failedMusicPolls >= 2
+  if (!receipt.preserve_state) failedMusicPolls = 0
+  if ('state' in receipt && !receipt.preserve_state) officialPlayback.value = receipt.state ?? null
+  if (officialPlayback.value && !resultCard.value) {
+    resultCard.value = { title:'网易云音乐', kind:'song', items:[], note:'' }
+  }
+  if (receipt.note) {
+    showMusicNotice(receipt.note, receipt.recovery)
+  } else if (!passive || (recoveringPoll && musicNotice.value?.recovery === 'connect')) {
+    musicNotice.value = null
+    scheduleResultHide()
+  }
+}
+
 function sendOfficial(payload:Record<string,unknown>):void {
   if(resultCharacterSwitching||officialPending.value)return
-  if(!socket||socket.readyState!==WebSocket.OPEN){showSpeech('(引擎未连接)');return}
+  if(!socket||socket.readyState!==WebSocket.OPEN){showMusicNotice('桌宠引擎未连接，请稍后重试。','connect');return}
   const passive = payload.action === 'state'
   if (passive && musicStatusPoll) return
   const requestId = ++mediaRequestId
@@ -1662,13 +1912,27 @@ function sendOfficial(payload:Record<string,unknown>):void {
     musicStatusPoll = 0
     officialPending.value = false
     mediaRequestId++
-    if (!passive) showSpeech('网易云操作未确认，请查看客户端。')
+    if (!passive) showMusicNotice('网易云操作未确认，请查看客户端。', 'connect')
   }, 35000)
   socket.send(JSON.stringify({...payload,backend:'netease_client',character_id:activeCharacter.value,
     character_revision:characterRevision.value,session_id:sessionId.value,request_id:requestId}))
 }
-function controlOfficial(action:'pause'|'resume'|'state'|'like'|'unlike'):void {
+function controlOfficial(action:'pause'|'resume'|'state'|'like'|'unlike'|NativeQueueMode):void {
   if(officialPlayback.value)sendOfficial({type:'media:control',action,playback_id:officialPlayback.value.playback_id})
+}
+
+function syncOfficialLibrary(): void {
+  if (!controlReady.value || resultCharacterSwitching || socket?.readyState !== WebSocket.OPEN) {
+    showMusicNotice('请等待桌宠引擎连接后再同步歌单。', 'library')
+    return
+  }
+  const request: ClientSearchRequest = {
+    type:'media:search', backend:'netease_client', library:true, keyword:'',
+    request_id:++clientSearchRequestId, character_id:activeCharacter.value,
+    character_revision:characterRevision.value, session_id:sessionId.value,
+  }
+  socket.send(JSON.stringify(request))
+  showMusicNotice('正在同步网易云账号歌单…')
 }
 
 function tryMusicAutoplay(keyword: string): boolean {
@@ -1709,7 +1973,7 @@ function runMusicQueue(action: MusicQueueAction): void {
   }
   const item = queueTarget(card.items, officialPlayback.value?.song_id, action)
   if (item) pickResultItem(item, 'client_play')
-  else showSpeech('当前歌单没有可切换的歌曲。')
+  else showMusicNotice('当前列表没有可切换的歌曲。', 'library')
 }
 
 function focusChatInput(): void {
@@ -1780,7 +2044,7 @@ function canPresentProactive():boolean{
   return mayPresentProactive(presence.value,turnBusy.value,isRecording.value,resultCharacterSwitching,occupied)
 }
 function onAvatarReceipt(receipt: AvatarPlaybackReceipt): void {
-  sendRaw({...receipt})
+  if (socket?.readyState===WebSocket.OPEN) sendRaw({...receipt})
   if (visualPendingMotion === receipt.intent_id) visualPendingMotion = undefined
   if (receipt.phase !== 'started' && visualPlaying?.intentId === receipt.intent_id) visualPlaying = undefined
   const pending = visualCaption
@@ -1789,9 +2053,14 @@ function onAvatarReceipt(receipt: AvatarPlaybackReceipt): void {
   if (receipt.phase === 'started' && pending.role === activeCharacter.value
       && pending.revision === characterRevision.value && !resultCharacterSwitching) {
     visualPlaying = {intentId:receipt.intent_id, text:pending.text}
-    if (pending.voice) visualVoiceRequest = receipt.intent_id
+    if (pending.voice) {
+      visualVoiceRequest = receipt.intent_id
+      visualVoiceStarted=false
+      visualVoiceFailed=false
+      speechTtsActive=false
+    }
     if (pending.text.trim()) {
-      showSpeech(pending.text)
+      showSpeech(pending.text,pending.voice)
       proactiveSpeechVisible = true
     }
   }
@@ -1914,7 +2183,7 @@ function detachedSnapshot():DetachedState {
     // Fade protects desktop content beneath the model; detached replies remain readable/clickable.
     speech:{edgeAvoidance:uiAppearance.settings.value.speech.edgeAvoidance,sources:!resultCharacterSwitching?(sourceCard.value?.items??[]).map(it=>({title:String(it.title??''),url:String(it.url??'')})):[],text:speechText.value,visible:speechVisible.value&&!resultCharacterSwitching,width:bubblePref.maxWidth.value+(uiAppearance.settings.value.speech.mode==='bubble'&&uiAppearance.settings.value.speech.comic?uiAppearance.settings.value.speech.tail:0),alpha:bubblePref.alpha.value,offsetX:bubblePref.offsetX.value,offsetY:bubblePref.offsetY.value,side:uiAppearance.settings.value.speechSide,anchorY:uiAppearance.settings.value.speech.anchorY,headY:uiAppearance.settings.value.speech.headAnchored?dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value).mouthY:undefined,
       line:uiAppearance.settings.value.speech.mode==='line'?{...dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value),fontSize:uiAppearance.settings.value.speech.fontSize,color:uiAppearance.settings.value.speech.lineColor,stroke:uiAppearance.settings.value.speech.lineWidth,rise:uiAppearance.settings.value.speech.lineRise,bend:uiAppearance.settings.value.speech.lineBend}:undefined},
-    results:resultCard.value&&!resultCharacterSwitching?{title:resultCard.value.title,kind:resultCard.value.kind,items:JSON.parse(JSON.stringify(resultCard.value.items)),playback:officialPlayback.value?JSON.parse(JSON.stringify(officialPlayback.value)):null,busy:officialPending.value,width:resultCard.value.kind==='source'&&uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
+    results:resultCard.value&&!resultCharacterSwitching?{title:resultCard.value.title,kind:resultCard.value.kind,items:JSON.parse(JSON.stringify(resultCard.value.items)),playback:officialPlayback.value?JSON.parse(JSON.stringify(officialPlayback.value)):null,musicNotice:musicNotice.value,busy:officialPending.value,width:resultCard.value.kind==='source'&&uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
     sources:null,
     songClips:songPickerOpen.value&&!resultCharacterSwitching?{
       title:'歌曲片段演出',kind:'songClips',width:244,alpha:1,side:'right',
@@ -1949,6 +2218,9 @@ onMounted(()=>{
     }
     else if(a.action==='client_like'||a.action==='client_unlike')controlOfficial(a.action==='client_like'?'like':'unlike')
     else if(a.action==='client_pause'||a.action==='client_resume')controlOfficial(a.action==='client_pause'?'pause':'resume')
+    else if(a.action==='queue_loop'||a.action==='shuffle_loop')controlOfficial(a.action)
+    else if(a.action==='music_connect'&&musicNotice.value?.recovery==='connect')connectNetease(true)
+    else if(a.action==='music_library'&&musicNotice.value?.recovery==='library')syncOfficialLibrary()
     else if(a.action==='previous'||a.action==='next'||a.action==='shuffle'||a.action==='save_queue')runMusicQueue(a.action)
     else if(a.kind==='results'&&Number.isInteger(a.index)){
       const item=resultCard.value?.items[a.index!]
@@ -1965,7 +2237,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
 </script>
 
 <template>
-  <div class="shell-root" :data-theme="theme" :style="dockVars">
+  <div class="shell-root" :data-engine-ready="controlReady" :data-character="activeCharacter" :data-theme="theme" :style="dockVars">
     <!--
       桌宠回复：漫画式说话云框
       锚在模型「头部上方」，尾巴指向模型本人 —— 与身体/腿脚分离，因此永不遮挡下半身。
@@ -2001,13 +2273,15 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
       <Live2DCanvas
         v-if="modelReady"
         :mouth-open="songState.active?songState.mouth:mouthOpen"
+        :playback-clock="playbackClock"
+        :playback-active="playbackActive"
         :performance-only="songState.active"
         :presence="presence"
         @receipt="onAvatarReceipt"
         :bottom-reserve="100"
         :model-path="songState.active?songState.modelPath:modelPath"
         @ready="songHost?.modelReady($event)"
-        @failed="(path,message)=>songHost?.modelFailed(path,message)"
+        @failed="outfitLoadFailed"
         ref="petComponent" />
     </div>
     <DesktopSongHost ref="songHost" :owner="songOwner" :blocked="presence!=='idle'||isRecording||turnBusy||resultCharacterSwitching||!controlReady||connClass!=='ok'" :stage="petComponent" @state="songState=$event"/>
@@ -2021,6 +2295,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
       :recording="isRecording"
       :chat-active="activePanel === 'chat'"
       :music-connecting="musicConnecting"
+      :vision-observation="visionObservation"
       :theme="theme"
       :class="shouldFade ? 'fade-hidden' : 'fade-shown'"
       @action="onBracketAction"
@@ -2172,6 +2447,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
               <div v-if="dockMenuOpen" class="dock-menu-panel">
                 <button class="dock-menu-item" @click="sendText('/推荐');dockMenuOpen=false" title="读取网易云客户端每日推荐并随机展示候选，不自动播放">客户端随机推荐</button>
                 <button class="dock-menu-item" @click="openSavedMusicQueue();dockMenuOpen=false">我的本地歌单</button>
+                <button class="dock-menu-item" @click="syncOfficialLibrary();dockMenuOpen=false">同步网易云账号歌单</button>
                 <button class="dock-menu-item" :disabled="!input.trim()" @click="sendText('/搜歌 '+input);input='';dockMenuOpen=false" title="使用输入框内容在网易云客户端搜索，不调用大脑或旧 API">
                   <Icon icon="solar:music-notes-bold" width="16" /><span class="dmi-label">搜歌（不经大脑）</span>
                 </button>

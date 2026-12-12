@@ -132,6 +132,16 @@ action({kind:'results',key:'unowned',action:'client_like'})
 assert.equal(pet.sent.length,favoriteBefore+2)
 console.log('Favorite actions: owned result sender only; source, stale role and unowned controls denied.')
 
+const beforeRecovery=pet.sent.length
+publish({...three,key:'music-recovery',results:{...three.results,musicNotice:{text:'连接未确认',recovery:'connect'}}})
+action({kind:'results',key:'music-recovery',action:'music_connect'})
+action({kind:'results',key:'music-recovery',action:'music_library'})
+action({kind:'sources',key:'music-recovery',action:'music_connect'},sources.webContents)
+action({kind:'results',key:'old',action:'music_connect'})
+publish({...three,key:'music-recovery'})
+action({kind:'results',key:'music-recovery',action:'music_connect'})
+assert.equal(pet.sent.length,beforeRecovery+1,'only the active card recovery action may be forwarded')
+
 const headState={...state,key:'head-stable',speech:{...state.speech,headY:.24}}
 publish(headState)
 for(let i=0;i<3;i++)handlers['detached:size']({sender:created[0].webContents},{key:headState.key,width:198,height:236})

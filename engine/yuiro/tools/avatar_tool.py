@@ -30,6 +30,8 @@ class AvatarPerformTool(BaseTool):
         "用户报喜或一件事全部办成 → celebrate；"
         "用户受挫、需要安慰 → comfort；"
         "用户回来/打招呼 → greet；听到意外消息 → surprise。"
+        "角色自己落泪→cry，眼眶湿润→tearful，含泪微笑→tearful_smile，哭出声→sobbing，害羞→shy，心动→affection，"
+        "开怀笑→laughing，紧张→nervous，摇头否认→deny；不要仅因用户难过就让自己哭。"
         "普通情绪波动不需要调用（系统会自动跟随情绪变化），"
         "一次只选一个表演名，不要连续多次调用。"
         "工具成功表示已发送演出请求，不代表动画已结束；skipped表示已有表演或被占用，请继续对话，不要重试刷动作。"

@@ -1,0 +1,167 @@
+{
+  "scope": "Hotaru desktop renderer with same-machine isolated CV inference and optional running-engine ASR",
+  "baseline": {
+    "gestureColdMs": 1267,
+    "workingSet": {
+      "fixtureReadyMiB": 62.5,
+      "faceWarmMiB": 96.1,
+      "gestureWarmMiB": 197.4
+    },
+    "trials": [
+      {
+        "role": "hotaru",
+        "mode": "off",
+        "cvFrames": 0,
+        "inferenceP95Ms": null,
+        "cvProcessCorePct": 0.0,
+        "cvProcessRssMiB": 203.5,
+        "frames": 492,
+        "rafP95Ms": 12.200000000011642,
+        "coreP95Ms": 2.700000047683716
+      },
+      {
+        "role": "hotaru",
+        "mode": "gesture",
+        "cvFrames": 26,
+        "inferenceP95Ms": 88.34,
+        "cvProcessCorePct": 30.4,
+        "cvProcessRssMiB": 206.6,
+        "frames": 474,
+        "rafP95Ms": 12.200000000011642,
+        "coreP95Ms": 2.799999952316284
+      },
+      {
+        "role": "hotaru",
+        "mode": "yield",
+        "cvFrames": 7,
+        "inferenceP95Ms": 59.06,
+        "cvProcessCorePct": 3.5,
+        "cvProcessRssMiB": 206.6,
+        "frames": 530,
+        "rafP95Ms": 12.100000000034925,
+        "coreP95Ms": 2.5
+      },
+      {
+        "role": "hotaru",
+        "mode": "yield",
+        "cvFrames": 7,
+        "inferenceP95Ms": 80.7,
+        "cvProcessCorePct": 4.8,
+        "cvProcessRssMiB": 206.6,
+        "frames": 415,
+        "rafP95Ms": 12.299999999988358,
+        "coreP95Ms": 3.5
+      },
+      {
+        "role": "hotaru",
+        "mode": "gesture",
+        "cvFrames": 26,
+        "inferenceP95Ms": 102.8,
+        "cvProcessCorePct": 35.5,
+        "cvProcessRssMiB": 206.6,
+        "frames": 388,
+        "rafP95Ms": 18.099999999976717,
+        "coreP95Ms": 3.3000000715255737
+      },
+      {
+        "role": "hotaru",
+        "mode": "off",
+        "cvFrames": 0,
+        "inferenceP95Ms": null,
+        "cvProcessCorePct": 0.0,
+        "cvProcessRssMiB": 206.6,
+        "frames": 305,
+        "rafP95Ms": 18.29999999998836,
+        "coreP95Ms": 3.700000047683716
+      }
+    ]
+  },
+  "withAsr": {
+    "gestureColdMs": 1500,
+    "workingSet": {
+      "fixtureReadyMiB": 122.1,
+      "faceWarmMiB": 155.8,
+      "gestureWarmMiB": 254.5
+    },
+    "trials": [
+      {
+        "role": "hotaru",
+        "mode": "off",
+        "cvFrames": 0,
+        "inferenceP95Ms": null,
+        "cvProcessCorePct": 0.9,
+        "cvProcessRssMiB": 261.2,
+        "frames": 288,
+        "rafP95Ms": 24.20000000001164,
+        "coreP95Ms": 4.300000071525574,
+        "asrMs": 249,
+        "asrWallMs": 256
+      },
+      {
+        "role": "hotaru",
+        "mode": "gesture",
+        "cvFrames": 26,
+        "inferenceP95Ms": 84.65,
+        "cvProcessCorePct": 30.7,
+        "cvProcessRssMiB": 264.1,
+        "frames": 512,
+        "rafP95Ms": 12.100000000034925,
+        "coreP95Ms": 2.700000047683716,
+        "asrMs": 193,
+        "asrWallMs": 198
+      },
+      {
+        "role": "hotaru",
+        "mode": "yield",
+        "cvFrames": 7,
+        "inferenceP95Ms": 80.52,
+        "cvProcessCorePct": 4.8,
+        "cvProcessRssMiB": 264.1,
+        "frames": 480,
+        "rafP95Ms": 12.200000000011642,
+        "coreP95Ms": 2.899999976158142,
+        "asrMs": 154,
+        "asrWallMs": 158
+      },
+      {
+        "role": "hotaru",
+        "mode": "yield",
+        "cvFrames": 7,
+        "inferenceP95Ms": 61.61,
+        "cvProcessCorePct": 5.2,
+        "cvProcessRssMiB": 264.1,
+        "frames": 440,
+        "rafP95Ms": 12.299999999988358,
+        "coreP95Ms": 3.399999976158142,
+        "asrMs": 150,
+        "asrWallMs": 155
+      },
+      {
+        "role": "hotaru",
+        "mode": "gesture",
+        "cvFrames": 26,
+        "inferenceP95Ms": 80.24,
+        "cvProcessCorePct": 29.8,
+        "cvProcessRssMiB": 264.1,
+        "frames": 488,
+        "rafP95Ms": 12.200000000011642,
+        "coreP95Ms": 2.799999952316284,
+        "asrMs": 163,
+        "asrWallMs": 168
+      },
+      {
+        "role": "hotaru",
+        "mode": "off",
+        "cvFrames": 0,
+        "inferenceP95Ms": null,
+        "cvProcessCorePct": 0.4,
+        "cvProcessRssMiB": 264.2,
+        "frames": 509,
+        "rafP95Ms": 12.100000000034925,
+        "coreP95Ms": 2.6999999284744263,
+        "asrMs": 141,
+        "asrWallMs": 146
+      }
+    ]
+  }
+}

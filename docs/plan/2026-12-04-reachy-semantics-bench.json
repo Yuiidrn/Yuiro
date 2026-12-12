@@ -1,0 +1,511 @@
+{
+  "scope": "offline synthetic evaluation; pretrained robot labels remapped, not calibrated Yuiro emotions",
+  "threshold": 0.55,
+  "load_ms": 1367.28,
+  "sets": {
+    "previous_development": {
+      "count": 20,
+      "selected": 7,
+      "correct_selected": 7,
+      "false_emotion_on_neutral": 0,
+      "rows": [
+        {
+          "text": "今天忙了一整天，回家只想缩在被子里。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9921,
+          "category": "concern",
+          "ms": 14.22
+        },
+        {
+          "text": "本来很期待的事情泡汤了，心里空落落的。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9924,
+          "category": "concern",
+          "ms": 9.32
+        },
+        {
+          "text": "大家误会了我的意思，真的很委屈。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.993,
+          "category": "concern",
+          "ms": 6.12
+        },
+        {
+          "text": "今日は何をやってもうまくいかなくて、へこんでる。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9864,
+          "category": "concern",
+          "ms": 6.54
+        },
+        {
+          "text": "もうくたくただよ。少しだけ話を聞いて。",
+          "expected": "concern",
+          "label": "none",
+          "score": 0.9902,
+          "category": "neutral",
+          "ms": 8.25
+        },
+        {
+          "text": "忙了两周的作品终于交上去啦！",
+          "expected": "joy",
+          "label": "success1",
+          "score": 0.9735,
+          "category": "joy",
+          "ms": 6.43
+        },
+        {
+          "text": "成绩比我预想的好太多了！",
+          "expected": "joy",
+          "label": "surprised1",
+          "score": 0.8574,
+          "category": "neutral",
+          "ms": 5.33
+        },
+        {
+          "text": "頑張ってよかった、やっと報われた。",
+          "expected": "joy",
+          "label": "relief1",
+          "score": 0.9832,
+          "category": "neutral",
+          "ms": 6.09
+        },
+        {
+          "text": "你愿意听我说这些，我真的很感激。",
+          "expected": "warm",
+          "label": "grateful1",
+          "score": 0.9864,
+          "category": "warm",
+          "ms": 5.37
+        },
+        {
+          "text": "君と話すとほっとする。",
+          "expected": "warm",
+          "label": "relief1",
+          "score": 0.9644,
+          "category": "neutral",
+          "ms": 6.83
+        },
+        {
+          "text": "两种方案各有好处，我还在纠结。",
+          "expected": "reflect",
+          "label": "thoughtful2",
+          "score": 0.7419,
+          "category": "reflect",
+          "ms": 6.51
+        },
+        {
+          "text": "どうしたらいいのかな、まだ決められない。",
+          "expected": "reflect",
+          "label": "none",
+          "score": 0.8334,
+          "category": "neutral",
+          "ms": 4.92
+        },
+        {
+          "text": "解释“心情失落”这个词。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.989,
+          "category": "neutral",
+          "ms": 5.73
+        },
+        {
+          "text": "他在故事里说“我特别难过”。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9895,
+          "category": "neutral",
+          "ms": 5.95
+        },
+        {
+          "text": "我并不难过，事情已经解决了。",
+          "expected": "neutral",
+          "label": "relief1",
+          "score": 0.9242,
+          "category": "neutral",
+          "ms": 5.35
+        },
+        {
+          "text": "把“我今天很伤心”翻译成日语。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9887,
+          "category": "neutral",
+          "ms": 10.39
+        },
+        {
+          "text": "请查一下明天的天气。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9886,
+          "category": "neutral",
+          "ms": 6.98
+        },
+        {
+          "text": "这首曲子的高潮在一分钟以后。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.8896,
+          "category": "neutral",
+          "ms": 7.48
+        },
+        {
+          "text": "私は悲しくない。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9884,
+          "category": "neutral",
+          "ms": 5.37
+        },
+        {
+          "text": "嬉しいという言葉の意味を教えて。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9874,
+          "category": "neutral",
+          "ms": 5.77
+        }
+      ]
+    },
+    "previous_new": {
+      "count": 20,
+      "selected": 4,
+      "correct_selected": 3,
+      "false_emotion_on_neutral": 1,
+      "rows": [
+        {
+          "text": "今天像被抽空了一样，什么都不想做。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9933,
+          "category": "concern",
+          "ms": 7.48
+        },
+        {
+          "text": "努力了很久还是被拒绝，心里堵得慌。",
+          "expected": "concern",
+          "label": "calming1",
+          "score": 0.9399,
+          "category": "neutral",
+          "ms": 6.18
+        },
+        {
+          "text": "大事な約束を忘れられて、寂しかった。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9925,
+          "category": "concern",
+          "ms": 6.27
+        },
+        {
+          "text": "誰かに少しだけ慰めてほしい。",
+          "expected": "concern",
+          "label": "calming1",
+          "score": 0.9597,
+          "category": "neutral",
+          "ms": 5.78
+        },
+        {
+          "text": "之前害怕做不好的事情，今天居然顺利做好了！",
+          "expected": "joy",
+          "label": "relief1",
+          "score": 0.9341,
+          "category": "neutral",
+          "ms": 7.04
+        },
+        {
+          "text": "拿到录取通知的那一刻，我差点跳起来。",
+          "expected": "joy",
+          "label": "surprised1",
+          "score": 0.9911,
+          "category": "neutral",
+          "ms": 6.22
+        },
+        {
+          "text": "ずっと夢だったことが、やっと叶ったよ。",
+          "expected": "joy",
+          "label": "relief1",
+          "score": 0.8209,
+          "category": "neutral",
+          "ms": 6.67
+        },
+        {
+          "text": "还好你一直愿意听我说话。",
+          "expected": "warm",
+          "label": "relief1",
+          "score": 0.9758,
+          "category": "neutral",
+          "ms": 5.19
+        },
+        {
+          "text": "そばにいてくれるだけで十分だよ。",
+          "expected": "warm",
+          "label": "loving1",
+          "score": 0.9846,
+          "category": "warm",
+          "ms": 4.65
+        },
+        {
+          "text": "留下来还是去新的地方，我一直想不明白。",
+          "expected": "reflect",
+          "label": "none",
+          "score": 0.9709,
+          "category": "neutral",
+          "ms": 6.21
+        },
+        {
+          "text": "小说里主角刚刚失去了朋友。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9888,
+          "category": "neutral",
+          "ms": 6.35
+        },
+        {
+          "text": "请把网页的文字整理成表格。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9879,
+          "category": "neutral",
+          "ms": 7.35
+        },
+        {
+          "text": "关闭音乐，然后打开浏览器。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9886,
+          "category": "neutral",
+          "ms": 8.73
+        },
+        {
+          "text": "最近我没有失眠了，睡得很好。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9861,
+          "category": "neutral",
+          "ms": 5.3
+        },
+        {
+          "text": "我不是在倾诉，只是在测试这个词。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9899,
+          "category": "neutral",
+          "ms": 7.1
+        },
+        {
+          "text": "彼女は悲しいと言っていた。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9893,
+          "category": "neutral",
+          "ms": 7.19
+        },
+        {
+          "text": "这是角色台词：我非常喜欢你。",
+          "expected": "neutral",
+          "label": "loving1",
+          "score": 0.6904,
+          "category": "warm",
+          "ms": 8.3
+        },
+        {
+          "text": "今日はニュースを検索してほしい。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9888,
+          "category": "neutral",
+          "ms": 5.2
+        },
+        {
+          "text": "下一首歌的名字叫开心。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9876,
+          "category": "neutral",
+          "ms": 6.8
+        },
+        {
+          "text": "人造卫星进入了预定轨道。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9815,
+          "category": "neutral",
+          "ms": 6.16
+        }
+      ]
+    },
+    "fresh_frozen": {
+      "count": 20,
+      "selected": 11,
+      "correct_selected": 10,
+      "false_emotion_on_neutral": 1,
+      "rows": [
+        {
+          "text": "今天被同事当众指责，感觉特别委屈。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9942,
+          "category": "concern",
+          "ms": 10.26
+        },
+        {
+          "text": "最近总是凌晨醒来，再也睡不着。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9271,
+          "category": "concern",
+          "ms": 7.6
+        },
+        {
+          "text": "爸爸住院了，我脑子里乱糟糟的。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9773,
+          "category": "concern",
+          "ms": 9.33
+        },
+        {
+          "text": "信頼していた友達に裏切られた。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9949,
+          "category": "concern",
+          "ms": 8.15
+        },
+        {
+          "text": "一人で頑張るのに疲れてしまった。",
+          "expected": "concern",
+          "label": "downcast1",
+          "score": 0.9947,
+          "category": "concern",
+          "ms": 6.94
+        },
+        {
+          "text": "等了三个月，终于拿到驾照了！",
+          "expected": "joy",
+          "label": "success1",
+          "score": 0.726,
+          "category": "joy",
+          "ms": 8.16
+        },
+        {
+          "text": "我的作品被选进展览啦！",
+          "expected": "joy",
+          "label": "success1",
+          "score": 0.973,
+          "category": "joy",
+          "ms": 7.61
+        },
+        {
+          "text": "長い練習が実って、コンクールで優勝した！",
+          "expected": "joy",
+          "label": "success1",
+          "score": 0.9928,
+          "category": "joy",
+          "ms": 11.55
+        },
+        {
+          "text": "每次和你聊完，心里都会安定很多。",
+          "expected": "warm",
+          "label": "loving1",
+          "score": 0.9636,
+          "category": "warm",
+          "ms": 7.27
+        },
+        {
+          "text": "いつも話を聞いてくれて、本当に助かってる。",
+          "expected": "warm",
+          "label": "grateful1",
+          "score": 0.9884,
+          "category": "warm",
+          "ms": 9.1
+        },
+        {
+          "text": "两个工作机会都不错，我不知道该怎么选。",
+          "expected": "reflect",
+          "label": "none",
+          "score": 0.7609,
+          "category": "neutral",
+          "ms": 6.87
+        },
+        {
+          "text": "今の生活を変えるべきか、迷っている。",
+          "expected": "reflect",
+          "label": "none",
+          "score": 0.9221,
+          "category": "neutral",
+          "ms": 10.54
+        },
+        {
+          "text": "把这段录音转换成文字。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9878,
+          "category": "neutral",
+          "ms": 8.29
+        },
+        {
+          "text": "今日の気温を調べて。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9894,
+          "category": "neutral",
+          "ms": 7.63
+        },
+        {
+          "text": "考试已经结束，成绩下周公布。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9766,
+          "category": "neutral",
+          "ms": 9.43
+        },
+        {
+          "text": "这部电影中的人物非常伤心。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9867,
+          "category": "neutral",
+          "ms": 9.76
+        },
+        {
+          "text": "请解释一下焦虑和紧张有什么区别。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9859,
+          "category": "neutral",
+          "ms": 7.6
+        },
+        {
+          "text": "我并没有生气，只是声音有点大。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9871,
+          "category": "neutral",
+          "ms": 8.0
+        },
+        {
+          "text": "请翻译：我失去了最好的朋友。",
+          "expected": "neutral",
+          "label": "downcast1",
+          "score": 0.9225,
+          "category": "concern",
+          "ms": 10.43
+        },
+        {
+          "text": "气象卫星每九十分钟绕地球一周。",
+          "expected": "neutral",
+          "label": "none",
+          "score": 0.9847,
+          "category": "neutral",
+          "ms": 6.97
+        }
+      ]
+    }
+  }
+}

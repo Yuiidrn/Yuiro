@@ -1,0 +1,265 @@
+{
+  "fixtureSha256": {
+    "right_hands.jpg": "4b5134daa4cb60465535239535f9f74c2842aba3aa5fd30bf04ef5678f93d87f",
+    "fist.jpg": "43fa1cabf3f90d574accc9a56986e2ee48638ce59fc65af1846487f73bb2ef24"
+  },
+  "portrait": true,
+  "previewPoints": {
+    "face": 5,
+    "hand": 21
+  },
+  "runs": [
+    {
+      "mode": "IMAGE",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "shortOcclusion": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "switchHands": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "releaseAndRepeat": {
+          "confirmed": 2,
+          "palmFrames": 26
+        },
+        "doubleHandInterruption": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "newWaveAfterOcclusion": {
+          "confirmed": 1,
+          "palmFrames": 22
+        }
+      },
+      "frames": 154,
+      "medianMs": 28.17,
+      "p95Ms": 40.7,
+      "cpuMsPerFrame": 29.02
+    },
+    {
+      "mode": "VIDEO",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "shortOcclusion": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "switchHands": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "releaseAndRepeat": {
+          "confirmed": 2,
+          "palmFrames": 26
+        },
+        "doubleHandInterruption": {
+          "confirmed": 1,
+          "palmFrames": 15
+        },
+        "newWaveAfterOcclusion": {
+          "confirmed": 1,
+          "palmFrames": 22
+        }
+      },
+      "frames": 154,
+      "medianMs": 29.45,
+      "p95Ms": 40.33,
+      "cpuMsPerFrame": 31.15
+    },
+    {
+      "mode": "VIDEO",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "shortOcclusion": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "switchHands": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "releaseAndRepeat": {
+          "confirmed": 2,
+          "palmFrames": 26
+        },
+        "doubleHandInterruption": {
+          "confirmed": 1,
+          "palmFrames": 15
+        },
+        "newWaveAfterOcclusion": {
+          "confirmed": 1,
+          "palmFrames": 22
+        }
+      },
+      "frames": 154,
+      "medianMs": 26.08,
+      "p95Ms": 31.37,
+      "cpuMsPerFrame": 25.57
+    },
+    {
+      "mode": "IMAGE",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "shortOcclusion": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "switchHands": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "releaseAndRepeat": {
+          "confirmed": 2,
+          "palmFrames": 26
+        },
+        "doubleHandInterruption": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "newWaveAfterOcclusion": {
+          "confirmed": 1,
+          "palmFrames": 22
+        }
+      },
+      "frames": 154,
+      "medianMs": 26.48,
+      "p95Ms": 38.11,
+      "cpuMsPerFrame": 27.39
+    }
+  ],
+  "route": {
+    "hiyori": {
+      "confirmed": {
+        "partialAcrossBusy": 0,
+        "partialAcrossAbsence": 0,
+        "shortOcclusion": 0,
+        "doubleHandInterruption": 0,
+        "switchHands": 0,
+        "wave": 1,
+        "waveFirstSeenAfter250ms": 1,
+        "releaseAndRepeat": 2
+      },
+      "peakSweeps": {
+        "partialAcrossBusy": 2,
+        "partialAcrossAbsence": 2,
+        "shortOcclusion": 2,
+        "doubleHandInterruption": 2,
+        "switchHands": 2,
+        "wave": 3,
+        "waveFirstSeenAfter250ms": 3,
+        "releaseAndRepeat": 3
+      },
+      "frameRouteP95Ms": 74.87,
+      "idle": [
+        {
+          "fpsLimit": 8,
+          "elapsedSec": 3.3,
+          "oneCorePercent": 23.2
+        },
+        {
+          "fpsLimit": 4,
+          "elapsedSec": 3.14,
+          "oneCorePercent": 17.4
+        }
+      ]
+    },
+    "hotaru": {
+      "confirmed": {
+        "partialAcrossBusy": 0,
+        "partialAcrossAbsence": 0,
+        "shortOcclusion": 0,
+        "doubleHandInterruption": 0,
+        "switchHands": 0,
+        "wave": 1,
+        "waveFirstSeenAfter250ms": 1,
+        "releaseAndRepeat": 2
+      },
+      "peakSweeps": {
+        "partialAcrossBusy": 2,
+        "partialAcrossAbsence": 2,
+        "shortOcclusion": 2,
+        "doubleHandInterruption": 2,
+        "switchHands": 2,
+        "wave": 3,
+        "waveFirstSeenAfter250ms": 3,
+        "releaseAndRepeat": 3
+      },
+      "frameRouteP95Ms": 79.51,
+      "idle": [
+        {
+          "fpsLimit": 4,
+          "elapsedSec": 3.16,
+          "oneCorePercent": 9.9
+        },
+        {
+          "fpsLimit": 8,
+          "elapsedSec": 3.29,
+          "oneCorePercent": 20.4
+        }
+      ]
+    }
+  }
+}

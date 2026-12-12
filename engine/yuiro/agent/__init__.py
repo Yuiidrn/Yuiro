@@ -10,6 +10,7 @@ from typing import AsyncIterator
 from uuid import uuid4
 
 from pydantic import BaseModel
+from yuiro.agent.response_categorizer import StreamingReplyText
 from yuiro.logger import vlog
 
 # S16：从 AgentLoop 抽离的协作模块（行为逐字保留；本文件通过委派/别名调用它们）
@@ -241,6 +242,7 @@ class OpenAIProvider(LLMProvider):
             raise
 
         tool_slots: dict[int, dict] = {}
+        reply_text = StreamingReplyText()
         # S47：本轮 token 用量（流式下 provider 通常只在**最后一个 chunk** 里给）
         usage: dict | None = None
         try:
@@ -263,7 +265,9 @@ class OpenAIProvider(LLMProvider):
                 if delta is None:
                     continue
                 if delta.content:
-                    yield LLMChunk(kind="token", content=delta.content)
+                    visible = reply_text.feed(delta.content)
+                    if visible:
+                        yield LLMChunk(kind="token", content=visible)
                 if delta.tool_calls:
                     for tc in delta.tool_calls:
                         slot = tool_slots.setdefault(tc.index, {"name": "", "arguments": ""})
@@ -276,6 +280,8 @@ class OpenAIProvider(LLMProvider):
             # 否则若外部消费者在流结束后立即 aclose 本生成器，GeneratorExit
             # 会跳过 finally 之后的 yield，导致 tool_call chunk 丢失、AgentLoop
             # 误以为 LLM 未调用工具。
+            if tail := reply_text.finish():
+                yield LLMChunk(kind="token", content=tail)
             for idx in sorted(tool_slots):
                 slot = tool_slots[idx]
                 args: dict = {}

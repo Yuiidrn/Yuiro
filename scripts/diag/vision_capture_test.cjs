@@ -24,14 +24,18 @@ new Function('require', 'module', 'exports', '__dirname', code)(
   testModule, testModule.exports, path.dirname(filename),
 )
 process.env.ELECTRON_RENDERER_URL = 'http://localhost:5173'
-const debug = {mainFrame: {}, getURL: () => 'http://localhost:5173/dev.html?section=settings'}
-const pet = {mainFrame: {}, getURL: () => 'http://localhost:5173/'}
+const debug = Object.assign(new (require('node:events').EventEmitter)(),{
+  mainFrame: {}, getURL: () => 'http://localhost:5173/dev.html?section=settings'})
+let offer
+debug.isDestroyed = () => false
+const pet = {mainFrame: {}, getURL: () => 'http://localhost:5173/', isDestroyed: () => false,
+  send(channel, payload) {if(channel==='vision:observation-state')return;assert.equal(channel, 'vision:draft-offer');offer=payload}}
 let permission, display
-testModule.exports.registerVisionCapture({
+const capture=testModule.exports.registerVisionCapture({
   setPermissionRequestHandler: cb => {permission = cb},
   setPermissionCheckHandler: () => {},
   setDisplayMediaRequestHandler: cb => {display = cb},
-}, () => debug, () => [debug, pet])
+}, () => debug, () => [debug, pet], () => pet)
 const event = {sender: debug, senderFrame: debug.mainFrame}
 const request = (sender, mediaTypes, isMainFrame = true) => {
   let outcome
@@ -41,6 +45,52 @@ const request = (sender, mediaTypes, isMainFrame = true) => {
 }
 
 async function main() {
+  const snapshot=handlers.get('vision:observation-state'), begin=handlers.get('vision:observation-began')
+  const end=handlers.get('vision:observation-ended'), stop=handlers.get('vision:request-stop')
+  const petEvent={sender:pet,senderFrame:pet.mainFrame}
+  const first={id:require('node:crypto').randomUUID(),kind:'camera'}
+  const second={id:require('node:crypto').randomUUID(),kind:'window'}
+  const stops=[]
+  debug.send=(channel,id)=>{assert.equal(channel,'vision:stop-observation');stops.push(id)}
+  assert.equal(begin(petEvent,first),false)
+  assert.equal(begin({...event,senderFrame:{}},first),false)
+  assert.equal(begin(event,first),true)
+  assert.deepEqual(snapshot(petEvent),first)
+  assert.equal(snapshot(event),null)
+  assert.equal(begin(event,second),false)
+  assert.equal(stop(event,first.id),false)
+  assert.equal(stop(petEvent,first.id),true)
+  assert.deepEqual(snapshot(petEvent),first)
+  end(event,first.id)
+  assert.equal(begin(event,second),true)
+  assert.equal(capture.requestStop(first.id),false)
+  end(event,first.id)
+  assert.deepEqual(capture.active,second)
+  assert.equal(capture.requestStop(second.id),true)
+  assert.deepEqual(stops,[first.id,second.id])
+  for(const signal of ['did-navigate','render-process-gone','destroyed']){
+    debug.emit(signal)
+    assert.equal(snapshot(petEvent),null)
+    assert.equal(debug.listenerCount('did-navigate'),0)
+    if(signal!=='destroyed')assert.equal(begin(event,second),true)
+  }
+  const attach = handlers.get('vision:offer-draft'), take = handlers.get('vision:take-draft')
+  const finish = handlers.get('vision:finish-draft'), receiver = {sender:pet,senderFrame:pet.mainFrame}
+  const img = {role:'hotaru',revision:1,jpeg:'/9j/2Q=='}
+  assert.equal(await attach(receiver,img),'unavailable')
+  assert.equal(await attach(event,{...img,jpeg:'bad'}),'unavailable')
+  const pendingDraft = attach(event,img)
+  assert.equal(await attach(event,img),'occupied')
+  assert.equal(take(event,offer.id),null)
+  assert.equal(take({...receiver,senderFrame:{}},offer.id),null)
+  assert.equal(take(receiver,offer.id),img.jpeg)
+  assert.equal(take(receiver,offer.id),null)
+  finish(receiver,offer.id,'attached')
+  assert.equal(await pendingDraft,'attached')
+  const cancelled = attach(event,img)
+  handlers.get('vision:revoke')(event)
+  assert.equal(await cancelled,'stale')
+  assert.equal(take(receiver,offer.id),null)
   assert.equal(request(pet, ['audio']), true)
   assert.equal(request(pet, ['audio'], false), false)
   assert.equal(request(debug, ['video']), false)

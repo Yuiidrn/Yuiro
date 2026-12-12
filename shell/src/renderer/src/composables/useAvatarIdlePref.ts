@@ -61,6 +61,8 @@ export function useAvatarIdlePref() {
   const glanceStrength=scoped<number>('yuiro-avatar-glance-strength',.7,.55)
   const breathVariation=scoped<boolean>('yuiro-avatar-breath-variation',true)
   const replyMotionsEnabled=scoped<boolean>('yuiro-avatar-reply-motions-enabled',true)
+  const replyMotionStrength=scoped<number>('yuiro-avatar-reply-motion-strength',.9,.7)
+  replyMotionStrength.value=Math.max(0,Math.min(1.5,Number.isFinite(replyMotionStrength.value)?replyMotionStrength.value:.8))
   const replyMaxMs=scoped<number>('yuiro-avatar-reply-max-ms',10000)
   afterglowMs.value=clamp(afterglowMs.value,0,12000,3800)
   glanceStrength.value=Math.max(0,Math.min(1,Number.isFinite(glanceStrength.value)?glanceStrength.value:.6))
@@ -89,7 +91,7 @@ export function useAvatarIdlePref() {
     reactiveEnabled.value=true
     afterglowEnabled.value=true;afterglowMs.value=role.value==='hotaru'?4500:3800
     glanceEnabled.value=true;glanceStrength.value=role.value==='hotaru'?.55:.7
-    breathVariation.value=true;replyMotionsEnabled.value=true;replyMaxMs.value=10000
+    breathVariation.value=true;replyMotionsEnabled.value=true;replyMaxMs.value=10000;replyMotionStrength.value=role.value==='hotaru'?.7:.9
     agentReactionsEnabled.value=true;agentCooldownMs.value=role.value==='hotaru'?14000:10000;agentMaxMs.value=4000
     enabled.value = AVATAR_IDLE_DEFAULTS.enabled
     intervalMinMs.value = AVATAR_IDLE_DEFAULTS.intervalMinMs
@@ -97,7 +99,7 @@ export function useAvatarIdlePref() {
     maxDurationMs.value = AVATAR_IDLE_DEFAULTS.maxDurationMs
   }
 
-  return { afterglowEnabled,afterglowMs,glanceEnabled,glanceStrength,breathVariation,replyMotionsEnabled,replyMaxMs,agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset }
+  return { afterglowEnabled,afterglowMs,glanceEnabled,glanceStrength,breathVariation,replyMotionsEnabled,replyMotionStrength,replyMaxMs,agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset }
 }
 
 /** 区间内随机停顿（min > max 时按 min 处理）。 */

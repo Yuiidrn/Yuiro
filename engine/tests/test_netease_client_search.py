@@ -154,7 +154,7 @@ async def test_island_connect_checks_identity_and_keeps_playback_separate(monkey
     monkeypatch.setattr(main, '_client_search_identity', lambda sid: identity)
     settings = SimpleNamespace(enabled=False)
     monkeypatch.setattr(main.app.state, 'app_config', SimpleNamespace(netease=settings))
-    call = AsyncMock(return_value={'source': 'client_store'})
+    call = AsyncMock(side_effect=[{'window_found': True, 'foreground': True}, {'source': 'client_store'}])
     monkeypatch.setattr(client, '_call', call)
     ws = SimpleNamespace(send_json=AsyncMock())
     payload = {'type': 'media:connect', 'request_id': 7, 'character_id': identity[0],
@@ -168,6 +168,18 @@ async def test_island_connect_checks_identity_and_keeps_playback_separate(monkey
 
     settings.enabled = True
     await main._reply_client_connect(ws, payload, identity[2])
-    call.assert_awaited_once_with('client_state')
+    assert [entry.args[0] for entry in call.await_args_list] == ['client_foreground', 'client_state']
     reply = ws.send_json.call_args.args[0]
     assert (reply['type'], reply['status'], reply['request_id']) == ('media:connect-result', 'ok', 7)
+
+
+@pytest.mark.asyncio
+async def test_island_connect_brings_normal_client_forward_before_cdp_failure(monkeypatch):
+    call = AsyncMock(side_effect=[
+        {'window_found': True, 'foreground': True},
+        RuntimeError('请从系统托盘彻底退出网易云'),
+    ])
+    monkeypatch.setattr(client, '_call', call)
+    with pytest.raises(RuntimeError, match='托盘'):
+        await client.connect()
+    assert [entry.args[0] for entry in call.await_args_list] == ['client_foreground', 'client_state']

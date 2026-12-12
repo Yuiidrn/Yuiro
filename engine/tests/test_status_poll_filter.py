@@ -13,3 +13,7 @@ def test_only_successful_status_poll_is_hidden():
     assert gate.filter(record('/api/status', 401))
     assert gate.filter(record('/api/status', method='POST'))
     assert gate.filter(record('/api/diary'))
+    assert not gate.filter(record('/api/vision/face/frame', method='POST'))
+    assert not gate.filter(record('/api/vision/face/frame', 204, 'OPTIONS'))
+    assert gate.filter(record('/api/vision/face/frame', 409, 'POST'))
+    assert gate.filter(record('/api/vision/face/start', method='POST'))

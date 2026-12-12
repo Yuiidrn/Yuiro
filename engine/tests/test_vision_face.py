@@ -60,11 +60,117 @@ def test_wave_needs_reversals_and_rearms_after_hand_leaves():
     assert palm(.55, 4.6)
 
 
+def test_wave_threshold_requires_both_screen_and_face_relative_displacement():
+    track = WaveTrack()
+    for i, shift in enumerate([0, .06, -.06, .08]):
+        assert not track.observe((.55+shift, .1, "Left"), 1+i*.125, face_x=.3+shift)
+    assert track.sweeps == 0
+    assert track.bounds(.1, .38) == pytest.approx((.515, .665))
+    for i, x in enumerate([.68, .52, .7]):
+        confirmed = track.observe((x, .1, "Left"), 1.6+i*.125, face_x=.38)
+        assert confirmed == (i == 2)
+
+
+@pytest.mark.parametrize("break_state", ["absent", "multiple", "quality", "gap"])
+def test_face_must_reverify_after_losing_track(break_state):
+    user = np.array([1., 0.])
+    lease = FaceLease(("hotaru", 4), "observe", templates=[user])
+    lease.observe("visible", user, 1)
+    lease.observe("visible", user, 1.2)
+    if break_state != "gap":
+        lease.observe(break_state, None, 1.4)
+    assert lease.observe("visible", None, 3)[0] != "tracking"
+    assert not lease.present
+    assert lease.observe("visible", user, 3.2)[0] == "confirming"
+    assert lease.observe("visible", user, 3.4)[0] == "verified"
+
+
+def test_nod_preview_requires_lowering_and_return_with_one_continuous_track():
+    from yuiro.vision_face import NodTrack, nose_position
+
+    points = np.array([12, 18, 18, 18, 15, 24, 12, 30, 18, 30], dtype=float) * 2
+    def landmark_position(points):
+        return nose_position(np.r_[np.zeros(4), points, .98])
+
+    assert landmark_position(points) == .5
+    assert landmark_position(points * 2 + 42) == .5
+    turned = points.copy()
+    turned[4] += 12
+    assert landmark_position(turned) is None
+    track = NodTrack()
+    sequence = [.5, .5, .5, .65, .66, .52, .52, .65, .52]
+    stages = [track.observe(x, 1+i*.15) for i, x in enumerate(sequence)]
+    assert stages.count("confirmed") == 1 and stages[3] == "lowered"
+    assert track.observe(.5, 4) == "settling"
+    for tick in [4.2, 4.4, 4.6]:
+        track.observe(.5, tick)
+    assert track.observe(.65, 4.8) == "lowered"
+    assert track.observe(None, 5) == "waiting"
+    assert track.observe(.5, 5.1) == "settling"
+
+
+def test_nod_guide_matches_down_and_return_and_discards_expired_baselines():
+    from yuiro.vision_face import NodTrack
+
+    track = NodTrack()
+    for at in (1, 1.125, 1.25):
+        track.observe(.5, at)
+    assert track.guide(None, 1.375) is None
+    assert track.guide(.63, 1.375) == (1.083, .62)
+    assert track.observe(.63, 1.375) == "lowered"
+    assert track.guide(.52, 1.5) == (.167, .55)
+    assert track.observe(.52, 1.5) == "confirmed"
+    assert track.guide(.51, 1.625) is None
+    assert track.guide(.51, 4) is None
+
+    for i in range(24):
+        # 持续低头后抬回、转头丢失有效鼻尖，均没有一次完整的短点头。
+        stage = track.observe(.5 if i < 4 else .68 if i < 19 else None if i == 19 else .5, 4+i*.125)
+        assert stage != "confirmed"
+
+
+@pytest.mark.parametrize("hz", [6, 8, 12, 25])
+def test_nod_accumulates_gradual_lowering_but_ignores_small_or_sustained_motion(hz):
+    from yuiro.vision_face import NodTrack
+
+    def replay(depth, down_s, hold_s):
+        track = NodTrack()
+        stages = []
+        for i in range(5*hz):
+            t = i/hz
+            dip = min(1, max(0, (t-1)/down_s), max(0, 1-(t-1-down_s-hold_s)/.4))
+            stages.append(track.observe(.5+depth*dip, 1+t))
+        return stages
+
+    for down_s in (.2, .35, .5, .65):
+        assert replay(.22, down_s, .12).count("confirmed") == 1
+    assert "confirmed" not in replay(.07, .5, .12)
+    assert "confirmed" not in replay(.22, .5, 1.8)
+    assert "confirmed" not in replay(.22, 2.5, .12)
+
+
 def test_wave_does_not_join_different_hands_or_stalled_frames():
     track = WaveTrack()
     for tick, x, hand in ((1, .40, "Left"), (1.2, .52, "Left"), (1.4, .40, "Right"),
                           (1.6, .52, "Right"), (2.7, .40, "Right"), (2.9, .52, "Right")):
         assert not track.observe((x, .10, hand), tick)
+
+
+def test_losing_open_palm_ends_partial_wave_but_single_dropout_does_not_rearm_a_confirmed_wave():
+    track = WaveTrack()
+    def palm(x, tick):
+        return track.observe((x, .1, "Right"), tick)
+
+    for i, x in enumerate((.4, .5, .4)):
+        assert not palm(x, 1 + i*.125)
+    assert track.sweeps == 2
+    assert not track.observe(None, 1.375) and track.sweeps == 0
+    for i, x in enumerate((.5, .6, .5)):
+        assert not palm(x, 1.5 + i*.125)
+    assert palm(.6, 1.875)
+    assert not track.observe(None, 2) and track.latched
+    assert not palm(.5, 2.125)
+    assert not track.observe(None, 2.875) and not track.latched
 
 
 def test_open_palm_geometry_rejects_closed_fingers():
@@ -151,7 +257,8 @@ async def test_face_attention_via_frame(
     lease.models = SimpleNamespace(inspect=lambda jpeg, match: ("visible", None))
     if wave:
         lease.present = True
-        lease.wave_track = SimpleNamespace(observe=lambda palm, now: palm is not None, sweeps=3)
+        lease.models.attention = {"x":0}
+        lease.wave_track = SimpleNamespace(observe=lambda palm, now, *, face_x: palm is not None, sweeps=3)
         lease.wave_classifier = SimpleNamespace(palm=lambda jpeg: (0.5, 0.1, "Left"))
     app.state.face_lease = lease
     before = presence.state()["counters"]
@@ -169,6 +276,8 @@ async def test_face_attention_via_frame(
             if greet and code == "allowed":
                 assert len(messages) == count + 1
                 assert messages[-1]["channel"] == "bubble"
+                assert messages[-1]["observation_id"] == lease.observation_id
+                assert lease.token not in repr(messages[-1])
                 if wave:
                     assert presence.preview(ProactiveIntent(text="再次挥手"), visual_wave=True).code == "cooldown"
             else:

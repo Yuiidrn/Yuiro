@@ -1,0 +1,77 @@
+{
+  "role": "hotaru",
+  "scope": "actual renderer controlled performance, no Agent/TTS/microphone",
+  "late_pose_range": {
+    "ParamAngleX": 2.401950008889114,
+    "ParamAngleY": 1.4798525182649156,
+    "ParamAngleZ": 1.7400179178624198,
+    "ParamBodyAngleX": 1.0354522132466868,
+    "ParamBodyAngleZ": 0.7429258312117499,
+    "ParamEyeBallX": 0,
+    "ParamEyeBallY": 0
+  },
+  "motion_before_later_cue": {
+    "expression": "exp_bsmile01",
+    "motion": "Motion",
+    "motionIndex": 22,
+    "until": 1796308637300
+  },
+  "motion_during_later_cue": {
+    "expression": "exp_puzzled01",
+    "motion": "Motion",
+    "motionIndex": 22,
+    "until": 1796308637300
+  },
+  "sdk_started": [
+    {
+      "scene": "reply",
+      "slot": "celebrate",
+      "reason": "started",
+      "motion": {
+        "group": "Motion",
+        "index": 22,
+        "durationMs": 2967
+      },
+      "atMs": 13778.199999988079
+    },
+    {
+      "scene": "reply",
+      "slot": "thinking",
+      "reason": "started",
+      "motion": {
+        "group": "Motion",
+        "index": 40,
+        "durationMs": 2333
+      },
+      "atMs": 17779.69999998808
+    }
+  ],
+  "cancel_cleared": true,
+  "priority_protected": true,
+  "physics": {
+    "frames": 1794,
+    "mismatches": 0,
+    "inputs": {
+      "ParamAngleX": -0.9792681932449341,
+      "ParamAngleY": 2.67403507232666,
+      "ParamAngleZ": -0.26120319962501526,
+      "ParamBodyAngleX": -0.016691895201802254,
+      "ParamBodyAngleZ": -0.4381217658519745
+    },
+    "secondary": {
+      "ParamStallRotailtionL": 0.5,
+      "ParamStallRotailtionR": 0.5,
+      "ParamStallONL": 0,
+      "ParamStallONR": 0,
+      "ParamSodeFrillR1": -0.014858797192573547,
+      "ParamSodeFrillR2": -0.0003331127227284014,
+      "ParamSodeFrillL1": -0.01549896877259016,
+      "ParamSodeFrillL2": 5.330060957930982e-05,
+      "ParamStall1": 0.01667723059654236,
+      "ParamStall2": -0.0016814545961096883,
+      "ParamStall3": 0.0007783983601257205,
+      "ParamStallFuwa1": -0.0032431299332529306,
+      "ParamStallFuwa2": -0.0008535617380402982
+    }
+  }
+}

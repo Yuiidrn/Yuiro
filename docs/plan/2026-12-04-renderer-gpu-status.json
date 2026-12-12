@@ -1,0 +1,68 @@
+{
+  "devices": [
+    {
+      "vendorId": 4318,
+      "deviceId": 9504,
+      "subSysId": 293870853,
+      "revision": 161,
+      "vendorString": "",
+      "deviceString": "",
+      "driverVendor": "NVIDIA",
+      "driverVersion": "32.0.15.9636"
+    },
+    {
+      "vendorId": 4098,
+      "deviceId": 5761,
+      "subSysId": 293936389,
+      "revision": 200,
+      "vendorString": "",
+      "deviceString": "",
+      "driverVendor": "",
+      "driverVersion": "30.0.14052.10001"
+    },
+    {
+      "vendorId": 4098,
+      "deviceId": 5761,
+      "subSysId": 293936389,
+      "revision": 200,
+      "vendorString": "",
+      "deviceString": "",
+      "driverVendor": "",
+      "driverVersion": "30.0.14052.10001"
+    },
+    {
+      "vendorId": 5140,
+      "deviceId": 140,
+      "subSysId": 0,
+      "revision": 0,
+      "vendorString": "",
+      "deviceString": "",
+      "driverVendor": "",
+      "driverVersion": "10.0.26100.9818"
+    }
+  ],
+  "featureStatus": {
+    "2d_canvas": "enabled",
+    "canvas_oop_rasterization": "enabled_on",
+    "direct_rendering_display_compositor": "disabled_off_ok",
+    "gpu_compositing": "enabled",
+    "multiple_raster_threads": "enabled_on",
+    "opengl": "enabled_on",
+    "rasterization": "enabled",
+    "raw_draw": "disabled_off_ok",
+    "skia_graphite": "disabled_off",
+    "video_decode": "enabled",
+    "video_encode": "enabled",
+    "vulkan": "disabled_off",
+    "webgl": "enabled",
+    "webgl2": "enabled",
+    "webgpu": "enabled",
+    "webnn": "disabled_off"
+  },
+  "aux": {
+    "glRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.9636)",
+    "glVendor": "Google Inc. (NVIDIA)",
+    "glVersion": "OpenGL ES 2.0.0 (ANGLE 2.1.23876 git hash: fffbc739779a)",
+    "skiaBackendType": null
+  }
+}

@@ -971,6 +971,7 @@ class VoicePipeline:
         # 前置缓冲帧数上限：每帧 512 采样 @16kHz = 32ms
         self._pre_roll_frames = max(1, int(pre_roll_ms / 32))
         self._speak_tasks: dict[str, asyncio.Task] = {}
+        self._interrupt_tasks: dict[str, asyncio.Task] = {}
         # S03：LLM 回合 task（barge-in 时立即取消，不等 LLM 返回）
         self._turn_tasks: dict[str, asyncio.Task] = {}
         # ★ 回合**代际**：`interrupt()` 时 ++。SpeechEnd 任务记下自己派发时的代际，
@@ -1056,6 +1057,16 @@ class VoicePipeline:
     async def warmup(self) -> None:
         """预热 VAD 与 ASR 模型并上报进度；任一失败仍尝试另一组件。"""
         self._set_state(self.STATE_LOADING, "vad", 0.0)
+        backend = getattr(self, "_model_backend", None)
+        if backend is not None:
+            try:
+                await asyncio.to_thread(backend.warmup)
+            except Exception as exc:
+                vlog("voice", f"[warmup] 语音模型 Worker 加载失败: {type(exc).__name__}: {exc}")
+                self._set_state(self.STATE_ERROR, self._loading_stage, self._loading_progress)
+                raise
+            self._set_state(self.STATE_READY, "ready", 1.0)
+            return
         try:
             if self._vad is None:
                 self._vad = self._build_vad()
@@ -1934,66 +1945,80 @@ class VoicePipeline:
                                 await self._emit(session_id, "tts:end", {})
                         finally:
                             try:
-                                await asyncio.sleep(self._asr_lock_cool_ms / 1000)
+                                if not cancelled:
+                                    await asyncio.sleep(self._asr_lock_cool_ms / 1000)
                             finally:
                                 if self._tts_managers.get(session_id) is mgr:
                                     self._tts_managers.pop(session_id, None)
                                     self._asr_locked[session_id] = False
 
     def interrupt(self, session_id: str) -> asyncio.Task | None:
+        """立即发起停播，返回等待本次语音工作收尾的任务。"""
         self.playback.clear(session_id)
-        # S03：先取消 LLM 回合（不再后台跑完），再取消 TTS 播放任务
-        turn = self._turn_tasks.pop(session_id, None)
-        if turn is not None and not turn.done():
-            turn.cancel()
-        # ★ 代际 ++：让**所有在途**的 SpeechEnd 任务（含正在等锁的那些）在拿到锁后
-        #   自行作废。只 cancel `_turn_tasks` 是不够的 —— 等锁中的任务还没登记进去，
-        #   取消不到它（见 `_turn_gen` 声明处的说明）。
+        # 等锁中的旧 SpeechEnd 即使尚未登记，也会被本地代际拦下。
         self._turn_gen[session_id] = self._turn_gen.get(session_id, 0) + 1
-        pending = self._pending_end.pop(session_id, None)
-        if pending is not None and not pending.done():
-            pending.cancel()
-        task = self._speak_tasks.get(session_id)
-        if task is not None and not task.done():
-            task.cancel()
-        # S04：作废在途 TTS 合成段（epoch++，唤醒等待者）
-        mgr = self._tts_managers.get(session_id)
+        producers = (
+            self._pending_end.pop(session_id, None),
+            self._turn_tasks.pop(session_id, None),
+            self._speak_tasks.pop(session_id, None),
+        )
         try:
-            _loop = asyncio.get_running_loop()
+            loop = asyncio.get_running_loop()
         except RuntimeError:
-            _loop = None  # 同步调用场景（如单测）：跳过事件与 epoch 唤醒
-        if _loop is not None and mgr is not None:
-            _loop.create_task(mgr.interrupt())
+            loop = None  # 保持同步调用兼容，跳过异步清理与通知。
+        caller = asyncio.current_task() if loop is not None else None
+        pending = []
+        for task in dict.fromkeys(producers):
+            if task is None or task is caller:
+                continue
+            if not task.done() and not task.cancelling():
+                task.cancel()
+            pending.append(task)
+
         self._speaking[session_id] = False
         self._asr_locked[session_id] = False
-        # ★ 关键分支：barge-in 是**发生在用户说话的过程中**的 —— 此刻 VAD 刚在
-        #   SpeechStart 分支写入 `_audio`（含补回的前置音频）并置 `_recording=True`。
-        #   若在这里无脑清空，用户"用来打断的那句话"的音频就被删掉了：轻则只识别出
-        #   半句，重则什么都没有 —— 表现就是"我说了新的，她还在念旧的"。
-        #   所以：**录音中 → 保住本句；否则（例如前端主动 interrupt）才清干净。**
+        # 录音中的缓冲是用户用来打断的新一句，必须完整递交 ASR。
         if self._recording.get(session_id):
-            _kept = len(self._audio.get(session_id, []))
-            vlog(
-                "voice",
-                f"[{session_id[:8]}] 打断发生在用户说话中：保留本句 {_kept} 帧供识别",
-            )
+            kept = len(self._audio.get(session_id, []))
+            vlog("voice", f"[{session_id[:8]}] 打断时正在录音：保留本句 {kept} 帧")
         else:
             self._audio[session_id] = []
             self._pcm_in[session_id] = bytearray()
             self._recording[session_id] = False
-            # 连带清掉冻结的那一句（非录音态被中断 = 这句不要了），避免残留污染下一轮
             self._frozen_audio.pop(session_id, None)
-        # S01：被中断的交互丢弃 trace（不输出半途汇总）
         self._traces.pop(session_id, None)
-        # S03：通知前端立即停播（清播放队列 + 停口型；本地操作，无需等引擎往返）
-        notification = None
-        if _loop is not None:
-            notification = _loop.create_task(
-                emit_owned(self, capture_owner(self, session_id),
-                           "tts:interrupted", {"reason": "barge-in"})
-            )
-        vlog(
-            "voice",
-            f"[{session_id[:8]}] 打断 (barge-in)：LLM 回合与 TTS 已取消，已通知前端停播",
-        )
-        return notification
+        if loop is None:
+            return None
+
+        pending.append(loop.create_task(
+            emit_owned(self, capture_owner(self, session_id),
+                       "tts:interrupted", {"reason": "barge-in"})
+        ))
+        previous = self._interrupt_tasks.get(session_id)
+        if previous is not None:
+            pending.append(previous)
+        manager = self._tts_managers.get(session_id)
+        if manager is not None:
+            pending.append(loop.create_task(manager.interrupt()))
+        closing = asyncio.gather(*pending, return_exceptions=True)
+        started = time.monotonic()
+        vlog("voice", f"[{session_id[:8]}] 打断：已发起停播与旧任务清理")
+
+        async def settle() -> None:
+            try:
+                results = await asyncio.shield(closing)
+                failures = [
+                    type(result).__name__ for result in results if isinstance(result, Exception)
+                ]
+                elapsed = (time.monotonic() - started) * 1000
+                vlog("voice", f"[{session_id[:8]}] 打断清理结束 {elapsed:.1f}ms failures={failures}")
+            except asyncio.CancelledError:
+                await closing
+                raise
+            finally:
+                if self._interrupt_tasks.get(session_id) is asyncio.current_task():
+                    self._interrupt_tasks.pop(session_id, None)
+
+        cleanup = loop.create_task(settle())
+        self._interrupt_tasks[session_id] = cleanup
+        return cleanup

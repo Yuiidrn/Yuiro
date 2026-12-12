@@ -29,6 +29,7 @@ async def test_short_control_respects_role_and_maps_stop_to_pause(monkeypatch):
 @pytest.fixture(autouse=True)
 def clean_owner(monkeypatch):
     monkeypatch.setattr(client, '_owner', None)
+    monkeypatch.setattr(client, '_last_playlist', None)
     monkeypatch.setattr(client, '_epoch', 0)
     monkeypatch.setattr(client, '_lock', asyncio.Lock())
 
@@ -171,3 +172,70 @@ def test_state_socket_never_connects_elsewhere(url):
 def test_exact_local_state_socket():
     url='ws://127.0.0.1:9223/devtools/page/a'
     assert native._checked_socket(url) == url
+
+
+@pytest.mark.asyncio
+async def test_native_playlist_keeps_owner_at_track_boundary(monkeypatch):
+    playlist = {**TRACK, 'playlist_id': '123', 'queue_version': 8, 'queue_key': '3:42', 'mode': 'playRandom'}
+    next_track = {**playlist, 'song_id': '442495638', 'queue_version': 9}
+    call = AsyncMock(side_effect=[{}, {'queue_version': 7}, {'playlist_id': '123'}])
+    monkeypatch.setattr(client, '_call', call)
+    read = AsyncMock(side_effect=[playlist, next_track, next_track, {**next_track, 'status': 'paused'}])
+    monkeypatch.setattr(client, '_read', read)
+    state = await client.play_playlist('123', IDENTITY)
+    updated = await client.control(IDENTITY, state['playback_id'], 'state')
+    assert updated['song_id'] == next_track['song_id']
+    assert updated['playback_id'] == state['playback_id']
+    call.side_effect = None
+    call.return_value = {}
+    client.invalidate()
+    await client.release()
+    call.assert_awaited_with('pause', expected_title=next_track['name'])
+    assert client._owner is None
+
+
+@pytest.mark.asyncio
+async def test_playlist_mode_rebinds_confirmed_queue_and_rejects_external_queue(monkeypatch):
+    state = {**TRACK, 'playlist_id': '123', 'queue_key': '3:42', 'mode': 'playCycle'}
+    monkeypatch.setattr(client, '_owner', {
+        'identity': IDENTITY, 'epoch': 0, 'playlist_id': '123', 'queue_key': '3:42',
+        'song_id': TRACK['song_id'], 'playback_id': 'queue',
+    })
+    changed = {**state, 'queue_key': '4:42', 'mode': 'playRandom'}
+    monkeypatch.setattr(client, '_read', AsyncMock(side_effect=[state, changed, {**changed, 'queue_key': '5:42'}]))
+    call = AsyncMock(return_value={'mode': 'playRandom', 'queue_key': '4:42'})
+    monkeypatch.setattr(client, '_call', call)
+    updated = await client.control(IDENTITY, 'queue', 'shuffle_loop')
+    assert updated['mode'] == 'playRandom'
+    assert await client.control(IDENTITY, 'queue', 'pause') is None
+    call.assert_awaited_once_with('client_queue_mode', song_id=TRACK['song_id'], playlist_id='123',
+                                 queue_key='3:42', mode='playRandom')
+
+
+@pytest.mark.asyncio
+async def test_context_actions_use_only_current_owner_and_verified_last_playlist(monkeypatch):
+    owner = {'identity': IDENTITY, 'epoch': 0, 'playback_id': 'p', 'song_id': TRACK['song_id']}
+    monkeypatch.setattr(client, '_owner', owner)
+    monkeypatch.setattr(client, '_last_playlist', (IDENTITY, 'liked', '123'))
+    state = {**TRACK, 'liked': True}
+    control = AsyncMock(return_value=state)
+    reopen = AsyncMock(return_value={**state, 'playlist_id': '123'})
+    monkeypatch.setattr(client, 'control', control)
+    monkeypatch.setattr(client, 'play_playlist', reopen)
+
+    assert await client.context_command('如果我说喜欢这首呢？', IDENTITY) is None
+    assert (await client.context_command('收藏这首', ('hotaru', 4, 'other')))['recovery'] == 'library'
+    control.assert_not_awaited()
+    assert (await client.context_command('请把这首加入收藏。', IDENTITY))['note'] == '已喜欢这首歌'
+    control.assert_awaited_once_with(IDENTITY, 'p', 'like')
+    assert (await client.context_command('继续刚才那个歌单', IDENTITY))['state']['playlist_id'] == '123'
+    reopen.assert_awaited_once_with('liked', IDENTITY, expected_id='123', after_playback_id='p')
+    assert (await client.context_command('把这个歌单改成随机循环', IDENTITY))['recovery'] == 'library'
+    owner['playlist_id'] = '123'
+    await client.context_command('把这个歌单改成随机循环', IDENTITY)
+    control.assert_awaited_with(IDENTITY, 'p', 'shuffle_loop')
+
+
+def test_unconfirmed_favorite_never_emits_success():
+    assert client.music_receipt({**TRACK, 'liked': False}, 'like')['recovery'] == 'connect'
+    assert client.music_receipt(None, 'state')['recovery'] == 'library'

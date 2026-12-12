@@ -124,18 +124,24 @@ assert.equal(next('speaking','control:closed'),'speaking')
 const appSource=fs.readFileSync('shell/src/renderer/src/App.vue','utf8')
 const closeHandler=appSource.split('  socket.onclose = (event) => {')[1].split('  socket.onerror =')[0]
 function closeScenario(stale,code){
+ let warmSync=0
  const effects=[],owner={},state={socket:stale?{}:owner,connectionSocket:owner,
+   petComponent:{value:{clearCameraAttention(){}}},
+   cancelReaction(){},
+   syncSemanticWarmup(){warmSync++;assert.equal(state.controlReady.value,false)},
    officialPending:{value:true},mediaRequestId:0,resultCharacterSwitching:false,
    modelConfigRequest:0,isRecording:{value:true},sessionId:{value:'session'},SESSION_KEY:'session-key',
    connClass:{value:'ok'},connSymbol:{value:'●'},localStorage:{removeItem(){}},
-   resetMusicConnect(){},controlReady:true,clearTimeout(){},musicOperationTimer:0,musicStatusPoll:0,
+   resetMusicConnect(){},controlReady:{value:true},clearTimeout(){},musicOperationTimer:0,musicStatusPoll:0,
    presenceEvent:e=>effects.push(e),clearResultCard(){},hideSpeech(){},stopPlayback:()=>effects.push('stop'),
    stop:async()=>{},log(){},scheduleReconnect:ms=>effects.push(ms),event:{code}}
  vm.runInNewContext('((event)=>{'+closeHandler.trim().replace(/;$/,'')+')(event)',state)
- return {effects,state}
+ return {effects,state,warmSync}
 }
 assert.equal(closeScenario(true,1012).effects.length,0)
+assert.equal(closeScenario(true,1012).warmSync,0)
 const closed=closeScenario(false,1006);assert.equal(closed.effects[0],'control:closed');assert.equal(closed.state.officialPending.value,false)
+assert.equal(closed.warmSync,1)
 console.log('Control lifecycle: stale close ignored; current close resets waiting presence and preserves actual speaking. Passed.')
 
 const switched=closeScenario(false,1012)
@@ -160,7 +166,9 @@ console.log('Fixed idle: explicit single clip overrides random pool; missing cli
 const canvasSource=fs.readFileSync('shell/src/renderer/src/components/Live2DCanvas.vue','utf8')
 const completeSource='function completeAppearance():void{'+canvasSource.split('function completeAppearance():void{')[1].split('function scheduleRelease(')[0]
 const finishCalls=[],finishContext={limbReturn:{begin(){}},stopModelMotion:()=>finishCalls.push('stop-sdk'),replyMotionOwned:true,startAfterglow:()=>false,afterglow:{active:()=>false},lastRenderedPose:null,motionReturn:null,listeningGestureActive:true,model:{internalModel:{motionManager:{stopAllMotions:()=>finishCalls.push('stop-sdk')}}},motionRequestRevision:1,sdkMotionActive:true,speechGestureActive:true,finishReceipt:()=>finishCalls.push('receipt'),clearReleaseTimer(){},intentLease:{reset(){}},restorePresenceExpression(){},avatarState:{value:{motion:'Idle',motionIndex:6}},startIdle:()=>finishCalls.push('idle')}
+Object.assign(finishContext,{listenerUntil:0,replyEngaged:true,replyPoseValues:{ParamAngleY:99},lastRenderedPose:{ParamAngleY:7}})
 vm.runInNewContext(ts.transpileModule(completeSource+'completeAppearance();',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,finishContext)
+assert.equal(finishContext.replyPoseValues.ParamAngleY,7,'reply resumes from actual material end pose, not stale pre-clip target')
 assert.equal(finishCalls[0],'stop-sdk');assert.equal(finishCalls.at(-1),'idle')
 assert.equal(finishContext.motionRequestRevision,2);assert.equal(finishContext.avatarState.value.motion,'')
 console.log('Appearance finish: stop looping SDK motion before receipt and idle recovery; invalidate pending requests. Passed.')
@@ -196,6 +204,22 @@ assert.equal(audioContext.avatarGeneration.value,3);assert.equal(audioEffects[0]
 audioContext.msg.generation=2;replyHandler('tts:reply_end',audioContext);assert.equal(audioEffects.length,1)
 audioContext.msg.generation=3;replyHandler('tts:reply_end',audioContext);assert.equal(audioEffects[1],'end')
 console.log('Actual reply handlers: stale frames cannot enqueue or end; accepted newer audio raises generation floor.')
+
+const resetPerformance=appSource.match(/function resetReplyPerformance\(\)\{[\s\S]*?\n\}/)[0]
+let reactionCancellations=0
+Object.assign(audioContext,{replyCuesEnded:false,confirmedReplyText:'',replyFeedbackShown:false,lastReplyExpression:undefined,
+ cancelReaction:()=>reactionCancellations++,
+ agentReactions:{reset(){}},clearSentenceExpression(){},petComponent:{value:{cancelPerformance(){}}}})
+vm.runInNewContext(resetPerformance+'; resetReplyPerformance(); resetReplyPerformance();',audioContext)
+assert.equal(audioContext.avatarGeneration.value,3,'本地重置与未生成的音乐请求不推进服务端代际')
+assert.equal(reactionCancellations,2,'每次回合重置都撤销旧语义候选')
+audioContext.msg.generation=4;replyHandler('tts:reply_audio',audioContext)
+assert.equal(audioEffects.at(-1),'queued')
+audioContext.msg.generation=5;replyHandler('interrupt:complete',audioContext)
+assert.equal(audioContext.avatarGeneration.value,5)
+const accepted=audioEffects.length
+audioContext.msg.generation=4;replyHandler('tts:reply_audio',audioContext)
+assert.equal(audioEffects.length,accepted,'服务端确认取消后仍拒收旧音频')
 
 assert.equal(next('speaking','mic:stop'),'speaking')
 assert.equal(next('thinking','mic:stop'),'thinking')

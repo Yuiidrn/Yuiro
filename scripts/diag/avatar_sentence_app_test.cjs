@@ -5,6 +5,7 @@ const source=fs.readFileSync('shell/src/renderer/src/App.vue','utf8')
 const block=source.split('function clearSentenceExpression()')[1].split("const presence = ref<Presence>")[0]
 const calls=[]
 const scope={sentenceExpression:new model.exports.SentenceExpression(),sentenceOwner:null,
+ playedCueSentence:-1,clearReplyCues(){},
  avatarGeneration:{value:2},sessionId:{value:'s'},activeCharacter:{value:'hotaru'},resultCharacterSwitching:false,
  petComponent:{value:{applySentenceEmotion:v=>calls.push(v),cancelPerformance(){}}},agentReactions:{reset(){}}}
 vm.runInNewContext(compile('function clearSentenceExpression()'+block),scope)

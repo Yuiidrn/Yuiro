@@ -1,0 +1,60 @@
+{
+  "scope": "actual renderer controlled signals; not camera/Agent/TTS test",
+  "role": "hotaru",
+  "listening_direction": {
+    "emotion": "thinking",
+    "attention": "engaged",
+    "rhythm": "gentle",
+    "intensity": 0.42,
+    "reason": "concern-for-user",
+    "speaker": "react"
+  },
+  "reply_direction": {
+    "emotion": "shy",
+    "attention": "averted",
+    "rhythm": "gentle",
+    "intensity": 0.55,
+    "reason": "confirmed-reply",
+    "speaker": "say"
+  },
+  "zero_head_amplitude_settled": {
+    "ParamAngleX": -0.008209486174265248,
+    "ParamAngleY": -0.006860616744565189,
+    "ParamAngleZ": 0.005477101043935878,
+    "ParamBodyAngleX": -0.00014432709493796073,
+    "ParamBodyAngleZ": 0.000892292344098541,
+    "ParamEyeBallX": 0.00806809515398779,
+    "ParamEyeBallY": 0.014478609258056047
+  },
+  "layer_hot_update": true,
+  "camera_target_accepted": true,
+  "camera_ttl_expired": true,
+  "material_priority": true,
+  "physics": {
+    "frames": 359,
+    "mismatches": 0,
+    "inputs": {
+      "ParamAngleX": -7.004305839538574,
+      "ParamAngleY": 6.869811534881592,
+      "ParamAngleZ": -1.5605273246765137,
+      "ParamBodyAngleX": -0.6412689685821533,
+      "ParamBodyAngleZ": -0.5176321864128113
+    },
+    "secondary": {
+      "ParamStallRotailtionL": 0.49869218468666077,
+      "ParamStallRotailtionR": 0.49859967827796936,
+      "ParamStallONL": 0,
+      "ParamStallONR": 0,
+      "ParamSodeFrillR1": -0.09671850502490997,
+      "ParamSodeFrillR2": 0.01860661804676056,
+      "ParamSodeFrillL1": -0.017196789383888245,
+      "ParamSodeFrillL2": 0.002523388946428895,
+      "ParamStall1": 0.08071170747280121,
+      "ParamStall2": -0.0158718042075634,
+      "ParamStall3": -0.026350945234298706,
+      "ParamStallFuwa1": 0.021882768720388412,
+      "ParamStallFuwa2": -0.06167642027139664
+    }
+  },
+  "cancel_clean": true
+}

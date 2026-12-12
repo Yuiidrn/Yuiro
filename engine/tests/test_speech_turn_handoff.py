@@ -112,6 +112,61 @@ async def test_unified_cancel_stops_reply_and_dispatches_voice_before_joining(re
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('registered', [False, True])
+async def test_cancel_notifies_before_voice_cleanup_and_preserves_new_input(registered):
+    started, sent, closing, release = (asyncio.Event() for _ in range(4))
+    events = []
+
+    class TTS:
+        async def synthesize_segment(self, text):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                closing.set()
+                await release.wait()
+
+    async def emit(sid, kind, payload):
+        if kind == 'tts:interrupted':
+            sent.set()
+
+    async def publish(event):
+        events.append(event['type'])
+
+    sessions = SessionManager()
+    session = sessions.attach_control(object())
+    sid = session.session_id
+    pipe = VoicePipeline(tts=TTS(), event_callback=emit, asr_lock_cool_ms=0)
+    registry = RuntimeRegistry()
+    registry.register(SpeechRuntimeAdapter(pipe))
+    scope = production(pipe, {}, sessions=sessions, events=SimpleNamespace(publish=publish),
+                       runtimes=registry if registered else None)
+    assert await pipe.speak_text(sid, '旧回复')
+    await asyncio.wait_for(started.wait(), 1)
+    pipe._recording[sid] = True
+    pipe._audio[sid] = [b'new input']
+    first = asyncio.create_task(scope['_cancel_turn'](sid, 'fixture'))
+    second = None
+    try:
+        await asyncio.wait_for(sent.wait(), 1)
+        await asyncio.wait_for(closing.wait(), 1)
+        assert not first.done() and events == []
+        assert session.generation == 1 and pipe._audio[sid] == [b'new input']
+        sent.clear()
+        second = asyncio.create_task(scope['_cancel_turn'](sid, 'fixture'))
+        await asyncio.wait_for(sent.wait(), 1)
+        assert not second.done() and events == []
+        release.set()
+        await asyncio.wait_for(asyncio.gather(first, second), 1)
+        assert events == ['session.cancelled', 'session.cancelled']
+        assert sid not in pipe._tts_managers and sid not in pipe._interrupt_tasks
+        assert pipe._audio[sid] == [b'new input']
+    finally:
+        release.set()
+        await asyncio.gather(*(task for task in (first, second) if task), return_exceptions=True)
+
+
+@pytest.mark.asyncio
 async def test_handoff_parent_cancel_propagates_and_cleans_notification():
     entered, closed = asyncio.Event(), asyncio.Event()
 

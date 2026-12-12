@@ -334,12 +334,18 @@ async def _agent_reply(
                                  'session_id': session_id, 'character_id': character_id,
                                  'character_revision': revision})
         return ''
-    media_reply = await client.control_text(text, _media_identity(session_id))
-    if media_reply is not None:
-        vlog('media', f'[{session_id[:8]}] 官方客户端短控制句已处理')
-        if on_sentence is not None:
-            await on_sentence(media_reply)
-        return media_reply
+    identity = _media_identity(session_id)
+    generation = session.generation if session is not None else None
+    receipt = await client.context_command(text, identity) if app.state.app_config.netease.enabled else None
+    if receipt is not None:
+        if (_media_identity(session_id) == identity
+                and (session is None or session.generation == generation)):
+            from yuiro.approval import broadcast_control
+
+            await broadcast_control({'type': 'media:context-result', 'session_id': session_id,
+                                     'character_id': identity[0], 'character_revision': identity[1],
+                                     **receipt})
+        return ''
     if loop is None:
         return await app.state.chat_responder.reply(text)
     # 情绪语气提示（M5：主情绪流入 prompt 风格）：作为 style_hint 传给 AgentLoop
@@ -982,6 +988,10 @@ async def lifespan(_app: FastAPI):
         _app.state.proactive = _build_proactive(backend)
         await _app.state.proactive.start()
     yield
+    revoke_face(_app.state, getattr(_app.state, "face_lease", None))
+    wave_job = getattr(_app.state, "wave_job", None)
+    if wave_job is not None:
+        await asyncio.shield(wave_job)
     # S51：日记库有序关闭（WAL checkpoint + 释放句柄）——
     # 不关的话 Windows 上文件锁会残留（S50 实测过 tempfile 清理失败）。
     try:
@@ -1011,7 +1021,9 @@ async def lifespan(_app: FastAPI):
         await _shutdown_character_resources()
     finally:
         from yuiro.audio.fish_transport import close_fish_http_client
+        from yuiro.avatar.semantics import close_semantics
 
+        await close_semantics(_app.state)
         await _app.state.observation.close()
         await close_fish_http_client()
 
@@ -1127,12 +1139,13 @@ def _ensure_voice_warmup(pipeline):
     backend = getattr(pipeline, '_model_backend', None)
     if pipeline.is_ready() and (backend is None or backend.ready):
         return None
+    task = getattr(pipeline, '_startup_warmup', None)
+    if task is not None and not task.done() and not task.cancelling():
+        return task
     if backend is not None and not backend.ready:
         pipeline._set_state(pipeline.STATE_LOADING, 'vad', 0.0)
-    task = getattr(pipeline, '_startup_warmup', None)
-    if task is None or task.done() or task.cancelling():
-        task = asyncio.create_task(_warmup_pipeline(pipeline))
-        pipeline._startup_warmup = task
+    task = asyncio.create_task(_warmup_pipeline(pipeline))
+    pipeline._startup_warmup = task
     return task
 
 
@@ -1177,6 +1190,10 @@ async def _warmup_pipeline(pipeline) -> None:
     try:
         await pipeline.warmup()
         log_ring.emit("INFO", "voice", "VAD/ASR 模型预热完成，语音链路就绪")
+        if backend is not None:
+            ready_ms = backend.state()["metrics"].get("models_ready_ms")
+            if ready_ms is not None:
+                vlog("voice", f"ASR/VAD Worker 已就绪 models_ready_ms={ready_ms:.0f}")
     except Exception as exc:  # noqa: BLE001
         log_ring.emit("WARNING", "voice", f"语音模型预热失败（首次处理会重试）: {exc}")
     # 把最终状态广播给所有已连接的 audio WS（覆盖连接早于预热完成的场景）
@@ -1715,26 +1732,44 @@ async def _presence_broadcast(payload: dict) -> None:
     if isinstance(payload, dict) and payload.get("source") == "vision":
         lease = getattr(app.state, "face_lease", None)
         roles = app.state.characters
-        if (lease is None or roles.switching or not lease.greet
-                or time.monotonic() >= lease.expires
-                or lease.owner != (roles.store.active(), roles.revision)
-                or _vision_interaction_busy()):
+        deadline = payload.get("observation_deadline")
+        if (lease is None or lease.observation_id != payload.get("observation_id")
+                or not isinstance(deadline, (int, float))):
             return
+
+        def current():
+            return (app.state.face_lease is lease and not roles.switching and lease.greet
+                    and lease.owner == (roles.store.active(), roles.revision)
+                    and time.monotonic() < min(lease.expires, deadline)
+                    and not _vision_interaction_busy())
+
+        if not current():
+            return
+        avatar = app.state.avatar
+
         async def emit_visual_greeting(frame):
-            voice_text = payload["text"] if lease.voice and app.state.app_config.tts.reply_tts_enabled else ""
+            if not current():
+                avatar.playback_receipt("", frame["intent_id"], "cancelled")
+                return
+            config = app.state.app_config
+            caption, spoken, localized = greeting_outputs(payload["text"], config.language)
+            voice_text = spoken if lease.voice and config.tts.reply_tts_enabled else ""
             receipt = {"intent_id": frame["intent_id"], "phase": "queued",
-                       "queued_at": time.monotonic(), "voice_text": voice_text}
+                       "queued_at": time.monotonic(), "voice_text": voice_text,
+                       "voice_phase": "waiting" if voice_text else "muted" if lease.voice else "off",
+                       "localized": localized, "deadline": deadline}
             lease.feedback = receipt
+            remaining = min(lease.expires, deadline) - time.monotonic()
             sent = await _avatar_broadcast({**frame, "character_id": lease.owner[0],
                                             "character_revision": lease.owner[1],
-                                            "expires_at_ms": int(time.time() * 1000) + 2000,
-                                            "caption": payload["text"] if lease.caption else "",
+                                            "expires_at_ms": int((time.time() + remaining) * 1000),
+                                            "caption": caption if lease.caption else "",
                                             "voice": bool(voice_text)})
             if sent == 0 and receipt["phase"] == "queued":
                 receipt.update(phase="rejected", reason="desktop_offline")
 
-        ok = await app.state.avatar.perform("", "greet", source="vision", broadcast=emit_visual_greeting)
-        if not ok and lease.feedback is None:
+        ok = await avatar.perform("", "greet", source="vision", broadcast=emit_visual_greeting)
+        if not ok and current() and lease.feedback is None:
             lease.feedback = {"intent_id": "", "phase": "rejected", "reason": "busy",
                               "queued_at": time.monotonic()}
         return
@@ -1801,10 +1836,13 @@ app.add_middleware(
 )
 
 app.include_router(debug_router)
-from yuiro.vision import (MAX_IMAGE, _normalize, describe_image, receive_visual_playback,
+from yuiro.vision import (MAX_IMAGE, _normalize, describe_image, disconnect_visual_voice, greeting_outputs, receive_visual_playback, receive_visual_voice,
                           revoke_face, router as vision_router)
 
 app.include_router(vision_router)
+from yuiro.avatar.semantics import router as avatar_semantics_router
+
+app.include_router(avatar_semantics_router)
 
 
 def _vision_interaction_busy() -> bool:
@@ -1825,6 +1863,7 @@ async def _cancel_visual_avatar(owner, intent_id: str) -> None:
 
 
 app.state.vision_cancel_avatar = _cancel_visual_avatar
+app.state.vision_attention_broadcast = _avatar_broadcast
 
 
 def _start_visual_voice(ws, session_id: str) -> None:
@@ -1832,8 +1871,19 @@ def _start_visual_voice(ws, session_id: str) -> None:
     feedback = lease.feedback
     text = feedback.get("voice_text")
     generation = _avatar_generation(session_id)
-    if not text or generation is None or _vision_interaction_busy():
+    if not text:
         return
+    if generation is None or time.monotonic() >= min(lease.expires, feedback.get("deadline", lease.expires)):
+        feedback["voice_phase"] = "expired"
+        return
+    if _vision_interaction_busy():
+        feedback["voice_phase"] = "busy"
+        return
+    if getattr(app.state.voice_pipeline,"_tts",None) is None or not app.state.app_config.tts.reply_tts_enabled:
+        feedback["voice_phase"] = "unavailable"
+        return
+    feedback.update(voice_phase="preparing", voice_session=session_id, voice_generation=generation,
+                    voice_ws=ws)
     intent_id = feedback["intent_id"]
     lease.speech_intent_id = intent_id
 
@@ -1841,9 +1891,25 @@ def _start_visual_voice(ws, session_id: str) -> None:
         yield text
 
     task = asyncio.create_task(_speak_reply(ws, session_id, text, generation=generation,
-                                           reply_request_id=intent_id, sentence_iter=sentence()))
+                                           reply_request_id=intent_id, sentence_iter=sentence(),
+                                           already_rendered=feedback.get("localized", False)))
     lease.speech_task = task
     _reply_speak_tasks[session_id] = task
+
+    def voice_done(done):
+        if _reply_speak_tasks.get(session_id) is done:
+            _reply_speak_tasks.pop(session_id)
+        if done.cancelled():
+            phase = "cancelled"
+        elif done.exception() is not None:
+            phase = "failed"
+        else:
+            phase = "sent"
+        if feedback.get("voice_phase") == "preparing" or (
+                feedback.get("voice_phase") == "playing" and phase != "sent"):
+            feedback["voice_phase"] = phase
+
+    task.add_done_callback(voice_done)
 
 
 def _authorized(ws: WebSocket) -> bool:
@@ -1873,10 +1939,8 @@ async def _prepare_text_turn(session_id: str) -> None:
     """先交接语音输出，再进入文本Agent；不取消持久Task/Plan。"""
     previous = _cancel_reply_speech(session_id)
     pipe = getattr(app.state, 'voice_pipeline', None)
-    producers = [getattr(pipe, attr, {}).get(session_id)
-                 for attr in ('_turn_tasks', '_speak_tasks', '_pending_end')]
-    notification = pipe.interrupt(session_id) if pipe is not None else None
-    pending = {task for task in (previous, notification, *producers)
+    cleanup = pipe.interrupt(session_id) if pipe is not None else None
+    pending = {task for task in (previous, cleanup)
                if task is not None and task is not asyncio.current_task()}
     if pending:
         await asyncio.gather(*pending, return_exceptions=True)
@@ -1900,7 +1964,9 @@ async def _cancel_turn(session_id: str, reason: str) -> None:
     else:  # 兼容：注册表未装配时退回旧路径（只停语音）
         pipe = getattr(app.state, "voice_pipeline", None)
         if pipe is not None:
-            pipe.interrupt(session_id)
+            cleanup = pipe.interrupt(session_id)
+            if cleanup is not None:
+                await cleanup
     if previous_speech is not None:
         await asyncio.gather(previous_speech, return_exceptions=True)
     if previous_agent is not None:
@@ -2016,26 +2082,35 @@ async def _official_media(payload: dict, session_id: str) -> dict | None:
         raise RuntimeError('角色或播放归属已失效，未操作任何播放器')
     if payload.get('type') == 'media:control':
         return await client.control(identity, str(payload.get('playback_id') or ''), str(payload.get('action') or ''))
-    if payload.get('kind', 'song') != 'song':
-        raise RuntimeError('本轮官方客户端仅支持明确的单曲 ID，未转换为其他播放目标')
+    kind = payload.get('kind', 'song')
+    if kind not in ('song', 'playlist'):
+        raise RuntimeError('请选择网易云单曲或账号歌单')
     state = await player.get_state()
     if state.get('status') not in ('stopped', 'paused'):
         raise RuntimeError('请先暂停或停止桌宠播放器，再明确选择网易云客户端；不会同时启动两路音乐')
+    if kind == 'playlist':
+        if not app.state.app_config.netease.enabled:
+            raise RuntimeError('网易云能力已关闭')
+        return await client.play_playlist(str(payload.get('playlist_id') or ''), identity)
     return await client.play(str(payload.get('song_id') or ''), identity)
 
 
 async def _reply_official_media(ws: WebSocket, payload: dict, session_id: str) -> None:
-    state, note = None, ''
+    from yuiro.netease import official_client as client
+
+    identity = _media_identity(session_id)
     try:
         state = await _official_media(payload, session_id)
+        receipt = client.music_receipt(state, str(payload.get('action') or 'play'))
     except Exception as exc:
-        note = str(exc) or '网易云操作未确认，未切换其他播放器或歌曲版本'
-    identity = _media_identity(session_id)
+        receipt = client.music_error(exc)
+    if _media_identity(session_id) != identity:
+        return
     try:
         await ws.send_json({'type': 'media:state', 'backend': 'netease_client',
                             'character_id': identity[0], 'character_revision': identity[1],
                             'session_id': identity[2], 'request_id': payload.get('request_id'),
-                            'state': state, 'note': note})
+                            **receipt})
     except RuntimeError:
         pass  # 连接已关闭；归属仍由角色 quiesce 收敛。
 
@@ -2055,7 +2130,10 @@ async def _reply_client_connect(ws: WebSocket, payload: dict, session_id: str) -
     try:
         if not app.state.app_config.netease.enabled:
             raise RuntimeError('网易云能力已关闭，请先在调试台启用。')
-        await client.connect()
+        if await client.connect():
+            note = '已打开网易云并连接，可以搜歌或点播。'
+        else:
+            note = '网易云已连接。Windows 未确认窗口已切到前台，可以从任务栏打开。'
     except Exception as exc:
         status, note = 'error', str(exc) or '网易云连接未确认，请重试。'
 
@@ -2085,7 +2163,8 @@ async def _reply_client_search(ws: WebSocket, payload: dict, session_id: str) ->
             raise RuntimeError('网易云能力已关闭，未搜索')
         current = app.state.sessions.get(session_id)
         generation = current.next_generation()
-        result = await client.search(keyword,identity,daily=payload.get('daily') is True)
+        library = payload.get('library') is True
+        result = await client.library() if library else await client.search(keyword,identity,daily=payload.get('daily') is True)
         if _client_search_identity(session_id) != identity or current.generation != generation:
             return
         status, items = 'ok', result.get('items', [])
@@ -2099,7 +2178,8 @@ async def _reply_client_search(ws: WebSocket, payload: dict, session_id: str) ->
     try:
         await ws.send_json({'type':'media:search-result','request_id':payload.get('request_id'),
                            'character_id':identity[0],'character_revision':identity[1],'session_id':identity[2],
-                           'status':status,'keyword':keyword,'items':items,'note':note})
+                           'status':status,'keyword':keyword,'items':items,'note':note,
+                           'library':payload.get('library') is True})
     except RuntimeError:
         pass
 
@@ -2331,11 +2411,12 @@ async def control_channel(ws: WebSocket) -> None:
     _character_workers.add(connection)
     connection.add_done_callback(_character_workers.discard)
     # S02：Session 由引擎权威创建/恢复（前端可带 ?session= 进程内 resume）
-    session = app.state.sessions.attach_control(
+    sessions = app.state.sessions
+    session = sessions.attach_control(
         ws, session_id=ws.query_params.get("session")
     )
     session_id = session.session_id
-    from yuiro.approval import register_control_conn, resolve_approval, unregister_control_conn
+    from yuiro.approval import get_control_conn, register_control_conn, resolve_approval, unregister_control_conn
 
     register_control_conn(session_id, ws)
     await _send_session_ready(ws, session)
@@ -2639,10 +2720,15 @@ async def control_channel(ws: WebSocket) -> None:
         while True:
             msg = await ws.receive_json()
             mtype = msg.get("type")
+            if mtype == "vision:voice_receipt":
+                receive_visual_voice(app.state, ws, session_id, msg)
+                continue
             if mtype == "avatar:receipt":
                 avatar = getattr(app.state, "avatar", None)
                 owner = str(msg.get("session_id") or "")
                 if avatar is not None and owner in ("", session_id):
+                    if get_control_conn(session_id) is not ws:
+                        continue
                     visual = receive_visual_playback(app.state, msg)
                     if visual and msg.get("phase") == "started":
                         _start_visual_voice(ws, session_id)
@@ -2725,15 +2811,15 @@ async def control_channel(ws: WebSocket) -> None:
         worker.cancel()
         await asyncio.gather(worker, return_exceptions=True)
         # 连接关闭：取消还在朗读的回复任务（其音频已无处可发）
-        _leftover = _reply_speak_tasks.pop(session_id, None)
-        if _leftover is not None and not _leftover.done():
-            _leftover.cancel()
-        if _leftover is not None:
-            await asyncio.gather(_leftover, return_exceptions=True)
-        unregister_control_conn(session_id)
-        app.state.sessions.detach_control(session_id)
-        # S51：连接关闭 = "这一场聊完了" → 安排一次整理（延迟执行，等尾音落定）
-        _note_memory_session_end()
+        disconnect_visual_voice(app.state, ws)
+        if get_control_conn(session_id) is ws:
+            _leftover = _cancel_reply_speech(session_id)
+            unregister_control_conn(session_id)
+            sessions.detach_control(session_id)
+            if app.state.sessions is sessions:
+                _note_memory_session_end()
+            if _leftover is not None:
+                await asyncio.gather(_leftover, return_exceptions=True)
         vlog("chat", f"WS /ws/control 连接关闭 session={session_id[:8]}")
 
 
@@ -2826,12 +2912,9 @@ async def audio_channel(ws: WebSocket) -> None:
                     continue  # 输入已停用的迟到帧不能再次唤醒模型。
                 if not await admit_pcm(data):
                     pipe = app.state.voice_pipeline
-                    producers = [getattr(pipe, attr, {}).get(session_id)
-                                 for attr in ('_turn_tasks', '_speak_tasks', '_pending_end')]
-                    notification = pipe.interrupt(session_id)
-                    pending = {task for task in (*producers, notification)
-                               if task is not None and task is not asyncio.current_task()}
-                    await asyncio.gather(*pending, return_exceptions=True)
+                    cleanup = pipe.interrupt(session_id)
+                    if cleanup is not None:
+                        await cleanup
                     return
                 continue
             text = message.get("text")
@@ -2991,13 +3074,14 @@ async def _quiesce_character():
     await broadcast_control({"type": "character:switching"})
     tasks = set(_character_workers) | set(_reply_speak_tasks.values())
     pipe = app.state.voice_pipeline
-    for attr in ("_turn_tasks", "_pending_end", "_speak_tasks"):
-        tasks.update(getattr(pipe, attr, {}).values())
+    speech_cleanup = set()
     for item in app.state.sessions.list_sessions():
         sid = item["session_id"]
         app.state.sessions.cancel(sid, "character_switch")
         pipe._recording[sid] = False
-        pipe.interrupt(sid)
+        cleanup = pipe.interrupt(sid)
+        if cleanup is not None:
+            speech_cleanup.add(cleanup)
         session = app.state.sessions.get(sid)
         if session:
             for ws in (session.control_ws, session.audio_ws):
@@ -3009,8 +3093,8 @@ async def _quiesce_character():
     for task in tasks:
         if not task.done():
             task.cancel()
-    if tasks:
-        _, pending = await asyncio.wait(tasks, timeout=3.0)
+    if tasks or speech_cleanup:
+        _, pending = await asyncio.wait(tasks | speech_cleanup, timeout=3.0)
         if pending:
             raise RuntimeError("旧角色任务尚未收敛，请稍后再切换")
     await client.release()

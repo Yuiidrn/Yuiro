@@ -71,6 +71,7 @@ class ProactiveIntent:
     confidence: float = 1.0  # 0–1：这个 intent 本身的置信度
     session_id: str = ""
     source: str = "presence"
+    observation: tuple[str, float] | None = None  # 本机视觉观察 ID 与单调时钟截止点
 
     def downgraded(self, *, urgency: Urgency | None = None,
                    channel: Channel | None = None, reason: str = "") -> ProactiveIntent:
@@ -85,6 +86,7 @@ class ProactiveIntent:
             confidence=self.confidence,
             session_id=self.session_id,
             source=self.source,
+            observation=self.observation,
         )
 
     def to_payload(self) -> dict:
@@ -101,4 +103,6 @@ class ProactiveIntent:
             data["performance"] = self.performance
         if self.session_id:
             data["session_id"] = self.session_id
+        if self.observation is not None:
+            data["observation_id"], data["observation_deadline"] = self.observation
         return data

@@ -1,11 +1,11 @@
 /** 新增客户端搜索消息的单一类型来源；旧 WS 事件暂沿用既有实现。 */
 export interface ClientSearchRequest {
-  type:'media:search';backend:'netease_client';keyword:string;request_id:number;daily?:boolean;
+  type:'media:search';backend:'netease_client';keyword:string;request_id:number;daily?:boolean;library?:boolean;
   character_id:string;character_revision:number;session_id:string
 }
 export interface ClientSearchReply {
   type:'media:search-result';request_id:number;character_id:string;character_revision:number;session_id:string;
-  status:'ok'|'error';keyword:string;items:Record<string,unknown>[];note:string
+  status:'ok'|'error';keyword:string;items:Record<string,unknown>[];note:string;library?:boolean
 }
 
 type ClientConnectIdentity = {
@@ -33,6 +33,28 @@ export interface AvatarPlaybackReceipt {
 
 export interface VisionAvatarCancel {
   type:'vision:avatar_cancel'; intent_id:string; character_id:string; character_revision:number
+}
+
+export interface VisionVoiceReceipt {
+  type:'vision:voice_receipt'; intent_id:string; generation:number;
+  phase:'playing'|'finished'|'cancelled'|'empty'|'failed'
+}
+
+/** 本人观察的短期几何信号，不承载图像/模板或情绪诊断。 */
+export interface VisionAttentionFrame {
+  type:'vision:attention';character_id:string;character_revision:number;observation_id:string;
+  sequence:number;state:'sample'|'lost'|'end';sent_ms:number;valid_until_ms:number;
+  x?:number;y?:number;confidence?:number
+}
+
+/** 可选本地侧路，不持有对话、不参与TTS排期。 */
+export interface AvatarReactionRequest {text:string;character_id:string;character_revision:number;kind?:'react'|'say'}
+export interface AvatarSemanticWarmRequest {warm_only:true;character_id:string;character_revision:number}
+export interface AvatarSemanticWarmResult {status:'ready'|'warming'|'unavailable';reason:string}
+export type AvatarReactionResult = {
+  status:'selected'|'skipped'|'warming'|'unavailable';reason:string;
+  category?:'concern'|'joy'|'warm'|'reflect'|null;score?:number;margin?:number;elapsed_ms?:number
+  emotion?:'happy'|'sad'|'surprised'|'shy'|'thinking'|'angry'|null
 }
 
 /** 文字回复朗读帧绑定权威会话与generation，旧回合不能重新入队。 */

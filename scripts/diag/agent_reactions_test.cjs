@@ -19,8 +19,10 @@ assert(block.includes('motion.durationMs<=idlePref.agentMaxMs.value')&&block.inc
 console.log('Agent reactions: real outcome choice, batch dedup, independent start/result cooldown, failure/waiting without body motion, reset, explicit performance exclusion, duration/enabled guards passed.')
 const storage=new Map(),prefs={exports:{},require:name=>name==='vue'?{computed:spec=>({get value(){return spec.get()},set value(v){spec.set(v)}})}:{useLocalStorage:(key,initial)=>{if(!storage.has(key))storage.set(key,{value:initial});return storage.get(key)}}}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/composables/useAvatarIdlePref.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,prefs)
-const p=prefs.exports.useAvatarIdlePref();p.agentReactionsEnabled.value=false;p.agentCooldownMs.value=7000;p.agentMaxMs.value=2100
+const p=prefs.exports.useAvatarIdlePref();assert.equal(p.replyMotionStrength.value,.9);p.agentReactionsEnabled.value=false;p.agentCooldownMs.value=7000;p.agentMaxMs.value=2100
 storage.get('yuiro-active-character').value='hotaru'
+assert.equal(p.replyMotionStrength.value,.7);p.replyMotionStrength.value=.65
+assert.equal(prefs.exports.useAvatarIdlePref().replyMotionStrength.value,.65,'fractional strength survives remount without integer rounding')
 assert.equal(p.agentReactionsEnabled.value,true);assert.equal(p.agentCooldownMs.value,14000);assert.equal(p.agentMaxMs.value,4000)
 p.agentCooldownMs.value=19000
 storage.get('yuiro-active-character').value='hiyori'

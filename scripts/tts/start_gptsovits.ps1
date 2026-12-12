@@ -14,7 +14,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = "D:\Project\Yuii\desktop-pet\Yuiro"
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $root 'scripts\dev_process.ps1')
 $logOut = "$root\.env-local\gptsovits.out.log"
 $logErr = "$root\.env-local\gptsovits.err.log"
 
@@ -42,7 +43,7 @@ $referText = "嗯，你说什么？我刚才在想别的事情，你再说一遍
 $busy = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($busy) {
     Write-Host "端口 $Port 已被占用（可能是已有 GPT-SoVITS 服务在跑），跳过启动。"
-    exit 0
+    return
 }
 
 Write-Host "==> 启动 GPT-SoVITS 服务 (PID 见日志) @ 127.0.0.1:$Port"
@@ -50,7 +51,7 @@ Write-Host "    角色: $Role | 参考: $(Split-Path $refer -Leaf) | 设备: $De
 Write-Host "    日志: $logErr"
 
 $env:PYTHONUTF8 = "1"
-Start-Process -FilePath $RuntimePy -ArgumentList @(
+$ttsProc = Start-Process -FilePath $RuntimePy -ArgumentList @(
     "api.py",
     "-p", $Port,
     "-d", $Device,
@@ -60,7 +61,8 @@ Start-Process -FilePath $RuntimePy -ArgumentList @(
     "-dt", $referText,
     "-dl", "auto"
 ) -WorkingDirectory $Bundle `
-    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -NoNewWindow
+    -RedirectStandardOutput $logOut -RedirectStandardError $logErr -WindowStyle Hidden -PassThru
+Save-YuiroProcess 'gptsovits' $ttsProc
 
 # 等待服务就绪（TCP 端口监听检测，最长 90s，GPT-SoVITS 首次加载模型较慢）
 Write-Host "等待 GPT-SoVITS 就绪（首次加载模型可能 10-30s）..."

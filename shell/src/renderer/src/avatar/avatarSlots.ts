@@ -13,6 +13,7 @@ export interface ResolvedExpression {
   /** 具体表情名；'' = 回落默认（reset） */
   name: string
   from: 'concrete' | 'slot' | 'reset' | 'none'
+  fallback?:string
 }
 
 /** 动作解析结果。null = 没有可用动作（只演表情）。 */
@@ -53,7 +54,19 @@ function hasExpression(manifest: Live2DManifest | null, name: string): boolean {
 /** 取某槽位的第一个表情候选（模型清单里的声明顺序，通常是最"标准"的那个）。 */
 function expressionBySlot(manifest: Live2DManifest | null, slot: string): string {
   if (!manifest || !slot) return ''
-  return manifest.index.expression[slot]?.[0] ?? ''
+  const parents:Record<string,string[]>={tearful:['sad'],tearful_smile:['happy'],sobbing:['cry'],cry:['sad'],nervous:['thinking'],affection:['shy'],pale:['sad'],panic:['surprised'],
+    sparkling:['playful','happy'],determined:['playful','happy'],singing:['happy'],dizzy:['surprised'],
+    puzzled:['thinking'],questioning:['thinking'],laughing:['happy'],bored:['neutral'],playful:['determined','happy']}
+  const queue=[slot],seen=new Set<string>()
+  while(queue.length){
+    const candidate=queue.shift()!
+    if(seen.has(candidate))continue
+    seen.add(candidate)
+    const name=manifest.index.expression[candidate]?.[0]
+    if(name)return name
+    queue.push(...parents[candidate]??[])
+  }
+  return ''
 }
 
 /**
@@ -78,7 +91,8 @@ export function resolveExpression(
 
   const slot = String(intent.expression_slot || '') || EMOTION_TO_SLOT[String(intent.emotion ?? '')] || ''
   const bySlot = expressionBySlot(manifest, slot)
-  if (bySlot) return { name: bySlot, from: 'slot' }
+  if (bySlot) return { name: bySlot, from: 'slot',
+    ...(!manifest?.index.expression[slot]?.includes(bySlot)?{fallback:slot+'→'+(manifest?.expressions.find(e=>e.name===bySlot)?.slot||'parent')}:{}) }
 
   // 有具体名但模型里没有、又没有槽位候选 → 回落默认（比挂着旧表情好）
   return concrete ? { name: '', from: 'reset' } : { name: '', from: 'none' }

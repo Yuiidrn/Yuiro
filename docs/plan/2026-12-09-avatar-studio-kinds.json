@@ -1,0 +1,47 @@
+{
+  "scope": "已运行调试台的真实 Agent 演出卡及 Hiyori 模型单独预览；未切换正式角色",
+  "cards": 33,
+  "hotaru": [
+    {
+      "card": "shy",
+      "state": {
+        "expression": "exp_shy01",
+        "motion": "",
+        "motionIndex": null,
+        "until": 1796821720583
+      }
+    },
+    {
+      "card": "cry",
+      "state": {
+        "expression": "exp_cry01",
+        "motion": "Motion",
+        "motionIndex": 10,
+        "until": 1796821723598
+      }
+    },
+    {
+      "card": "sad",
+      "state": {
+        "expression": "exp_sad01",
+        "motion": "",
+        "motionIndex": null,
+        "until": 1796821721837
+      }
+    },
+    {
+      "card": "affection",
+      "state": {
+        "expression": "exp_heart01",
+        "motion": "",
+        "motionIndex": null,
+        "until": 1796821722453
+      }
+    }
+  ],
+  "hiyori": {
+    "shy": "shy",
+    "cry": "sad",
+    "shadow": ""
+  }
+}

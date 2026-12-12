@@ -72,6 +72,8 @@ export interface ModelImportResult {
 
 /** Typed events flowing between renderer ⇄ main ⇄ engine. */
 export type ShellEvent =
+  | {type:'avatar:outfit';path:string;characterId:string}
+  | {type:'avatar:stop-preview';characterId:string;modelPath:string}
   | { type: 'song:play'; request: import('./songPerformance').SongPlayRequest }
   | { type: 'song:stop'; requestId: string }
   | { type: 'song:status'; status: import('./songPerformance').SongStatus }

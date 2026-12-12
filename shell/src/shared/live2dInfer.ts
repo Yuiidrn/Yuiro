@@ -15,22 +15,22 @@ import type { ExpressionSlot, MotionSlot } from './live2d'
 /** 表情语义词 → 槽位。 */
 export const EXPRESSION_WORDS: Record<string, ExpressionSlot> = {
   // neutral（平静 / 默认）
-  idle: 'neutral', neutral: 'neutral', normal: 'neutral', default: 'neutral', calm: 'neutral', shadow: 'neutral',
+  idle: 'neutral', neutral: 'neutral', normal: 'neutral', default: 'neutral', calm: 'neutral', shadow: 'shadow', bored:'bored',
   // happy
-  smile: 'happy', bsmile: 'happy', happy: 'happy', joy: 'happy', laugh: 'happy', grin: 'happy', cheerful: 'happy',
+  smile: 'happy', bsmile: 'laughing', happy: 'happy', joy: 'happy', laugh: 'laughing', grin: 'happy', cheerful: 'happy',
   // sad
-  sad: 'sad', cry: 'sad', tear: 'sad', pale: 'sad', anxiety: 'sad', worry: 'sad', down: 'sad',
+  sad: 'sad', cry: 'cry', tear: 'cry', pale: 'pale', anxiety: 'nervous', worry: 'nervous', down: 'sad',
   // angry
   angry: 'angry', anger: 'angry', mad: 'angry', rage: 'angry',
   // surprised
-  surprised: 'surprised', surprise: 'surprised', panic: 'surprised', shock: 'surprised',
+  surprised: 'surprised', surprise: 'surprised', panic: 'panic', shock: 'surprised',
   // shy
-  shy: 'shy', blush: 'shy', heart: 'shy', embarrassed: 'shy',
+  shy: 'shy', blush: 'shy', heart: 'affection', embarrassed: 'shy',
   // thinking
-  thinking: 'thinking', think: 'thinking', puzzled: 'thinking', question: 'thinking', confuse: 'thinking',
+  thinking: 'thinking', think: 'thinking', puzzled: 'puzzled', question: 'questioning', confuse: 'puzzled',
   // playful
-  kime: 'playful', kirakira: 'playful', spin: 'playful', playful: 'playful', wink: 'playful', smug: 'playful',
-  sing: 'playful',
+  kime: 'determined', kirakira: 'sparkling', spin: 'dizzy', playful: 'playful', wink: 'playful', smug: 'playful',
+  sing: 'singing',
 }
 
 /** 动作语义词 → 槽位。 */
@@ -42,18 +42,19 @@ export const MOTION_WORDS: Record<string, MotionSlot> = {
   celebrate: 'celebrate', kime: 'celebrate', spin: 'celebrate', dance: 'celebrate', clap: 'celebrate', joy: 'celebrate',
   // 安抚行为不等于角色自身悲伤；sad/cry/tear需审定后由角色档案显式指定。
   comfort: 'comfort', pat: 'comfort', hug: 'comfort',
+  cry:'cry',tear:'tearful',sad:'downcast',nervous:'nervous',denial:'deny',smile:'smile',
   // 惊讶
   surprised: 'surprise', surprise: 'surprise', panic: 'surprise', shock: 'surprise',
   // 思考
-  thinking: 'thinking', think: 'thinking', puzzled: 'thinking', question: 'thinking', confuse: 'thinking',
+  thinking: 'thinking', think: 'thinking', puzzled: 'thinking', question: 'question', confuse: 'thinking',
   // 唱歌
   sing: 'sing', singing: 'sing',
   // 生气
-  angry: 'angry', anger: 'angry', mad: 'angry', serious: 'angry',
+  angry: 'angry', anger: 'angry', mad: 'angry', serious: 'serious',
   // 点头
   nod: 'nod',
   // 查看 / 环顾
-  look: 'look', check: 'look', watch: 'look', search: 'look',
+  look: 'look', check: 'check', watch: 'look', search: 'check',
 }
 
 export interface ParsedMotionName {
@@ -88,7 +89,14 @@ export function parseExpressionName(name: string): string {
 }
 
 /** 表情名 → 槽位（'' = 无法推断）。 */
-export function inferExpressionSlot(name: string): ExpressionSlot | '' {
+// 两套已试演的汐见莹衣装使用相同的表情文件。05只启用泪光，
+// 03启用 Paramcrysmile，02带张口哭相；其他模型同名文件沿用通用推断。
+const hotaruTears: Record<string, ExpressionSlot> = {
+  exp_cry02: 'sobbing', exp_cry03: 'tearful_smile', exp_cry05: 'tearful',
+}
+
+export function inferExpressionSlot(name: string, profile?: 'hotaru'): ExpressionSlot | '' {
+  if (profile === 'hotaru' && Object.hasOwn(hotaruTears, name)) return hotaruTears[name]
   return EXPRESSION_WORDS[parseExpressionName(name)] ?? ''
 }
 

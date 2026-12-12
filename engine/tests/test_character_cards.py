@@ -287,8 +287,21 @@ async def test_actual_composition_root_switch_without_cloud_or_user_data(tmp_pat
     session.control_ws = ws
     blocked = asyncio.create_task(asyncio.Event().wait())
     main._character_workers.add(blocked)
+    cleanup_started, cleanup_release = asyncio.Event(), asyncio.Event()
+
+    async def clean_voice():
+        cleanup_started.set()
+        await cleanup_release.wait()
+
+    pipe = main.app.state.voice_pipeline
+    pipe._tts_managers[session.session_id] = SimpleNamespace(interrupt=clean_voice)
+    switching = asyncio.create_task(service.switch("hotaru"))
     try:
-        await service.switch("hotaru")
+        await asyncio.wait_for(cleanup_started.wait(), 2)
+        assert not switching.done() and service.store.active() == "hiyori"
+        cleanup_release.set()
+        await switching
+        pipe._tts_managers.pop(session.session_id)
         assert blocked.cancelled()
         ws.close.assert_awaited_once_with(code=1012, reason="character switch")
         hotaru_memory = main.app.state.memory
@@ -344,4 +357,6 @@ async def test_actual_composition_root_switch_without_cloud_or_user_data(tmp_pat
             finally:
                 diary_store.close()
     finally:
+        cleanup_release.set()
+        await asyncio.gather(switching, return_exceptions=True)
         await main._shutdown_character_resources()

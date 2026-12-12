@@ -20,6 +20,15 @@ import { describeMicError, useAudioDevices } from './useAudioDevices'
  * @param onEvent 可选回调：转发引擎链路事件 + 上述本地合成事件（type + payload）。
  */
 export function useVoiceInput(onEvent?: (type: string, payload: Record<string, unknown>) => void) {
+  // Canvas自行采样音频图时钟，避免额外的逐帧ref更新重绘整个聊天界面。
+  const playbackClock=()=>audioCtx?.currentTime??0
+  // 排队、缓冲与running的音频图均不等于此刻有音源在播放。
+  const playbackActive=():boolean=>{
+    if(audioCtx?.state!=='running')return false
+    const now=audioCtx.currentTime
+    if(streamEntries.length)return streamEntries.some(entry=>entry.start<=now&&entry.end>now)
+    return !!currentSource&&mouthVolumes.length>0&&now>=mouthStart&&now<mouthStart+(currentSource.buffer?.duration??0)
+  }
   const speaking = ref(false)
   let disposed=false,closingAudio:Promise<void>|null=null
   const inputLevel = ref(0)
@@ -68,6 +77,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   const mouthOpen = ref(0)
   // 引擎语音管线冷启动状态（pipeline:state 事件驱动）
   const engineReady = ref(false)
+  let engineLoadFailed = false
+  let resolveEngineWait: ((result: 'ready' | 'error' | 'timeout' | 'cancelled') => void) | undefined
   const pipelineLoading = ref(false)
   const loadingStage = ref('')
   const loadingProgress = ref(0)
@@ -95,7 +106,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   // TTS 有序播放队列：后端可能按句流式回传多个 tts:audio 段，
   // 必须 FIFO 串行播放（decodeAudioData 异步，先解码完的段会先 start 导致乱序/重叠）。
   type SentenceAnchor={session_id:string;generation:number;sentence_index:number;sentence_start:true;sentence_emotion?:string;sentence_text?:string;reply_request_id?:string}
-  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;sentenceAnchor?:SentenceAnchor}
+  type PlayItem={wav:string;sampleRate:number;sliceMs:number;volumes:number[];identity?:SpeechPlaybackIdentity;streaming?:boolean;sentenceAnchor?:SentenceAnchor;replyRequest?:string}
   let playQueue:PlayItem[]=[]
   let playbackReplyRequest=''
   const maxQueuedBytes=16*1024*1024
@@ -143,7 +154,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   function notifyStreamStart(entry:StreamEntry):void {
     if(entry.started||entry.epoch!==playbackEpoch)return
     entry.started=true
-    emit('tts:playback_start',{})
+    emit('tts:playback_start',{reply_request_id:entry.replyRequest})
     if(entry.sentenceAnchor)emit('tts:sentence_start',entry.sentenceAnchor)
     playbackReceipt('audio:playback_started',entry.identity)
   }
@@ -183,13 +194,15 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
   function maybeEmitPlaybackEnd(): void {
     if (!engineSentAll || pendingSegments > 0) return
     engineSentAll = false  // 只发一次
+    const request = playbackReplyRequest
+    playbackReplyRequest = ''
     if (!playedThisTurn) {
       // 空合成只结束等待表现；气泡仍按字数估算，不能伪装成“播完”。
-      emit('tts:playback_empty', {})
+      emit('tts:playback_empty', {reply_request_id:request})
       return
     }
     playedThisTurn = false
-    emit('tts:playback_end', {})
+    emit('tts:playback_end', {reply_request_id:request})
   }
 
   // S51：录音设备的检测 / 切换（与日记窗口、调试台共用同一份选择）
@@ -205,22 +218,20 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     onEvent?.(type, payload)
   }
 
-  /** 等待引擎语音管线就绪（pipeline:state=ready），超时返回 false。
-   *
-   * 加载期间【不开麦】，进度由 handleServerMessage 的 pipeline:state 事件
-   * 更新 loadingStage / loadingProgress，供 UI 显示。等待通过轮询 engineReady
-   * 标志完成（由 pipeline:state=ready 置位）。
-   */
-  function waitEngineReady(timeoutMs: number): Promise<boolean> {
-    if (engineReady.value) return Promise.resolve(true)
-    return new Promise<boolean>((resolve) => {
-      const t0 = performance.now()
-      const poll = (): void => {
-        if (engineReady.value) return resolve(true)
-        if (performance.now() - t0 > timeoutMs) return resolve(false)
-        requestAnimationFrame(poll)
+  /** 等待后端状态事件。模型加载期间保留播放，采音在就绪后启动。 */
+  function waitEngineReady() {
+    if (engineReady.value) return Promise.resolve('ready')
+    if (engineLoadFailed) return Promise.resolve('error')
+    resolveEngineWait?.('cancelled')
+    return new Promise<'ready' | 'error' | 'timeout' | 'cancelled'>((resolve) => {
+      // 独立模型 Worker 的启动预算为 90 秒，另留进程回收和状态投递时间。
+      const timer = setTimeout(() => finish('timeout'), 100000)
+      const finish = (result: 'ready' | 'error' | 'timeout' | 'cancelled') => {
+        clearTimeout(timer)
+        resolveEngineWait = undefined
+        resolve(result)
       }
-      poll()
+      resolveEngineWait = finish
     })
   }
 
@@ -255,7 +266,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     const idx=Math.floor(elapsed/(active?.sliceMs||mouthSliceMs))
     const v=streamEntries.length?(active?.volumes[idx]??0):elapsed>0?(mouthVolumes[idx]??0):0
     // RMS 语音能量约 0.05~0.3 → 映射到 0..1（乘以系数并钳位）
-    mouthOpen.value = Math.min(1, Math.max(0, v * 3))
+    mouthOpen.value = audioCtx?.state==='running'?Math.min(1, Math.max(0, v * 3)):0
     mouthRaf = requestAnimationFrame(driveMouth)
   }
 
@@ -297,7 +308,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           ...(typeof turn.sentence_text==='string'?{sentence_text:turn.sentence_text.slice(0,1600)}:{}),
           ...(typeof turn.reply_request_id==='string'?{reply_request_id:turn.reply_request_id}:{})}:undefined
     if(sentenceAnchor)emit('tts:sentence_judgment',sentenceAnchor)
-    playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming,sentenceAnchor })
+    playQueue.push({ wav: wavBase64, sampleRate, sliceMs, volumes,identity,streaming,sentenceAnchor,
+      replyRequest:typeof turn?.reply_request_id==='string'?turn.reply_request_id:undefined })
     queuePeakBytes=Math.max(queuePeakBytes,bufferedBytes())
     pendingSegments++
     playedThisTurn = true
@@ -322,7 +334,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           const epoch=playbackEpoch
           if(streamEntries.length)await new Promise<void>(resolve=>streamWaiters.push(resolve))
           if(epoch!==playbackEpoch){playbackReceipt('audio:playback_finished',item.identity);continue}
-          await playOne(item.wav,item.sampleRate,item.sliceMs,item.volumes,item.identity,item.sentenceAnchor)
+          await playOne(item.wav,item.sampleRate,item.sliceMs,item.volumes,item.identity,item.sentenceAnchor,item.replyRequest)
         }
       }
     } finally {
@@ -395,7 +407,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   /** 播放单段（await 到该段自然结束再返回，保证串行）。 */
   let playbackEpoch = 0
-  async function playOne(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,sentenceAnchor?:SentenceAnchor): Promise<void> {
+  async function playOne(wavBase64: string, sampleRate: number, sliceMs: number, volumes: number[],identity?:SpeechPlaybackIdentity,sentenceAnchor?:SentenceAnchor,replyRequest?:string): Promise<void> {
     const epoch = playbackEpoch
     currentPlaybackIdentity=identity
     try {
@@ -413,12 +425,12 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
       stopMouthLoop()
       mouthVolumes = volumes
       mouthSliceMs = sliceMs || 20
-      mouthStart = audioCtx!.currentTime
+      mouthStart = audioCtx!.currentTime+.02
       driveMouth()
       await new Promise<void>((resolve) => {
         currentSource = src
         currentPlayResolve = resolve
-        const startAt=audioCtx!.currentTime+.02
+        const startAt=mouthStart
         let anchorTimer:ReturnType<typeof setTimeout>|undefined
         let anchorSent=false
         const notifyAnchor=():void=>{
@@ -433,7 +445,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
           resolve()
         }
         src.start(startAt)
-        emit('tts:playback_start', {})
+        emit('tts:playback_start', {reply_request_id:replyRequest})
         if(sentenceAnchor)notifyAnchor()
         // S01：真正开始出声时回执（端到端 TTFA 观测点；引擎按 session 关联 trace）
         if (ws && ws.readyState === WebSocket.OPEN) {
@@ -507,7 +519,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
    * 文字回复 TTS 的**回合开始**（chat:assistant 且开关开启时调用）：
    * 复位"是否出过声 / 引擎是否已发完"，让本轮回复的播放收尾判定独立于上一轮。
    */
-  function beginReplyPlayback(resetAdmission = false): void {
+  function beginReplyPlayback(resetAdmission = false, request = ''): void {
+    playbackReplyRequest = request
     if (resetAdmission) playbackAdmission.reset()
     engineSentAll = false
     playedThisTurn = false
@@ -581,11 +594,13 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     switch (type) {
       case 'pipeline:state': {
         const state = String(msg.state ?? '')
+        engineLoadFailed = state === 'error'
         loadingStage.value = String(msg.stage ?? '')
         loadingProgress.value = Number(msg.progress ?? 0)
         if (state === 'ready') {
           engineReady.value = true
           pipelineLoading.value = false
+          resolveEngineWait?.('ready')
         } else if (state === 'loading' || state === 'init') {
           // init: 引擎刚启动/前端晚于 warmup 连上 → 也视为加载中，
           // 否则 engineReady 永远不会被置为 true（导致 60s 超时）
@@ -594,6 +609,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
         } else if (state === 'error') {
           engineReady.value = false
           pipelineLoading.value = false
+          resolveEngineWait?.('error')
         }
         emit(type, msg)
         break
@@ -803,16 +819,17 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     if (ws.readyState !== WebSocket.OPEN) {
       throw new Error('语音通道未就绪')
     }
+    engineLoadFailed = false  // 新的开麦请求可以重试上一次失败。
     ws.send(JSON.stringify({ type: 'audio:input_state', active: true } satisfies AudioInputState))
     // 冷启动门控：引擎语音模型（SenseVoice/BGE-M3）未就绪前【不开麦】，
     // 避免加载期语音堆积成请求队列；等待期间由 pipeline:state 事件推进进度提示。
-    // 超时 60s（SenseVoice 冷启动 + 首次识别可能较慢），超时才报错。
     if (!engineReady.value) {
       emit('mic:waiting', { stage: loadingStage.value })
-      const ok = await waitEngineReady(60000)
+      const readiness = await waitEngineReady()
       checkInputEpoch(epoch)
-      if (!ok) {
+      if (readiness !== 'ready') {
         await stop()
+        if (readiness === 'error') throw new Error('语音模型加载失败，请查看引擎日志后重试')
         throw new Error('语音引擎加载超时，请稍候再试')
       }
     }
@@ -862,6 +879,7 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
 
   async function stop(): Promise<void> {
     inputEpoch++
+    resolveEngineWait?.('cancelled')
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'audio:input_state', active: false } satisfies AudioInputState))
     }
@@ -928,6 +946,8 @@ export function useVoiceInput(onEvent?: (type: string, payload: Record<string, u
     bargeInEnabled,
     loadBargeIn,
     mouthOpen,
+    playbackClock,
+    playbackActive,
     pipelineState,
     engineReady,
     pipelineLoading,

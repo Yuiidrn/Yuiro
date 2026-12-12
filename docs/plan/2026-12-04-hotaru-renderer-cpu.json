@@ -1,0 +1,175 @@
+{
+  "scope": "actual Hotaru idle renderer CPU sampling, no pixel diagnostic; self time samples not GPU time",
+  "duration_s": 6.248406,
+  "samples": 3941,
+  "top": [
+    {
+      "function": "n.<computed>",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 1114,
+      "fraction": 0.2827
+    },
+    {
+      "function": "n.<computed>",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 772,
+      "fraction": 0.1959
+    },
+    {
+      "function": "n.<computed>",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 538,
+      "fraction": 0.1365
+    },
+    {
+      "function": "(anonymous)",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 386,
+      "fraction": 0.0979
+    },
+    {
+      "function": "getImageData",
+      "file": "",
+      "line": 0,
+      "samples": 167,
+      "fraction": 0.0424
+    },
+    {
+      "function": "getParameter",
+      "file": "",
+      "line": 0,
+      "samples": 159,
+      "fraction": 0.0403
+    },
+    {
+      "function": "(garbage collector)",
+      "file": "",
+      "line": 0,
+      "samples": 142,
+      "fraction": 0.036
+    },
+    {
+      "function": "(program)",
+      "file": "",
+      "line": 0,
+      "samples": 63,
+      "fraction": 0.016
+    },
+    {
+      "function": "bufferData",
+      "file": "",
+      "line": 0,
+      "samples": 56,
+      "fraction": 0.0142
+    },
+    {
+      "function": "setupClippingContext",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 31358,
+      "samples": 44,
+      "fraction": 0.0112
+    },
+    {
+      "function": "multiply",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 26466,
+      "samples": 44,
+      "fraction": 0.0112
+    },
+    {
+      "function": "n.<computed>",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 38,
+      "fraction": 0.0096
+    },
+    {
+      "function": "evaluate",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 30503,
+      "samples": 18,
+      "fraction": 0.0046
+    },
+    {
+      "function": "doDrawModel",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 32761,
+      "samples": 17,
+      "fraction": 0.0043
+    },
+    {
+      "function": "(anonymous)",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 17,
+      "fraction": 0.0043
+    },
+    {
+      "function": "setupShaderProgram",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 31952,
+      "samples": 13,
+      "fraction": 0.0033
+    },
+    {
+      "function": "bufferData",
+      "file": "",
+      "line": 0,
+      "samples": 12,
+      "fraction": 0.003
+    },
+    {
+      "function": "uniformMatrix4fv",
+      "file": "",
+      "line": 0,
+      "samples": 11,
+      "fraction": 0.0028
+    },
+    {
+      "function": "ua",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 10,
+      "fraction": 0.0025
+    },
+    {
+      "function": "updateParticles",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 30863,
+      "samples": 10,
+      "fraction": 0.0025
+    },
+    {
+      "function": "save",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 31800,
+      "samples": 9,
+      "fraction": 0.0023
+    },
+    {
+      "function": "n.<computed>",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 8,
+      "fraction": 0.002
+    },
+    {
+      "function": "va",
+      "file": "live2dcubismcore.min.js",
+      "line": 9,
+      "samples": 8,
+      "fraction": 0.002
+    },
+    {
+      "function": "translateRelative",
+      "file": "SongClipCard-Ja7uAOa6.js",
+      "line": 26636,
+      "samples": 7,
+      "fraction": 0.0018
+    }
+  ]
+}

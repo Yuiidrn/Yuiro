@@ -1,0 +1,113 @@
+{
+  "concurrentRejected": true,
+  "first": {
+    "scope": "short synchronous inclusive phase probe; not GPU duration or naturalness score",
+    "aborted": false,
+    "elapsedMs": 628.3999999761581,
+    "modelFrames": 22,
+    "phases": {
+      "pipeline-inclusive": {
+        "samples": 22,
+        "totalMs": 512.2999999523163,
+        "maxMs": 27.5,
+        "meanMs": 23.286363634196196,
+        "p95Ms": 25.19999998807907
+      },
+      "core-evaluation": {
+        "samples": 22,
+        "totalMs": 496.79999989271164,
+        "maxMs": 26,
+        "meanMs": 22.58181817694144,
+        "p95Ms": 23.899999976158142
+      },
+      "motion": {
+        "samples": 22,
+        "totalMs": 4.0000001192092896,
+        "maxMs": 0.30000001192092896,
+        "meanMs": 0.1818181872367859,
+        "p95Ms": 0.30000001192092896
+      },
+      "expression": {
+        "samples": 22,
+        "totalMs": 1.3000001311302185,
+        "maxMs": 0.19999998807907104,
+        "meanMs": 0.059090915051373566,
+        "p95Ms": 0.10000002384185791
+      },
+      "physics": {
+        "samples": 22,
+        "totalMs": 6.299999952316284,
+        "maxMs": 0.800000011920929,
+        "meanMs": 0.28636363419619476,
+        "p95Ms": 0.6000000238418579
+      },
+      "draw": {
+        "samples": 22,
+        "totalMs": 70.5,
+        "maxMs": 5.300000011920929,
+        "meanMs": 3.2045454545454546,
+        "p95Ms": 3.799999952316284
+      }
+    },
+    "contour": {
+      "samples": 5,
+      "totalMs": 25.100000023841858
+    }
+  },
+  "second": {
+    "scope": "short synchronous inclusive phase probe; not GPU duration or naturalness score",
+    "aborted": false,
+    "elapsedMs": 556.5,
+    "modelFrames": 17,
+    "phases": {
+      "pipeline-inclusive": {
+        "samples": 17,
+        "totalMs": 456.00000005960464,
+        "maxMs": 33.80000001192093,
+        "meanMs": 26.823529415270862,
+        "p95Ms": 32.5
+      },
+      "core-evaluation": {
+        "samples": 17,
+        "totalMs": 443.70000010728836,
+        "maxMs": 32.700000047683716,
+        "meanMs": 26.10000000631108,
+        "p95Ms": 31.69999998807907
+      },
+      "motion": {
+        "samples": 17,
+        "totalMs": 3.6000000834465027,
+        "maxMs": 0.40000003576278687,
+        "meanMs": 0.21176471079097076,
+        "p95Ms": 0.40000003576278687
+      },
+      "expression": {
+        "samples": 17,
+        "totalMs": 1.2999998927116394,
+        "maxMs": 0.10000002384185791,
+        "meanMs": 0.07647058192421408,
+        "p95Ms": 0.10000002384185791
+      },
+      "physics": {
+        "samples": 17,
+        "totalMs": 4.900000035762787,
+        "maxMs": 0.5,
+        "meanMs": 0.2882352962213404,
+        "p95Ms": 0.5
+      },
+      "draw": {
+        "samples": 17,
+        "totalMs": 59.69999998807907,
+        "maxMs": 4.799999952316284,
+        "meanMs": 3.511764705181122,
+        "p95Ms": 4.199999988079071
+      }
+    },
+    "contour": {
+      "samples": 4,
+      "totalMs": 22.5
+    }
+  },
+  "role": "hotaru",
+  "presence": "idle"
+}

@@ -1,4 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type {DraftOffer, DraftResult, VisionDraft} from '../shared/visionDraft'
+import type {VisionObservation} from '../shared/visionObservation'
 import type { DetachedAction, DetachedContent, DetachedState, DialogueConnector } from '../shared/detachedUi'
 import type {
   Live2DManifest,
@@ -117,6 +119,28 @@ const api = {
   visionWindows(): Promise<{id:string;name:string}[]> { return ipcRenderer.invoke('vision:windows') },
   visionSelectWindow(id:string): Promise<boolean> { return ipcRenderer.invoke('vision:select-window',id) },
   visionRevoke(): Promise<void> { return ipcRenderer.invoke('vision:revoke') },
+  visionObservationBegan(value:VisionObservation):Promise<boolean> {return ipcRenderer.invoke('vision:observation-began',value)},
+  visionObservationEnded(id:string):Promise<void> {return ipcRenderer.invoke('vision:observation-ended',id)},
+  visionObservationState():Promise<VisionObservation|null> {return ipcRenderer.invoke('vision:observation-state')},
+  stopVisionObservation(id:string):Promise<boolean> {return ipcRenderer.invoke('vision:request-stop',id)},
+  onVisionObservation(cb:(value:VisionObservation|null)=>void):()=>void {
+    const listener=(_e:unknown,value:VisionObservation|null)=>cb(value)
+    ipcRenderer.on('vision:observation-state',listener)
+    return ()=>ipcRenderer.removeListener('vision:observation-state',listener)
+  },
+  onStopVisionObservation(cb:(id:string)=>void):()=>void {
+    const listener=(_e:unknown,id:string)=>cb(id)
+    ipcRenderer.on('vision:stop-observation',listener)
+    return ()=>ipcRenderer.removeListener('vision:stop-observation',listener)
+  },
+  offerVisionDraft(value:VisionDraft):Promise<DraftResult> { return ipcRenderer.invoke('vision:offer-draft', value) },
+  takeVisionDraft(id:string):Promise<string|null> { return ipcRenderer.invoke('vision:take-draft', id) },
+  finishVisionDraft(id:string, result:DraftResult):Promise<void> { return ipcRenderer.invoke('vision:finish-draft', id, result) },
+  onVisionDraft(callback:(offer:DraftOffer)=>void):()=>void {
+    const listener = (_event:unknown, offer:DraftOffer) => callback(offer)
+    ipcRenderer.on('vision:draft-offer',listener)
+    return ()=>ipcRenderer.removeListener('vision:draft-offer',listener)
+  },
   getEngineSecret(): Promise<string> {
     return ipcRenderer.invoke('engine:secret')
   },
@@ -137,6 +161,8 @@ const api = {
   setPetModel(path: string, characterId?: string): Promise<{ ok: boolean, path?: string }> {
     return ipcRenderer.invoke('dev:set-pet-model', path, characterId)
   },
+  setPetOutfit(path:string,characterId:string):Promise<{ok:boolean}>{return ipcRenderer.invoke('dev:set-outfit',path,characterId)},
+  stopPetPreview(characterId:string,modelPath:string):Promise<void>{return ipcRenderer.invoke('dev:stop-preview',characterId,modelPath)},
   /** 扫描 live2d 目录，列出用户自己放入的模型（不依赖 model_dict.json 登记）。 */
   scanLive2dModels(): Promise<{ path: string, registeredHint: string, name?: string, author?: string }[]> {
     return ipcRenderer.invoke('live2d:scan-models')

@@ -11,14 +11,16 @@ import logging
 
 
 class StatusPollFilter(logging.Filter):
-    """仅隐藏成功的状态轮询；错误、其他端点及业务阶段日志仍保留。"""
+    """收起成功的轮询与相机逐帧请求，识别事件走业务日志。"""
 
     def filter(self, record: logging.LogRecord) -> bool:
         args = record.args
         if isinstance(args, tuple) and len(args) == 5:
             _, method, target, _, status = args
-            return not (method == "GET" and str(target).split("?", 1)[0] == "/api/status"
-                        and str(status) == "200")
+            path = str(target).split("?", 1)[0]
+            if path == "/api/vision/face/frame" and method in {"POST", "OPTIONS"}:
+                return str(status) not in {"200", "204"}
+            return not (method == "GET" and path == "/api/status" and str(status) == "200")
         return True
 
 

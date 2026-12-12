@@ -87,11 +87,13 @@ class SpeechRuntimeAdapter:
         return "voice"
 
     async def cancel(self, session_id: str, reason: str = "") -> None:
-        """统一取消 = 既有 interrupt（停 LLM 回合 + TTS 播放 + 前端停播回执）。"""
+        """发起停播并等待 Engine 侧语音清理。"""
         del reason
         interrupt = getattr(self._pipe, "interrupt", None)
         if callable(interrupt):
-            interrupt(session_id)
+            cleanup = interrupt(session_id)
+            if cleanup is not None:
+                await cleanup
 
     async def on_session_close(self, session_id: str) -> None:
         await self.cancel(session_id)

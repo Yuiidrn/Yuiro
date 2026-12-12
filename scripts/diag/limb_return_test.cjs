@@ -31,7 +31,9 @@ console.log('Idle ownership: held authored pose, transient return to idle baseli
 
 // 对话基姿来自作者idle；临时动作写入双臂下垂值也不能污染基姿。
 r.capture(core);r.seedAuthored([{Id:'paramArmR01',Target:'Parameter',Segments:[0,1.25]}]);values[0]=1.25;r.captureTalk(core)
-for(let i=0;i<60;i++){values[0]=-2;r.step(core,16,true,true);assert(Math.abs(values[0]-1.25)<.001)}
+for(let i=0;i<60;i++){values[0]=-2;r.step(core,16,true,true);assert.equal(values[0],-2,'reply material owns its arms even while talking')}
+for(let i=0;i<180;i++)r.step(core,16,false,true)
+assert(Math.abs(values[0]-1.25)<.03,'after material ends, arms blend back to authored chest baseline')
 assert.equal(values[4],.7,'talking arm hold must not own mouth')
 r.step(core,16,true,false);values[0]=-1;r.step(core,16,true,false);assert.equal(values[0],-1,'explicit full-body motion can own arms')
 console.log('Conversation pose: authored chest baseline held across motion switches; explicit motion and mouth ownership preserved')

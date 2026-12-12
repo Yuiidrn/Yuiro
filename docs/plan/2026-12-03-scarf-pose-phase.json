@@ -1,0 +1,811 @@
+{
+  "final": {
+    "frames": 1931,
+    "mismatches": 0,
+    "inputs": {
+      "ParamAngleX": -1.468449592590332,
+      "ParamAngleY": 7.598228454589844,
+      "ParamAngleZ": 1.394644856452942,
+      "ParamBodyAngleX": 1.2109324932098389,
+      "ParamBodyAngleZ": -1
+    },
+    "secondary": {
+      "ParamStallRotailtionL": 0.492000013589859,
+      "ParamStallRotailtionR": 0.49399998784065247,
+      "ParamStallONL": 0,
+      "ParamStallONR": 0,
+      "ParamSodeFrillR1": -0.04729733243584633,
+      "ParamSodeFrillR2": -0.0010638863313943148,
+      "ParamSodeFrillL1": -0.018752267584204674,
+      "ParamSodeFrillL2": 0.0013751538936048746,
+      "ParamStall1": 0.028516914695501328,
+      "ParamStall2": -0.0015292210737243295,
+      "ParamStall3": 0.0008911191835068166,
+      "ParamStallFuwa1": 0.01952574960887432,
+      "ParamStallFuwa2": 0.009664404205977917
+    }
+  },
+  "samples": [
+    {
+      "frames": 696,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.96555233001709,
+        "ParamAngleY": -14.856725692749023,
+        "ParamAngleZ": -4.590611934661865,
+        "ParamBodyAngleX": 3.9809954166412354,
+        "ParamBodyAngleZ": -0.6815992593765259
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.015028326772153378,
+        "ParamSodeFrillR2": 0.13608895242214203,
+        "ParamSodeFrillL1": -0.1596832126379013,
+        "ParamSodeFrillL2": -0.03298981860280037,
+        "ParamStall1": 0.1660720407962799,
+        "ParamStall2": -0.054028477519750595,
+        "ParamStall3": 0.024136563763022423,
+        "ParamStallFuwa1": -0.10668269544839859,
+        "ParamStallFuwa2": 0.10234591364860535
+      }
+    },
+    {
+      "frames": 731,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -7.3874311447143555,
+        "ParamAngleY": -15.399246215820312,
+        "ParamAngleZ": -3.961087226867676,
+        "ParamBodyAngleX": 4.59037446975708,
+        "ParamBodyAngleZ": -0.9020535349845886
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.0680026113986969,
+        "ParamSodeFrillR2": -0.003374650841578841,
+        "ParamSodeFrillL1": 0.003185121575370431,
+        "ParamSodeFrillL2": -0.075577512383461,
+        "ParamStall1": 0.06996791064739227,
+        "ParamStall2": 0.030854245647788048,
+        "ParamStall3": 0.025734512135386467,
+        "ParamStallFuwa1": -0.023106535896658897,
+        "ParamStallFuwa2": -0.1177917942404747
+      }
+    },
+    {
+      "frames": 766,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -7.477138042449951,
+        "ParamAngleY": -16.525102615356445,
+        "ParamAngleZ": -3.03110671043396,
+        "ParamBodyAngleX": 4.728555202484131,
+        "ParamBodyAngleZ": -0.9717972874641418
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.044089581817388535,
+        "ParamSodeFrillR2": -0.021798323839902878,
+        "ParamSodeFrillL1": 0.0074960291385650635,
+        "ParamSodeFrillL2": 0.037644654512405396,
+        "ParamStall1": 0.016565417870879173,
+        "ParamStall2": -0.004378851968795061,
+        "ParamStall3": 0.03790217265486717,
+        "ParamStallFuwa1": 0.014314087107777596,
+        "ParamStallFuwa2": -0.029275085777044296
+      }
+    },
+    {
+      "frames": 802,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -7.207855701446533,
+        "ParamAngleY": -17.992263793945312,
+        "ParamAngleZ": -1.9226415157318115,
+        "ParamBodyAngleX": 4.70337438583374,
+        "ParamBodyAngleZ": -0.9916133880615234
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04304882511496544,
+        "ParamSodeFrillR2": 0.012644188478589058,
+        "ParamSodeFrillL1": -0.01889999769628048,
+        "ParamSodeFrillL2": -0.003024045843631029,
+        "ParamStall1": 0.01496885996311903,
+        "ParamStall2": -0.01507073175162077,
+        "ParamStall3": -0.01726389117538929,
+        "ParamStallFuwa1": 0.007785426452755928,
+        "ParamStallFuwa2": 0.031099572777748108
+      }
+    },
+    {
+      "frames": 836,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.620297908782959,
+        "ParamAngleY": -19.544740676879883,
+        "ParamAngleZ": -0.7236461043357849,
+        "ParamBodyAngleX": 4.624668121337891,
+        "ParamBodyAngleZ": -0.9974170923233032
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.047692570835351944,
+        "ParamSodeFrillR2": -0.0006654083845205605,
+        "ParamSodeFrillL1": -0.011638535186648369,
+        "ParamSodeFrillL2": -0.00826804805546999,
+        "ParamStall1": 0.016154715791344643,
+        "ParamStall2": 0.00353047763928771,
+        "ParamStall3": -0.01978525146842003,
+        "ParamStallFuwa1": 0.010475215502083302,
+        "ParamStallFuwa2": 0.0067964959889650345
+      }
+    },
+    {
+      "frames": 872,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -5.706418037414551,
+        "ParamAngleY": -21.02570152282715,
+        "ParamAngleZ": 0.5582860708236694,
+        "ParamBodyAngleX": 4.517560958862305,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04327692463994026,
+        "ParamSodeFrillR2": -0.002867582254111767,
+        "ParamSodeFrillL1": -0.010036188177764416,
+        "ParamSodeFrillL2": 0.0031878016889095306,
+        "ParamStall1": 0.014616561122238636,
+        "ParamStall2": 0.005830191075801849,
+        "ParamStall3": 0.007284038234502077,
+        "ParamStallFuwa1": 0.018781647086143494,
+        "ParamStallFuwa2": -0.006047180853784084
+      }
+    },
+    {
+      "frames": 906,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -4.5948686599731445,
+        "ParamAngleY": -22.10118293762207,
+        "ParamAngleZ": 1.7362992763519287,
+        "ParamBodyAngleX": 4.401890277862549,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.0370263010263443,
+        "ParamSodeFrillR2": -0.001517840544693172,
+        "ParamSodeFrillL1": -0.01604561321437359,
+        "ParamSodeFrillL2": 0.0020675533451139927,
+        "ParamStall1": 0.013402087613940239,
+        "ParamStall2": 0.0018144163768738508,
+        "ParamStall3": 0.005449914373457432,
+        "ParamStallFuwa1": 0.02212454378604889,
+        "ParamStallFuwa2": 0.0007650296320207417
+      }
+    },
+    {
+      "frames": 941,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -3.2455697059631348,
+        "ParamAngleY": -22.716176986694336,
+        "ParamAngleZ": 2.8440654277801514,
+        "ParamBodyAngleX": 4.269223690032959,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.03036411479115486,
+        "ParamSodeFrillR2": -0.0026269869413226843,
+        "ParamSodeFrillL1": -0.021216467022895813,
+        "ParamSodeFrillL2": 0.0010377905564382672,
+        "ParamStall1": 0.012393884360790253,
+        "ParamStall2": 0.0020236431155353785,
+        "ParamStall3": -0.0035884727258235216,
+        "ParamStallFuwa1": 0.021908804774284363,
+        "ParamStallFuwa2": 0.0038334571290761232
+      }
+    },
+    {
+      "frames": 977,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -1.6605452299118042,
+        "ParamAngleY": -22.71976661682129,
+        "ParamAngleZ": 3.8216443061828613,
+        "ParamBodyAngleX": 4.117895603179932,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.02292538620531559,
+        "ParamSodeFrillR2": -0.0030360447708517313,
+        "ParamSodeFrillL1": -0.02629600279033184,
+        "ParamSodeFrillL2": 0.001995730446651578,
+        "ParamStall1": 0.011632971465587616,
+        "ParamStall2": 0.0031488959211856127,
+        "ParamStall3": -0.0022975942119956017,
+        "ParamStallFuwa1": 0.02045254595577717,
+        "ParamStallFuwa2": 0.0011971555650234222
+      }
+    },
+    {
+      "frames": 1011,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -0.08185454457998276,
+        "ParamAngleY": -22.109834671020508,
+        "ParamAngleZ": 4.50213623046875,
+        "ParamBodyAngleX": 3.9654805660247803,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.48988455533981323,
+        "ParamStallRotailtionR": 0.49038705229759216,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.01646341383457184,
+        "ParamSodeFrillR2": -0.002806697506457567,
+        "ParamSodeFrillL1": -0.031070804223418236,
+        "ParamSodeFrillL2": 0.001917193061672151,
+        "ParamStall1": 0.010986371897161007,
+        "ParamStall2": 0.003249054541811347,
+        "ParamStall3": -0.00013256759848445654,
+        "ParamStallFuwa1": 0.018414843827486038,
+        "ParamStallFuwa2": -0.0009368237224407494
+      }
+    },
+    {
+      "frames": 1178,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 7.193765163421631,
+        "ParamAngleY": 14.160900115966797,
+        "ParamAngleZ": 1.8769947290420532,
+        "ParamBodyAngleX": 2.477318286895752,
+        "ParamBodyAngleZ": -0.9027997851371765
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.07842607796192169,
+        "ParamSodeFrillR2": 0.002666878281161189,
+        "ParamSodeFrillL1": -0.05471738055348396,
+        "ParamSodeFrillL2": 0.002331868978217244,
+        "ParamStall1": 0.1229049488902092,
+        "ParamStall2": -0.0013813636032864451,
+        "ParamStall3": 0.04869367554783821,
+        "ParamStallFuwa1": 0.009646817110478878,
+        "ParamStallFuwa2": 0.03200053796172142
+      }
+    },
+    {
+      "frames": 1213,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 7.883687973022461,
+        "ParamAngleY": 14.815336227416992,
+        "ParamAngleZ": 0.8585332036018372,
+        "ParamBodyAngleX": 2.753048896789551,
+        "ParamBodyAngleZ": -0.9710955023765564
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.0075826034881174564,
+        "ParamSodeFrillR2": -0.025443056598305702,
+        "ParamSodeFrillL1": -0.01993890479207039,
+        "ParamSodeFrillL2": -0.014487126842141151,
+        "ParamStall1": 0.03366249054670334,
+        "ParamStall2": 0.016500912606716156,
+        "ParamStall3": 0.04935191944241524,
+        "ParamStallFuwa1": -0.004054236225783825,
+        "ParamStallFuwa2": 0.010572529397904873
+      }
+    },
+    {
+      "frames": 1248,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 8.227251052856445,
+        "ParamAngleY": 14.84316349029541,
+        "ParamAngleZ": -0.29466888308525085,
+        "ParamBodyAngleX": 2.708897829055786,
+        "ParamBodyAngleZ": -0.9910985231399536
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.025053229182958603,
+        "ParamSodeFrillR2": 0.020595118403434753,
+        "ParamSodeFrillL1": -0.014612807892262936,
+        "ParamSodeFrillL2": 0.002957170130684972,
+        "ParamStall1": 0.007226408459246159,
+        "ParamStall2": -0.011816336773335934,
+        "ParamStall3": 0.004124906379729509,
+        "ParamStallFuwa1": -0.001930205151438713,
+        "ParamStallFuwa2": -0.008212634362280369
+      }
+    },
+    {
+      "frames": 1284,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 8.227713584899902,
+        "ParamAngleY": 14.240763664245605,
+        "ParamAngleZ": -1.5732054710388184,
+        "ParamBodyAngleX": 2.568683624267578,
+        "ParamBodyAngleZ": -0.9973515868186951
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04327968880534172,
+        "ParamSodeFrillR2": 0.0007451634737662971,
+        "ParamSodeFrillL1": -0.014489680528640747,
+        "ParamSodeFrillL2": -0.0017487629083916545,
+        "ParamStall1": 0.009173084050416946,
+        "ParamStall2": -0.004803450778126717,
+        "ParamStall3": -0.02557750977575779,
+        "ParamStallFuwa1": -0.0010197501396760345,
+        "ParamStallFuwa2": 1.7572342585481238e-06
+      }
+    },
+    {
+      "frames": 1319,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 7.884201526641846,
+        "ParamAngleY": 13.13300895690918,
+        "ParamAngleZ": -2.8246190547943115,
+        "ParamBodyAngleX": 2.4070510864257812,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04316665232181549,
+        "ParamSodeFrillR2": -0.001982482150197029,
+        "ParamSodeFrillL1": -0.009667843580245972,
+        "ParamSodeFrillL2": -0.003395892446860671,
+        "ParamStall1": 0.010460080578923225,
+        "ParamStall2": 0.006887246388942003,
+        "ParamStall3": -0.005726168863475323,
+        "ParamStallFuwa1": -0.004755800124257803,
+        "ParamStallFuwa2": 0.008425578474998474
+      }
+    },
+    {
+      "frames": 1353,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 7.192636966705322,
+        "ParamAngleY": 11.636163711547852,
+        "ParamAngleZ": -4.037062644958496,
+        "ParamBodyAngleX": 2.2367146015167236,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04431251809000969,
+        "ParamSodeFrillR2": 0.0025737425312399864,
+        "ParamSodeFrillL1": -0.007395337335765362,
+        "ParamSodeFrillL2": -0.0005450622993521392,
+        "ParamStall1": 0.010242022573947906,
+        "ParamStall2": 0.004802917595952749,
+        "ParamStall3": 0.007393574342131615,
+        "ParamStallFuwa1": -0.010127265937626362,
+        "ParamStallFuwa2": 0.009375748224556446
+      }
+    },
+    {
+      "frames": 1388,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 6.191936492919922,
+        "ParamAngleY": 10.02104377746582,
+        "ParamAngleZ": -5.091195106506348,
+        "ParamBodyAngleX": 2.070744514465332,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04495144262909889,
+        "ParamSodeFrillR2": 1.9422228433541022e-05,
+        "ParamSodeFrillL1": -0.008575246669352055,
+        "ParamSodeFrillL2": 1.6421226973761804e-05,
+        "ParamStall1": 0.010495107620954514,
+        "ParamStall2": 0.0022385502234101295,
+        "ParamStall3": -0.0005049284663982689,
+        "ParamStallFuwa1": -0.01638399437069893,
+        "ParamStallFuwa2": 0.00921173021197319
+      }
+    },
+    {
+      "frames": 1422,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 4.928853988647461,
+        "ParamAngleY": 8.549304962158203,
+        "ParamAngleZ": -5.9174933433532715,
+        "ParamBodyAngleX": 1.9109493494033813,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.041572898626327515,
+        "ParamSodeFrillR2": -0.001470161252655089,
+        "ParamSodeFrillL1": -0.011625532060861588,
+        "ParamSodeFrillL2": 0.0006755201029591262,
+        "ParamStall1": 0.011037920601665974,
+        "ParamStall2": 0.0028095406014472246,
+        "ParamStall3": -0.003844518680125475,
+        "ParamStallFuwa1": -0.02377173863351345,
+        "ParamStallFuwa2": 0.00951350387185812
+      }
+    },
+    {
+      "frames": 1454,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 3.5926754474639893,
+        "ParamAngleY": 7.533568382263184,
+        "ParamAngleZ": -6.426247596740723,
+        "ParamBodyAngleX": 1.772597074508667,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.03648374602198601,
+        "ParamSodeFrillR2": -0.0018956308485940099,
+        "ParamSodeFrillL1": -0.01597515679895878,
+        "ParamSodeFrillL2": 0.001531639019958675,
+        "ParamStall1": 0.011716763488948345,
+        "ParamStall2": 0.0030310407746583223,
+        "ParamStall3": -0.001369890058413148,
+        "ParamStallFuwa1": -0.030948318541049957,
+        "ParamStallFuwa2": 0.008631933480501175
+      }
+    },
+    {
+      "frames": 1490,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": 1.9608529806137085,
+        "ParamAngleY": 6.951474189758301,
+        "ParamAngleZ": -6.677057266235352,
+        "ParamBodyAngleX": 1.6280157566070557,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.5,
+        "ParamStallRotailtionR": 0.47301119565963745,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.029739169403910637,
+        "ParamSodeFrillR2": -0.002536292187869549,
+        "ParamSodeFrillL1": -0.02201264165341854,
+        "ParamSodeFrillL2": 0.002058310667052865,
+        "ParamStall1": 0.012544412165880203,
+        "ParamStall2": 0.002649924485012889,
+        "ParamStall3": -0.00048201417666859925,
+        "ParamStallFuwa1": -0.038316674530506134,
+        "ParamStallFuwa2": 0.005996931344270706
+      }
+    },
+    {
+      "frames": 1659,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -5.403533458709717,
+        "ParamAngleY": 11.294157028198242,
+        "ParamAngleZ": -5.0627055168151855,
+        "ParamBodyAngleX": 0.5173370242118835,
+        "ParamBodyAngleZ": -0.369121789932251
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.07580932974815369,
+        "ParamSodeFrillR2": -0.01899331994354725,
+        "ParamSodeFrillL1": -0.06207277625799179,
+        "ParamSodeFrillL2": 0.11037372797727585,
+        "ParamStall1": 0.10408791154623032,
+        "ParamStall2": -0.04608040302991867,
+        "ParamStall3": 0.014994633384048939,
+        "ParamStallFuwa1": -0.02003292366862297,
+        "ParamStallFuwa2": -0.00981882493942976
+      }
+    },
+    {
+      "frames": 1694,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.280702590942383,
+        "ParamAngleY": 12.757649421691895,
+        "ParamAngleZ": -3.802867889404297,
+        "ParamBodyAngleX": 0.8921829462051392,
+        "ParamBodyAngleZ": -0.8122914433479309
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.006587123032659292,
+        "ParamSodeFrillR2": -0.02081732451915741,
+        "ParamSodeFrillL1": -0.055669452995061874,
+        "ParamSodeFrillL2": -0.04251910001039505,
+        "ParamStall1": 0.0519581213593483,
+        "ParamStall2": 0.021988622844219208,
+        "ParamStall3": 0.0038911146111786366,
+        "ParamStallFuwa1": -0.03743617609143257,
+        "ParamStallFuwa2": 0.0313301607966423
+      }
+    },
+    {
+      "frames": 1723,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.820029258728027,
+        "ParamAngleY": 13.803093910217285,
+        "ParamAngleZ": -2.5396525859832764,
+        "ParamBodyAngleX": 0.978017270565033,
+        "ParamBodyAngleZ": -0.9422569274902344
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.014589916914701462,
+        "ParamSodeFrillR2": 0.01909717544913292,
+        "ParamSodeFrillL1": -0.022243376821279526,
+        "ParamSodeFrillL2": -0.005971151404082775,
+        "ParamStall1": 0.020325874909758568,
+        "ParamStall2": 0.0019894412253051996,
+        "ParamStall3": 0.02877986617386341,
+        "ParamStallFuwa1": -0.024388592690229416,
+        "ParamStallFuwa2": -0.015646621584892273
+      }
+    },
+    {
+      "frames": 1751,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -7.025638103485107,
+        "ParamAngleY": 14.317001342773438,
+        "ParamAngleZ": -1.2878780364990234,
+        "ParamBodyAngleX": 0.9918776750564575,
+        "ParamBodyAngleZ": -0.9828097820281982
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.03594811633229256,
+        "ParamSodeFrillR2": 0.0027449161279946566,
+        "ParamSodeFrillL1": -0.02456793747842312,
+        "ParamSodeFrillL2": 0.008894700556993484,
+        "ParamStall1": 0.020075948908925056,
+        "ParamStall2": -0.011577432975172997,
+        "ParamStall3": -0.004850391764193773,
+        "ParamStallFuwa1": -0.004838942084461451,
+        "ParamStallFuwa2": -0.021626275032758713
+      }
+    },
+    {
+      "frames": 1776,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.858044147491455,
+        "ParamAngleY": 14.16602897644043,
+        "ParamAngleZ": -0.13732251524925232,
+        "ParamBodyAngleX": 0.9951689839363098,
+        "ParamBodyAngleZ": -0.995058536529541
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04025096446275711,
+        "ParamSodeFrillR2": -0.0004464398371055722,
+        "ParamSodeFrillL1": -0.022960439324378967,
+        "ParamSodeFrillL2": -0.005526087712496519,
+        "ParamStall1": 0.02297919988632202,
+        "ParamStall2": 0.00027409219183027744,
+        "ParamStall3": -0.014631744474172592,
+        "ParamStallFuwa1": 0.008279576897621155,
+        "ParamStallFuwa2": -0.005853954702615738
+      }
+    },
+    {
+      "frames": 1804,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -6.354034900665283,
+        "ParamAngleY": 13.412800788879395,
+        "ParamAngleZ": 0.7481939792633057,
+        "ParamBodyAngleX": 1.0070266723632812,
+        "ParamBodyAngleZ": -0.9984781742095947
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.04503747820854187,
+        "ParamSodeFrillR2": 0.0038786891382187605,
+        "ParamSodeFrillL1": -0.016384724527597427,
+        "ParamSodeFrillL2": -0.0024767674040049314,
+        "ParamStall1": 0.023938646540045738,
+        "ParamStall2": 0.0021937997080385685,
+        "ParamStall3": 0.0034524896182119846,
+        "ParamStallFuwa1": 0.017579270526766777,
+        "ParamStallFuwa2": -0.0012692627497017384
+      }
+    },
+    {
+      "frames": 1834,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -5.509305000305176,
+        "ParamAngleY": 12.142842292785645,
+        "ParamAngleZ": 1.3944700956344604,
+        "ParamBodyAngleX": 1.0341717004776,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.05068918317556381,
+        "ParamSodeFrillR2": 0.002283143112435937,
+        "ParamSodeFrillL1": -0.01347340177744627,
+        "ParamSodeFrillL2": -0.0004992779577150941,
+        "ParamStall1": 0.024954840540885925,
+        "ParamStall2": -0.0010122297098860145,
+        "ParamStall3": 0.0044250828213989735,
+        "ParamStallFuwa1": 0.024891210719943047,
+        "ParamStallFuwa2": -3.2887128327274695e-05
+      }
+    },
+    {
+      "frames": 1864,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -4.40988302230835,
+        "ParamAngleY": 10.623649597167969,
+        "ParamAngleZ": 1.7239304780960083,
+        "ParamBodyAngleX": 1.0753229856491089,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.0524572990834713,
+        "ParamSodeFrillR2": 0.0007161676185205579,
+        "ParamSodeFrillL1": -0.01328274141997099,
+        "ParamSodeFrillL2": -0.0005471683689393103,
+        "ParamStall1": 0.026064064353704453,
+        "ParamStall2": -0.0014758702600374818,
+        "ParamStall3": -0.0014621305745095015,
+        "ParamStallFuwa1": 0.027904700487852097,
+        "ParamStallFuwa2": 0.0036882655695080757
+      }
+    },
+    {
+      "frames": 1898,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -3.0468921661376953,
+        "ParamAngleY": 9.019112586975098,
+        "ParamAngleZ": 1.7333787679672241,
+        "ParamBodyAngleX": 1.1339424848556519,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.05116831138730049,
+        "ParamSodeFrillR2": 4.8143865569727495e-06,
+        "ParamSodeFrillL1": -0.014890812337398529,
+        "ParamSodeFrillL2": 0.00037824735045433044,
+        "ParamStall1": 0.02730483189225197,
+        "ParamStall2": -0.0012029740028083324,
+        "ParamStall3": -0.0008685700595378876,
+        "ParamStallFuwa1": 0.02609090879559517,
+        "ParamStallFuwa2": 0.007546327542513609
+      }
+    },
+    {
+      "frames": 1930,
+      "mismatches": 0,
+      "inputs": {
+        "ParamAngleX": -1.5137978792190552,
+        "ParamAngleY": 7.632089614868164,
+        "ParamAngleZ": 1.408597469329834,
+        "ParamBodyAngleX": 1.2085826396942139,
+        "ParamBodyAngleZ": -1
+      },
+      "secondary": {
+        "ParamStallRotailtionL": 0.492000013589859,
+        "ParamStallRotailtionR": 0.49399998784065247,
+        "ParamStallONL": 0,
+        "ParamStallONR": 0,
+        "ParamSodeFrillR1": -0.047431688755750656,
+        "ParamSodeFrillR2": -0.0010379700688645244,
+        "ParamSodeFrillL1": -0.01862240768969059,
+        "ParamSodeFrillL2": 0.0013561473460868,
+        "ParamStall1": 0.028485039249062538,
+        "ParamStall2": -0.0015167727833613753,
+        "ParamStall3": 0.0008751449058763683,
+        "ParamStallFuwa1": 0.019759539514780045,
+        "ParamStallFuwa2": 0.009632384404540062
+      }
+    }
+  ],
+  "limit": "参数时序一致性实测，不能替代布料视觉自然度验收"
+}

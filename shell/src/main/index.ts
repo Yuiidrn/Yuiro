@@ -1,4 +1,5 @@
 import {registerVisionCapture} from './visionCapture'
+import {stopObservationLabel} from '../shared/visionObservation'
 import { app, BrowserWindow, Tray, Menu, MenuItemConstructorOptions, ipcMain, nativeImage, dialog, IpcMainInvokeEvent, screen, session, shell } from 'electron'
 import { join } from 'node:path'
 import { registerDetachedUi } from './detachedUi'
@@ -142,7 +143,7 @@ function scanLive2dModels(): { path: string; registeredHint: string; name?: stri
       } else if (e.isFile() && e.name.endsWith('.model3.json')) {
         // toWebPath 统一负责 /live2d/ 前缀与分隔符（含空格目录也不丢字符）
         const path=toWebPath(full),meta=Object.values(registry).find(x=>x.modelPath===path)
-        if(!meta?.hidden)found.push({ path, registeredHint: relative(root, full).split(sep)[0],name:meta?.name,author:meta?.author })
+        if(!meta?.hidden||path.startsWith('/live2d/Hotaru Shiomi/'))found.push({ path, registeredHint: relative(root, full).split(sep)[0],name:meta?.name,author:meta?.author })
       }
     }
   }
@@ -498,6 +499,7 @@ function createOverlayWindow(): BrowserWindow {
 }
 
 let tray: Tray | null = null
+let visionCapture:ReturnType<typeof registerVisionCapture>
 
 /** 悬停渐隐是否处于开启态（渲染层经 IPC 上报，供托盘菜单动态显示逃生项）。 */
 let fadeOn = false
@@ -526,7 +528,11 @@ async function setEngineApprovalMode(mode: string): Promise<void> {
 
 /** 重建托盘菜单（状态变化后调用，刷新勾选态）。 */
 function refreshTray(): void {
-  if (tray) tray.setContextMenu(buildTrayMenu())
+  if (tray) {
+    const capture=visionCapture?.active
+    tray.setToolTip(capture ? 'Yuiro · '+(capture.kind==='camera'?'摄像头采集中':'窗口采集中') : 'Yuiro 桌宠')
+    tray.setContextMenu(buildTrayMenu())
+  }
 }
 
 /** 启动时同步引擎当前审批模式到托盘菜单勾选态。 */
@@ -580,6 +586,8 @@ function buildTrayMenu(): Menu {
   items.push({ type: 'separator' })
   // 修复：托盘"设置"此前 app.emit('open-settings') 无监听器（断点），
   // 改为直接打开调试窗口（settings 页）。
+  const capture=visionCapture?.active
+  if (capture) items.push({label:stopObservationLabel(capture.kind),click:()=>visionCapture.requestStop(capture.id)})
   items.push({ label: '设置', click: () => createDevWindow('settings') })
   items.push({ type: 'separator' })
   items.push({ label: '退出', click: () => app.quit() })
@@ -588,6 +596,9 @@ function buildTrayMenu(): Menu {
 
 function createTray(): void {
   tray = new Tray(nativeImage.createEmpty())
+  void app.getFileIcon(process.execPath,{size:'small'}).then(icon=>{
+    if (!icon.isEmpty() && tray && !tray.isDestroyed()) tray.setImage(icon)
+  }).catch(()=>{})
   tray.setToolTip('Yuiro 桌宠')
   tray.setContextMenu(buildTrayMenu())
 }
@@ -685,6 +696,13 @@ function createDiaryWindow(): BrowserWindow {
 }
 
 function registerDevWindow(): void {
+  ipcMain.handle('dev:stop-preview',(event,characterId:string,modelPath:string)=>{
+    if(event.sender===devWindow?.webContents)sendToPet({type:'avatar:stop-preview',characterId,modelPath})
+  })
+  ipcMain.handle('dev:set-outfit',(event,path:string,characterId:string)=>{
+    if(event.sender!==devWindow?.webContents||!petWindow||typeof characterId!=='string'||!scanLive2dModels().some(m=>m.path===path))return {ok:false}
+    sendToPet({type:'avatar:outfit',path,characterId});return {ok:true}
+  })
   registerSongAudioStore(sender=>sender===devWindow?.webContents||sender===petWindow?.webContents)
   ipcMain.handle('song:play',(event,request:unknown)=>{
     if(event.sender!==devWindow?.webContents||!validSongRequest(request))return {ok:false,message:'演出角色、模型或请求无效'}
@@ -1069,8 +1087,8 @@ function registerApprovalHandler(): void {
 }
 
 app.whenReady().then(() => {
-  registerVisionCapture(session.defaultSession, () => devWindow?.webContents,
-    () => [petWindow?.webContents, devWindow?.webContents, diaryWindow?.webContents])
+  visionCapture = registerVisionCapture(session.defaultSession, () => devWindow?.webContents,
+    () => [petWindow?.webContents, devWindow?.webContents, diaryWindow?.webContents], () => petWindow?.webContents,refreshTray)
   // 先恢复上次的窗口外观，再创建窗口 —— 这样首帧尺寸就是用户调过的
   loadUiSettings()
   registerApprovalHandler()

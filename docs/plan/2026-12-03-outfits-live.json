@@ -1,0 +1,10 @@
+{
+  "fiveHotaruVariants": true,
+  "allMotions": 67,
+  "allExpressions": 46,
+  "pauseSurvivesTimeout": true,
+  "previewStop": true,
+  "mainPreviewStopOwnedOnly": true,
+  "crossRoleRejected": true,
+  "sessionAndEngineConfigurationUnchanged": true
+}

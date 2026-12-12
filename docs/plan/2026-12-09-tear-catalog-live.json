@@ -1,0 +1,108 @@
+{
+  "count": 35,
+  "models": [
+    {
+      "path": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+      "slots": {
+        "cry": {
+          "face": "exp_cry01",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467,
+            "from": "slot"
+          }
+        },
+        "tearful": {
+          "face": "exp_cry05",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          }
+        },
+        "tearful_smile": {
+          "face": "exp_cry03",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          }
+        },
+        "sobbing": {
+          "face": "exp_cry02",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467,
+            "from": "slot"
+          }
+        }
+      }
+    },
+    {
+      "path": "/live2d/Hotaru Shiomi/016_live_01/016_live_01.model3.json",
+      "slots": {
+        "cry": {
+          "face": "exp_cry01",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467,
+            "from": "slot"
+          }
+        },
+        "tearful": {
+          "face": "exp_cry05",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          }
+        },
+        "tearful_smile": {
+          "face": "exp_cry03",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          }
+        },
+        "sobbing": {
+          "face": "exp_cry02",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467,
+            "from": "slot"
+          }
+        }
+      }
+    },
+    {
+      "path": "/live2d/hiyori/Hiyori.model3.json",
+      "slots": {
+        "cry": {
+          "face": "sad",
+          "motion": null
+        },
+        "tearful": {
+          "face": "sad",
+          "motion": null
+        },
+        "tearful_smile": {
+          "face": "happy",
+          "motion": null
+        },
+        "sobbing": {
+          "face": "sad",
+          "motion": null
+        }
+      }
+    }
+  ]
+}

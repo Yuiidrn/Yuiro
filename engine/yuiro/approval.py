@@ -69,6 +69,10 @@ def register_control_conn(session_id: str, ws) -> None:
     _control_conns[session_id] = ws
 
 
+def get_control_conn(session_id: str):
+    return _control_conns.get(session_id)
+
+
 def unregister_control_conn(session_id: str) -> None:
     _control_conns.pop(session_id, None)
 

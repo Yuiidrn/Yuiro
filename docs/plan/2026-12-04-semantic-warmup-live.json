@@ -1,0 +1,96 @@
+{
+  "scope": "actual App toggle + real local process prewarm/release, no chat/audio/classification text",
+  "role": "hotaru",
+  "ready_ms": 4574.06,
+  "ready": {
+    "role": "hotaru",
+    "status": "ready",
+    "at": 1796389284870
+  },
+  "off": {
+    "role": "hotaru",
+    "status": "off",
+    "at": 1796389285357
+  },
+  "requests": [
+    {
+      "method": "DELETE",
+      "warm_only": false,
+      "has_text": false,
+      "at": 4226
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 4343.699999988079
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 4799.899999976158
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 5306.299999952316
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 5937.399999976158
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 6477.699999988079
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 7047.199999988079
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 7645.699999988079
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 8130
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 8588.399999976158
+    },
+    {
+      "method": "DELETE",
+      "warm_only": false,
+      "has_text": false,
+      "at": 8803.099999964237
+    },
+    {
+      "method": "POST",
+      "warm_only": true,
+      "has_text": false,
+      "at": 9232.299999952316
+    },
+    {
+      "method": "DELETE",
+      "warm_only": false,
+      "has_text": false,
+      "at": 9510.399999976158
+    }
+  ],
+  "late_ready_after_disable": false
+}

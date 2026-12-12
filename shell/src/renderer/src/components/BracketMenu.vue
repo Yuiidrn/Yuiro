@@ -7,6 +7,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { animate } from 'animejs'
 import { Icon } from '@iconify/vue'
+import {stopObservationLabel, type VisionObservation} from '../../../shared/visionObservation'
 import { useUiAppearance } from '../composables/useUiAppearance'
 const ui=useUiAppearance()
 
@@ -37,10 +38,16 @@ const props = defineProps<{
   recording: boolean
   chatActive: boolean
   musicConnecting?: boolean
+  visionObservation?:VisionObservation | null
   theme: string
   viewport?:{width:number;height:number}
 }>()
-const emit = defineEmits<{ (e: 'action', id: string): void }>()
+const emit = defineEmits<{ (e: 'action', id: string, observationId?: string): void }>()
+
+function activate(item: BracketItem, event: MouseEvent) {
+  const button = event.currentTarget as HTMLButtonElement
+  emit('action', item.id, button.dataset.observation)
+}
 
 const render = ref(false)
 const rootRef = ref<HTMLElement>()
@@ -58,8 +65,14 @@ function slotTop(index: number, count: number, height: number): number {
 }
 
 function iconOf(item: BracketItem): string {
+  if (item.id === 'vision' && props.visionObservation) return 'solar:stop-circle-bold'
   if (item.id === 'theme') return props.theme === 'light' ? 'solar:sun-bold' : 'solar:moon-bold'
   return item.icon
+}
+function titleOf(item:BracketItem) {
+  if (item.id==='vision' && props.visionObservation) return stopObservationLabel(props.visionObservation.kind)
+  if (item.id==='netease' && props.musicConnecting) return '正在连接网易云音乐'
+  return item.title
 }
 
 function styleOf(item: BracketItem): Record<string, string> {
@@ -139,21 +152,22 @@ watch(() => props.open, async (v) => {
   <div v-if="render" ref="rootRef" class="bracket-menu">
     <button
       v-for="item in ITEMS"
-      :key="item.id"
+      :key="item.id === 'vision' ? visionObservation?.id ?? item.id : item.id"
+      :data-observation="item.id === 'vision' ? visionObservation?.id : undefined"
       class="bm-icon"
       :class="[
         item.side,
         {
           recording: item.id === 'voice' && recording,
-          active: item.id === 'chat' && chatActive,
+          active: (item.id === 'chat' && chatActive) || (item.id==='vision' && !!visionObservation),
         },
       ]"
       :style="styleOf(item)"
-      :title="item.id === 'netease' && musicConnecting ? '正在连接网易云音乐' : item.title"
-      :aria-label="item.title"
+      :title="titleOf(item)"
+      :aria-label="titleOf(item)"
       :aria-busy="item.id === 'netease' && musicConnecting"
       :disabled="item.id === 'netease' && musicConnecting"
-      @click.stop="emit('action', item.id)"
+      @click.stop="activate(item, $event)"
     >
       <svg v-if="item.id === 'performance'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path

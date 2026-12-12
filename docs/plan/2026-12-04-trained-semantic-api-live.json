@@ -1,0 +1,98 @@
+{
+  "scope": "actual local isolated candidate process; concurrent health probes; no Agent/TTS dispatch",
+  "rows": [
+    {
+      "http": 200,
+      "ms": 167,
+      "health_ms": 68,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 171.89999997615814,
+      "health_ms": 57.69999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 179,
+      "health_ms": 51.5,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 184.10000002384186,
+      "health_ms": 75.90000003576279,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 159.80000001192093,
+      "health_ms": 52.69999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 212.80000001192093,
+      "health_ms": 72.39999997615814,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 204.5,
+      "health_ms": 69.89999997615814,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 216.19999998807907,
+      "health_ms": 72.69999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 210.10000002384186,
+      "health_ms": 71.19999998807907,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 168,
+      "health_ms": 59.09999996423721,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 164.89999997615814,
+      "health_ms": 53.799999952316284,
+      "status": "warming",
+      "reason": "model-warming"
+    },
+    {
+      "http": 200,
+      "ms": 162.9000000357628,
+      "health_ms": 54.700000047683716,
+      "status": "selected",
+      "reason": "local-trained-reaction",
+      "model": "reachy-gestures",
+      "label": "downcast1",
+      "score": 0.9942,
+      "category": "concern",
+      "elapsed_ms": 13.56
+    }
+  ],
+  "guard": {
+    "status": "skipped",
+    "reason": "context-guard"
+  }
+}

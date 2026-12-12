@@ -9,7 +9,7 @@
  *   引擎意图（slot） → 本文件的 manifest（slot → 具体 group#index / 表情名） → pixi 调用
  */
 
-/** 表情语义槽位（8 个，覆盖现有三套资产与情绪词表）。 */
+/** 表情语义槽位：保留真实资源种类，哭泣/心动/惊慌不再混作轻情绪。 */
 export type ExpressionSlot =
   | 'neutral'
   | 'happy'
@@ -19,8 +19,10 @@ export type ExpressionSlot =
   | 'shy'
   | 'thinking'
   | 'playful'
+  | 'cry' | 'tearful' | 'tearful_smile' | 'sobbing' | 'nervous' | 'affection' | 'pale' | 'panic' | 'sparkling'
+  | 'determined' | 'singing' | 'dizzy' | 'shadow' | 'puzzled' | 'questioning' | 'laughing' | 'bored'
 
-/** 动作语义槽位（10 个）。 */
+/** 动作语义槽位，功能/场景专用资源不强行解释成通用情绪。 */
 export type MotionSlot =
   | 'idle'
   | 'greet'
@@ -32,13 +34,17 @@ export type MotionSlot =
   | 'angry'
   | 'nod'
   | 'look'
+  | 'cry' | 'tearful' | 'downcast' | 'nervous' | 'deny' | 'smile' | 'question' | 'check' | 'serious'
 
 export const EXPRESSION_SLOTS: ExpressionSlot[] = [
   'neutral', 'happy', 'sad', 'angry', 'surprised', 'shy', 'thinking', 'playful',
+  'cry', 'tearful', 'tearful_smile', 'sobbing', 'nervous', 'affection', 'pale', 'panic', 'sparkling', 'determined',
+  'singing', 'dizzy', 'shadow', 'puzzled', 'questioning', 'laughing', 'bored',
 ]
 
 export const MOTION_SLOTS: MotionSlot[] = [
   'idle', 'greet', 'celebrate', 'comfort', 'surprise', 'thinking', 'sing', 'angry', 'nod', 'look',
+  'cry', 'tearful', 'downcast', 'nervous', 'deny', 'smile', 'question', 'check', 'serious',
 ]
 
 /** 情绪 → 表情槽位（与引擎的 emotion 词表对齐）。 */
@@ -47,8 +53,11 @@ export const EMOTION_TO_SLOT: Record<string, ExpressionSlot> = {
   sad: 'sad',
   angry: 'angry',
   excited: 'surprised',
-  bored: 'neutral',
+  bored: 'bored',
   thinking: 'thinking',
+  neutral:'neutral',surprised:'surprised',shy:'shy',playful:'playful',
+  cry:'cry',tearful:'tearful',tearful_smile:'tearful_smile',sobbing:'sobbing',nervous:'nervous',affection:'affection',pale:'pale',panic:'panic',sparkling:'sparkling',
+  determined:'determined',singing:'singing',dizzy:'dizzy',shadow:'shadow',puzzled:'puzzled',questioning:'questioning',laughing:'laughing',
 }
 
 export interface ManifestExpression {

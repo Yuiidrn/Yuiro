@@ -1,0 +1,112 @@
+{
+  "fixtureSha256": {
+    "right_hands.jpg": "4b5134daa4cb60465535239535f9f74c2842aba3aa5fd30bf04ef5678f93d87f",
+    "fist.jpg": "43fa1cabf3f90d574accc9a56986e2ee48638ce59fc65af1846487f73bb2ef24"
+  },
+  "previewPoints": {
+    "face": 5,
+    "hand": 21
+  },
+  "runs": [
+    {
+      "mode": "IMAGE",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        }
+      },
+      "frames": 52,
+      "medianMs": 29.78,
+      "p95Ms": 42.21,
+      "cpuMsPerFrame": 32.15
+    },
+    {
+      "mode": "VIDEO",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        }
+      },
+      "frames": 52,
+      "medianMs": 29.16,
+      "p95Ms": 35.59,
+      "cpuMsPerFrame": 31.55
+    },
+    {
+      "mode": "VIDEO",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        }
+      },
+      "frames": 52,
+      "medianMs": 26.92,
+      "p95Ms": 31.06,
+      "cpuMsPerFrame": 25.54
+    },
+    {
+      "mode": "IMAGE",
+      "cases": {
+        "wave": {
+          "confirmed": 1,
+          "palmFrames": 13
+        },
+        "still": {
+          "confirmed": 0,
+          "palmFrames": 13
+        },
+        "movingFist": {
+          "confirmed": 0,
+          "palmFrames": 0
+        },
+        "twoHands": {
+          "confirmed": 0,
+          "palmFrames": 0
+        }
+      },
+      "frames": 52,
+      "medianMs": 34.38,
+      "p95Ms": 55.46,
+      "cpuMsPerFrame": 37.26
+    }
+  ]
+}

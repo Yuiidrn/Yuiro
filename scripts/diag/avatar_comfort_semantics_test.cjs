@@ -4,8 +4,8 @@ function load(file,ctx){vm.runInNewContext(ts.transpileModule(fs.readFileSync(fi
 load('shell/src/shared/live2dInfer.ts',infer);load('shell/src/renderer/src/avatar/avatarSlots.ts',slots)
 const {inferMotionSlot,inferExpressionSlot,parseMotionName}=infer.exports
 for(const word of ['cry','tear','sad']){
- assert.equal(inferMotionSlot('Motion',`mtn_${word}01_C.motion3.json`),'')
- assert.equal(inferExpressionSlot(`exp_${word}01`),'sad','悲伤表情语义保持')
+ assert.equal(inferMotionSlot('Motion',`mtn_${word}01_C.motion3.json`),{cry:'cry',tear:'tearful',sad:'downcast'}[word])
+ assert.equal(inferExpressionSlot(`exp_${word}01`),word==='sad'?'sad':'cry','自己的悲伤/哭泣与安慰分开')
 }
 for(const word of ['comfort','pat','hug'])assert.equal(inferMotionSlot('Motion',`${word}.motion3.json`),'comfort')
 const results=[]
@@ -20,7 +20,7 @@ for(const [role,file] of [['hiyori','shell/src/renderer/public/live2d/hiyori/Hiy
  })
  const manifest={motions,index,expressions:[]}
  assert.equal(slots.exports.resolveMotion(manifest,{motion_slot:'comfort'}),null)
- for(const m of removed){assert.equal(m.newSlot,'');assert.equal(slots.exports.resolveMotion(manifest,{motion:m.group,motion_index:m.index}).from,'concrete')}
+ for(const m of removed){assert.notEqual(m.newSlot,'comfort');assert.equal(slots.exports.resolveMotion(manifest,{motion:m.group,motion_index:m.index}).from,'concrete')}
  if(role==='hotaru')assert(removed.length>0)
  results.push({role,motionCount:motions.length,removedAutomaticComfort:removed,comfortFallback:'no automatic motion',explicitResourcesRemainSelectable:true})
 }

@@ -1,0 +1,123 @@
+{
+  "scope": "开发桌宠的真实确认文本入口与渲染帧；未调用 LLM、TTS 或麦克风",
+  "model": "/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+  "rows": [
+    {
+      "reply": "我的眼眶湿了。",
+      "slot": "tearful",
+      "expression": "exp_cry05",
+      "decisions": [
+        {
+          "scene": "reply",
+          "slot": "tearful",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          },
+          "atMs": 184129.5
+        },
+        {
+          "scene": "reply",
+          "slot": "tearful",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000
+          },
+          "atMs": 184449.20000004768
+        }
+      ],
+      "direction": {
+        "emotion": "tearful",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.5,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "physics_mismatches": 0
+    },
+    {
+      "reply": "我含着泪微笑。",
+      "slot": "tearful_smile",
+      "expression": "exp_cry03",
+      "decisions": [
+        {
+          "scene": "reply",
+          "slot": "tearful",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000,
+            "from": "slot"
+          },
+          "atMs": 189250.89999997616
+        },
+        {
+          "scene": "reply",
+          "slot": "tearful",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 0,
+            "durationMs": 2000
+          },
+          "atMs": 189251.60000002384
+        }
+      ],
+      "direction": {
+        "emotion": "tearful_smile",
+        "attention": "averted",
+        "rhythm": "gentle",
+        "intensity": 0.55,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "physics_mismatches": 0
+    },
+    {
+      "reply": "我忍不住哭出了声。",
+      "slot": "sobbing",
+      "expression": "exp_cry02",
+      "decisions": [
+        {
+          "scene": "reply",
+          "slot": "cry",
+          "reason": "selected-full-clip",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467,
+            "from": "slot"
+          },
+          "atMs": 194333.39999997616
+        },
+        {
+          "scene": "reply",
+          "slot": "cry",
+          "reason": "started",
+          "motion": {
+            "group": "Motion",
+            "index": 10,
+            "durationMs": 4467
+          },
+          "atMs": 194342.20000004768
+        }
+      ],
+      "direction": {
+        "emotion": "sobbing",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.5,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "physics_mismatches": 0
+    }
+  ]
+}

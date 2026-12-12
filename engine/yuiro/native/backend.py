@@ -166,13 +166,24 @@ class NativeBackend:
                 )
             if action not in ops.MEDIA_ACTIONS:
                 return _r("error", f'未知 action: {action}（可用: {"|".join(ops.MEDIA_ACTIONS)}）')
-            if action in ('client_state', 'client_ready', 'client_launch', 'client_search', 'client_favorite', 'client_recommend'):
+            if action in ('client_state', 'client_ready', 'client_launch', 'client_search', 'client_favorite', 'client_recommend',
+                          'client_playlists', 'client_play_playlist', 'client_queue_mode', 'client_foreground'):
                 if target.casefold() != 'cloudmusic.exe':
                     return _r('denied', '客户端连接需要明确 cloudmusic.exe 目标')
                 if dry_run:
                     return _r('dry-run', '仅本机网易云连接，不读取账号或其他播放器')
                 from . import netease_client
                 try:
+                    if action == 'client_foreground':
+                        return _r('ok', json.dumps(await asyncio.to_thread(netease_client.foreground)))
+                    if action == 'client_playlists':
+                        return _r('ok', json.dumps(await netease_client.playlists(), ensure_ascii=False))
+                    if action == 'client_play_playlist':
+                        return _r('ok', json.dumps(await netease_client.play_playlist(
+                            str(args.get('playlist_id') or ''), str(args.get('expected_id') or ''))))
+                    if action == 'client_queue_mode':
+                        return _r('ok', json.dumps(await netease_client.set_queue_mode(
+                            str(args['song_id']), str(args['playlist_id']), str(args['queue_key']), str(args['mode']))))
                     if action == 'client_favorite':
                         return _r('ok', json.dumps(await netease_client.favorite(str(args.get('song_id') or ''), args.get('desired')), ensure_ascii=False))
                     if action == 'client_recommend':

@@ -23,6 +23,10 @@ function extract(file, names) {
 const audio = extract('shell/src/renderer/src/composables/useVoiceInput.ts', ['playOne', 'stopPlayback']);
 const model = extract('shell/src/renderer/src/components/Live2DCanvas.vue', ['loadModel']);
 const config = extract('shell/src/renderer/src/App.vue', ['loadModelPath']);
+const admission = {exports:{}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root,'shell/src/shared/playback-admission.ts'),'utf8'),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText,admission);
 async function audioTest() {
   const result = await vm.runInNewContext(`
     let release, entered, starts=0, playbackEpoch=0;
@@ -33,37 +37,54 @@ async function audioTest() {
     function stopMouthLoop(){} function driveMouth(){} function maybeEmitPlaybackEnd(){}
     let mouthVolumes=[],mouthSliceMs=20,mouthStart=0,currentSource=null,currentPlayResolve=null;
     let ws=null,playQueue=[],engineSentAll=false,pendingSegments=1,playedThisTurn=true;
+    const playbackAdmission=new PlaybackAdmission(),decodeWake=new Set();
+    let playbackReplyRequest='old',currentPlaybackIdentity,streamNeedsRebuffer=false,streamRebufferTarget=.96;
+    let streamGroup='',streamStartTimer,streamEntries=[],streamCursor=0,streamLastEnd=0,streamWaiters=[];
+    const receipts=[],events=[];
+    function wakeRebuffer(){} function playbackReceipt(t,id){receipts.push([t,id])}
+    function emit(t,p){events.push([t,p])}
     ${audio}
     (async()=>{
       const old=playOne('AA==',24000,20,[0]); await started;
       stopPlayback(); pendingSegments=7; release({}); await old;
-      return {starts,pendingSegments,currentSource};
+      return {starts,pendingSegments,currentSource,events};
     })()
-  `, { Uint8Array, atob: s => Buffer.from(s, 'base64').toString('binary'), performance });
+  `, { PlaybackAdmission:admission.exports.PlaybackAdmission,Uint8Array, atob: s => Buffer.from(s, 'base64').toString('binary'), performance });
   assert.equal(result.starts, 0, 'old decoded audio must not start');
   assert.equal(result.pendingSegments, 7, 'old finally must not decrement new turn');
   assert.equal(result.currentSource, null);
+  assert.equal(result.events[0][0],'tts:playback_cancelled');
+  assert.equal(result.events[0][1].reply_request_id,'old');
 }
 async function modelTest() {
   const result = await vm.runInNewContext(`
     let modelRevision=0, model=null, added=[], destroyed=[], pending={};
-    const canvasRef={value:{}},currentModelPath={value:''},loadError={value:''},contour={value:null};
+    const canvasRef={value:{dataset:{}}},currentModelPath={value:''},loadError={value:''},contour={value:null};
     const app={stage:{addChild(m){added.push(m.id)}}};
     function ensureApp(){} function unloadModel(){modelRevision++}
     function layoutModel(){} function releaseToIdle(){} function startIdle(){}
+    function modelAssetUrl(p){return p}
+    const window={location:{protocol:'file:',href:'file:///fixture/'}};
+    const limbReturn={capture(){}},manifest={value:null},idlePref={maxDurationMs:{value:2000},fixedMotion:{value:null}};
+    function idleCandidates(){return []}
+    function installExpressionBlinkOrder(){return ()=>{}} function installExpressionRequests(){return ()=>{}}
+    function installExpressionWeight(){return ()=>{}} function installPhysicsPoseOrder(){return ()=>{}}
+    const ready=[];function emit(t,p){ready.push([t,p])}
     async function loadManifest(){}
     const Live2DModel={from(p){return new Promise(r=>pending[p]=()=>r({id:p,
-      internalModel:{},update(){},destroy(){destroyed.push(p)}}))}};
+      internalModel:{on(){},coreModel:{getModel(){return {parameters:{ids:[]}}}}},update(){},destroy(){destroyed.push(p)}}))}};
     ${model}
     (async()=>{
       const a=loadModel('A'),b=loadModel('B');
       pending.B();await b;pending.A();await a;
-      return {added,destroyed,active:model.id};
+      return {added,destroyed,active:model.id,error:loadError.value,ready};
     })()
-  `, { fetch: async () => ({ok:true}), console });
+  `, { fetch: async () => ({ok:true}), console,requestAnimationFrame:fn=>fn() });
   assert.deepEqual(Array.from(result.added), ['B']);
   assert.deepEqual(Array.from(result.destroyed), ['A']);
   assert.equal(result.active, 'B');
+  assert.equal(result.error,'','model setup errors must not be swallowed by the test');
+  assert.equal(result.ready.filter(x=>x[0]==='ready').length,1);
 }
 async function sessionTest() {
   const result = await vm.runInNewContext(`
@@ -73,15 +94,18 @@ async function sessionTest() {
     const sessionId={value:'new-authoritative-session'},sessionItems={value:[]};
     const sentMsg={value:null},taskPlan={value:null},modelReady={value:false};
     function stopPlayback(){} function clearActivity(){}
-    const localStorage={setItem(){},removeItem(){throw new Error('must not clear new session')}};
+    const localStorage={getItem(){return null},setItem(){},removeItem(){throw new Error('must not clear new session')}};
+    const uiAppearance={setCharacter(){}},outfitBase={value:''};
     function clearResultCard(){}
     function hideSpeech(){}
     ${config}
-    (async()=>{await loadModelPath(); return {session:sessionId.value,role:activeCharacter.value}})()
+    (async()=>{await loadModelPath(); return {session:sessionId.value,role:activeCharacter.value,path:modelPath.value,ready:modelReady.value}})()
   `, { fetch: async () => ({ok:true,json:async()=>({character:{active_id:'hotaru',revision:1},
     sections:{persona:{model_path:'B'}}})}), AbortSignal });
   assert.equal(result.session, 'new-authoritative-session');
   assert.equal(result.role, 'hotaru');
+  assert.equal(result.path,'B','config must finish applying after preserving the authoritative session');
+  assert(result.ready);
 }
 (async () => {
   await audioTest(); await modelTest(); await sessionTest();

@@ -1,88 +1,30 @@
-﻿# 一键启动 Yuiro 后端（引擎）+ 前端（Electron 壳层）
-#
-# 用法（仓库根目录）：
-#   .\scripts\dev_start.ps1                 # 引擎后台 + 壳层后台，脚本立即返回
-#   .\scripts\dev_start.ps1 -Foreground     # 壳层前台（看 HMR 日志）
-#   .\scripts\dev_start.ps1 -NoShell        # 只起引擎
-#   .\scripts\dev_start.ps1 -NoEngine       # 只起壳层
-#   .\scripts\dev_start.ps1 -NoTTS          # 不同步起本地 TTS
-#   .\scripts\dev_start.ps1 -Reload         # 引擎热重载（BGE-M3 子进程可能冲突）
-#   .\scripts\dev_start.ps1 -NoLogWindow    # 不额外弹窗跟踪引擎日志
-#
-# 默认会另开一个 PowerShell 窗口 `Get-Content engine_start.out.log -Wait`，
-# 方便一边看桌宠一边看后端日志（关掉该窗口不影响引擎运行）。
-#
-# 关闭：.\scripts\dev_stop.ps1
-#
-# 两个设计约定：
-#   1) 顺序固定为「先引擎、等健康检查通过、再壳层」——壳层启动时立刻连 8200，
-#      引擎没起来会一直重连，表现为白屏 / 控制台重连报错。
-#   2) 已经在跑且健康的部分直接复用，不杀掉重来（首次加载 BGE-M3 要 20-40 秒，
-#      每次重启都等一遍没有意义）。需要干净重启时先 dev_stop。
-
+﻿# 一键启动后端与开发壳层。-Inspect 打开本机界面探测，-Restart 指定冷重启范围。
 param(
     [switch]$Foreground,
     [switch]$NoShell,
     [switch]$NoEngine,
     [switch]$NoTTS,
     [switch]$Reload,
-    [switch]$NoLogWindow
+    [switch]$NoLogWindow,
+    [switch]$Inspect,
+    [ValidateSet('None', 'Shell', 'Engine', 'All')][string]$Restart = 'None'
 )
 
-$ErrorActionPreference = "Stop"
-
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$runDir = Join-Path $root ".env-local\run"
-$port = if ($env:YUIRO_PORT) { [int]$env:YUIRO_PORT } else { 8200 }
-$engineOut = Join-Path $root ".env-local\engine_start.out.log"
-$engineErr = Join-Path $root ".env-local\engine_start.err.log"
-$shellOut = Join-Path $root ".env-local\shell_dev.out.log"
-$shellErr = Join-Path $root ".env-local\shell_dev.err.log"
-
-New-Item -ItemType Directory -Force -Path $runDir | Out-Null
-
-function Test-EngineHealth {
-    param([int]$Port)
-    try {
-        $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/health" `
-            -UseBasicParsing -TimeoutSec 2
-        return ($resp.StatusCode -eq 200)
-    }
-    catch {
-        return $false
-    }
-}
-
-function Wait-EngineReady {
-    param([int]$Port, [int]$TimeoutSec = 90)
-    $start = Get-Date
-    Write-Host "==> 等待引擎健康检查（首次启动要加载 BGE-M3，通常 20-40 秒）"
-    $deadline = $start.AddSeconds($TimeoutSec)
-    $lastTick = 0
-    while ((Get-Date) -lt $deadline) {
-        if (Test-EngineHealth -Port $Port) {
-            $cost = [int]((Get-Date) - $start).TotalSeconds
-            Write-Host "    引擎已响应（耗时 ${cost}s）" -ForegroundColor Green
-            return $true
-        }
-        $elapsed = [int]((Get-Date) - $start).TotalSeconds
-        if ($elapsed -ge $lastTick + 5) {
-            Write-Host "    已等待 ${elapsed}s ..."
-            $lastTick = $elapsed
-        }
-        Start-Sleep -Seconds 1
-    }
-    return $false
-}
-
-function Stop-Tree([int]$ProcessId) {
-    & taskkill.exe /PID $ProcessId /T /F 2>$null | Out-Null
-}
+. (Join-Path $root 'config\env.ps1')
+. (Join-Path $PSScriptRoot 'dev_process.ps1')
+$port = 8200
+$debugPort = 9222
+$engineOut = Join-Path $root '.env-local\engine_start.out.log'
+$shellOut = Join-Path $root '.env-local\shell_dev.out.log'
+$shellErr = Join-Path $root '.env-local\shell_dev.err.log'
 
 function Open-EngineLogWindow {
     param([string]$LogPath)
     # 用 -EncodedCommand 传脚本：避免路径/中文/引号在多层参数里被转义吃掉。
     # 窗口里有 -NoExit，用户看到日志后窗口不会自己消失；关窗不影响引擎。
+    $LogPath = $LogPath.Replace("'", "''")
     $inner = @"
 `$Host.UI.RawUI.WindowTitle = 'Yuiro Engine Log'
 Write-Host '=== Yuiro 引擎日志（实时） ===' -ForegroundColor Cyan
@@ -103,108 +45,100 @@ Get-Content -LiteralPath '$LogPath' -Tail 40 -Wait
     }
 }
 
-# ---- 现状探测 ---------------------------------------------------------------
-$engineAlive = Test-EngineHealth -Port $port
-
-$shellPidFile = Join-Path $runDir "shell.pid"
-$shellPid = $null
-if (Test-Path $shellPidFile) {
-    $candidate = Get-Content $shellPidFile | Select-Object -First 1
-    if ($candidate -and (Get-Process -Id $candidate -ErrorAction SilentlyContinue)) {
-        $shellPid = [int]$candidate
-    }
-    else {
-        Remove-Item $shellPidFile -Force -ErrorAction SilentlyContinue
-    }
+$engine = Get-YuiroProcess 'engine'
+$shell = Get-YuiroProcess 'shell'
+$inspectShell = if ($PSBoundParameters.ContainsKey('Inspect')) { [bool]$Inspect } else { [bool]$shell.options.inspect }
+$restartEngine = -not $NoEngine -and $Restart -in @('Engine', 'All')
+$restartShell = -not $NoShell -and ($Restart -in @('Shell', 'All') -or $Foreground)
+if (-not $NoEngine -and $Reload -and $engine -and -not $engine.options.reload) {
+    $restartEngine = $true
+}
+if (-not $NoShell -and $shell -and $inspectShell -ne [bool]$shell.options.inspect) {
+    $restartShell = $true
 }
 
-$needEngine = (-not $NoEngine) -and (-not $engineAlive)
-$needShell = (-not $NoShell) -and ($null -eq $shellPid)
-
-# ---- 后端 -------------------------------------------------------------------
-if ($NoEngine) {
-    Write-Host "==> 跳过引擎（-NoEngine）"
-}
-elseif (-not $needEngine) {
-    Write-Host "==> 引擎已在运行并健康（端口 $port），直接复用" -ForegroundColor Green
-    if (-not $NoLogWindow) { Open-EngineLogWindow -LogPath $engineOut }
-}
-else {
-    Write-Host "==> 启动引擎（端口 $port）"
-    $engineParams = @{}
-    if ($NoTTS) { $engineParams["NoTTS"] = $true }
-    if ($Reload) { $engineParams["Reload"] = $true }
-    & (Join-Path $root "scripts\engine\engine_start.ps1") @engineParams
-
-    # 尽早开窗：模型加载（BGE-M3）阶段的日志也能看到
-    if (-not $NoLogWindow) { Open-EngineLogWindow -LogPath $engineOut }
-
-    if (-not (Wait-EngineReady -Port $port)) {
-        Write-Host "引擎 90 秒内未就绪，日志尾部：" -ForegroundColor Red
-        if (Test-Path $engineErr) { Get-Content $engineErr -Tail 20 }
-        if (Test-Path $engineOut) { Get-Content $engineOut -Tail 20 }
-        exit 1
-    }
-    Write-Host "==> 引擎就绪: http://127.0.0.1:$port/health" -ForegroundColor Green
-}
-
-# ---- 前端 -------------------------------------------------------------------
-if ($NoShell) {
-    Write-Host "==> 跳过壳层（-NoShell）"
-}
-elseif (-not $needShell -and -not $Foreground) {
-    Write-Host "==> 壳层已在运行（PID $shellPid），直接复用" -ForegroundColor Green
-}
-else {
-    $shellDir = Join-Path $root "shell"
-    if (-not (Test-Path (Join-Path $shellDir "node_modules"))) {
-        Write-Host "未找到 shell\node_modules，请先执行: cd shell; pnpm install" -ForegroundColor Red
-        exit 1
-    }
-
-    if ($Foreground) {
-        # 前台只能有一个实例：先把后台那份停掉
-        if ($shellPid) {
-            Write-Host "==> 停止已有壳层（PID $shellPid）"
-            Stop-Tree $shellPid
-            Remove-Item $shellPidFile -Force -ErrorAction SilentlyContinue
-        }
-        Write-Host "==> 壳层前台运行（Ctrl+C 后请执行 .\scripts\dev_stop.ps1 关闭引擎）"
-        Push-Location $shellDir
-        try {
-            & pnpm dev
-        }
-        finally {
-            Pop-Location
-        }
-    }
-    else {
-        Write-Host "==> 启动壳层（后台）"
-        # pnpm 是 .cmd，经 cmd /c 启动最稳；-PassThru 拿到的是这条 cmd 的 PID，
-        # 关闭时用 taskkill /T 连带 node / electron 一起结束。
-        $proc = Start-Process -FilePath "cmd.exe" `
-            -ArgumentList "/c", "pnpm", "dev" `
-            -WorkingDirectory $shellDir `
-            -RedirectStandardOutput $shellOut -RedirectStandardError $shellErr `
-            -WindowStyle Hidden -PassThru
-        $proc.Id | Set-Content -Path $shellPidFile -Encoding ascii
-        Start-Sleep -Seconds 3
-        if ($proc.HasExited) {
-            Write-Host "壳层启动失败，日志尾部：" -ForegroundColor Red
-            if (Test-Path $shellErr) { Get-Content $shellErr -Tail 20 }
-            if (Test-Path $shellOut) { Get-Content $shellOut -Tail 20 }
-            exit 1
-        }
-        Write-Host "==> 壳层已启动（PID $($proc.Id)）" -ForegroundColor Green
-    }
-}
-
-Write-Host ""
-Write-Host "==> 当前状态"
 if (-not $NoEngine) {
-    Write-Host "    引擎: http://127.0.0.1:$port  （日志: Get-Content $engineOut -Tail 30 -Wait）"
+    foreach ($listener in @(Get-YuiroListeners $port)) {
+        if (-not $engine -or -not (Test-YuiroDescendant $listener.OwningProcess $engine.pid)) {
+            throw "引擎端口 $port 由未登记进程 (PID $($listener.OwningProcess)) 占用。请先关闭该实例。"
+        }
+    }
 }
-if (-not $NoShell -and -not $Foreground) {
-    Write-Host "    壳层: Get-Content $shellErr -Tail 30 -Wait"
+if (-not $NoShell -and $inspectShell) {
+    foreach ($listener in @(Get-YuiroListeners $debugPort)) {
+        if (-not $shell -or -not (Test-YuiroDescendant $listener.OwningProcess $shell.pid)) {
+            throw "界面调试端口 $debugPort 已被其他进程占用。"
+        }
+    }
 }
-Write-Host "    关闭: .\scripts\dev_stop.ps1"
+
+if ($restartShell) { Stop-YuiroProcess 'shell'; $shell = $null }
+if ($restartEngine) { Stop-YuiroProcess 'engine'; $engine = $null }
+
+if (-not $NoEngine) {
+    if (-not $engine) {
+        & (Join-Path $PSScriptRoot 'engine\engine_start.ps1') -NoTTS:$NoTTS -Reload:$Reload
+    }
+    if (-not $NoLogWindow) { Open-EngineLogWindow -LogPath $engineOut }
+    $deadline = (Get-Date).AddSeconds(90)
+    $healthy = $false
+    Write-Host '等待引擎 /health ...'
+    do {
+        if (-not (Get-YuiroProcess 'engine')) { break }
+        try {
+            $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 2
+            $healthy = $health.status -eq 'ok'
+        } catch { Start-Sleep -Milliseconds 500 }
+    } until ($healthy -or (Get-Date) -ge $deadline)
+    if (-not $healthy) {
+        throw "引擎未就绪。查看 .env-local\engine_start.err.log 和 engine_start.out.log"
+    }
+    Write-Host "引擎就绪 http://127.0.0.1:$port/health"
+}
+
+if (-not $NoShell -and -not $shell) {
+    $shellDir = Join-Path $root 'shell'
+    if (-not (Test-Path (Join-Path $shellDir 'node_modules'))) { throw '请先在 shell 目录执行 pnpm install' }
+    $command = 'pnpm dev --watch'
+    if ($inspectShell) { $command += " --remoteDebuggingPort $debugPort" }
+    $launch = @{
+        FilePath = 'cmd.exe'
+        ArgumentList = @('/d', '/c', $command)
+        WorkingDirectory = $shellDir
+        PassThru = $true
+    }
+    if ($Foreground) { $launch.NoNewWindow = $true }
+    else {
+        $launch.WindowStyle = 'Hidden'
+        $launch.RedirectStandardOutput = $shellOut
+        $launch.RedirectStandardError = $shellErr
+    }
+    $process = Start-Process @launch
+    Save-YuiroProcess 'shell' $process @{ inspect = $inspectShell; port = $debugPort }
+    try {
+        $deadline = (Get-Date).AddSeconds(45)
+        do {
+            if ($process.HasExited) { throw "壳层启动失败。查看 $shellErr" }
+            $electron = Get-CimInstance Win32_Process -Filter "Name='electron.exe'" |
+                Where-Object {
+                    $_.CommandLine -notmatch ' --type=' -and (Test-YuiroDescendant $_.ProcessId $process.Id)
+                } | Select-Object -First 1
+            if (-not $electron) { Start-Sleep -Milliseconds 500 }
+        } until ($electron -or (Get-Date) -ge $deadline)
+        if (-not $electron) { throw "45 秒内未启动 Electron。查看 $shellOut 和 $shellErr" }
+    } catch {
+        Stop-YuiroProcess 'shell'
+        throw
+    }
+}
+
+if (-not $NoShell -and (Get-YuiroProcess 'shell').options.inspect) {
+    & (Join-Path $PSScriptRoot 'dev_status.ps1') -WaitSeconds 45 -SkipEngine:$NoEngine
+    if ($LASTEXITCODE -ne 0) { throw "界面检查未通过。查看 $shellOut 和 $shellErr" }
+}
+Write-Host '检查运行状态：.\scripts\dev_status.ps1'
+Write-Host '关闭：.\scripts\dev_stop.ps1'
+if ($Foreground -and -not $NoShell) {
+    try { Wait-Process -Id $process.Id }
+    finally { Stop-YuiroProcess 'shell' }
+}

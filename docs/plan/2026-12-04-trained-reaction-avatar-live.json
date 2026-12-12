@@ -1,0 +1,2455 @@
+{
+  "scope": "actual normal UI -> trained candidate -> Avatar -> Agent/TTS; warmed candidate, no human naturalness judgement",
+  "role": "hotaru",
+  "warm_model": "reachy-gestures",
+  "rows": [
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "",
+        "attention": "engaged",
+        "rhythm": "measured",
+        "intensity": 0.6,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.065
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "",
+        "attention": "engaged",
+        "rhythm": "measured",
+        "intensity": 0.6,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.137
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.222
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.287
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.355
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.463
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.527
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.6
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.666
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.732
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.796
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.858
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 0.917
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.008
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.1
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.166
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.236
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.305
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.392
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.457
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.546
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.61
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.693
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.755
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "engaged",
+        "rhythm": "gentle",
+        "intensity": 0.42,
+        "reason": "local-semantic-concern",
+        "speaker": "react"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.839
+    },
+    {
+      "presence": "thinking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 1.915
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.089
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.269
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.46
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.637
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.797
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 2.971
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 3.144
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 3.31
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 3.496
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 3.663
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 3.842
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.023
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.212
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.375
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.579
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.743
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 4.91
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.085
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.249
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.421
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.595
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.771
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 5.937
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.106
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.265
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.423
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.589
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.75
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 6.923
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.093
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.263
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.43
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.6
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.767
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 7.95
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 8.114
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 8.284
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 8.455
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 8.643
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 8.829
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.011
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.19
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.365
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.538
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.709
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 9.881
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.053
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.216
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.406
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.575
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.769
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 10.952
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 11.123
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 11.29
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 11.479
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 11.666
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 11.831
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.011
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.183
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.347
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.517
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.692
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 12.856
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.022
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.181
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.349
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.519
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.682
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 13.856
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.033
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.208
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.39
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.563
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.727
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 14.891
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.058
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.22
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.393
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.553
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.708
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 15.879
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.046
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.211
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.392
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.56
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.735
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 16.906
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.074
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.265
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.43
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.601
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.779
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 17.938
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.099
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.266
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.448
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.608
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.776
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 18.947
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.131
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.303
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.472
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.639
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.826
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 19.994
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 20.157
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 20.341
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 20.505
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 20.669
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 20.837
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.0
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.178
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.356
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.547
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.714
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 21.882
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.042
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.212
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.4
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.585
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.759
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 22.942
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.12
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.298
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.454
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.613
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.809
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 23.988
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.158
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.325
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.485
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.648
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.81
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 24.972
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 25.139
+    },
+    {
+      "presence": "speaking",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": true,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 25.309
+    },
+    {
+      "presence": "idle",
+      "direction": {
+        "emotion": "thinking",
+        "attention": "reflective",
+        "rhythm": "measured",
+        "intensity": 0.65,
+        "reason": "confirmed-reply",
+        "speaker": "say"
+      },
+      "active": false,
+      "physics": 0,
+      "microphone": false,
+      "seconds": 25.475
+    }
+  ],
+  "candidate_seen": true,
+  "reply_seen": true,
+  "completed": true
+}

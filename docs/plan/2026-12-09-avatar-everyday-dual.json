@@ -1,0 +1,370 @@
+{
+  "scope": "Individual actual UI -> Agent -> TTS -> renderer trials, microphone closed. Repeated gratitude used the same input with independent generated answers. The intermediate zero-speaking-performance trial is retained. No user text, model completions or audio stored in this summary.",
+  "trials": [
+    {
+      "trial": "hotaru-concern",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 91,
+      "react": [
+        {
+          "reason": "concern-for-user",
+          "emotion": "thinking",
+          "gaze": "engaged",
+          "head": "gentle"
+        }
+      ],
+      "faces_during_listening": [
+        "exp_thinking01"
+      ],
+      "audio_active_mouth_frames": {
+        "exp_thinking01": {
+          "count": 203,
+          "min": 5.1671282562892884e-05,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        },
+        "exp_idle01": {
+          "count": 1208,
+          "min": 4.331141462898813e-05,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [
+        "Motion#31"
+      ],
+      "events": [
+        [
+          "chat:sentence",
+          3.61,
+          null
+        ],
+        [
+          "chat:sentence",
+          3.72,
+          null
+        ],
+        [
+          "chat:assistant",
+          3.72,
+          null
+        ],
+        [
+          "tts:reply_end",
+          6.31,
+          null
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hiyori-gratitude-before",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 113,
+      "react": [],
+      "faces_during_listening": [],
+      "audio_active_mouth_frames": {
+        "shy": {
+          "count": 1988,
+          "min": 0,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [],
+      "events": [
+        [
+          "chat:sentence",
+          2.24,
+          null
+        ],
+        [
+          "chat:sentence",
+          2.24,
+          null
+        ],
+        [
+          "chat:assistant",
+          2.37,
+          null
+        ],
+        [
+          "tts:reply_end",
+          4.79,
+          null
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hiyori-gratitude-after",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 0,
+      "react": [
+        {
+          "reason": "warm-acknowledgement",
+          "emotion": "shy",
+          "gaze": "averted",
+          "head": "gentle"
+        }
+      ],
+      "faces_during_listening": [
+        "shy",
+        "think"
+      ],
+      "audio_active_mouth_frames": {
+        "": {
+          "count": 1360,
+          "min": 0,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [],
+      "events": [
+        [
+          "tts:reply_end",
+          5.17,
+          null
+        ],
+        [
+          "chat:sentence",
+          6.4,
+          null
+        ],
+        [
+          "chat:sentence",
+          6.4,
+          null
+        ],
+        [
+          "chat:assistant",
+          6.66,
+          null
+        ],
+        [
+          "tts:reply_end",
+          8.88,
+          null
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hiyori-gratitude-final",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 101,
+      "react": [
+        {
+          "reason": "warm-acknowledgement",
+          "emotion": "shy",
+          "gaze": "averted",
+          "head": "gentle"
+        }
+      ],
+      "faces_during_listening": [
+        "shy"
+      ],
+      "audio_active_mouth_frames": {
+        "": {
+          "count": 1468,
+          "min": 3.000000106112566e-06,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [],
+      "events": [
+        [
+          "chat:sentence",
+          2.03,
+          null
+        ],
+        [
+          "chat:sentence",
+          2.03,
+          null
+        ],
+        [
+          "chat:assistant",
+          2.29,
+          null
+        ],
+        [
+          "tts:reply_end",
+          4.84,
+          ""
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hotaru-clock",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 77,
+      "react": [],
+      "faces_during_listening": [],
+      "audio_active_mouth_frames": {
+        "exp_thinking01": {
+          "count": 48,
+          "min": 0.014848629012703896,
+          "max": 0.6408979296684265,
+          "maxAbsError": 2.9802322387695312e-08
+        },
+        "exp_idle01": {
+          "count": 658,
+          "min": 5.0083588575944304e-05,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [
+        "Motion#31",
+        "Motion#34"
+      ],
+      "events": [
+        [
+          "chat:sentence",
+          2.3,
+          null
+        ],
+        [
+          "chat:sentence",
+          2.33,
+          null
+        ],
+        [
+          "chat:assistant",
+          2.34,
+          null
+        ],
+        [
+          "tts:reply_end",
+          7.83,
+          ""
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hotaru-greet",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 88,
+      "react": [
+        {
+          "reason": "share-users-good-news",
+          "emotion": "happy",
+          "gaze": "engaged",
+          "head": "gentle"
+        }
+      ],
+      "faces_during_listening": [
+        "exp_smile01"
+      ],
+      "audio_active_mouth_frames": {
+        "exp_smile01": {
+          "count": 1216,
+          "min": 5.733790749218315e-05,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [
+        "Motion#22"
+      ],
+      "events": [
+        [
+          "chat:sentence",
+          2.17,
+          null
+        ],
+        [
+          "chat:assistant",
+          2.17,
+          null
+        ],
+        [
+          "tts:reply_end",
+          7.08,
+          ""
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    },
+    {
+      "trial": "hotaru-greet-final",
+      "request_observed": true,
+      "utterance_completed": true,
+      "microphone_closed": true,
+      "last_presence": "idle",
+      "speaking_and_reply_samples": 83,
+      "react": [],
+      "audio_active_mouth_frames": {
+        "exp_thinking01": {
+          "count": 37,
+          "min": 0.014685058034956455,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        },
+        "exp_idle01": {
+          "count": 672,
+          "min": 4.6744746214244515e-05,
+          "max": 1,
+          "maxAbsError": 2.9802322387695312e-08
+        }
+      },
+      "motions_seen": [
+        "Motion#31"
+      ],
+      "events": [
+        [
+          "chat:sentence",
+          2.58,
+          null
+        ],
+        [
+          "chat:sentence",
+          2.73,
+          null
+        ],
+        [
+          "chat:assistant",
+          2.78,
+          null
+        ],
+        [
+          "tts:reply_end",
+          7.09,
+          ""
+        ]
+      ],
+      "physics_mismatch_delta": 0
+    }
+  ],
+  "end_state": {
+    "role": "hotaru",
+    "presence": "idle",
+    "mic": false,
+    "sourceActive": false,
+    "connected": true,
+    "ready": true
+  }
+}

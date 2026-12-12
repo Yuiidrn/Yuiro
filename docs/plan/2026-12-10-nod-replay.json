@@ -1,0 +1,307 @@
+{
+  "sha256": {
+    "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "CCDb_nods.gif": "1198d7dd301df54883e34baecf5302c5464c34fd4f519d2958b48da13f59be0d",
+    "CCDb_shakes.gif": "091cf69efb811bf1dec298364032b6e3d5de478b02f0c64a33b53849f2b08281",
+    "CCDb_tilt.gif": "f1719209babdb1c817cce6f36b987b5f45f5ca0a504703771b66d2e93544e078",
+    "CCDb_turn.gif": "67c0ac75892f7698b67e79267d3922baac942af8fd50a67b5a4248fbd496ce26",
+    "CCDb_up_down.gif": "83fb604664551af18861220672b543a7a6fdc75c650642e6b5da12ad15504d5b"
+  },
+  "runs": {
+    "before8": {
+      "clips": {
+        "nods": {
+          "segments": 9,
+          "sampled": 83,
+          "usable": 75,
+          "comparable": 51,
+          "maxDipPercent": 33,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "shakes": {
+          "segments": 8,
+          "sampled": 69,
+          "usable": 42,
+          "comparable": 26,
+          "maxDipPercent": 56,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [
+              16
+            ],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "tilt": {
+          "segments": 11,
+          "sampled": 52,
+          "usable": 44,
+          "comparable": 14,
+          "maxDipPercent": 64,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "turn": {
+          "segments": 8,
+          "sampled": 55,
+          "usable": 39,
+          "comparable": 21,
+          "maxDipPercent": 35,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "up_down": {
+          "segments": 4,
+          "sampled": 26,
+          "usable": 18,
+          "comparable": 12,
+          "maxDipPercent": 57,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        }
+      },
+      "extraPoseP95Ms": 18.04
+    },
+    "before25": {
+      "fps": 25,
+      "clips": {
+        "nods": {
+          "segments": 9,
+          "sampled": 247,
+          "usable": 224,
+          "comparable": 200,
+          "maxDipPercent": 42,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "shakes": {
+          "segments": 8,
+          "sampled": 209,
+          "usable": 126,
+          "comparable": 111,
+          "maxDipPercent": 43,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "tilt": {
+          "segments": 11,
+          "sampled": 153,
+          "usable": 129,
+          "comparable": 99,
+          "maxDipPercent": 47,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "turn": {
+          "segments": 8,
+          "sampled": 164,
+          "usable": 116,
+          "comparable": 98,
+          "maxDipPercent": 56,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "up_down": {
+          "segments": 4,
+          "sampled": 79,
+          "usable": 54,
+          "comparable": 43,
+          "maxDipPercent": 67,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        }
+      },
+      "extraPoseP95Ms": 17.98
+    },
+    "after8": {
+      "fps": 8,
+      "clips": {
+        "nods": {
+          "segments": 9,
+          "sampled": 83,
+          "usable": 75,
+          "comparable": 51,
+          "maxDipPercent": 33,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "shakes": {
+          "segments": 8,
+          "sampled": 69,
+          "usable": 42,
+          "comparable": 26,
+          "maxDipPercent": 56,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [
+              16
+            ],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "tilt": {
+          "segments": 11,
+          "sampled": 52,
+          "usable": 44,
+          "comparable": 14,
+          "maxDipPercent": 64,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "turn": {
+          "segments": 8,
+          "sampled": 55,
+          "usable": 39,
+          "comparable": 21,
+          "maxDipPercent": 35,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "up_down": {
+          "segments": 4,
+          "sampled": 26,
+          "usable": 18,
+          "comparable": 12,
+          "maxDipPercent": 59,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        }
+      },
+      "extraPoseP95Ms": 24.15
+    },
+    "after25": {
+      "fps": 25,
+      "clips": {
+        "nods": {
+          "segments": 9,
+          "sampled": 247,
+          "usable": 224,
+          "comparable": 200,
+          "maxDipPercent": 58,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "shakes": {
+          "segments": 8,
+          "sampled": 209,
+          "usable": 126,
+          "comparable": 108,
+          "maxDipPercent": 55,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [
+              16
+            ],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "tilt": {
+          "segments": 11,
+          "sampled": 153,
+          "usable": 129,
+          "comparable": 99,
+          "maxDipPercent": 62,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [
+              152
+            ],
+            "pitch4": [],
+            "pitch8": []
+          }
+        },
+        "turn": {
+          "segments": 8,
+          "sampled": 164,
+          "usable": 116,
+          "comparable": 98,
+          "maxDipPercent": 49,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [
+              149
+            ],
+            "pitch8": []
+          }
+        },
+        "up_down": {
+          "segments": 4,
+          "sampled": 79,
+          "usable": 54,
+          "comparable": 45,
+          "maxDipPercent": 79,
+          "hitsAtFrames": {
+            "five12": [],
+            "five6": [],
+            "pitch4": [
+              23
+            ],
+            "pitch8": []
+          }
+        }
+      },
+      "extraPoseP95Ms": 28.38
+    }
+  }
+}

@@ -1,0 +1,1026 @@
+{
+  "scope": "current disk/model3/production name inference; availability and semantic candidate coverage, not proof of natural dialogue usage",
+  "models": [
+    {
+      "model": "hiyori/Hiyori.model3.json",
+      "mocVersion": 3,
+      "expressions": 8,
+      "motions": 13,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {
+        "happy": "happy",
+        "sad": "sad",
+        "angry": "angry",
+        "surprised": "surprised",
+        "shy": "shy",
+        "playful": "playful",
+        "thinking": "think"
+      },
+      "kinds": {
+        "expression": {
+          "happy": {
+            "slot": "happy",
+            "count": 1,
+            "names": [
+              "happy"
+            ]
+          },
+          "sad": {
+            "slot": "sad",
+            "count": 1,
+            "names": [
+              "sad"
+            ]
+          },
+          "angry": {
+            "slot": "angry",
+            "count": 1,
+            "names": [
+              "angry"
+            ]
+          },
+          "surprised": {
+            "slot": "surprised",
+            "count": 1,
+            "names": [
+              "surprised"
+            ]
+          },
+          "shy": {
+            "slot": "shy",
+            "count": 1,
+            "names": [
+              "shy"
+            ]
+          },
+          "playful": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "playful"
+            ]
+          },
+          "think": {
+            "slot": "thinking",
+            "count": 1,
+            "names": [
+              "think"
+            ]
+          },
+          "bored": {
+            "slot": "",
+            "count": 1,
+            "names": [
+              "bored"
+            ]
+          }
+        },
+        "motion": {
+          "hiyori": {
+            "slot": "idle",
+            "count": 10,
+            "names": [
+              "Idle#0",
+              "Idle#1",
+              "Idle#2",
+              "Idle#3",
+              "Idle#4",
+              "Idle#5",
+              "Idle#6",
+              "Idle#7",
+              "Idle#8",
+              "TapBody#0"
+            ]
+          },
+          "micoff": {
+            "slot": "",
+            "count": 1,
+            "names": [
+              "Extra#0"
+            ]
+          },
+          "micon": {
+            "slot": "",
+            "count": 1,
+            "names": [
+              "Extra#1"
+            ]
+          },
+          "singing": {
+            "slot": "sing",
+            "count": 1,
+            "names": [
+              "Extra#2"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [
+        "bored"
+      ],
+      "unmappedMotionKinds": [
+        "micoff",
+        "micon"
+      ]
+    },
+    {
+      "model": "Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json",
+      "mocVersion": 5,
+      "expressions": 46,
+      "motions": 67,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {
+        "angry": "exp_angry01",
+        "sad": "exp_anxiety01",
+        "happy": "exp_bsmile01",
+        "shy": "exp_heart01",
+        "neutral": "exp_idle01",
+        "playful": "exp_kime01",
+        "surprised": "exp_panic01",
+        "thinking": "exp_puzzled01"
+      },
+      "kinds": {
+        "expression": {
+          "angry": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "exp_angry01",
+              "exp_angry02",
+              "exp_angry03"
+            ]
+          },
+          "anxiety": {
+            "slot": "sad",
+            "count": 1,
+            "names": [
+              "exp_anxiety01"
+            ]
+          },
+          "bsmile": {
+            "slot": "happy",
+            "count": 2,
+            "names": [
+              "exp_bsmile01",
+              "exp_bsmile02"
+            ]
+          },
+          "cry": {
+            "slot": "sad",
+            "count": 7,
+            "names": [
+              "exp_cry01",
+              "exp_cry02",
+              "exp_cry03",
+              "exp_cry04",
+              "exp_cry05",
+              "exp_cry06",
+              "exp_cry07"
+            ]
+          },
+          "heart": {
+            "slot": "shy",
+            "count": 1,
+            "names": [
+              "exp_heart01"
+            ]
+          },
+          "idle": {
+            "slot": "neutral",
+            "count": 4,
+            "names": [
+              "exp_idle01",
+              "exp_idle02",
+              "exp_idle03",
+              "exp_idle04"
+            ]
+          },
+          "kime": {
+            "slot": "playful",
+            "count": 2,
+            "names": [
+              "exp_kime01",
+              "exp_kime02"
+            ]
+          },
+          "kirakira": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_kirakira01"
+            ]
+          },
+          "pale": {
+            "slot": "sad",
+            "count": 2,
+            "names": [
+              "exp_pale01",
+              "exp_pale02"
+            ]
+          },
+          "panic": {
+            "slot": "surprised",
+            "count": 2,
+            "names": [
+              "exp_panic01",
+              "exp_panic02"
+            ]
+          },
+          "puzzled": {
+            "slot": "thinking",
+            "count": 2,
+            "names": [
+              "exp_puzzled01",
+              "exp_puzzled02"
+            ]
+          },
+          "question": {
+            "slot": "thinking",
+            "count": 1,
+            "names": [
+              "exp_question01"
+            ]
+          },
+          "sad": {
+            "slot": "sad",
+            "count": 3,
+            "names": [
+              "exp_sad01",
+              "exp_sad02",
+              "exp_sad03"
+            ]
+          },
+          "shadow": {
+            "slot": "neutral",
+            "count": 1,
+            "names": [
+              "exp_shadow01"
+            ]
+          },
+          "shy": {
+            "slot": "shy",
+            "count": 1,
+            "names": [
+              "exp_shy01"
+            ]
+          },
+          "sing": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_sing01"
+            ]
+          },
+          "smile": {
+            "slot": "happy",
+            "count": 7,
+            "names": [
+              "exp_smile01",
+              "exp_smile02",
+              "exp_smile03",
+              "exp_smile04",
+              "exp_smile05",
+              "exp_smile06",
+              "exp_smile07"
+            ]
+          },
+          "spin": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_spin01"
+            ]
+          },
+          "surprised": {
+            "slot": "surprised",
+            "count": 2,
+            "names": [
+              "exp_surprised01",
+              "exp_surprised02"
+            ]
+          },
+          "thinking": {
+            "slot": "thinking",
+            "count": 2,
+            "names": [
+              "exp_thinking01",
+              "exp_thinking02"
+            ]
+          }
+        },
+        "motion": {
+          "tear": {
+            "slot": "",
+            "count": 1,
+            "names": [
+              "Motion#0"
+            ]
+          },
+          "angry": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "Motion#1",
+              "Motion#2",
+              "Motion#3"
+            ]
+          },
+          "bye": {
+            "slot": "greet",
+            "count": 3,
+            "names": [
+              "Motion#4",
+              "Motion#5",
+              "Motion#6"
+            ]
+          },
+          "check": {
+            "slot": "look",
+            "count": 3,
+            "names": [
+              "Motion#7",
+              "Motion#8",
+              "Motion#9"
+            ]
+          },
+          "cry": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#10",
+              "Motion#11",
+              "Motion#12"
+            ]
+          },
+          "denial": {
+            "slot": "",
+            "count": 6,
+            "names": [
+              "Motion#13",
+              "Motion#14",
+              "Motion#15",
+              "Motion#16",
+              "Motion#17",
+              "Motion#18"
+            ]
+          },
+          "idle": {
+            "slot": "idle",
+            "count": 3,
+            "names": [
+              "Motion#19",
+              "Motion#20",
+              "Motion#21"
+            ]
+          },
+          "kime": {
+            "slot": "celebrate",
+            "count": 3,
+            "names": [
+              "Motion#22",
+              "Motion#23",
+              "Motion#24"
+            ]
+          },
+          "look": {
+            "slot": "look",
+            "count": 3,
+            "names": [
+              "Motion#25",
+              "Motion#26",
+              "Motion#27"
+            ]
+          },
+          "nervous": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#28",
+              "Motion#29",
+              "Motion#30"
+            ]
+          },
+          "nod": {
+            "slot": "nod",
+            "count": 9,
+            "names": [
+              "Motion#31",
+              "Motion#32",
+              "Motion#33",
+              "Motion#34",
+              "Motion#35",
+              "Motion#36",
+              "Motion#37",
+              "Motion#38",
+              "Motion#39"
+            ]
+          },
+          "question": {
+            "slot": "thinking",
+            "count": 3,
+            "names": [
+              "Motion#40",
+              "Motion#41",
+              "Motion#42"
+            ]
+          },
+          "sad": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#43",
+              "Motion#44",
+              "Motion#45"
+            ]
+          },
+          "serious": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "Motion#46",
+              "Motion#47",
+              "Motion#48"
+            ]
+          },
+          "sing": {
+            "slot": "sing",
+            "count": 3,
+            "names": [
+              "Motion#49",
+              "Motion#50",
+              "Motion#51"
+            ]
+          },
+          "smile": {
+            "slot": "",
+            "count": 9,
+            "names": [
+              "Motion#52",
+              "Motion#53",
+              "Motion#54",
+              "Motion#55",
+              "Motion#56",
+              "Motion#57",
+              "Motion#58",
+              "Motion#59",
+              "Motion#60"
+            ]
+          },
+          "surprised": {
+            "slot": "surprise",
+            "count": 3,
+            "names": [
+              "Motion#61",
+              "Motion#62",
+              "Motion#63"
+            ]
+          },
+          "thinking": {
+            "slot": "thinking",
+            "count": 3,
+            "names": [
+              "Motion#64",
+              "Motion#65",
+              "Motion#66"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [],
+      "unmappedMotionKinds": [
+        "tear",
+        "cry",
+        "denial",
+        "nervous",
+        "sad",
+        "smile"
+      ]
+    },
+    {
+      "model": "Hotaru Shiomi/016_child_casual_spring_01_still/016_child_casual_spring_01_still.model3.json",
+      "mocVersion": 5,
+      "expressions": 10,
+      "motions": 3,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {
+        "happy": "exp_bsmile01",
+        "neutral": "exp_idle01",
+        "sad": "exp_pale01",
+        "thinking": "exp_question01",
+        "surprised": "exp_surprised01"
+      },
+      "kinds": {
+        "expression": {
+          "bsmile": {
+            "slot": "happy",
+            "count": 2,
+            "names": [
+              "exp_bsmile01",
+              "exp_bsmile02"
+            ]
+          },
+          "idle": {
+            "slot": "neutral",
+            "count": 2,
+            "names": [
+              "exp_idle01",
+              "exp_idle02"
+            ]
+          },
+          "pale": {
+            "slot": "sad",
+            "count": 1,
+            "names": [
+              "exp_pale01"
+            ]
+          },
+          "question": {
+            "slot": "thinking",
+            "count": 1,
+            "names": [
+              "exp_question01"
+            ]
+          },
+          "sad": {
+            "slot": "sad",
+            "count": 1,
+            "names": [
+              "exp_sad01"
+            ]
+          },
+          "smile": {
+            "slot": "happy",
+            "count": 2,
+            "names": [
+              "exp_smile01",
+              "exp_smile02"
+            ]
+          },
+          "surprised": {
+            "slot": "surprised",
+            "count": 1,
+            "names": [
+              "exp_surprised01"
+            ]
+          }
+        },
+        "motion": {
+          "idle": {
+            "slot": "idle",
+            "count": 3,
+            "names": [
+              "Motion#0",
+              "Motion#1",
+              "Motion#2"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [],
+      "unmappedMotionKinds": []
+    },
+    {
+      "model": "Hotaru Shiomi/016_live-mode_live_01/016_live-mode_live_01.model3.json",
+      "mocVersion": 5,
+      "expressions": 0,
+      "motions": 9,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {},
+      "kinds": {
+        "expression": {},
+        "motion": {
+          "mtn": {
+            "slot": "",
+            "count": 9,
+            "names": [
+              "Motion#0",
+              "Motion#1",
+              "Motion#2",
+              "Motion#3",
+              "Motion#4",
+              "Motion#5",
+              "Motion#6",
+              "Motion#7",
+              "Motion#8"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [],
+      "unmappedMotionKinds": [
+        "mtn"
+      ]
+    },
+    {
+      "model": "Hotaru Shiomi/016_live-mode_live_01_low/016_live-mode_live_01_low.model3.json",
+      "mocVersion": 5,
+      "expressions": 0,
+      "motions": 9,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {},
+      "kinds": {
+        "expression": {},
+        "motion": {
+          "mtn": {
+            "slot": "",
+            "count": 9,
+            "names": [
+              "Motion#0",
+              "Motion#1",
+              "Motion#2",
+              "Motion#3",
+              "Motion#4",
+              "Motion#5",
+              "Motion#6",
+              "Motion#7",
+              "Motion#8"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [],
+      "unmappedMotionKinds": [
+        "mtn"
+      ]
+    },
+    {
+      "model": "Hotaru Shiomi/016_live_01/016_live_01.model3.json",
+      "mocVersion": 5,
+      "expressions": 46,
+      "motions": 67,
+      "missing": [],
+      "unregistered": [],
+      "expressionDefaults": {
+        "angry": "exp_angry01",
+        "sad": "exp_anxiety01",
+        "happy": "exp_bsmile01",
+        "shy": "exp_heart01",
+        "neutral": "exp_idle01",
+        "playful": "exp_kime01",
+        "surprised": "exp_panic01",
+        "thinking": "exp_puzzled01"
+      },
+      "kinds": {
+        "expression": {
+          "angry": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "exp_angry01",
+              "exp_angry02",
+              "exp_angry03"
+            ]
+          },
+          "anxiety": {
+            "slot": "sad",
+            "count": 1,
+            "names": [
+              "exp_anxiety01"
+            ]
+          },
+          "bsmile": {
+            "slot": "happy",
+            "count": 2,
+            "names": [
+              "exp_bsmile01",
+              "exp_bsmile02"
+            ]
+          },
+          "cry": {
+            "slot": "sad",
+            "count": 7,
+            "names": [
+              "exp_cry01",
+              "exp_cry02",
+              "exp_cry03",
+              "exp_cry04",
+              "exp_cry05",
+              "exp_cry06",
+              "exp_cry07"
+            ]
+          },
+          "heart": {
+            "slot": "shy",
+            "count": 1,
+            "names": [
+              "exp_heart01"
+            ]
+          },
+          "idle": {
+            "slot": "neutral",
+            "count": 4,
+            "names": [
+              "exp_idle01",
+              "exp_idle02",
+              "exp_idle03",
+              "exp_idle04"
+            ]
+          },
+          "kime": {
+            "slot": "playful",
+            "count": 2,
+            "names": [
+              "exp_kime01",
+              "exp_kime02"
+            ]
+          },
+          "kirakira": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_kirakira01"
+            ]
+          },
+          "pale": {
+            "slot": "sad",
+            "count": 2,
+            "names": [
+              "exp_pale01",
+              "exp_pale02"
+            ]
+          },
+          "panic": {
+            "slot": "surprised",
+            "count": 2,
+            "names": [
+              "exp_panic01",
+              "exp_panic02"
+            ]
+          },
+          "puzzled": {
+            "slot": "thinking",
+            "count": 2,
+            "names": [
+              "exp_puzzled01",
+              "exp_puzzled02"
+            ]
+          },
+          "question": {
+            "slot": "thinking",
+            "count": 1,
+            "names": [
+              "exp_question01"
+            ]
+          },
+          "sad": {
+            "slot": "sad",
+            "count": 3,
+            "names": [
+              "exp_sad01",
+              "exp_sad02",
+              "exp_sad03"
+            ]
+          },
+          "shadow": {
+            "slot": "neutral",
+            "count": 1,
+            "names": [
+              "exp_shadow01"
+            ]
+          },
+          "shy": {
+            "slot": "shy",
+            "count": 1,
+            "names": [
+              "exp_shy01"
+            ]
+          },
+          "sing": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_sing01"
+            ]
+          },
+          "smile": {
+            "slot": "happy",
+            "count": 7,
+            "names": [
+              "exp_smile01",
+              "exp_smile02",
+              "exp_smile03",
+              "exp_smile04",
+              "exp_smile05",
+              "exp_smile06",
+              "exp_smile07"
+            ]
+          },
+          "spin": {
+            "slot": "playful",
+            "count": 1,
+            "names": [
+              "exp_spin01"
+            ]
+          },
+          "surprised": {
+            "slot": "surprised",
+            "count": 2,
+            "names": [
+              "exp_surprised01",
+              "exp_surprised02"
+            ]
+          },
+          "thinking": {
+            "slot": "thinking",
+            "count": 2,
+            "names": [
+              "exp_thinking01",
+              "exp_thinking02"
+            ]
+          }
+        },
+        "motion": {
+          "tear": {
+            "slot": "",
+            "count": 1,
+            "names": [
+              "Motion#0"
+            ]
+          },
+          "angry": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "Motion#1",
+              "Motion#2",
+              "Motion#3"
+            ]
+          },
+          "bye": {
+            "slot": "greet",
+            "count": 3,
+            "names": [
+              "Motion#4",
+              "Motion#5",
+              "Motion#6"
+            ]
+          },
+          "check": {
+            "slot": "look",
+            "count": 3,
+            "names": [
+              "Motion#7",
+              "Motion#8",
+              "Motion#9"
+            ]
+          },
+          "cry": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#10",
+              "Motion#11",
+              "Motion#12"
+            ]
+          },
+          "denial": {
+            "slot": "",
+            "count": 6,
+            "names": [
+              "Motion#13",
+              "Motion#14",
+              "Motion#15",
+              "Motion#16",
+              "Motion#17",
+              "Motion#18"
+            ]
+          },
+          "idle": {
+            "slot": "idle",
+            "count": 3,
+            "names": [
+              "Motion#19",
+              "Motion#20",
+              "Motion#21"
+            ]
+          },
+          "kime": {
+            "slot": "celebrate",
+            "count": 3,
+            "names": [
+              "Motion#22",
+              "Motion#23",
+              "Motion#24"
+            ]
+          },
+          "look": {
+            "slot": "look",
+            "count": 3,
+            "names": [
+              "Motion#25",
+              "Motion#26",
+              "Motion#27"
+            ]
+          },
+          "nervous": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#28",
+              "Motion#29",
+              "Motion#30"
+            ]
+          },
+          "nod": {
+            "slot": "nod",
+            "count": 9,
+            "names": [
+              "Motion#31",
+              "Motion#32",
+              "Motion#33",
+              "Motion#34",
+              "Motion#35",
+              "Motion#36",
+              "Motion#37",
+              "Motion#38",
+              "Motion#39"
+            ]
+          },
+          "question": {
+            "slot": "thinking",
+            "count": 3,
+            "names": [
+              "Motion#40",
+              "Motion#41",
+              "Motion#42"
+            ]
+          },
+          "sad": {
+            "slot": "",
+            "count": 3,
+            "names": [
+              "Motion#43",
+              "Motion#44",
+              "Motion#45"
+            ]
+          },
+          "serious": {
+            "slot": "angry",
+            "count": 3,
+            "names": [
+              "Motion#46",
+              "Motion#47",
+              "Motion#48"
+            ]
+          },
+          "sing": {
+            "slot": "sing",
+            "count": 3,
+            "names": [
+              "Motion#49",
+              "Motion#50",
+              "Motion#51"
+            ]
+          },
+          "smile": {
+            "slot": "",
+            "count": 9,
+            "names": [
+              "Motion#52",
+              "Motion#53",
+              "Motion#54",
+              "Motion#55",
+              "Motion#56",
+              "Motion#57",
+              "Motion#58",
+              "Motion#59",
+              "Motion#60"
+            ]
+          },
+          "surprised": {
+            "slot": "surprise",
+            "count": 3,
+            "names": [
+              "Motion#61",
+              "Motion#62",
+              "Motion#63"
+            ]
+          },
+          "thinking": {
+            "slot": "thinking",
+            "count": 3,
+            "names": [
+              "Motion#64",
+              "Motion#65",
+              "Motion#66"
+            ]
+          }
+        }
+      },
+      "unmappedExpressionKinds": [],
+      "unmappedMotionKinds": [
+        "tear",
+        "cry",
+        "denial",
+        "nervous",
+        "sad",
+        "smile"
+      ]
+    }
+  ]
+}

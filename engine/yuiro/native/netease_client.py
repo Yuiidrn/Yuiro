@@ -132,7 +132,19 @@ for(const m of Object.values(r.c||{}))for(const v of Object.values(m.exports||{}
  if(!v||typeof v.getStore!=='function')continue;
  const s=v.getStore(),p=s&&s.playing;if(!p||!('curPlaying' in p))continue;
  const t=p.curPlaying&&p.curPlaying.track||{};
+ const queue=s.playingList?.curPlayingList;
+ let key=null;
+ if(Array.isArray(queue)&&queue.length&&queue.length<=20000){
+  const ids=[...new Set(queue.map(x=>String(x.resourceId??'')))];
+  if(ids.every(id=>/^[1-9]\d{0,19}$/.test(id))){
+   let hash=2166136261;for(const ch of ids.sort().join(','))hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+   key=ids.length+':'+(hash>>>0);
+  }
+ }
  return {song_id:String(p.curPlaying&&p.curPlaying.resourceId||''),name:String(t.name||p.resourceName||''),
+ playlist_id:p.curPlaying?.fromInfo?.originalScene==='playlist'?String(p.curPlaying.fromInfo.sourceData?.id||''):'',
+ playlist_name:p.curPlaying?.fromInfo?.originalScene==='playlist'?String(p.curPlaying.fromInfo.sourceData?.name||'').slice(0,150):'',
+ queue_version:s.playingList?.updateNumber??null,queue_key:key,mode:String(p.playingMode||''),
  artist:(t.ar||t.artists||[]).map(a=>a.name||'').join(' / '),duration:Number(p.resourceDuration||0),
  preview:!!(p.freeTrialInfo||p.resourceIsTryType),liked:(()=>{const a=[...document.querySelectorAll('[aria-label=like_number],[aria-label=likenumber_red]')].filter(e=>e.getClientRects().length);if(a.length!==1)return null;return a[0].getAttribute('aria-label')==='likenumber_red'})(),source:'client_store'};
 }throw Error('Unsupported current track state');})()"""
@@ -163,12 +175,20 @@ def _verified_listener() -> None:
         raise _MissingListener('网易云本机端口尚未监听')
     if len(matches) != 1 or socket.inet_ntoa(struct.pack('<I', matches[0].address)) != '127.0.0.1':
         raise RuntimeError('端口 9223 的监听地址无法核验，已拒绝连接')
+    expected = os.path.normcase(os.path.realpath(ops._netease_executable()))
+    if _process_path(matches[0].pid) != expected:
+        raise RuntimeError('端口 9223 被其他进程占用，已拒绝连接')
+
+
+def _process_path(pid: int) -> str:
+    from ctypes import wintypes
+
     kernel = ctypes.windll.kernel32
     kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel.OpenProcess.restype = wintypes.HANDLE
     kernel.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-    handle = kernel.OpenProcess(0x1000, False, matches[0].pid)
+    handle = kernel.OpenProcess(0x1000, False, pid)
     path, capacity = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
     try:
         if not handle or not kernel.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(capacity)):
@@ -176,10 +196,48 @@ def _verified_listener() -> None:
     finally:
         if handle:
             kernel.CloseHandle(handle)
+    return os.path.normcase(os.path.realpath(path.value))
+
+
+def foreground() -> dict:
+    """Restore and verify the existing official main window, including from the tray."""
+    if os.name != 'nt':
+        raise RuntimeError('网易云桌面窗口仅支持 Windows')
+    from ctypes import wintypes
+
     expected = os.path.normcase(os.path.realpath(ops._netease_executable()))
-    actual = os.path.normcase(os.path.realpath(path.value))
-    if actual != expected:
-        raise RuntimeError('端口 9223 被其他进程占用，已拒绝连接')
+    user = ctypes.windll.user32
+    user.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user.FindWindowExW.restype = wintypes.HWND
+    user.GetForegroundWindow.restype = wintypes.HWND
+    hwnd = None
+    while hwnd := user.FindWindowExW(None, hwnd, 'OrpheusBrowserHost', None):
+        pid = wintypes.DWORD()
+        user.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        try:
+            actual = _process_path(pid.value)
+        except RuntimeError:
+            continue
+        if actual != expected:
+            continue
+        if user.IsIconic(hwnd) or not user.IsWindowVisible(hwnd):
+            user.ShowWindow(hwnd, ops._SW_RESTORE)
+        if user.GetForegroundWindow() != hwnd:
+            message = wintypes.MSG()
+            user.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)
+            previous = user.GetForegroundWindow()
+            thread = user.GetWindowThreadProcessId(previous, None) if previous else 0
+            current = ctypes.windll.kernel32.GetCurrentThreadId()
+            attached = thread and thread != current and user.AttachThreadInput(current, thread, True)
+            try:
+                if attached:
+                    user.BringWindowToTop(hwnd)
+                user.SetForegroundWindow(hwnd)
+            finally:
+                if attached:
+                    user.AttachThreadInput(current, thread, False)
+        return {'window_found': True, 'foreground': user.GetForegroundWindow() == hwnd}
+    return {'window_found': False, 'foreground': False}
 
 
 def _checked_socket(url: str) -> str:
@@ -315,3 +373,127 @@ async def recommend(limit: int = 6) -> dict:
             previous=items
             await asyncio.sleep(.4)
         raise RuntimeError('客户端未返回可核验的日推单曲，未自动播放或回退 API')
+
+
+_PLAYLIST_NAV = r"""(()=>{
+const read=e=>{try{return JSON.parse(e.dataset.log)}catch{return {}}};
+const visible=e=>e.getClientRects().length>0;
+const id=v=>/^[1-9]\d{0,19}$/.test(String(v??''));
+const rows=[...document.querySelectorAll('[data-log]')].filter(e=>{
+ const d=read(e), p=read(e.parentElement?.closest('[data-log]'));
+ return visible(e)&&d.oid==='cell_pc_common_maintab_playlist'&&d.params?.s_ctype==='list'&&id(d.params?.s_cid)&&
+ ['mod_pc_maintab_create_list','mod_pc_maintab_collect_list'].includes(p.oid);
+});
+const group=[...document.querySelectorAll('[data-log]')].find(e=>read(e).oid==='mod_pc_maintab_create_list');
+let scroll=group?.parentElement;
+while(scroll&&!['auto','scroll'].includes(getComputedStyle(scroll).overflowY))scroll=scroll.parentElement;
+"""
+
+
+async def _scan_playlist_sidebar(ws, query: str, *, find_one: bool = False):
+    """The sidebar virtualizes rows. Visit its viewport and restore the scroll position."""
+    async def evaluate(body: str):
+        reply = await _rpc(ws, 'Runtime.evaluate', {
+            'expression': _PLAYLIST_NAV + body + '})()', 'returnByValue': True,
+        })
+        return reply.get('result', {}).get('value')
+
+    origin = await evaluate('return scroll?.scrollTop??null')
+    found = {}
+    try:
+        top = 0
+        for _ in range(48):
+            if origin is not None:
+                await evaluate(f'if(scroll)scroll.scrollTop={top};return null')
+                await asyncio.sleep(.16)
+            result = await evaluate(query)
+            if find_one and result:
+                return True
+            if not find_one:
+                found.update((item['playlist_id'], item) for item in result or [])
+            following = await evaluate('return scroll&&scroll.scrollTop<scroll.scrollHeight-scroll.clientHeight-2'
+                                       '?Math.round(scroll.scrollTop+scroll.clientHeight*.8):null')
+            if following is None or following <= top:
+                break
+            top = following
+    finally:
+        if origin is not None:
+            try:
+                await evaluate(f'if(scroll)scroll.scrollTop={int(origin)};return null')
+            except (RuntimeError, OSError, TimeoutError, websockets.exceptions.ConnectionClosed):
+                pass
+    return False if find_one else list(found.values())
+
+
+async def playlists() -> dict:
+    """Read the account playlists currently exposed by the desktop sidebar."""
+    query = """
+const favorite=document.querySelector('#left_nav_myFavoriteMusic');
+const items=rows.map(e=>({playlist_id:String(read(e).params.s_cid),name:e.textContent.trim().slice(0,150)}));
+if(favorite&&visible(favorite))items.unshift({playlist_id:'liked',name:'我喜欢的音乐'});
+return items.filter(e=>e.name);"""
+    async with _search_lock, _connection() as ws:
+        items = await _scan_playlist_sidebar(ws, query)
+    if not items:
+        raise RuntimeError('没有读取到账号歌单，请确认网易云已登录并展开歌单分组')
+    return {'items': items}
+
+
+async def play_playlist(playlist_id: str, expected_id: str = '') -> dict:
+    import re
+
+    if playlist_id != 'liked' and not re.fullmatch(r'[1-9][0-9]{0,19}', playlist_id):
+        raise ValueError('歌单 ID 无效')
+    target = json.dumps(playlist_id)
+    open_page = f"""
+const target={target};
+const matches=target==='liked'?[document.querySelector('#left_nav_myFavoriteMusic')].filter(e=>e&&visible(e)):
+ rows.filter(e=>String(read(e).params.s_cid)===target);
+if(matches.length!==1)return false;
+matches[0].click();return true;"""
+    start = _PLAYLIST_NAV + f"""
+const target={target};
+const liked=document.querySelector('#page_mine_like_music');
+const buttons=[...document.querySelectorAll('button[data-testid=tid_playlist_playall_btn]')].filter(e=>visible(e)&&
+ (target==='liked'?liked?.contains(e):String(read(e.closest('[data-log]')).params?.s_playlistId)===target));
+if(buttons.length!==1)return null;
+const key=String(read(buttons[0].closest('[data-log]')).params?.s_playlistId??'');
+if(!id(key)||({json.dumps(expected_id)}&&key!=={json.dumps(expected_id)}))return null;
+buttons[0].click();return key;}})()"""
+    async with _search_lock, _connection() as ws:
+        async def value(expression: str):
+            reply = await _rpc(ws, 'Runtime.evaluate', {'expression': expression, 'returnByValue': True})
+            return reply.get('result', {}).get('value')
+
+        if not await _scan_playlist_sidebar(ws, open_page, find_one=True):
+            raise RuntimeError('客户端侧栏未找到该歌单，请重新同步')
+        for _ in range(24):
+            if actual := await value(start):
+                return {'playlist_id': actual}
+            await asyncio.sleep(.25)
+    raise RuntimeError('歌单页面未就绪，未发起播放')
+
+
+async def set_queue_mode(song_id: str, playlist_id: str, queue_key: str, mode: str) -> dict:
+    if mode not in ('playRandom', 'playCycle'):
+        raise ValueError('不支持此歌单播放模式')
+    async with _search_lock, _connection() as ws:
+        for step in range(12):
+            expression = """(()=>{
+const t=""" + _CURRENT + """;
+const [song,playlist,key,desired,started]=""" + json.dumps([song_id, playlist_id, queue_key, mode, step > 0]) + """;
+if(t.song_id!==song||t.playlist_id!==playlist||(!started&&t.queue_key!==key))return 'changed';
+if(t.mode===desired)return t.queue_key?{mode:t.mode,queue_key:t.queue_key}:'waiting';
+const controls=[...document.querySelectorAll('[data-log]')].filter(e=>{
+ try{return e.getClientRects().length&&JSON.parse(e.dataset.log).oid==='btn_pc_playmode'}catch{return false}
+}).map(e=>e.querySelector('button')).filter(Boolean);
+if(controls.length!==1)return 'missing';
+controls[0].click();return 'clicked';})()"""
+            reply = await _rpc(ws, 'Runtime.evaluate', {'expression': expression, 'returnByValue': True})
+            outcome = reply.get('result', {}).get('value')
+            if isinstance(outcome, dict) and outcome.get('mode') == mode:
+                return outcome
+            if outcome not in ('clicked', 'waiting'):
+                break
+            await asyncio.sleep(.2)
+    raise RuntimeError('客户端歌单或播放模式未能核验，请在网易云确认')

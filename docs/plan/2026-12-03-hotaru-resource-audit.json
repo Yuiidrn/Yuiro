@@ -1,0 +1,42 @@
+[
+  {
+    "model": "016_casual_spring_01",
+    "motions": 67,
+    "expressions": 46,
+    "unregisteredMotions": [],
+    "unregisteredExpressions": [],
+    "missing": []
+  },
+  {
+    "model": "016_child_casual_spring_01_still",
+    "motions": 3,
+    "expressions": 10,
+    "unregisteredMotions": [],
+    "unregisteredExpressions": [],
+    "missing": []
+  },
+  {
+    "model": "016_live-mode_live_01",
+    "motions": 9,
+    "expressions": 0,
+    "unregisteredMotions": [],
+    "unregisteredExpressions": [],
+    "missing": []
+  },
+  {
+    "model": "016_live-mode_live_01_low",
+    "motions": 9,
+    "expressions": 0,
+    "unregisteredMotions": [],
+    "unregisteredExpressions": [],
+    "missing": []
+  },
+  {
+    "model": "016_live_01",
+    "motions": 67,
+    "expressions": 46,
+    "unregisteredMotions": [],
+    "unregisteredExpressions": [],
+    "missing": []
+  }
+]

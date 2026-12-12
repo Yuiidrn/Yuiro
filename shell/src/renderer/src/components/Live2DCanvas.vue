@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { alphaHeadCrop, previewCrop } from '../avatar/previewCrop'
 import { installExpressionBlinkOrder } from '../avatar/expressionBlinkOrder'
+import {beginFrameProbe} from '../avatar/frameProbe'
+import {runCoreWorkerProbe} from '../avatar/coreWorkerProbe'
 import { installExpressionRequests } from '../avatar/expressionRequests'
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { Application, Ticker, settings, SCALE_MODES, UPDATE_PRIORITY } from 'pixi.js'
@@ -15,10 +17,18 @@ import type { Presence } from '../avatar/presence'
 import { ExpressionBaseline } from '../avatar/expressionBaseline'
 import { IntentLease } from '../avatar/intentLease'
 import { modelAssetUrl } from '../avatar/modelUrl'
+import { installPhysicsPoseOrder } from '../avatar/physicsPoseOrder'
 import { LimbReturn } from '../avatar/limbReturn'
 import { gazeTarget, GazeActivity, applyGaze, followPose } from '../avatar/gaze'
 import { shouldAcknowledgeListening } from '../avatar/listeningReaction'
 import { replyPose } from '../avatar/replyPose'
+import { deliveryDirection,listeningDirection,semanticListeningDirection,attentionOffset,expressionMood,type ExpressionDirection } from '../avatar/expressionDirection'
+import { CameraAttention } from '../avatar/cameraAttention'
+import { AttentionPursuit } from '../avatar/attentionPursuit'
+import { SpeechRhythm } from '../avatar/speechRhythm'
+import { commitPoseHandoff } from '../avatar/poseHandoff'
+import { useEmbodiedPref } from '../composables/useEmbodiedPref'
+import type { VisionAttentionFrame } from '../../../shared/engine-protocol'
 import { EmotionAfterglow, CompanionGlance, breathDelta, installExpressionWeight, stopExpressionTail } from '../avatar/companionDynamics'
 import { decidePerformance, replyMotionSlot, type PerformanceDecision } from '../avatar/performanceDecision'
 import { useElectronRelativeMouse } from '../composables/useElectronRelativeMouse'
@@ -44,7 +54,7 @@ function finishReceipt(phase:'finished'|'cancelled'){
   if(activeReceipt)emit('receipt',{type:'avatar:receipt',...activeReceipt,phase})
   activeReceipt=null
 }
-const props = defineProps<{ mouthOpen: number; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;previewExact?:boolean;bottomReserve?:number;performanceOnly?:boolean }>()
+const props = defineProps<{ mouthOpen: number; playbackClock?:()=>number; playbackActive?:()=>boolean; presence?:Presence; chatOffset?: number; modelPath?: string;preview?:boolean;previewExact?:boolean;bottomReserve?:number;performanceOnly?:boolean }>()
 
 /** 当前生效的模型路径（可被 switchModel 在运行时更换）。 */
 const currentModelPath = ref(props.modelPath || DEFAULT_MODEL_PATH)
@@ -69,6 +79,23 @@ const manifest = ref<Live2DManifest | null>(null)
 const clickPref=useAvatarClickPref()
 let lastClick='',lastClickAt=0
 const idlePref = useAvatarIdlePref()
+const embodied=useEmbodiedPref()
+const cameraAttention=new CameraAttention(),attentionPursuit=new AttentionPursuit(),speechRhythm=new SpeechRhythm()
+let cameraOwns=false,attentionSource='none',attentionTarget:[number,number]|null=null
+let direction:ExpressionDirection=deliveryDirection('')
+let listenerUntil=0,listenerStarted=0,lastDiagnosticAt=0
+const performanceTrace:{at:number;x:number;y:number;z:number;source:string;rhythm:number}[]=[]
+let rhythmWeight=0
+let frameProbeActive=false
+let coreProbeController:AbortController|null=null
+function reactWithDirection(plan:ExpressionDirection|null):boolean {
+  if(!plan||!model||props.preview||props.performanceOnly||!embodied.config.value.listening||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now())||sdkMotionActive||replyEngaged)return false
+  direction=plan;listenerUntil=Date.now()+2200;listenerStarted=performance.now();replyGestureSlot=plan.emotion
+  replyPoseValues={...(lastRenderedPose||{})};stopIdle();stopModelMotion()
+  applyAvatarIntent({expression_slot:embodied.config.value.emotion?plan.emotion:undefined,duration_ms:2200,priority:1,source:'user-reaction'})
+  recordDecision({scene:'listening',slot:'',reason:plan.reason,motion:null})
+  return true
+}
 const relativeMouse=useElectronRelativeMouse()
 const gazeActivity=new GazeActivity()
 let gazeOwns=false,gazeWeight=0
@@ -81,6 +108,8 @@ let pendingReplyGesture=0
 let replyFeedbackCount=0
 let replyEngaged=false
 let replyStartedAt=0
+let replyAccentAt=0
+let pendingReplyMotion:{slot:string;expires:number}|null=null
 let replyPoseValues:Record<string,number>={}
 const afterglow=new EmotionAfterglow(),companionGlance=new CompanionGlance()
 function clearAfterglow():void{
@@ -108,7 +137,7 @@ function startAfterglow():boolean{
   return idlePref.reactiveEnabled.value&&idlePref.afterglowEnabled.value&&intentLease.accepts(1,Date.now())
     &&afterglow.begin(slot,performance.now(),idlePref.afterglowMs.value)
 }
-const returnParameterIds=['ParamAngleX','ParamAngleY','ParamAngleZ','ParamEyeBallX','ParamEyeBallY']
+const returnParameterIds=['ParamAngleX','ParamAngleY','ParamAngleZ','ParamBodyAngleX','ParamBodyAngleZ','ParamEyeBallX','ParamEyeBallY']
 let resizeObserver: ResizeObserver | null = null
 // 窗口贴合模型：仅首次量出真实尺寸后上报一次（避免循环）
 let fitReported = false
@@ -287,11 +316,19 @@ function hitContour(x:number,y:number,radius=contourPref.tolerance.value):boolea
 let restoreExpressionBlink=()=>{}
 let restoreExpressionRequests=()=>{}
 let restoreExpressionWeight=()=>{}
+let restorePhysicsPose=()=>{}
+let physicsPoseFrames=0,physicsPoseMismatch=0,physicsInputs:Record<string,number>={},secondaryPose:Record<string,number>={}
+const physicsInputIds=['ParamAngleX','ParamAngleY','ParamAngleZ','ParamBodyAngleX','ParamBodyAngleZ']
 let restoreBreath=()=>{}
 function unloadModel(): void {
+  if (canvasRef.value) canvasRef.value.dataset.modelReady = "false"
+  coreProbeController?.abort()
   restoreExpressionWeight();restoreExpressionWeight=()=>{}
+  restorePhysicsPose();restorePhysicsPose=()=>{};physicsPoseFrames=0;physicsPoseMismatch=0;physicsInputs={};secondaryPose={}
   restoreBreath();restoreBreath=()=>{}
   clearAfterglow();companionGlance.reset();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;performanceDecisions.length=0
+  pendingReplyMotion=null
+  cameraAttention.clear();attentionPursuit.reset();speechRhythm.reset();cameraOwns=false;attentionSource='none';listenerUntil=0;direction=deliveryDirection('');replyGestureSlot='';performanceTrace.length=0
   restoreExpressionRequests();restoreExpressionRequests=()=>{}
   restoreExpressionBlink();restoreExpressionBlink=()=>{}
   finishReceipt('cancelled')
@@ -349,8 +386,14 @@ function ensureApp(): void {
   handleResize()
 
   tickerCb = () => {
+    if(pendingReplyMotion){
+      if(!replyEngaged||performance.now()>pendingReplyMotion.expires)pendingReplyMotion=null
+      else if(!sdkMotionActive&&intentLease.accepts(1,Date.now())&&performance.now()-lastReplyMotionAt>=4000){
+        const slot=pendingReplyMotion.slot;pendingReplyMotion=null;tryReplyMotion(slot)
+      }
+    }
     const rect=modelRect.value,now=Date.now(),mx=relativeMouse.x.value,my=relativeMouse.y.value
-    const enabled=!!rect&&!replyEngaged&&!props.preview&&!props.performanceOnly&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
+    const enabled=!!rect&&!props.preview&&!props.performanceOnly&&idlePref.gazeEnabled.value&&idlePref.gazeStrength.value>0&&idlePref.reactiveEnabled.value&&avatarState.value.until<=now
     const near=enabled&&Math.abs(mx-(rect!.left+rect!.width/2))<rect!.width*1.5&&Math.abs(my-(rect!.top+rect!.height*.2))<rect!.height*1.5
     const was=gazeOwns
     gazeOwns=gazeActivity.step(mx,my,near,now,idlePref.gazeHoldMs.value)
@@ -358,12 +401,31 @@ function ensureApp(): void {
       beginPoseReturn();
       stopModelMotion()
       avatarState.value.motion='';avatarState.value.motionIndex=null
-    }else if(was&&!gazeOwns){beginPoseReturn();startIdle(true)}
+    }else if(was&&!gazeOwns&&!sdkMotionActive&&avatarState.value.until<=now){beginPoseReturn();startIdle(true)}
     const dt=app?.ticker.deltaMS??16
     const mm=model?.internalModel?.motionManager
+    const allowed=!props.preview&&!props.performanceOnly&&idlePref.reactiveEnabled.value&&!sdkMotionActive&&intentLease.accepts(1,now)
+    const cameraTarget=embodied.config.value.camera?cameraAttention.target(now):null
+    const priorCamera=cameraOwns
+    cameraOwns=allowed&&!gazeOwns&&embodied.config.value.gaze&&!!cameraTarget
+    if(cameraOwns&&!priorCamera){
+      const composed=replyEngaged||Date.now()<listenerUntil
+      attentionPursuit.seed(composed?0:(lastRenderedPose?.ParamAngleX??0)/30,composed?0:(lastRenderedPose?.ParamAngleY??0)/30,
+        (lastRenderedPose?.ParamEyeBallX??0)/2,(lastRenderedPose?.ParamEyeBallY??0)/2)
+      beginPoseReturn();stopIdle();stopModelMotion()
+    }
+    else if(priorCamera&&!cameraOwns&&!sdkMotionActive&&avatarState.value.until<=now){beginPoseReturn();startIdle()}
+    attentionSource=gazeOwns?'mouse':cameraOwns?'camera':allowed&&(replyEngaged||now<listenerUntil)?'intent':'none'
+    attentionTarget=attentionSource==='mouse'?gazeTarget(mx,my,rect!,idlePref.gazeStrength.value)
+      :attentionSource==='camera'?[cameraTarget![0]*(embodied.config.value.mirror?-.16:.16),-cameraTarget![1]*.13]
+      :attentionSource==='intent'?attentionOffset(direction.attention,performance.now()-replyStartedAt):null
+    const amount=embodied.config.value.gazeAmount
+    attentionPursuit.step(allowed&&(embodied.config.value.gaze||gazeOwns)&&attentionTarget?[attentionTarget[0]*(gazeOwns?1:amount),attentionTarget[1]*(gazeOwns?1:amount)]:null,dt)
+    const speechTime=props.playbackClock?.()
+    rhythmWeight=speechRhythm.step((speechTime??0)*1000,dt,props.mouthOpen,props.presence==='speaking'&&Number.isFinite(speechTime)&&props.playbackActive?.()===true,allowed&&embodied.config.value.head&&replyEngaged)
     // 素材动作、鼠标接管时只退让，绝不另外给头部/身体叠一条随机轨道。
     const free=!!model&&!props.preview&&!props.performanceOnly&&idlePref.reactiveEnabled.value&&idlePref.glanceEnabled.value
-      &&!gazeOwns&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&avatarState.value.until<=now
+      &&!gazeOwns&&!cameraOwns&&attentionSource==='none'&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&avatarState.value.until<=now
       &&!!mm?.isFinished?.()&&(props.presence==='idle'||(replyEngaged&&props.presence==='speaking'))
     companionGlance.step(performance.now(),dt,free,idlePref.glanceStrength.value)
     if(afterglow.active()&&(!idlePref.afterglowEnabled.value||!idlePref.reactiveEnabled.value||afterglow.weight(performance.now())<=0)){
@@ -462,7 +524,7 @@ async function loadModel(path?: string): Promise<void> {
     restoreExpressionBlink=installExpressionBlinkOrder(internal)
     restoreExpressionRequests=installExpressionRequests(internal.motionManager?.expressionManager)
     restoreExpressionWeight=installExpressionWeight(internal.motionManager?.expressionManager,
-      ()=>afterglow.active()?afterglow.weight(performance.now()):1)
+      ()=>props.preview||props.performanceOnly?1:(afterglow.active()?afterglow.weight(performance.now()):1)*(embodied.config.value.emotion?Math.min(1,embodied.config.value.emotionAmount):0))
     const breath=internal.breath
     if(typeof breath?.updateParameters==='function'){
       const updateBreath=breath.updateParameters
@@ -477,15 +539,15 @@ async function loadModel(path?: string): Promise<void> {
       if(revision===modelRevision)limbReturn.step(internal.coreModel,app?.ticker.deltaMS??16,sdkMotionActive||!mm.isFinished?.(),!props.preview&&!props.performanceOnly&&((replyEngaged&&intentLease.accepts(1,Date.now()))||replyMotionOwned||speechGestureActive))
     })
     const gazeIds=new Set<string>(internal.coreModel.getModel().parameters.ids)
-    internal.on('beforeModelUpdate',()=>{
+    restorePhysicsPose=installPhysicsPoseOrder(internal,()=>{
       if(revision!==modelRevision)return
-      if(gazeWeight>.001)applyGaze(internal.coreModel,gazeIds,internal.focusController.x,internal.focusController.y,gazeWeight)
+      if(gazeWeight>.001&&(!replyEngaged||!embodied.config.value.head))applyGaze(internal.coreModel,gazeIds,internal.focusController.x,internal.focusController.y,gazeWeight)
       // 鼠标/素材动作接管时不能残留上一帧的微游离。
-      if(!gazeOwns&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&mm.isFinished?.()&&avatarState.value.until<=Date.now()){
+      if(!gazeOwns&&!cameraOwns&&attentionSource==='none'&&gazeWeight<.005&&!sdkMotionActive&&!replyMotionOwned&&mm.isFinished?.()&&avatarState.value.until<=Date.now()){
         if(gazeIds.has('ParamEyeBallX'))internal.coreModel.addParameterValueById('ParamEyeBallX',companionGlance.x)
         if(gazeIds.has('ParamEyeBallY'))internal.coreModel.addParameterValueById('ParamEyeBallY',companionGlance.y)
       }
-      if(motionReturn){
+      if(motionReturn&&!sdkMotionActive){
         let settled=true
         for(const [id,from] of Object.entries(motionReturn.values)){
           const target=internal.coreModel.getParameterValueById(id)
@@ -510,16 +572,49 @@ async function loadModel(path?: string): Promise<void> {
         if(gazeIds.has(id))internal.coreModel.setParameterValueById(id,internal.coreModel.getParameterValueById(id)+delta)
       }else if(gazeOwns||sdkMotionActive)replyNodAt=-Infinity
       for(const id of returnParameterIds)if(gazeIds.has(id))lastRenderedPose[id]=internal.coreModel.getParameterValueById(id)
-      if(replyEngaged&&!sdkMotionActive&&avatarState.value.until<=Date.now()){
-        const target=replyPose(replyGestureSlot,performance.now()-replyStartedAt,props.mouthOpen)
+      const listening=Date.now()<listenerUntil&&!replyEngaged
+      const controlsFree=!props.preview&&!props.performanceOnly&&idlePref.reactiveEnabled.value&&!sdkMotionActive&&intentLease.accepts(1,Date.now())
+      if((replyEngaged||listening)&&controlsFree&&embodied.config.value.head&&(avatarState.value.until<=Date.now()||listening)){
+        const strength=idlePref.replyMotionStrength.value*embodied.config.value.headAmount*(listening?direction.intensity:1)
+        const target=replyPose(expressionMood(replyGestureSlot),performance.now()-(listening?listenerStarted:replyStartedAt),props.mouthOpen,strength,performance.now()-(listening?listenerStarted:replyAccentAt),
+          {character:embodied.role.value,speaker:direction.speaker,reason:direction.reason})
+        const cadence=direction.rhythm==='gentle'?.4:direction.rhythm==='lively'?1:.65
+        target.ParamAngleY-=rhythmWeight*1.8*cadence*strength
+        if(gazeOwns){target.ParamAngleX=internal.focusController.x*30;target.ParamAngleY+=internal.focusController.y*30}
+        else if(embodied.config.value.gaze){target.ParamAngleX+=attentionPursuit.headX*22*embodied.config.value.headAmount;target.ParamAngleY+=attentionPursuit.headY*18*embodied.config.value.headAmount}
         for(const [id,value] of Object.entries(target))if(gazeIds.has(id)){
           const from=replyPoseValues[id]??internal.coreModel.getParameterValueById(id)
           const next=followPose(from,value,app?.ticker.deltaMS??16,false)
           replyPoseValues[id]=next;internal.coreModel.setParameterValueById(id,next);lastRenderedPose[id]=next
         }
       }
+      if(controlsFree&&(embodied.config.value.gaze||gazeOwns)&&attentionSource!=='none'&&(!gazeOwns||replyEngaged)){
+        for(const [id,value] of [['ParamEyeBallX',attentionPursuit.eyeX*2],['ParamEyeBallY',attentionPursuit.eyeY*2]] as const)
+          if(gazeIds.has(id)){internal.coreModel.setParameterValueById(id,value);lastRenderedPose[id]=value}
+        if(cameraOwns&&!replyEngaged&&!listening&&embodied.config.value.head){
+          for(const [id,value] of [['ParamAngleX',attentionPursuit.headX*30*embodied.config.value.headAmount],['ParamAngleY',attentionPursuit.headY*30*embodied.config.value.headAmount]] as const){
+            if(gazeIds.has(id)){internal.coreModel.setParameterValueById(id,value);lastRenderedPose[id]=value}
+          }
+        }
+      }
+      if(!props.preview&&Date.now()-lastDiagnosticAt>150){
+        lastDiagnosticAt=Date.now()
+        performanceTrace.push({at:performance.now(),x:internal.coreModel.getParameterValueById('ParamAngleX'),
+          y:internal.coreModel.getParameterValueById('ParamAngleY'),z:internal.coreModel.getParameterValueById('ParamAngleZ'),source:attentionSource,rhythm:rhythmWeight})
+        if(performanceTrace.length>90)performanceTrace.shift()
+        try{localStorage.setItem('yuiro-embodied-status',JSON.stringify({role:embodied.role.value,model:currentModelPath.value,
+          direction,attention:attentionSource,rhythmBeats:speechRhythm.count,material:sdkMotionActive,trace:performanceTrace.slice(-35)}))}catch{/* 诊断失败不影响演出 */}
+      }
       const ids=mm.lipSyncIds as string[] | undefined
       if(ids?.length)applyLipSync(internal.coreModel,ids,props.mouthOpen)
+      physicsInputs=Object.fromEntries(physicsInputIds.filter(id=>gazeIds.has(id)).map(id=>[id,internal.coreModel.getParameterValueById(id)]))
+    })
+    // 只观测最终帧：物理之后不再改头/身体角度，避免布料读到另一套姿态。
+    internal.on('beforeModelUpdate',()=>{
+      if(revision!==modelRevision)return
+      physicsPoseFrames++
+      if(Object.entries(physicsInputs).some(([id,value])=>Math.abs(internal.coreModel.getParameterValueById(id)-value)>.001))physicsPoseMismatch++
+      secondaryPose=Object.fromEntries([...gazeIds].filter(id=>/Stall|SodeFrill/.test(id)).map(id=>[id,internal.coreModel.getParameterValueById(id)]))
     })
     mm?.on?.('motionFinish',()=>{
       if(revision===modelRevision&&sdkMotionActive){
@@ -543,14 +638,17 @@ async function loadModel(path?: string): Promise<void> {
     const idle=idleCandidates(manifest.value,idlePref.maxDurationMs.value,idlePref.fixedMotion.value)[0]
     const authored=manifest.value?.motions.find(m=>m.group===idle?.group&&m.index===idle?.index)
     if(authored)try{
-      const response=await fetch(new URL(authored.file,assetUrl).href,{signal:AbortSignal.timeout(2000)})
+      const response=await fetch(new URL(authored.file,new URL(assetUrl,window.location.href)).href,{signal:AbortSignal.timeout(2000)})
       const data=await response.json()
       if(revision!==modelRevision)return
       console.log('[avatar-pose] authored idle baseline',authored.file,limbReturn.seedAuthored(data.Curves||[]))
     }catch(error){console.warn('[avatar-pose] idle baseline unavailable',String(error))}
     releaseToIdle()
     startIdle()
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(revision===modelRevision)emit('ready',modelPath)}))
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(revision===modelRevision){
+      if (canvasRef.value) canvasRef.value.dataset.modelReady = 'true'
+      emit('ready',modelPath)
+    }}))
 
   } catch (e: any) {
     if (revision !== modelRevision) return
@@ -619,7 +717,7 @@ function startIdle(immediate=false): void {
   const tick = (): void => {
     idleTimer = null
     if (!model) return
-    if (replyEngaged || afterglow.active() || gazeOwns || avatarState.value.until > Date.now() || (idlePref.reactiveEnabled.value && props.presence && props.presence !== 'idle')) {
+    if (replyEngaged || afterglow.active() || gazeOwns || cameraOwns || avatarState.value.until > Date.now() || (idlePref.reactiveEnabled.value && props.presence && props.presence !== 'idle')) {
       idleTimer = window.setTimeout(tick, 1000)
       return
     }
@@ -715,6 +813,7 @@ watch([avatarState,()=>props.presence,currentModelPath],()=>{
 
 /** 回落定时器：新意图进来会替换它，所以只对"最后一次表演"生效。 */
 let releaseTimer: number | null = null
+let previewPaused=false,previewReleaseRemaining=0
 
 function clearReleaseTimer(): void {
   if (releaseTimer !== null) {
@@ -730,9 +829,13 @@ let sdkMotionActive = false
 let speechGestureActive = false
 let listeningGestureActive = false
 function cancelPerformance():void{
+  beginPoseReturn()
   transitionOwned=false
   clearAfterglow();pendingAfterglow='';replyMotionOwned=false;replyMotionPlayed=false;companionGlance.reset()
   replyEngaged=false;replyPoseValues={};
+  pendingReplyMotion=null
+  listenerUntil=0;speechRhythm.reset();attentionPursuit.reset();cameraOwns=false
+  direction=deliveryDirection('');replyGestureSlot=''
   pendingReplyGesture=0;replyNodAt=-Infinity;
   stopModelMotion()
   finishReceipt('cancelled');completeAppearance()
@@ -747,6 +850,8 @@ function stopModelMotion():void {
   ;(model?.internalModel?.motionManager as any)?.stopAllMotions?.()
 }
 function completeAppearance():void{
+  if(listenerUntil){listenerUntil=0;beginPoseReturn()}
+  if(replyEngaged)replyPoseValues={...(lastRenderedPose||{})}
   if(sdkMotionActive){beginPoseReturn();limbReturn.begin()}
   motionRequestRevision++
   sdkMotionActive=false
@@ -824,6 +929,7 @@ function playMotion(group: string, index?: number | null, priority = 3 /* FORCE 
   }
   try {
     if(priority>=3){
+      commitPoseHandoff(model?.internalModel?.coreModel,lastRenderedPose)
       if(idlePlaybackRevision===motionPlaybackRevision)limbReturn.adoptRest(model?.internalModel?.coreModel)
       idlePlaybackRevision=null;motionReturn=null;limbReturn.cancel()
     }
@@ -947,6 +1053,7 @@ watch([()=>props.presence,idlePref.reactiveEnabled],([presence],[previous])=>{
 function applyAvatarIntent(intent: AvatarIntentPayload): void {
   if(props.performanceOnly&&intent.source!=='song-desktop')return
   const expr = resolveExpression(manifest.value, intent)
+  if(expr.fallback)console.log('[avatar-resource] expression fallback',expr.fallback,expr.name)
   const motion = resolveMotion(manifest.value, intent)
   const rejectVision = (reason: 'busy' | 'model_unready' | 'no_motion') => {
     if (intent.source === 'vision' && intent.intent_id)
@@ -973,7 +1080,7 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
     if(expr.from!=='none'&&applyExpression(expr.name))expressionBaseline.update(expr.name,transientExpression)
     return
   }
-  if(priority>=2){pendingReplyGesture=0;replyNodAt=-Infinity}
+  if(priority>=2){pendingReplyGesture=0;replyNodAt=-Infinity;pendingReplyMotion=null;listenerUntil=0}
   finishReceipt('cancelled')
   const request=++motionRequestRevision
   sdkMotionActive=false
@@ -997,12 +1104,13 @@ function applyAvatarIntent(intent: AvatarIntentPayload): void {
     realMs = playMotion(motion.group, motion.index,3,ok=>{
       if(request!==motionRequestRevision||!model)return
       if(!ok){
-        if(replyMotionOwned)recordDecision({scene:'reply',slot:replyMotionSlot(replyGestureSlot),reason:'motion-start-failed',motion:null})
+        if(replyMotionOwned)recordDecision({scene:'reply',slot:intent.motion_slot||'',reason:'motion-start-failed',motion:null})
         finishReceipt('cancelled');completeAppearance();return
       }
       sdkMotionActive=true
-      if(replyMotionOwned)recordDecision({scene:'reply',slot:replyMotionSlot(replyGestureSlot),reason:'started',motion:{group:motion.group,index:motion.index,durationMs:motionDurationMs(motion.group,motion.index)||motion.durationMs}})
-      if(expr.from!=='none')applyExpression(expr.name)
+      if(replyMotionOwned)recordDecision({scene:'reply',slot:intent.motion_slot||'',reason:'started',motion:{group:motion.group,index:motion.index,durationMs:motionDurationMs(motion.group,motion.index)||motion.durationMs}})
+      // 加载动作期间可能已经收到下一句。SDK启动后只恢复目前生效的脸。
+      if(expr.from!=='none')applyExpression(avatarState.value.expression)
       const actual=motionDurationMs(motion.group,motion.index)||motion.durationMs||engineMs||2600
       intentLease.hold(priority,Date.now()+actual+500)
       scheduleRelease(actual+500) // SDK finish优先，额外宽限仅作丢事件兜底。
@@ -1107,16 +1215,87 @@ function playClickFeedback():boolean{
 }
 let lastReplyMotionAt=-Infinity
 function tryReplyMotion(slot:string):void{
-  if(sdkMotionActive||performance.now()-lastReplyMotionAt<4000)return
-  const decision=decidePerformance(manifest.value,replyMotionSlot(slot),'reply',idlePref.replyMaxMs.value,
+  const motionSlot=replyMotionSlot(slot)
+  // 新线索可以只换表情；上一句排队的动作此时也已过期。
+  pendingReplyMotion=null
+  if(sdkMotionActive||performance.now()-lastReplyMotionAt<4000){
+    // 只保留最近内容意图，当前完整素材演完再接；不积压逐词动作队列。
+    if(replyEngaged&&intentLease.accepts(1,Date.now())&&motionSlot){
+      pendingReplyMotion={slot,expires:performance.now()+8000}
+      recordDecision({scene:'reply',slot:motionSlot,reason:'deferred-latest-cue',motion:null})
+    }
+    return
+  }
+  const decision=decidePerformance(manifest.value,motionSlot,'reply',idlePref.replyMaxMs.value,
     !idlePref.replyMotionsEnabled.value?'disabled':!intentLease.accepts(1,Date.now())?'higher-priority-owner':'')
   recordDecision(decision)
   if(!decision.motion)return
   replyMotionPlayed=true;lastReplyMotionAt=performance.now()
   const motion=decision.motion
-  applyAvatarIntent({expression_slot:slot,motion:motion.group,motion_index:motion.index,duration_ms:motion.durationMs,priority:1,source:'reply-performance'})
+  applyAvatarIntent({expression_slot:embodied.config.value.emotion?slot:undefined,motion_slot:motionSlot||undefined,motion:motion.group,motion_index:motion.index,duration_ms:motion.durationMs,priority:1,source:'reply-performance'})
 }
 defineExpose({
+  probeCoreWorker:async()=>{
+    if(!model||frameProbeActive||coreProbeController)throw Error('模型未就绪或已有求值诊断')
+    const internal=model.internalModel as any,revision=modelRevision,controller=new AbortController()
+    coreProbeController=controller
+    try{
+      const captured=await new Promise<{parameters:Float32Array;parts:Float32Array;ids:string[];minimum:Float32Array;maximum:Float32Array}>((resolve,reject)=>{
+        const cleanup=()=>{clearTimeout(timer);internal.off('beforeModelUpdate',capture);controller.signal.removeEventListener('abort',cancel)}
+        const cancel=()=>{cleanup();reject(Error('Core采样已取消'))}
+        const capture=()=>{
+          cleanup()
+          if(controller.signal.aborted||revision!==modelRevision){reject(Error('Core采样已过期'));return}
+          try{
+          const raw=internal.coreModel.getModel()
+          resolve({parameters:raw.parameters.values.slice(),parts:raw.parts.opacities.slice(),ids:Array.from(raw.parameters.ids),
+            minimum:raw.parameters.minimumValues.slice(),maximum:raw.parameters.maximumValues.slice()})
+          }catch(error){reject(error)}
+        }
+        const timer=window.setTimeout(()=>{cleanup();reject(Error('Core采样未取得实际帧'))},2000)
+        controller.signal.addEventListener('abort',cancel,{once:true});internal.once('beforeModelUpdate',capture)
+      })
+      const coreUrl=document.querySelector<HTMLScriptElement>('script[src*="live2dcubismcore"]')?.src
+      if(!coreUrl)throw Error('缺少当前Core来源')
+      const result=await runCoreWorkerProbe({modelUrl:modelAssetUrl(currentModelPath.value,window.location.href),coreUrl,epoch:revision,
+        input:{parameters:captured.parameters,parts:captured.parts},ids:captured.ids,minimum:captured.minimum,maximum:captured.maximum,signal:controller.signal})
+      if(controller.signal.aborted||revision!==modelRevision)throw Error('Core诊断已过期')
+      return result
+    }finally{controller.abort();if(coreProbeController===controller)coreProbeController=null}
+  },
+  measureFrameBudget:async(durationMs=3000)=>{
+    if(!model||!app||frameProbeActive||coreProbeController)throw Error('模型未就绪或已有帧诊断')
+    frameProbeActive=true
+    const internal=model.internalModel as any,revision=modelRevision,started=performance.now()
+    const initial={samples:contourStats.samples,ms:contourStats.totalMs,frames:physicsPoseFrames}
+    let probe:ReturnType<typeof beginFrameProbe>|undefined
+    try{
+    probe=beginFrameProbe([
+      {name:'pipeline-inclusive',object:internal,method:'update'},
+      {name:'core-evaluation',object:internal.coreModel,method:'update'},
+      {name:'motion',object:internal.motionManager,method:'update'},
+      {name:'expression',object:internal.motionManager?.expressionManager,method:'update'},
+      {name:'physics',object:internal.physics,method:'evaluate'},
+      {name:'draw',object:internal.renderer,method:'drawModel'},
+    ])
+      await new Promise(resolve=>window.setTimeout(resolve,Math.max(500,Math.min(5000,Number.isFinite(durationMs)?durationMs:3000))))
+      return {scope:'short synchronous inclusive phase probe; not GPU duration or naturalness score',aborted:revision!==modelRevision,
+        elapsedMs:performance.now()-started,modelFrames:physicsPoseFrames-initial.frames,phases:probe.finish(),
+        contour:{samples:contourStats.samples-initial.samples,totalMs:contourStats.totalMs-initial.ms}}
+    }finally{probe?.finish();frameProbeActive=false}
+  },
+  receiveCameraAttention:(frame:VisionAttentionFrame,role:string,revision:number)=>cameraAttention.accept(frame,role,revision),
+  clearCameraAttention:()=>cameraAttention.clear(),
+  getEmbodimentState:()=>({direction,attention:attentionSource,camera:!!cameraAttention.target(),rhythmBeats:speechRhythm.count,trace:[...performanceTrace],settings:embodied.config.value}),
+  reactToUser:(text:string)=>reactWithDirection(listeningDirection(text)),
+  reactToSemantic:(category:string)=>reactWithDirection(semanticListeningDirection(category)),
+  getPhysicsPoseState:()=>({frames:physicsPoseFrames,mismatches:physicsPoseMismatch,inputs:{...physicsInputs},secondary:{...secondaryPose}}),
+  pausePreview:(paused:boolean)=>{
+    if(!props.preview||paused===previewPaused)return
+    previewPaused=paused
+    if(paused){previewReleaseRemaining=Math.max(0,avatarState.value.until-Date.now());if(releaseTimer!==null)window.clearTimeout(releaseTimer);releaseTimer=null;app?.ticker.stop()}
+    else {if(previewReleaseRemaining>0)scheduleRelease(previewReleaseRemaining);previewReleaseRemaining=0;app?.ticker.start()}
+  },
   preloadSong:async(cues:{motion?:string;index?:number;expression?:string}[])=>{
     const revision=modelRevision,mm=model?.internalModel?.motionManager
     if(!mm)throw Error('模型未就绪')
@@ -1142,10 +1321,13 @@ defineExpose({
     if(!replyEngaged)return
     pendingAfterglow=intentLease.accepts(1,Date.now())?replyGestureSlot:''
     replyEngaged=false;pendingReplyGesture=0;replyNodAt=-Infinity;replyPoseValues={}
+    listenerUntil=0
+    pendingReplyMotion=null
     if(!startAfterglow()&&!replyMotionOwned)restorePresenceExpression()
     beginPoseReturn();startIdle()
   },
-  playReplyFeedback:(expression_slot?:string,gesture=true)=>{
+  playReplyFeedback:(expression_slot?:string,gesture=true,source:'confirmed'|'semantic'='confirmed')=>{
+    if(listenerUntil){listenerUntil=0;clearReleaseTimer();intentLease.reset()}
     // 工具反馈是低优先级过渡，正文首句到来时让位，不让思考动作锁住回答。
     if(transitionOwned)cancelPerformance()
     if(!model||props.preview||!idlePref.reactiveEnabled.value||!intentLease.accepts(1,Date.now())||(avatarState.value.until>Date.now()&&!replyMotionOwned)){
@@ -1155,7 +1337,9 @@ defineExpose({
     }
     clearAfterglow();pendingAfterglow=''
     if(!replyEngaged)replyMotionPlayed=false
-    if(expression_slot)applyAvatarIntent({expression_slot,priority:1,source:'reply-feedback'})
+    direction=deliveryDirection(expression_slot||replyGestureSlot)
+    if(source==='semantic')direction.reason='local-semantic-delivery'
+    if(expression_slot&&embodied.config.value.emotion)applyAvatarIntent({expression_slot,priority:1,source:'reply-feedback'})
     if(!replyEngaged){
       limbReturn.captureTalk(model.internalModel.coreModel)
       replyGestureSlot=expression_slot||''
@@ -1166,13 +1350,13 @@ defineExpose({
     }
     replyEngaged=true
     replyGestureSlot=expression_slot||replyGestureSlot
-    if(gesture)replyStartedAt=performance.now()
+    if(gesture)replyAccentAt=performance.now()
     tryReplyMotion(replyGestureSlot)
     console.log('[avatar-reply] accepted',expression_slot||'neutral',gesture?'gesture':'expression')
     replyFeedbackCount++
     return true
   },
-  getReplyFeedbackState:()=>({accepted:replyFeedbackCount,slot:replyGestureSlot,pending:pendingReplyGesture>performance.now(),active:replyEngaged,pose:{...replyPoseValues}}),
+  getReplyFeedbackState:()=>({accepted:replyFeedbackCount,slot:replyGestureSlot,pending:pendingReplyGesture>performance.now(),queuedMotion:pendingReplyMotion?.slot??null,active:replyEngaged,pose:{...replyPoseValues}}),
   getCompanionState:()=>({ready:!!model&&!!manifest.value,baselineExpression:expressionBaseline.current(),afterglow:afterglow.active(),weight:afterglow.weight(performance.now()),glance:{x:companionGlance.x,y:companionGlance.y},replyMotionOwned,performanceBusy:avatarState.value.until>Date.now(),decisions:[...performanceDecisions],settings:{afterglowEnabled:idlePref.afterglowEnabled.value,afterglowMs:idlePref.afterglowMs.value,glanceStrength:idlePref.glanceStrength.value,replyMotionsEnabled:idlePref.replyMotionsEnabled.value,replyMaxMs:idlePref.replyMaxMs.value}}),
   inspectCompanionCapabilities:()=>{
     const core=model?.internalModel?.coreModel?.getModel?.(),parameters=core?.parameters
@@ -1187,6 +1371,10 @@ defineExpose({
   },
   playAgentReaction:(intent:AvatarIntentPayload)=>{
     if(props.preview||props.performanceOnly||!idlePref.reactiveEnabled.value||!idlePref.agentReactionsEnabled.value)return
+    if(replyEngaged){
+      recordDecision({scene:'agent',slot:intent.motion_slot||'',reason:'reply-already-presenting',motion:null})
+      return
+    }
     const motion=resolveMotion(manifest.value,intent)
     // 自动微反应只用有时长的短动作；超长/未知动作保留表情反馈。
     const short=motion&&motion.durationMs>0&&motion.durationMs<=idlePref.agentMaxMs.value

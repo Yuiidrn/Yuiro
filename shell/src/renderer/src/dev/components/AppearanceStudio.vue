@@ -16,11 +16,16 @@ import AvatarClickCard from './AvatarClickCard.vue'
 import ModelHealth from './ModelHealth.vue'
 import SongClipCard from './SongClipCard.vue'
 import type { SongCue } from '../../avatar/songClip'
+import { canWearOutfit } from '../../../../shared/outfits'
 import { SONG_LIVE_MODELS } from '../../../../shared/songPerformance'
 type PreviewIntent=AvatarIntentLike&{duration_ms?:number;performance?:string}
 type Item={id:string;name:string;category:string;detail:string;kind:'motion'|'expression'|'performance';intent:PreviewIntent}
 const store=useConfigStore(),clickPref=useAvatarClickPref()
-const current=computed(()=>String(store.sections?.persona?.model_path??''))
+const outfits=useLocalStorage<Record<string,string>>('yuiro-outfits-v1',{})
+const base=computed(()=>String(store.sections?.persona?.model_path??''))
+const current=computed(()=>outfits.value[store.character?.active_id||'']||base.value)
+const wearable=computed(()=>canWearOutfit(store.character?.active_id||'',selected.value,base.value))
+const pageSize=ref(12),paused=ref(false)
 const selected=ref(current.value),models=ref<{path:string;registeredHint:string;name?:string;author?:string}[]>([])
 const manifest=ref<Live2DManifest|null>(null),performances=ref<PerformanceItem[]>([])
 const stage=ref<InstanceType<typeof Live2DCanvas>>(),tab=ref('motion'),query=ref(''),category=ref('全部'),page=ref(0)
@@ -48,6 +53,7 @@ function modelImage(path:string){
 async function scan(){try{models.value=await window.yuiro.scanLive2dModels()}catch(e){error.value=String(e)}}
 watch(current,value=>{if(value)selected.value=value},{immediate:true})
 watch([selected,()=>store.character?.active_id],async ([path])=>{
+  paused.value=false;stage.value?.pausePreview(false)
   const request=++version;work++;loading.value=true;stageFailed.value=false;manifest.value=null;performances.value=[];activeItem.value='';error.value='';status.value='';sendLive.value=false;page.value=0
   if(!path)return
   try{
@@ -60,26 +66,27 @@ watch([selected,()=>store.character?.active_id],async ([path])=>{
 function ready(path:string){if(path!==selected.value)return;loading.value=false;modelThumbs.value={...modelThumbs.value,[path]:stage.value?.capturePreview()||''}}
 function failed(path:string,message:string){if(path!==selected.value)return;loading.value=false;stageFailed.value=true;error.value=message}
 async function applyModel(){
-  if(!selected.value||busy.value||selected.value===current.value)return
+  if(!selected.value||busy.value||selected.value===current.value||!wearable.value)return
   const path=selected.value,role=store.character?.active_id;busy.value=true;error.value=''
-  try{await store.applySection('persona',{model_path:path});if(role!==store.character?.active_id)return;await window.yuiro.setPetModel(path,role);status.value='模型已应用到当前角色'}catch(e){error.value=String(e)}finally{busy.value=false}
+  try{if(!role||!canWearOutfit(role,path,base.value))throw Error('这是场景/幼年或其他角色资源，可完整预览；当前不作为日常衣装');const result=await window.yuiro.setPetOutfit(path,role);if(!result.ok)throw Error('换装未接收');status.value='已发送同角色换装：大脑、声音、人设、记忆与会话不变'}catch(e){error.value=String(e)}finally{busy.value=false}
 }
 const items=computed<Item[]>(()=>{
-  if(tab.value==='motion')return (manifest.value?.motions??[]).map(m=>({id:`m:${motionKey(m)}`,kind:'motion',name:resourceLabel(m.file,m.slot),category:resourceCategory(m.slot),detail:`${m.group} #${m.index} · ${(m.durationMs/1000).toFixed(1)}秒${m.direction?' · '+m.direction:''}`,intent:{expression:'',motion:m.group,motion_index:m.index,duration_ms:m.durationMs||2600}}))
+  if(tab.value==='motion')return (manifest.value?.motions??[]).map(m=>({id:`m:${motionKey(m)}`,kind:'motion',name:resourceLabel(m.file,m.slot),category:resourceCategory(m.slot),detail:`${m.file.split('/').pop()} · ${m.group} #${m.index} · ${(m.durationMs/1000).toFixed(1)}秒${m.direction?' · '+m.direction:''}`,intent:{expression:'',motion:m.group,motion_index:m.index,duration_ms:m.durationMs||2600}}))
   if(tab.value==='expression')return (manifest.value?.expressions??[]).map(e=>({id:`e:${e.name}`,kind:'expression',name:resourceLabel(e.name,e.slot),category:resourceCategory(e.slot),detail:e.name,intent:{expression:e.name}}))
-  if(tab.value==='performance')return performances.value.map(p=>({id:`p:${p.name}`,kind:'performance',name:p.name,category:resourceCategory(p.motion_slot||p.expression_slot||''),detail:p.note||'角色语义演出',intent:{...p,performance:p.name}}))
+  if(tab.value==='performance')return performances.value.map(p=>({id:`p:${p.name}`,kind:'performance',name:p.name,category:resourceCategory(p.motion_slot||p.expression_slot||''),detail:p.note||'角色语义演出',intent:{...p,expression:p.expression||(p.expression_slot?undefined:''),performance:p.name}}))
   return []
 })
 const categories=computed(()=>['全部','收藏',...new Set(items.value.map(x=>x.category))])
 const filtered=computed(()=>items.value.filter(x=>(category.value==='全部'||category.value==='收藏'&&favoriteIds.value.includes(x.id)||x.category===category.value)&&`${x.name} ${x.detail}`.toLowerCase().includes(query.value.trim().toLowerCase())))
-const visible=computed(()=>filtered.value.slice(page.value*12,page.value*12+12))
-const pages=computed(()=>Math.max(1,Math.ceil(filtered.value.length/12)))
-watch([tab,query,category],()=>{work++;page.value=0})
-watch(tab,(value,previous)=>{category.value='全部';if(value==='song'&&store.character?.active_id==='hotaru'&&!SONG_LIVE_MODELS.includes(selected.value))selected.value=SONG_LIVE_MODELS[0];else if(previous==='song')selected.value=current.value})
+const visible=computed(()=>pageSize.value?filtered.value.slice(page.value*pageSize.value,page.value*pageSize.value+pageSize.value):filtered.value)
+const pages=computed(()=>Math.max(1,Math.ceil(filtered.value.length/(pageSize.value||Math.max(1,filtered.value.length)))))
+watch([tab,query,category,pageSize],()=>{work++;page.value=0})
+watch(tab,(value,previous)=>{query.value='';category.value='全部';if(value==='song'&&store.character?.active_id==='hotaru'&&!SONG_LIVE_MODELS.includes(selected.value))selected.value=SONG_LIVE_MODELS[0];else if(previous==='song')selected.value=current.value})
 function favorite(id:string){const list=favoriteIds.value;favorites.value={...favorites.value,[favKey.value]:list.includes(id)?list.filter(x=>x!==id):[...list,id]}}
 function cacheKey(item:Item){return `${item.kind==='expression'?'v3-head':'v2'}:${selected.value}:${item.id}:${JSON.stringify(item.intent)}`}
 function canAddClick(item:Item){return !!resolveMotion(manifest.value,item.intent)}
 async function previewIntent(intent:PreviewIntent){
+  paused.value=false;stage.value?.pausePreview(false)
   clearTimeout(autoTimer)
   const request=++work,path=selected.value
   let prepared=false
@@ -101,8 +108,8 @@ async function preview(item:Item){
   const key=cacheKey(item),image=stage.value?.capturePreview(item.kind==='expression')||''
   if(image){thumbs.value[key]=image;void writePreview(key,image)}
 }
-function stopStage(){clearTimeout(autoTimer);work++;songMouth.value=0;stage.value?.cancelPerformance();stage.value?.applyAvatarIntent({expression:''})}
-function stopPreview(){songPanel.value?.stop();stopStage()}
+function stopStage(){activeItem.value='';paused.value=false;stage.value?.pausePreview(false);clearTimeout(autoTimer);work++;songMouth.value=0;stage.value?.cancelPerformance();stage.value?.applyAvatarIntent({expression:''})}
+function stopPreview(){songPanel.value?.stop();stopStage();if(sendLive.value&&store.character?.active_id)void window.yuiro.stopPetPreview(store.character.active_id,current.value)}
 
 async function generate(){
   if(generating.value||loading.value||stageFailed.value||dead)return
@@ -131,7 +138,7 @@ function queueThumbnails(){
   clearTimeout(autoTimer)
   autoTimer=setTimeout(()=>{if(dead)return;if(generating.value){queueThumbnails();return}void generate()},180)
 }
-watch([visible,loading],()=>{work++;if(!loading.value&&visible.value.length)queueThumbnails()})
+watch([visible,loading],()=>{work++;if(!loading.value&&visible.value.length&&pageSize.value>0)queueThumbnails()})
 function addClick(item:Item){const motion=resolveMotion(manifest.value,item.intent);if(!motion)return;const pool=clickPref.read(selected.value,manifest.value),key=motionKey(motion);if(!pool.motions.includes(key))clickPref.write(selected.value,{...pool,motions:[...pool.motions,key]});status.value='已加入此模型的单击反馈池'}
 onMounted(()=>{void scan();window.addEventListener('yuiro:models-changed',scan)})
 onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.removeEventListener('yuiro:models-changed',scan)})
@@ -144,19 +151,19 @@ onBeforeUnmount(()=>{clearTimeout(autoTimer);dead=true;version++;work++;window.r
     <img v-if="modelImage(m.path)" :src="modelImage(m.path)" alt=""/><span v-else class="model-placeholder">◇</span><strong>{{modelName(m)}}</strong><small>{{m.path===current?'当前使用':'点击预览'}}{{m.author?' · '+m.author:''}}</small>
    </button>
   </div>
-  <p v-if="error" class="studio-error" role="alert">{{error}}</p>
+  <p class="hint">同角色衣装：日常 / Live 外观。幼年及键盘舞台作为专用资源完整展示与预览，不改变大脑或角色。每套动作独立。</p><p v-if="error" class="studio-error" role="alert">{{error}}</p>
   <div class="studio-workspace">
    <aside class="preview-pane">
     <div class="studio-stage"><Live2DCanvas v-if="selected" ref="stage" :mouth-open="songMouth" :model-path="selected" preview @ready="ready" @failed="failed"/><span v-if="loading" class="stage-loading">加载模型预览…</span><span class="stage-badge">{{selected===current?'当前模型':'仅预览 · 未应用'}}</span></div>
     <p class="preview-status" role="status">{{status||'点击右侧资源，即可在这里播放'}}</p>
-    <div class="preview-actions"><button class="btn" @click="stopPreview">停止 / 复位</button><button v-if="tab!=='song'" class="btn btn-primary" :disabled="busy||loading||stageFailed||selected===current" @click="applyModel">{{busy?'应用中…':'应用到当前角色'}}</button></div>
+    <div class="preview-actions"><button v-if="tab!=='song'" class="btn" @click="paused=!paused;stage?.pausePreview(paused)">{{paused?'继续预览':'暂停预览'}}</button><button class="btn" @click="stopPreview">停止 / 复位</button><button v-if="tab!=='song'" class="btn btn-primary" :disabled="busy||loading||stageFailed||selected===current||!wearable" @click="applyModel">{{busy?'切换中…':'仅切换当前角色衣装'}}</button></div>
     <label class="hint"><input v-model="sendLive" type="checkbox" :disabled="selected!==current||generating||stageFailed"/>同时在桌宠上试演</label>
    </aside>
    <main class="resource-pane">
     <nav class="studio-tabs" aria-label="演出设置"><button v-for="[id,label] in tabs" :key="id" :class="{active:tab===id}" @click="tab=id">{{label}}</button></nav>
     <template v-if="['motion','expression','performance'].includes(tab)">
      <div v-if="tab==='performance'&&selected!==current" class="hint">应用模型后，可读取当前角色的 Agent 演出搭配。</div>
-     <div class="resource-toolbar"><input v-model="query" placeholder="搜索名称、文件或用途…" aria-label="搜索演出资源"/><button class="btn" :disabled="loading||stageFailed||generating||!visible.length" @click="generate">{{generating?`生成中 ${visible.filter(item=>thumbs[cacheKey(item)]).length}/${visible.length}`:'生成本页预览图'}}</button></div>
+     <p class="hint">资源总数：{{manifest?.motions.length||0}} 动作 / {{manifest?.expressions.length||0}} 表情。未映射资源同样可试播。</p><div class="resource-toolbar"><button class="btn" @click="query='';category='全部'">清除筛选</button><select v-model.number="pageSize" aria-label="每页资源数"><option :value="12">每页12项</option><option :value="24">每页24项</option><option :value="0">显示全部（按需预览）</option></select><input v-model="query" placeholder="搜索名称、文件或用途…" aria-label="搜索演出资源"/><button class="btn" :disabled="loading||stageFailed||generating||!visible.length" @click="generate">{{generating?`生成中 ${visible.filter(item=>thumbs[cacheKey(item)]).length}/${visible.length}`:'生成本页预览图'}}</button></div>
      <div class="category-chips"><button v-for="c in categories" :key="c" :class="{active:category===c}" @click="category=c">{{c}}</button></div>
      <div class="resource-grid">
       <article v-for="item in visible" :key="item.id" class="resource-tile" :class="{playing:activeItem===item.id}">

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import type { Live2DManifest } from '@shared'
-import { EMOTION_TO_SLOT } from '@shared'
+import { EMOTION_TO_SLOT, MOTION_SLOTS } from '@shared'
 import { api, type PerformanceItem } from '../api'
-import type { AvatarIntentLike } from '../../avatar/avatarSlots'
+import { resolveExpression, resolveMotion, type AvatarIntentLike } from '../../avatar/avatarSlots'
 import { useConfigStore } from '../stores/config'
 import { fetchModelDetail, type MotionGroup } from '../modelDetail'
 
@@ -312,13 +312,9 @@ async function generateProfile(): Promise<void> {
     if (name) exprMap[emotion] = name
   }
   const slots: Record<string, string> = {}
-  for (const slot of ['greet', 'celebrate', 'comfort', 'surprise', 'thinking', 'sing', 'look', 'idle']) {
-    const candidates = m.index.motion[slot] ?? []
-    if (!candidates.length) continue
-    const pick = candidates.find((c) =>
-      m.motions.some((x) => x.group === c.group && x.index === c.index && x.direction === 'C'),
-    ) ?? candidates[0]
-    slots[slot] = `${pick.group}#${pick.index}`
+  for (const slot of MOTION_SLOTS) {
+    const pick = resolveMotion(m, {motion_slot: slot})
+    if (pick) slots[slot] = `${pick.group}#${pick.index}`
   }
 
   const key = profileKey.value || suggestKey()
@@ -471,26 +467,24 @@ async function run(name: string): Promise<void> {
   if (!row) return
   const spec = parse(draft.value[name] ?? '')
   const mt = splitMotion(spec.motion || row.motion || '')
-  let expr = spec.expr || row.expression || ''
-  let group = mt.group
-  let index = mt.index !== null ? mt.index : (row.motionIndex ?? null)
-
-  // 具体名不可用 → 按语义槽位解析（与渲染层同规则），让试演结果与真实链路一致
-  if (!expr && row.expressionSlot) {
-    expr = manifest.value?.index.expression[row.expressionSlot]?.[0] ?? ''
-  }
-  if (!group && row.motionSlot) {
-    const candidates = manifest.value?.index.motion[row.motionSlot] ?? []
-    if (candidates.length) {
-      group = candidates[0].group
-      index = candidates[0].index
-    }
+  const intent = {
+    expression: spec.expr || row.expression || (row.expressionSlot ? undefined : ''),
+    expression_slot: row.expressionSlot,
+    motion: mt.group,
+    motion_index: mt.index ?? row.motionIndex,
+    motion_slot: row.motionSlot,
+    duration_ms: row.durationMs ?? undefined,
+    performance: name,
   }
 
   if(props.localPreview){
-    emit('preview',{expression:expr,motion:group,motion_index:index,duration_ms:row.durationMs??undefined,performance:name})
+    emit('preview',intent)
     previewInfo.value=`正在舞台预览「${name}」`;return
   }
+  const expr = resolveExpression(manifest.value, intent).name
+  const motion = resolveMotion(manifest.value, intent)
+  const group = motion?.group ?? mt.group
+  const index = motion?.index ?? intent.motion_index ?? null
   try {
     await window.yuiro?.applyPetIntent?.({
       characterId: store.character?.active_id,

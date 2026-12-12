@@ -1,0 +1,6 @@
+{
+  "scope": "idle real renderer, one actual beforeModelUpdate counter per core frame vs browser RAF; no forced render or pixel readback",
+  "raf": 110,
+  "model_updates": 110,
+  "physics_mismatches": 0
+}

@@ -19,6 +19,7 @@ import type {
   SlotCoverage,
 } from '../shared/live2d'
 import { inferExpressionSlot, inferMotionSlot, parseMotionName } from '../shared/live2dInfer'
+import { HOTARU_OUTFITS } from '../shared/outfits'
 import { findModel3In, toFsPath, toWebPath } from './live2dPaths'
 
 /* ── 缓存 ──────────────────────────────────────────────────────────────── */
@@ -106,10 +107,11 @@ function buildManifest(model3: string): Live2DManifest {
 
   // ── 表情 ──
   const expressions: ManifestExpression[] = []
+  const expressionProfile = HOTARU_OUTFITS.includes(webPath) ? 'hotaru' : undefined
   for (const item of (Array.isArray(refs.Expressions) ? refs.Expressions : [])) {
     const name = String((item as Record<string, unknown>)?.Name ?? '').trim()
     if (!name) continue
-    expressions.push({ name, slot: inferExpressionSlot(name) })
+    expressions.push({ name, slot: inferExpressionSlot(name, expressionProfile) })
   }
 
   // ── 动作 ──

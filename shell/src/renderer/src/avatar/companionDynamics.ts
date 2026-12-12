@@ -4,7 +4,8 @@ export class EmotionAfterglow {
   private duration = 0
   private slot = ''
   begin(slot:string, now:number, duration:number):boolean {
-    if (!['happy','shy','playful','surprised'].includes(slot) || !(duration > 0)) {
+    if (!['happy','shy','playful','surprised','cry','tearful','tearful_smile','sobbing','sad','angry','nervous','affection','pale','panic',
+      'sparkling','determined','puzzled','questioning','laughing'].includes(slot) || !(duration > 0)) {
       this.clear(); return false
     }
     this.slot=slot;this.started=now;this.duration=Math.min(12000,duration)

@@ -142,9 +142,9 @@ Session.cancel(reason)
 
 ### 4.3 现状落地提示
 
-- `VoicePipeline.interrupt()` 目前只取消"播放中的 TTS task"；在 LLM / 工具阶段是空操作，且不联动 Agent 的 generation；
-- `TTSTaskManager`（epoch + 按序交付）已实现但未接线，是 barge-in 改造的现成落点；
-- `AgentLoop` 没有 `abort()` API、没有 per-turn task 句柄；`OpenAIProvider` 无 abort 语义（只有超时）。
+- 统一入口先作废 Session 代际，再由 RuntimeRegistry 并发通知各模块。语音立即派发停播通知，并提供可等待的清理任务，覆盖当次语音回合、合成任务和 TTS 队列。
+- `interrupt:complete` 表示服务端控制路径已结束。渲染端实际停音需单独观察。收尾期间发生再次打断时，应等待前次在途清理并保留正在录制的新输入。
+- 用户正在录入的 PCM 与旧回合的回答分别管理。语音管线仍用内部代际处理等锁中的 SpeechEnd。
 
 ---
 

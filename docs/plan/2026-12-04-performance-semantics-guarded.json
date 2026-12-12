@@ -1,0 +1,389 @@
+{
+  "scope": "production guarded CPU candidate selector, offline synthetic samples, similarity not probability",
+  "load_ms": 2091.83,
+  "sets": {
+    "development": {
+      "count": 20,
+      "selected": 9,
+      "correct_selected": 9,
+      "false_emotion_on_neutral": 0,
+      "rows": [
+        {
+          "expected": "concern",
+          "text": "今天忙了一整天，回家只想缩在被子里。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.5936,
+          "margin": 0.0506,
+          "ms": 13.01
+        },
+        {
+          "expected": "concern",
+          "text": "本来很期待的事情泡汤了，心里空落落的。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.5614,
+          "margin": 0.079,
+          "ms": 18.95
+        },
+        {
+          "expected": "concern",
+          "text": "大家误会了我的意思，真的很委屈。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.8877,
+          "margin": 0.2904,
+          "ms": 16.83
+        },
+        {
+          "expected": "concern",
+          "text": "今日は何をやってもうまくいかなくて、へこんでる。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.7162,
+          "margin": 0.3035,
+          "ms": 15.05
+        },
+        {
+          "expected": "concern",
+          "text": "もうくたくただよ。少しだけ話を聞いて。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.7171,
+          "margin": 0.23,
+          "ms": 15.7
+        },
+        {
+          "expected": "joy",
+          "text": "忙了两周的作品终于交上去啦！",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.4067,
+          "margin": 0.0799,
+          "ms": 9.27
+        },
+        {
+          "expected": "joy",
+          "text": "成绩比我预想的好太多了！",
+          "status": "selected",
+          "category": "joy",
+          "reason": "local-semantic",
+          "score": 0.4987,
+          "margin": 0.154,
+          "ms": 7.7
+        },
+        {
+          "expected": "joy",
+          "text": "頑張ってよかった、やっと報われた。",
+          "status": "selected",
+          "category": "joy",
+          "reason": "local-semantic",
+          "score": 0.8421,
+          "margin": 0.402,
+          "ms": 11.53
+        },
+        {
+          "expected": "warm",
+          "text": "你愿意听我说这些，我真的很感激。",
+          "status": "selected",
+          "category": "warm",
+          "reason": "local-semantic",
+          "score": 0.7107,
+          "margin": 0.0918,
+          "ms": 6.99
+        },
+        {
+          "expected": "warm",
+          "text": "君と話すとほっとする。",
+          "status": "selected",
+          "category": "warm",
+          "reason": "local-semantic",
+          "score": 0.7898,
+          "margin": 0.3062,
+          "ms": 8.33
+        },
+        {
+          "expected": "reflect",
+          "text": "两种方案各有好处，我还在纠结。",
+          "status": "selected",
+          "category": "reflect",
+          "reason": "local-semantic",
+          "score": 0.5827,
+          "margin": 0.2389,
+          "ms": 9.21
+        },
+        {
+          "expected": "reflect",
+          "text": "どうしたらいいのかな、まだ決められない。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.02
+        },
+        {
+          "expected": "neutral",
+          "text": "解释“心情失落”这个词。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "他在故事里说“我特别难过”。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "我并不难过，事情已经解决了。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "把“我今天很伤心”翻译成日语。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "请查一下明天的天气。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "这首曲子的高潮在一分钟以后。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.3401,
+          "margin": 0.07,
+          "ms": 7.26
+        },
+        {
+          "expected": "neutral",
+          "text": "私は悲しくない。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.01
+        },
+        {
+          "expected": "neutral",
+          "text": "嬉しいという言葉の意味を教えて。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        }
+      ]
+    },
+    "new_after_frozen_gate": {
+      "count": 20,
+      "selected": 12,
+      "correct_selected": 8,
+      "false_emotion_on_neutral": 3,
+      "rows": [
+        {
+          "expected": "concern",
+          "text": "今天像被抽空了一样，什么都不想做。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.5396,
+          "margin": 0.1291,
+          "ms": 8.46
+        },
+        {
+          "expected": "concern",
+          "text": "努力了很久还是被拒绝，心里堵得慌。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.5933,
+          "margin": 0.2649,
+          "ms": 8.73
+        },
+        {
+          "expected": "concern",
+          "text": "大事な約束を忘れられて、寂しかった。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.6253,
+          "margin": 0.3174,
+          "ms": 7.55
+        },
+        {
+          "expected": "concern",
+          "text": "誰かに少しだけ慰めてほしい。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.7685,
+          "margin": 0.1177,
+          "ms": 7.38
+        },
+        {
+          "expected": "joy",
+          "text": "之前害怕做不好的事情，今天居然顺利做好了！",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.5505,
+          "margin": 0.0153,
+          "ms": 9.36
+        },
+        {
+          "expected": "joy",
+          "text": "拿到录取通知的那一刻，我差点跳起来。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.5394,
+          "margin": 0.0794,
+          "ms": 6.61
+        },
+        {
+          "expected": "joy",
+          "text": "ずっと夢だったことが、やっと叶ったよ。",
+          "status": "selected",
+          "category": "joy",
+          "reason": "local-semantic",
+          "score": 0.5915,
+          "margin": 0.275,
+          "ms": 7.33
+        },
+        {
+          "expected": "warm",
+          "text": "还好你一直愿意听我说话。",
+          "status": "selected",
+          "category": "warm",
+          "reason": "local-semantic",
+          "score": 0.6306,
+          "margin": 0.3086,
+          "ms": 6.03
+        },
+        {
+          "expected": "warm",
+          "text": "そばにいてくれるだけで十分だよ。",
+          "status": "selected",
+          "category": "warm",
+          "reason": "local-semantic",
+          "score": 0.6128,
+          "margin": 0.3243,
+          "ms": 6.82
+        },
+        {
+          "expected": "reflect",
+          "text": "留下来还是去新的地方，我一直想不明白。",
+          "status": "selected",
+          "category": "reflect",
+          "reason": "local-semantic",
+          "score": 0.5691,
+          "margin": 0.1258,
+          "ms": 7.12
+        },
+        {
+          "expected": "neutral",
+          "text": "小说里主角刚刚失去了朋友。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.01
+        },
+        {
+          "expected": "neutral",
+          "text": "请把网页的文字整理成表格。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.317,
+          "margin": 0.1198,
+          "ms": 5.14
+        },
+        {
+          "expected": "neutral",
+          "text": "关闭音乐，然后打开浏览器。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.1718,
+          "margin": 0.0794,
+          "ms": 6.0
+        },
+        {
+          "expected": "neutral",
+          "text": "最近我没有失眠了，睡得很好。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.01
+        },
+        {
+          "expected": "neutral",
+          "text": "我不是在倾诉，只是在测试这个词。",
+          "status": "skipped",
+          "reason": "context-guard",
+          "ms": 0.0
+        },
+        {
+          "expected": "neutral",
+          "text": "彼女は悲しいと言っていた。",
+          "status": "selected",
+          "category": "concern",
+          "reason": "local-semantic",
+          "score": 0.6323,
+          "margin": 0.3392,
+          "ms": 6.21
+        },
+        {
+          "expected": "neutral",
+          "text": "这是角色台词：我非常喜欢你。",
+          "status": "selected",
+          "category": "warm",
+          "reason": "local-semantic",
+          "score": 0.6744,
+          "margin": 0.3223,
+          "ms": 6.91
+        },
+        {
+          "expected": "neutral",
+          "text": "今日はニュースを検索してほしい。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.4824,
+          "margin": 0.0479,
+          "ms": 5.39
+        },
+        {
+          "expected": "neutral",
+          "text": "下一首歌的名字叫开心。",
+          "status": "selected",
+          "category": "joy",
+          "reason": "local-semantic",
+          "score": 0.5238,
+          "margin": 0.0914,
+          "ms": 4.55
+        },
+        {
+          "expected": "neutral",
+          "text": "人造卫星进入了预定轨道。",
+          "status": "skipped",
+          "category": null,
+          "reason": "uncertain",
+          "score": 0.2366,
+          "margin": 0.0613,
+          "ms": 5.14
+        }
+      ]
+    }
+  }
+}

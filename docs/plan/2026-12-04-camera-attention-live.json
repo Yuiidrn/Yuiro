@@ -1,0 +1,243 @@
+{
+  "scope": "real camera UI, no recorded images; verified attention only if enrolled owner is actually seen",
+  "observations": [
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": true,
+      "attention": "camera",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    },
+    {
+      "camera": false,
+      "attention": "none",
+      "physics": 0
+    }
+  ],
+  "camera_frames_ready": true,
+  "enrolled_observe_available": true,
+  "verified_target_seen": true,
+  "camera_source_seen": true,
+  "panel_status": [
+    "摄像头 · 本地观察中",
+    "未确认本人 · 相似度 0.40 · 推理 52 ms"
+  ],
+  "after_stop": {
+    "target": false,
+    "presence": "idle"
+  },
+  "video_removed": true
+}

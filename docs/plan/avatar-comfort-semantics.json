@@ -17,49 +17,49 @@
           "index": 0,
           "file": "motions/misc_tear01.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "tearful"
         },
         {
           "group": "Motion",
           "index": 10,
           "file": "motions/mtn_cry01_C.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "cry"
         },
         {
           "group": "Motion",
           "index": 11,
           "file": "motions/mtn_cry01_L.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "cry"
         },
         {
           "group": "Motion",
           "index": 12,
           "file": "motions/mtn_cry01_R.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "cry"
         },
         {
           "group": "Motion",
           "index": 43,
           "file": "motions/mtn_sad01_C.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "downcast"
         },
         {
           "group": "Motion",
           "index": 44,
           "file": "motions/mtn_sad01_L.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "downcast"
         },
         {
           "group": "Motion",
           "index": 45,
           "file": "motions/mtn_sad01_R.motion3.json",
           "oldSlot": "comfort",
-          "newSlot": ""
+          "newSlot": "downcast"
         }
       ],
       "comfortFallback": "no automatic motion",

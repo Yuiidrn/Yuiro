@@ -12,15 +12,18 @@ async def select_role(role):
     dev = next(p for p in pages() if 'dev.html' in p['url'])
     async def switch(call, evaluate):
         return await evaluate("(()=>{const s=document.querySelector('.character-picker select');"
-                              "if(!s)throw Error('Missing character selector');s.value="+json.dumps(role)+
+                              "if(!s||s.disabled)throw Error('Character selector unavailable');"
+                              "if(s.closest('label')?.__vueParentComponent?.setupState?.store?.hasDraftChanges)"
+                              "throw Error('Unsaved character settings');s.value="+json.dumps(role)+
                               ";s.dispatchEvent(new Event('change',{bubbles:true}));return true})()")
     await connect(dev, switch)
-    pet = next(p for p in pages() if 'index.html' in p['url'])
+    pet = next(p for p in pages() if p['title'] == 'Yuiro')
+    folder = '/hiyori/' if role == 'hiyori' else '/Hotaru Shiomi/'
     async def wait(call, evaluate):
         for _ in range(120):
-            if await evaluate("localStorage.getItem('yuiro-active-character')==="+json.dumps(role)):
-                await call('Page.reload')
-                await asyncio.sleep(3)
+            if await evaluate("(()=>{const s=document.querySelector('#app')._vnode.component.refs.petComponent;"
+                              "return s?.getCompanionState().ready && s.getModelPath()?.includes("+json.dumps(folder)+")"
+                              " && localStorage.getItem('yuiro-active-character')==="+json.dumps(role)+"})()"):
                 return
             await asyncio.sleep(.25)
         raise RuntimeError('Character switch timeout')
@@ -28,7 +31,7 @@ async def select_role(role):
 
 
 async def sample(role):
-    page = next(p for p in pages() if 'index.html' in p['url'])
+    page = next(p for p in pages() if p['title'] == 'Yuiro')
     frames, samples = [], []
     sequence = 0
     started = time.monotonic()

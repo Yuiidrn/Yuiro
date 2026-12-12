@@ -79,10 +79,13 @@ MOTION_DURATIONS_BY_GROUP: dict[str, tuple[int, ...]] = {
 #   · Hotaru 的动作名自带语义（mtn_bye01_C）→ 自动推断，无需配置。
 EXPRESSION_SLOTS: tuple[str, ...] = (
     "neutral", "happy", "sad", "angry", "surprised", "shy", "thinking", "playful",
+    "cry", "tearful", "tearful_smile", "sobbing", "nervous", "affection", "pale", "panic", "sparkling", "determined", "singing",
+    "dizzy", "shadow", "puzzled", "questioning", "laughing", "bored",
 )
 MOTION_SLOTS: tuple[str, ...] = (
     "idle", "greet", "celebrate", "comfort", "surprise",
     "thinking", "sing", "angry", "nod", "look",
+    "cry", "tearful", "downcast", "nervous", "deny", "smile", "question", "check", "serious",
 )
 
 # 情绪 → 表情槽位（与壳层 shared/live2d.ts 的 EMOTION_TO_SLOT 保持一致）
@@ -91,8 +94,12 @@ EMOTION_EXPRESSION_SLOT: dict[str, str] = {
     "sad": "sad",
     "angry": "angry",
     "excited": "surprised",
-    "bored": "neutral",
+    "bored": "bored",
     "thinking": "thinking",
+    "neutral": "neutral", "surprised": "surprised", "shy": "shy", "playful": "playful",
+    **{name: name for name in ("cry", "tearful", "tearful_smile", "sobbing", "nervous", "affection", "pale", "panic", "sparkling",
+                              "determined", "singing", "dizzy", "shadow", "puzzled",
+                              "questioning", "laughing")},
 }
 
 #: 一次表演的语义描述：``(情绪, 表情槽位, 动作槽位, 说明)``。
@@ -105,14 +112,36 @@ _BUILTIN_PERFORMANCES: dict[str, tuple[str, str, str, str]] = {
     "sad": ("sad", "sad", "", "低落（仅表情）"),
     "excited": ("excited", "surprised", "", "兴奋（仅表情）"),
     "thinking": ("thinking", "thinking", "thinking", "思考中（表情 + 微动作）"),
-    "bored": ("bored", "neutral", "", "无聊（仅表情）"),
+    "bored": ("bored", "bored", "", "无聊（仅表情，缺资源回落平静）"),
     "angry": ("angry", "angry", "", "生气（仅表情）"),
     "celebrate": ("excited", "playful", "celebrate", "庆祝（任务完成 / 用户报喜）"),
     "comfort": ("sad", "sad", "comfort", "安抚（失败 / 用户受挫）"),
     "greet": ("happy", "happy", "greet", "打招呼（用户回来）"),
     "surprise": ("excited", "surprised", "surprise", "惊讶"),
-    "sing": ("happy", "playful", "sing", "唱歌"),
+    "sing": ("singing", "singing", "sing", "唱歌（本模型的演唱表情与动作）"),
     "shy": ("shy", "shy", "", "害羞"),
+    "cry": ("cry", "cry", "cry", "角色自己哭泣/剧情落泪，不等于安慰用户"),
+    "tearful": ("tearful", "tearful", "tearful", "眼眶湿润，轻微泪光"),
+    "tearful_smile": ("tearful_smile", "tearful_smile", "tearful", "感动得含泪微笑"),
+    "sobbing": ("sobbing", "sobbing", "cry", "角色自己哭出了声"),
+    "downcast": ("sad", "sad", "downcast", "角色自己的低落，区别于安抚动作"),
+    "smile": ("happy", "happy", "smile", "微笑回应（微笑素材，不默认闭眼大笑）"),
+    "laughing": ("laughing", "laughing", "smile", "开怀笑，区别于普通微笑"),
+    "nervous": ("nervous", "nervous", "nervous", "紧张/忐忑"),
+    "deny": ("neutral", "neutral", "deny", "摇头/否认，保持平静而不强行生气"),
+    "affection": ("affection", "affection", "", "心动/亲昵，区别于害羞"),
+    "panic": ("panic", "panic", "surprise", "惊慌，区别于轻惊讶"),
+    "pale": ("pale", "pale", "", "脸色发白/受惊"),
+    "sparkling": ("sparkling", "sparkling", "", "眼睛闪亮/期待"),
+    "determined": ("determined", "determined", "celebrate", "自信定格/得意展示"),
+    "dizzy": ("dizzy", "dizzy", "", "转圈眼/晕眩表情"),
+    "shadow": ("shadow", "shadow", "", "阴影特效表情，模型缺少时不伪造"),
+    "puzzled": ("puzzled", "puzzled", "question", "困惑"),
+    "question": ("questioning", "questioning", "question", "疑问回应"),
+    "check": ("thinking", "thinking", "check", "查看/核对"),
+    "look": ("neutral", "neutral", "look", "环顾"),
+    "serious": ("determined", "determined", "serious", "认真表达，区别于生气"),
+    "nod": ("neutral", "neutral", "nod", "完整点头表演，不受聆听微动作时长上限替代"),
 }
 
 #: 可点播的表演名（工具 enum / 调试台列表的唯一来源）。

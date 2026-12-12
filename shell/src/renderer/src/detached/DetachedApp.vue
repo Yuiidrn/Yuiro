@@ -55,7 +55,7 @@ onBeforeUnmount(()=>{off?.();observer?.disconnect();window.removeEventListener('
         </button>
       </div>
     </section>
-    <ResultCard v-else-if="kind!=='speech'&&card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')" @queue="v=>action(undefined,false,v)"/>
+    <ResultCard v-else-if="kind!=='speech'&&card" detached :rect="null" :title="card.title" :kind="card.kind" :items="items" :playback="card.playback" :busy="card.busy" :music-notice="card.musicNotice" @pick="item=>action(items.indexOf(item))" @official="item=>action(items.indexOf(item),false,'open_official')" @client="item=>action(items.indexOf(item),false,'client_play')" @control="v=>action(undefined,false,v==='pause'?'client_pause':v==='resume'?'client_resume':v==='like'?'client_like':'client_unlike')" @queue="v=>action(undefined,false,v)" @recover="v=>action(undefined,false,v==='connect'?'music_connect':'music_library')"/>
   </main>
 </template>
 <style>
