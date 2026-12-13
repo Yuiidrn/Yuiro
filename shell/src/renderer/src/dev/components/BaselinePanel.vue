@@ -4,7 +4,7 @@
  *
  * 对应引擎 API：GET /api/eval/personality/scenarios、POST /api/eval/personality。
  * 报告带 model + prompt_hash：换模型/改 Prompt 后，两份报告可直接比。
- * 默认「离线自检」不调模型（只验证评测链路）；「真跑」会逐场景请求 LLM。
+ * 默认离线自检只验证评测流程，勾选「调用模型」会逐场景请求 LLM。
  */
 import { onMounted, ref } from 'vue'
 import { api, type EvalReport, type EvalScenarios } from '../api'
@@ -14,6 +14,7 @@ const report = ref<EvalReport | null>(null)
 const loading = ref(false)
 const error = ref('')
 const live = ref(false)
+const reportLive = ref(false)
 const limit = ref(0)
 
 async function loadScenarios(): Promise<void> {
@@ -28,8 +29,9 @@ async function run(): Promise<void> {
   loading.value = true
   error.value = ''
   report.value = null
+  reportLive.value = live.value
   try {
-    report.value = await api.runEval(limit.value, live.value)
+    report.value = await api.runEval(limit.value, reportLive.value)
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   } finally {
@@ -46,50 +48,49 @@ onMounted(loadScenarios)
 
 <template>
   <div class="baseline-panel">
-    <div v-if="error" class="alert alert-err">{{ error }}</div>
+    <div v-if="error" class="alert alert-err" role="alert">{{ error }}</div>
 
     <div class="bubble bl-head">
-      <div>
-        <h3 class="bubble-title">人格基线（{{ meta?.total ?? 0 }} 个固定场景）</h3>
-        <p class="hint">
-          这是"尺子"：同一批场景反复跑，比较改 Prompt / 换模型后的人格变化。
-          主观维度（像不像她）暂未覆盖，这里只抓可判定的下限。
-        </p>
+      <div class="bl-heading">
+        <h3><b>{{ meta?.total ?? '—' }}</b> 个固定场景</h3>
+        <div v-if="meta" class="bl-cats">
+          <span v-for="(n, cat) in meta.by_category" :key="cat" class="bl-cat">
+            {{ cat }} <b>{{ n }}</b>
+          </span>
+        </div>
       </div>
       <div class="bl-actions">
         <label class="bl-limit">
-          只跑
-          <input v-model.number="limit" type="number" min="0" max="99" class="bl-input" />
-          条（0 = 全部）
+          数量
+          <input v-model.number="limit" type="number" min="0" max="99" class="bl-input" :disabled="loading" />
+          <small>0 为全部</small>
         </label>
         <label class="bl-check">
-          <input v-model="live" type="checkbox" />
-          真跑（调用模型）
+          <input v-model="live" type="checkbox" :disabled="loading" />
+          调用模型
         </label>
         <button class="btn btn-primary" :disabled="loading" @click="run">
-          {{ loading ? '跑批中…' : '开始跑' }}
+          {{ loading ? '评测中…' : live ? '开始评测' : '离线自检' }}
         </button>
       </div>
+      <p class="hint" :class="{ billable: live }" role="status">
+        {{ live ? '逐条调用模型，可能产生费用。' : '离线仅检查流程。' }}默认跳过工具场景。
+      </p>
     </div>
 
-    <div v-if="meta" class="bl-cats">
-      <span v-for="(n, cat) in meta.by_category" :key="cat" class="bl-cat">
-        {{ cat }} <b>{{ n }}</b>
-      </span>
-    </div>
-
-    <div v-if="report && report.status === 'warn'" class="alert alert-err">{{ report.detail }}</div>
+    <div v-if="report && report.status === 'warn'" class="alert alert-err" role="alert">{{ report.detail }}</div>
 
     <template v-if="report && report.status === 'ok'">
       <div class="bubble bl-report">
         <div class="bl-report-head">
           <div>
+            <h3>{{ reportLive ? '模型评测' : '流程自检 · 离线回声' }}</h3>
             <span class="bl-rate">{{ pct(report.pass_rate) }}</span>
             <span class="bl-rate-sub">{{ report.passed }}/{{ report.total }} 通过</span>
           </div>
           <div class="bl-meta">
-            <span>model：{{ report.model || '—' }}</span>
-            <span>prompt：{{ report.prompt_hash || '—' }}</span>
+            <span>模型　{{ report.model || '—' }}</span>
+            <span>提示词指纹　{{ report.prompt_hash || '—' }}</span>
           </div>
         </div>
         <div class="bl-bycat">
@@ -117,43 +118,52 @@ onMounted(loadScenarios)
           </ul>
         </div>
       </div>
-      <p v-else class="bl-allpass">全部通过 —— 这批场景下没有人格退化迹象。</p>
+      <p v-else-if="report.total && report.passed === report.total" class="bl-allpass">全部通过</p>
     </template>
-
-    <p v-if="!live && report" class="todo-note">
-      离线模式用「回声 responder」：它只会证明**评测链路**通，不代表真实人格表现。
-      勾选「真跑」才会真的调用模型（默认跳过工具类场景，避免真实操作系统）。
-    </p>
   </div>
 </template>
 
 <style scoped>
-.baseline-panel { display: flex; flex-direction: column; }
-.bl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-.bl-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
-.bl-limit, .bl-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
-.bl-input {
-  width: 52px; padding: 4px 6px; border-radius: var(--radius-sm);
-  border: 1px solid var(--border); background: var(--input); color: var(--text);
-  font-size: 12.5px; font-family: inherit; outline: none;
+.baseline-panel {
+  container: baseline / inline-size;
+  display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere;
 }
-.bl-cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.bl-head { display: grid; gap: 12px; }
+.bl-heading, .bl-actions { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+h3 { font-size: 14px; margin: 0; font-weight: 600; }
+.bl-heading h3 b, .bl-rate {
+  font: 600 32px/1.2 var(--display, serif);
+  color: var(--accent-ink, var(--accent));
+  margin-right: 6px; vertical-align: middle;
+}
+.bl-actions { padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.bl-actions .btn { margin-left: auto; }
+.bl-head .hint { margin: 0; }
+.bl-head .billable { color: var(--warn); }
+.bl-limit, .bl-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-soft); }
+.bl-check { cursor: pointer; }
+.bl-limit small { color: var(--muted); font-size: 12px; }
+.bl-input {
+  width: 60px; padding: 6px 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--input); color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+.bl-cats { display: flex; flex-wrap: wrap; gap: 6px; }
 .bl-cat {
-  font-size: 11.5px; color: var(--muted);
+  font-size: 12px; color: var(--text-soft);
   padding: 3px 9px; border-radius: 999px; background: var(--card-head);
 }
-.bl-report { margin-top: 16px; }
-.bl-report-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.bl-rate { font-size: 26px; font-weight: 700; color: var(--accent); margin-right: 8px; }
+.bl-cat b { color: var(--accent-ink, var(--accent)); margin-left: 4px; }
+.bl-report-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bl-rate-sub { font-size: 12.5px; color: var(--muted); }
-.bl-meta { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); text-align: right; }
+.bl-meta { min-width: 0; max-width: 56%; display: grid; gap: 4px; font-size: 12px; color: var(--muted); text-align: right; }
 .bl-bycat { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
 .bl-bycat-row { display: grid; grid-template-columns: 90px 1fr 52px; align-items: center; gap: 10px; font-size: 12px; }
 .bl-bycat-name { color: var(--text-soft); }
 .bl-bycat-bar { height: 7px; border-radius: 999px; background: var(--card-head); overflow: hidden; }
-.bl-bycat-bar i { display: block; height: 100%; background: var(--accent); }
-.bl-bycat-num { text-align: right; color: var(--muted); }
-.task-group { margin-top: 18px; }
+.bl-bycat-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.bl-bycat-num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.section-h { margin-bottom: 10px; }
 .bl-fail { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
 .bl-fail-head { display: flex; align-items: center; gap: 10px; }
 .bl-fail-id { font-weight: 600; font-size: 13px; }
@@ -161,5 +171,14 @@ onMounted(loadScenarios)
 .bl-fail-input { margin: 0; font-size: 12.5px; color: var(--text-soft); }
 .bl-fail-reply { margin: 0; font-size: 12.5px; color: var(--text); }
 .bl-fail-reasons { margin: 2px 0 0; padding-left: 20px; font-size: 12px; color: var(--warn); line-height: 1.6; }
-.bl-allpass { margin-top: 16px; font-size: 12.5px; color: var(--ok); }
+.bl-allpass { margin: 0; font-size: 13px; color: var(--ok); }
+@container baseline (width < 470px) {
+  .bl-actions .btn { width: 100%; }
+  .bl-report-head { flex-direction: column; align-items: flex-start; }
+  .bl-meta { max-width: 100%; text-align: left; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bl-bycat-bar i { animation: reveal-score .48s var(--ease, ease-out); }
+}
+@keyframes reveal-score { from { transform: scaleX(0); } }
 </style>

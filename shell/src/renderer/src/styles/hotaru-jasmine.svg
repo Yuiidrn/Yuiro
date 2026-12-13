@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56">
+  <!-- 演出服的主花压住两朵小花，深色叶片从背后伸出。 -->
+  <defs>
+    <linearGradient id="silk" x1=".13" y1=".12" x2=".85" y2=".82">
+      <stop stop-color="#d4d8d9"/><stop offset=".38" stop-color="#fff"/>
+      <stop offset=".76" stop-color="#f8f9f9"/><stop offset="1" stop-color="#c5c9ce"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M0 1Q-11-6-4-21Q-1-17 3-13Q9-6 0 1Z" fill="url(#silk)" stroke="#96999f" stroke-width=".84"/>
+      <path d="M0 0Q-2-6-3-17Q1-6 0 0" fill="#aab1bc" opacity=".6"/>
+    </g>
+    <g id="bud">
+      <path id="small" d="M0 0Q-5-3-1-9Q4-4 0 0Z" fill="url(#silk)" stroke="#a5a7ad" stroke-width=".8"/>
+      <use href="#small" transform="rotate(72)"/><use href="#small" transform="rotate(144)"/>
+      <use href="#small" transform="rotate(216)"/><use href="#small" transform="rotate(288)"/>
+      <circle r="1.35" fill="white" stroke="#b6b6be" stroke-width=".7"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <path fill="#54585e" d="M19 30Q44 22 45 47Q39 34 19 30M20 31Q39 33 35 55Q31 40 20 31"/>
+    <path fill="#82878a" d="M16 29Q9 22 14 13Q22 18 16 29M15 21Q17 11 25 11Q25 19 15 21"/>
+    <use href="#bud" transform="translate(17 10) rotate(-20) scale(.86)"/>
+    <use href="#bud" transform="translate(9 17) scale(.8)"/>
+    <use href="#bud" transform="translate(18 44) rotate(22) scale(.94)"/>
+    <use href="#bud" transform="translate(25 49) scale(.62)"/>
+    <g transform="translate(20 30) rotate(17)">
+      <use href="#petal" transform="rotate(125) scale(.88)"/>
+      <use href="#petal" transform="rotate(64) scale(.93)"/>
+      <use href="#petal" transform="rotate(-57) scale(.95)"/>
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(202) scale(.87)"/>
+      <use href="#petal" transform="rotate(163) scale(.83)"/>
+    </g>
+    <path d="M19 30Q28 27 33 19M20 30L34 25M19 30L27 21" fill="none" stroke="#90949b" stroke-width="1.25"/>
+    <path d="M33 19l2-3M34 25l3-2M27 21l1-2" stroke="#6c7077" stroke-width="2.65" stroke-linecap="round"/>
+    <circle cx="19" cy="30" r="2.2" fill="white" stroke="#bbc0c4"/>
+  </g>
+</svg>

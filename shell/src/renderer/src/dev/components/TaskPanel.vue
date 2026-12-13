@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * S31：任务面板——看它在做什么、批准它想做的事、手动推它一把。
+ * S31：任务面板——看任务队列、批准它想做的事、手动推它一把。
  *
  * 对应引擎 API：GET /api/task/list、POST /api/task/{id}/approve|reject|retry。
  * "待批准计划"是 spec 的 plan approval（LEVEL 4）：批准前它是不会动手的。
@@ -69,9 +69,9 @@ onMounted(load)
 
     <div class="bubble task-head">
       <div>
-        <h3 class="bubble-title">它在做什么</h3>
+        <h3 class="bubble-title">任务队列</h3>
         <p class="hint">
-          待批准的计划会停在这里等你点头；批准前它不会动手（plan approval）。
+          待确认的计划将在批准后执行。
         </p>
       </div>
       <div class="task-head-actions">
@@ -141,7 +141,7 @@ onMounted(load)
     </div>
 
     <p v-if="!tasks.length && !loading" class="task-empty">
-      还没有任务。对它说一句需要好几步才能做完的事试试。
+      暂无任务
     </p>
   </div>
 </template>

@@ -93,7 +93,8 @@ function connect(): void {
   socket.onopen = () => {
     reconnectAttempts = 0
     connState.value = 'open'
-    pushTrace('sys', 'WebSocket 已连接', wsUrl(), 'sys')
+    // 查询串可能包含 shared_secret，不在事件面板中显示。
+    pushTrace('sys', 'WebSocket 已连接', socket.url.split('?')[0], 'sys')
   }
   socket.onclose = () => {
     connState.value = 'closed'
@@ -330,7 +331,7 @@ function drawWave(): void {
   const w = canvas.width
   const h = canvas.height
   ctx.clearRect(0, 0, w, h)
-  ctx.strokeStyle = '#7c9cff'
+  ctx.strokeStyle = 'currentColor'
   ctx.lineWidth = 1.5
   ctx.beginPath()
   for (let x = 0; x < w; x++) {
@@ -388,11 +389,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="voice-debug">
     <div class="voice-top">
-      <div class="card card-conn">
-        <h3 class="card-title">语音通道 /ws/audio</h3>
+      <div class="bubble card-conn">
         <div class="conn-row">
-          <span class="state-pill" :class="connState">{{ stateLabel }}</span>
-          <button v-if="connState !== 'open'" class="btn btn-primary" @click="connect">连接</button>
+          <h3 class="card-title" title="/ws/audio">
+            <Icon icon="solar:microphone-3-linear" width="18" /> 语音通道
+          </h3>
+          <span class="state-pill" :class="connState" role="status">{{ stateLabel }}</span>
+          <button v-if="connState !== 'open'" class="btn btn-primary" :disabled="connState === 'connecting'" @click="connect">连接</button>
           <button v-else class="btn" @click="disconnect">断开</button>
         </div>
         <p v-if="connError" class="err-text">{{ connError }}</p>
@@ -402,7 +405,7 @@ onBeforeUnmount(() => {
           </button>
           <button class="btn" :disabled="!capturing" @click="stopCapture">停止采集</button>
           <button class="btn btn-warn" :disabled="connState !== 'open'" @click="sendInterrupt">
-            interrupt 打断
+            打断
           </button>
         </div>
         <!-- S51：录音设备的检测与切换（与桌宠 / 日记共用同一份选择，切换下次开麦生效） -->
@@ -412,17 +415,20 @@ onBeforeUnmount(() => {
         <p v-if="micError" class="err-text">{{ micError }}</p>
       </div>
 
-      <div class="card card-wave">
-        <h3 class="card-title">实时波形 <span class="card-sub">16kHz int16 单声道</span></h3>
+      <div class="bubble card-wave">
+        <h3 class="card-title">
+          <Icon icon="solar:soundwave-linear" width="18" /> 实时波形
+          <span class="card-sub" title="16 kHz · int16 · 单声道">16 kHz</span>
+        </h3>
         <canvas ref="canvasEl" width="480" height="120" class="wave-canvas"></canvas>
       </div>
 
-      <div class="card card-state">
-        <h3 class="card-title">链路状态</h3>
+      <div class="bubble card-state">
+        <h3 class="card-title"><Icon icon="solar:pulse-linear" width="18" /> 链路状态</h3>
         <dl class="kv">
           <div><dt>VAD</dt><dd :class="{ processing: lastVad.startsWith('检测到') }">{{ lastVad || '—' }}</dd></div>
-          <div><dt>ASR</dt><dd class="kv-text" :class="{ processing: lastAsr === '识别中…' }">{{ lastAsr || '—' }}</dd></div>
-          <div><dt>LLM</dt><dd class="kv-text" :class="{ processing: lastLlm === 'LLM 请求中…' }">{{ lastLlm || '—' }}</dd></div>
+          <div><dt>ASR</dt><dd class="kv-text" :title="lastAsr" :class="{ processing: lastAsr === '识别中…' }">{{ lastAsr || '—' }}</dd></div>
+          <div><dt>LLM</dt><dd class="kv-text" :title="lastLlm" :class="{ processing: lastLlm === 'LLM 请求中…' }">{{ lastLlm || '—' }}</dd></div>
           <div><dt>TTS</dt><dd :class="{ processing: ttsPhase === 'synthesizing' }">
             {{ ttsPhase === 'synthesizing' ? '合成中…' : ttsPhase === 'playing' ? '播放中' : '空闲' }}
           </dd></div>
@@ -430,13 +436,16 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="card card-trace">
+    <div class="bubble card-trace">
       <div class="trace-head">
-        <h3 class="card-title">链路事件流</h3>
-        <button class="btn btn-mini" @click="traces = []">清空</button>
+        <h3 class="card-title">
+          <Icon icon="solar:checklist-linear" width="18" /> 事件流
+          <span class="card-sub">{{ traces.length }}</span>
+        </h3>
+        <button class="btn btn-mini" :disabled="!traces.length" @click="traces = []">清空</button>
       </div>
       <div class="trace-list">
-        <div v-if="traces.length === 0" class="trace-empty">暂无事件，连接并开启麦克风后开始。</div>
+        <div v-if="traces.length === 0" class="trace-empty">等待事件</div>
         <div v-for="(t, i) in traces" :key="i" class="trace-item" :class="t.tone">
           <span class="trace-time">{{ timeLabel(t.ts) }}</span>
           <span class="trace-type">{{ t.type }}</span>
@@ -449,77 +458,105 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.voice-debug { display: flex; flex-direction: column; gap: 16px; }
-.voice-top { display: grid; grid-template-columns: 320px 1fr 300px; gap: 16px; }
-
-.card { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
-.card-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
-.card-sub { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.voice-debug { container: audio / inline-size; display: grid; gap: 14px; min-width: 0; }
+.voice-top { display: grid; grid-template-columns: minmax(292px, 1.2fr) 1.3fr 1fr; gap: 14px; }
+.bubble { min-width: 0; padding: 16px; }
+.card-title { display:flex; align-items:center; gap:8px; margin: 0; font-size: 14px; font-weight: 600; }
+.card-title svg { color: var(--accent-ink, var(--accent)); }
+.card-sub { color: var(--muted); font: 500 11px ui-monospace, monospace; }
+.card-conn .btn { padding: 6px 10px; font-size: 12px; }
+.card-conn :deep(.mdev-pop) { top: calc(100% + 6px); bottom: auto; background: var(--card); color: var(--text); }
+.card-conn :deep(.mdev-head) { color: var(--text-soft); }
 
 .conn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .conn-row.mt { margin-top: 14px; }
-.state-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.state-pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; margin-right: auto; }
 .state-pill.idle { color: var(--muted); background: var(--card-head); }
 .state-pill.connecting { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 .state-pill.open { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .state-pill.closed { color: var(--muted); background: var(--card-head); }
 .state-pill.error { color: var(--err); background: color-mix(in srgb, var(--err) 14%, transparent); }
 
-.err-text { margin: 8px 0 0; font-size: 12px; color: var(--err); }
+.err-text { margin: 8px 0 0; font-size: 12px; color: var(--err); overflow-wrap:anywhere; }
 
+.card-wave { display:flex; flex-direction:column; gap:12px; }
+.card-wave .card-sub { margin-left:auto; }
 .wave-canvas {
+  flex: 1 1 auto;
   width: 100%;
-  height: 120px;
+  height: 92px;
   border-radius: 10px;
-  background: var(--input);
+  color: var(--accent-ink, var(--accent));
+  background:
+    linear-gradient(var(--accent-soft) 1px, transparent 1px) 50% 50% / 100% 20px,
+    linear-gradient(90deg, var(--accent-soft) 1px, transparent 1px) 50% 50% / 20px 100%,
+    linear-gradient(var(--accent-soft), var(--accent-soft)) center / 100% 1px no-repeat, var(--input);
   border: 1px solid var(--border-soft);
 }
 
-.kv { margin: 0; }
+.kv { margin: 6px 0 0; }
 .kv div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
 .kv div:last-child { border-bottom: none; }
-.kv dt { color: var(--muted); flex-shrink: 0; }
-.kv dd { margin: 0; color: var(--text); text-align: right; min-width: 0; }
-.kv-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+.kv dt { color: var(--muted); flex-shrink: 0; font: 500 12px ui-monospace, monospace; }
+.kv dd { margin: 0; color: var(--text); text-align: right; min-width: 0; overflow-wrap:anywhere; }
+.kv-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv dd.processing { color: var(--warn); animation: kv-pulse 1.2s ease-in-out infinite; }
 @keyframes kv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-.btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font-size: 13px; }
-.btn:hover { background: var(--card-head); }
-.btn:disabled { opacity: 0.4; cursor: default; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn-primary:disabled { opacity: 0.4; }
 .btn-warn { border-color: color-mix(in srgb, var(--warn) 60%, transparent); color: var(--warn); }
 .btn-mini { padding: 4px 10px; font-size: 12px; }
 
-.card-trace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.card-trace { min-height: 0; }
 .trace-head { display: flex; align-items: center; justify-content: space-between; }
-.trace-list { flex: 1; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.trace-list { max-height: 360px; overflow-y: auto; display: grid; gap: 5px; margin-top: 10px; }
 .trace-empty { font-size: 12px; color: var(--muted); padding: 20px 0; text-align: center; }
 .trace-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(68px, 20%) 1fr;
   align-items: baseline;
-  gap: 10px;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
   padding: 7px 10px;
   border-radius: 8px;
   font-size: 12px;
   background: var(--card-head);
 }
-.trace-time { color: var(--muted); font-family: ui-monospace, monospace; flex-shrink: 0; }
+.trace-time { color: var(--muted); font-family: ui-monospace, monospace; }
 .trace-type {
-  flex-shrink: 0;
+  justify-self: start;
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-family: ui-monospace, monospace;
 }
-.trace-summary { color: var(--text); word-break: break-all; }
-.trace-detail { color: var(--muted); font-family: ui-monospace, monospace; margin-left: auto; flex-shrink: 0; }
+.trace-summary { color: var(--text); }
+.trace-detail { grid-column: 3; color: var(--muted); font: 11px ui-monospace, monospace; }
 
 .trace-item.vad .trace-type { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .trace-item.asr .trace-type { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
 .trace-item.llm .trace-type { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-.trace-item.tts .trace-type { background: color-mix(in srgb, #c084fc 16%, transparent); color: #c084fc; }
-.trace-item.audio .trace-type { background: color-mix(in srgb, #f472b6 16%, transparent); color: #f472b6; }
+.trace-item.tts .trace-type, .trace-item.audio .trace-type { background: var(--accent-2-soft); color: var(--accent-ink, var(--accent)); }
 .trace-item.sys .trace-type { background: var(--border); color: var(--muted); }
+
+@container audio (width < 760px) {
+  .voice-top { grid-template-columns: minmax(288px, 1fr) minmax(0, 1fr); }
+  .card-state { grid-column: 1 / -1; }
+  .kv { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .kv div { display: grid; gap: 5px; border: none; }
+  .kv dd { text-align: left; }
+}
+@container audio (width < 536px) {
+  .voice-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-conn { grid-column: 1 / -1; }
+  .card-state { grid-column: auto; }
+  .kv { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }
+  .trace-item { grid-template-columns: auto 1fr; }
+  .trace-summary, .trace-detail { grid-column: 1 / -1; }
+}
+@container audio (width < 400px) {
+  .voice-top { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv dd.processing { animation: none; }
+}
 </style>

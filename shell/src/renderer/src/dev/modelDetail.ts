@@ -10,6 +10,8 @@
  * 这也是"换模型后动作组名全变"这个坑的解法：不必再手记 `TapBody` 这种名字。
  */
 
+import { modelAssetUrl } from '../avatar/modelUrl'
+
 /** 一个动作组（组名 + 该组动作数量，用于生成「组名#索引」选项）。 */
 export interface MotionGroup {
   group: string
@@ -36,7 +38,7 @@ export async function fetchModelDetail(modelPath: string): Promise<ModelDetail> 
   if (!path) return empty
   try {
     // 目录名可能含空格（如 `Hotaru Shiomi`）：只转义空格，幂等且不会破坏已有的 %20
-    const res = await fetch(path.replace(/ /g, '%20'))
+    const res = await fetch(modelAssetUrl(path.replace(/ /g, '%20'), window.location.href))
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as {
       FileReferences?: {

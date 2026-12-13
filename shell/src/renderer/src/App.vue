@@ -11,7 +11,8 @@ import {SemanticWarmup} from './avatar/semanticWarmup'
 import {useEmbodiedPref} from './composables/useEmbodiedPref'
 import type {AvatarSemanticWarmResult} from '../../shared/engine-protocol'
 import type { VisionAttentionFrame,VisionObjectUpdate,VisionVoiceReceipt,AvatarReactionRequest,AvatarReactionResult } from '../../shared/engine-protocol'
-import { canWearOutfit,outfitCompatible } from '../../shared/outfits'
+import { dockAppearance } from '../../shared/uiAppearance'
+import { canWearOutfit,outfitCompatible,replyMotif } from '../../shared/outfits'
 
 import { presenceAfter, mayPresentProactive, type Presence } from './avatar/presence'
 import { contourBands } from './utils/contourBands'
@@ -31,7 +32,8 @@ import { autoplayCandidate, queueTarget, songCandidates } from './utils/musicQue
 import type { ClientConnectRequest, ClientConnectReply, ClientSearchRequest, ClientSearchReply, AgentActivityFrame, AvatarPlaybackReceipt, VisionAvatarCancel } from '../../shared/engine-protocol'
 import { AgentReactions } from './avatar/agentReactions'
 import { useAvatarIdlePref } from './composables/useAvatarIdlePref'
-import { dialogueAnchor } from '../../shared/dialogueLine'
+import { defaultRoleModel,roleModelPath,roleOutfitPath } from '../../shared/roleModels'
+import { dialogueSettings } from '../../shared/dialogueLine'
 import BracketMenu from './components/BracketMenu.vue'
 import type {VisionObservation} from '../../shared/visionObservation'
 import MicDevicePicker from './components/MicDevicePicker.vue'
@@ -41,6 +43,7 @@ import { useBracketMenu } from './composables/useBracketMenu'
 import { useMousePassthrough } from './composables/useMousePassthrough'
 import { usePetDrag } from './composables/usePetDrag'
 import { useVoiceInput } from './composables/useVoiceInput'
+import { useAppearance } from './composables/useAppearance'
 import { useTheme } from './composables/useTheme'
 import { useFadeOnHover } from './composables/useFadeOnHover'
 import { useFadeOnHoverPref } from './composables/useFadeOnHoverPref'
@@ -99,6 +102,8 @@ function cancelSong(reason='新的交互优先，演出已停止'){if(songState.
 // 桌宠回复 → 漫画说话云框：只显示「当前这一条」，锚定模型头部上方，因此不压腿脚
 const speechText = ref('')
 const speechVisible = ref(false)
+const speechSequence = ref(0)
+const speechFinished = ref(false)
 let speechTimer = 0
 
 // S53：气泡生命周期与 TTS 播放对齐 —— 有语音时"播完才消失"，没有语音才退回按字数估算。
@@ -139,6 +144,8 @@ function clearSourceCard():void {
   sourceCard.value=null
   if(sourceTimer){clearTimeout(sourceTimer);sourceTimer=0}
 }
+// 在角色配置和模型异步加载前就接收主进程恢复的窗口布局。
+useAppearance()
 const uiAppearance=useUiAppearance()
 const officialPlayback = ref<ClientPlayback|null>(null)
 const officialPending = ref(false)
@@ -421,6 +428,7 @@ const { inputLevel:micInputLevel, listeningSample, start, stop, sendInterrupt, t
     log('[voice] 播放完毕，收起气泡')
     if (speechHeldForPlayback) {
       clearSpeechTimers()
+      speechFinished.value = true
       speechTimer = window.setTimeout(hideSpeech, SPEECH_TAIL_MS)
     }
   }
@@ -601,6 +609,8 @@ const ENGINE_API = 'http://127.0.0.1:8200/api'
 const modelPath = ref('')
 const outfitBase=ref('')
 const activeCharacter = ref('')
+const activeMotif = computed(()=>replyMotif(activeCharacter.value,songState.value.active?songState.value.modelPath:modelPath.value))
+const dockColors = computed(()=>dockAppearance(uiAppearance.choice.value,uiAppearance.resolvedSkin.value,theme.value))
 const characterRevision = ref(0)
 const semanticPreferences=useEmbodiedPref()
 const semanticWarmup=new SemanticWarmup(async(body,signal)=>{
@@ -662,17 +672,18 @@ async function loadModelPath(): Promise<void> {
       uiAppearance.setCharacter(role)
       characterRevision.value = Number(data?.character?.revision ?? 0)
       if (role) localStorage.setItem('yuiro-active-character', role)
-      const p = data?.sections?.persona?.model_path
-      if (typeof p === 'string' && p.trim()) {
-        outfitBase.value=p.trim()
-        const saved=JSON.parse(localStorage.getItem('yuiro-outfits-v1')||'{}')[role]
-        modelPath.value=typeof saved==='string'&&canWearOutfit(role,saved,p.trim())?saved:p.trim()
-      }
+      outfitBase.value=roleModelPath(role,data?.sections?.persona?.model_path)||defaultRoleModel(role)
+      let saved:unknown
+      try{saved=JSON.parse(localStorage.getItem('yuiro-outfits-v1')||'{}')?.[role]}catch{/* 忽略损坏的本地衣装缓存 */}
+      modelPath.value=roleOutfitPath(role,outfitBase.value,saved)
     }
   } catch {
-    // 引擎未就绪 → 交给 Live2DCanvas 用内置默认模型，不阻断启动
+    // 引擎离线时保留上一次可用的本角色资源。
   } finally {
-    modelReady.value = true
+    if(request===modelConfigRequest){
+      if(!modelPath.value)modelPath.value=defaultRoleModel(activeCharacter.value||localStorage.getItem('yuiro-active-character')||'hiyori')
+      modelReady.value=!!modelPath.value
+    }
   }
 }
 
@@ -714,8 +725,10 @@ function onShellEvent(e: ShellEvent): void {
   if ((e.type === 'avatar:motion' || e.type === 'avatar:expression')
     && e.modelPath && e.modelPath !== modelPath.value) return
   if (e.type === 'avatar:model') {
+    const path=roleModelPath(activeCharacter.value,e.path)
+    if(!path)return
     cancelSong('外观已更换，演出停止')
-    modelPath.value = e.path
+    modelPath.value = path
     log(`[avatar] 更换模型: ${e.path}`)
   } else if (e.type === 'avatar:motion') {
     cancelSong('手动动作优先，演出停止')
@@ -2093,6 +2106,8 @@ function showSpeech(text: string, holdForPlayback = false): void {
   // 空回复不弹云框（否则会留下一个只有内边距的小白块）
   if (!text.trim()) return
   refreshSpeechRect()
+  if (!speechVisible.value || !text.startsWith(speechText.value)) speechSequence.value++
+  speechFinished.value = false
   speechText.value = text
   speechVisible.value = true
   clearSpeechTimers()
@@ -2192,14 +2207,19 @@ const bubblePref=useSpeechBubblePref(), cardPref=useResultCardPref()
 let detachedTimer=0, detachedSequence=0, detachedIdentity='', detachedKey='', detachedLast=''
 let offDetached:(()=>void)|undefined
 function detachedSnapshot():DetachedState {
-  const identity=JSON.stringify([songPickerOpen.value,songChoices.value.map(x=>x.clip.id),activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value?.playback_id,speechText.value,speechVisible.value])
+  const identity=JSON.stringify([songPickerOpen.value,songChoices.value.map(x=>x.clip.id),activeCharacter.value,characterRevision.value,sessionId.value,resultCharacterSwitching,resultCard.value,sourceCard.value,officialPlayback.value?.playback_id,speechSequence.value,speechText.value,speechVisible.value])
   if(identity!==detachedIdentity){detachedIdentity=identity;detachedKey=`${Date.now()}:${++detachedSequence}`}
   const r=getModelRect()??MODEL_FALLBACK
   return {
     key:detachedKey,outline:contourBands(petComponent.value?.getContour?.()??null),anchor:{x:r.left,y:r.top,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},gap:uiAppearance.settings.value.gap,
     // Fade protects desktop content beneath the model; detached replies remain readable/clickable.
-    speech:{edgeAvoidance:uiAppearance.settings.value.speech.edgeAvoidance,sources:!resultCharacterSwitching?(sourceCard.value?.items??[]).map(it=>({title:String(it.title??''),url:String(it.url??'')})):[],text:speechText.value,visible:speechVisible.value&&!resultCharacterSwitching,width:bubblePref.maxWidth.value+(uiAppearance.settings.value.speech.mode==='bubble'&&uiAppearance.settings.value.speech.comic?uiAppearance.settings.value.speech.tail:0),alpha:bubblePref.alpha.value,offsetX:bubblePref.offsetX.value,offsetY:bubblePref.offsetY.value,side:uiAppearance.settings.value.speechSide,anchorY:uiAppearance.settings.value.speech.anchorY,headY:uiAppearance.settings.value.speech.headAnchored?dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value).mouthY:undefined,
-      line:uiAppearance.settings.value.speech.mode==='line'?{...dialogueAnchor(uiAppearance.settings.value.speech,modelPath.value),fontSize:uiAppearance.settings.value.speech.fontSize,color:uiAppearance.settings.value.speech.lineColor,stroke:uiAppearance.settings.value.speech.lineWidth,rise:uiAppearance.settings.value.speech.lineRise,bend:uiAppearance.settings.value.speech.lineBend}:undefined},
+    speech:{
+      motif:activeMotif.value,
+      ...dialogueSettings(uiAppearance.settings.value,modelPath.value,bubblePref.maxWidth.value,bubblePref.alpha.value,bubblePref.offsetX.value,bubblePref.offsetY.value),
+      id:[activeCharacter.value,characterRevision.value,sessionId.value,speechSequence.value].join('/'),
+      finish:speechFinished.value, text:speechText.value,visible:speechVisible.value&&!resultCharacterSwitching,
+      sources:!resultCharacterSwitching?(sourceCard.value?.items??[]).map(it=>({title:String(it.title??''),url:String(it.url??'')})):[],
+    },
     results:resultCard.value&&!resultCharacterSwitching?{title:resultCard.value.title,kind:resultCard.value.kind,items:JSON.parse(JSON.stringify(resultCard.value.items)),playback:officialPlayback.value?JSON.parse(JSON.stringify(officialPlayback.value)):null,musicNotice:musicNotice.value,busy:officialPending.value,width:resultCard.value.kind==='source'&&uiAppearance.settings.value.source.independent?uiAppearance.settings.value.source.width:cardPref.maxWidth.value,alpha:cardPref.alpha.value,side:cardPref.side.value,offsetX:cardPref.offsetX.value,offsetY:cardPref.offsetY.value}:null,
     sources:null,
     songClips:songPickerOpen.value&&!resultCharacterSwitching?{
@@ -2248,13 +2268,13 @@ onMounted(()=>{
   publishDetached();detachedTimer=window.setInterval(publishDetached,100)
   mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value&&!musicStatusPoll)controlOfficial('state')},5000)
 })
-watch([songPickerOpen,songListX,songListY,songAlbumCovers,speechVisible,speechText,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
+watch([songPickerOpen,songListX,songListY,songAlbumCovers,speechVisible,speechText,speechSequence,speechFinished,activeMotif,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
 watch([()=>uiAppearance.settings.value.results.seconds,()=>uiAppearance.settings.value.source.seconds,()=>!!officialPlayback.value],scheduleResultHide)
 onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearTimeout(musicOperationTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
 </script>
 
 <template>
-  <div class="shell-root" :data-engine-ready="controlReady" :data-character="activeCharacter" :data-theme="theme" :style="dockVars">
+  <div class="shell-root" :data-engine-ready="controlReady" :data-character="activeCharacter" :data-theme="theme" :data-motif="activeMotif" :style="[dockVars,dockColors]">
     <!--
       桌宠回复：漫画式说话云框
       锚在模型「头部上方」，尾巴指向模型本人 —— 与身体/腿脚分离，因此永不遮挡下半身。
@@ -2433,7 +2453,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
         <div v-if="chatOpen" class="composer-main">
           <button
             v-if="showMic"
-            class="cbtn mic-btn"
+            class="cbtn mic-btn" :aria-pressed="isRecording"
             :class="{ recording: isRecording }"
             @click="toggleVoice"
             title="语音输入">
@@ -2456,7 +2476,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
                两者权威都在引擎配置，聊天坞与调试台是同一份。 -->
           <div class="dock-menu">
             <button
-              class="cbtn barge-btn"
+              class="cbtn barge-btn" :aria-expanded="dockMenuOpen"
               :class="{ on: bargeInEnabled || replyTtsEnabled, active: dockMenuOpen }"
               title="打断 / 语音回复开关（点击展开）"
               @click="toggleDockMenu">
@@ -2464,9 +2484,9 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
             </button>
             <transition name="menu-pop">
               <div v-if="dockMenuOpen" class="dock-menu-panel">
-                <button class="dock-menu-item" @click="sendText('/推荐');dockMenuOpen=false" title="读取网易云客户端每日推荐并随机展示候选，不自动播放">客户端随机推荐</button>
-                <button class="dock-menu-item" @click="openSavedMusicQueue();dockMenuOpen=false">我的本地歌单</button>
-                <button class="dock-menu-item" @click="syncOfficialLibrary();dockMenuOpen=false">同步网易云账号歌单</button>
+                <button class="dock-menu-item" @click="sendText('/推荐');dockMenuOpen=false" title="读取网易云客户端每日推荐并随机展示候选，不自动播放"><Icon icon="solar:shuffle-bold" width="16" /><span class="dmi-label">客户端随机推荐</span></button>
+                <button class="dock-menu-item" @click="openSavedMusicQueue();dockMenuOpen=false"><Icon icon="solar:playlist-bold" width="16" /><span class="dmi-label">我的本地歌单</span></button>
+                <button class="dock-menu-item" @click="syncOfficialLibrary();dockMenuOpen=false"><Icon icon="solar:refresh-bold" width="16" /><span class="dmi-label">同步网易云账号歌单</span></button>
                 <button class="dock-menu-item" :disabled="!input.trim()" @click="sendText('/搜歌 '+input);input='';dockMenuOpen=false" title="使用输入框内容在网易云客户端搜索，不调用大脑或旧 API">
                   <Icon icon="solar:music-notes-bold" width="16" /><span class="dmi-label">搜歌（不经大脑）</span>
                 </button>
@@ -2501,7 +2521,7 @@ onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);
                注意：**不用 disabled** —— 那样点击毫无反应、用户只能靠 hover 猜原因；
                改为始终可点，不可用时点击直接给一句说明（"沉默的失效比禁用更糟"）。 -->
           <button
-            class="cbtn search-btn"
+            class="cbtn search-btn" :aria-pressed="webSearchOn"
             :class="{ on: webSearchOn, unavailable: !webSearchAvailable }"
             :title="webSearchAvailable ? (webSearchOn ? '联网搜索：已开启（点击关闭）' : '联网搜索：已关闭（点击开启）') : (webSearchHint || '联网搜索不可用')"
             @click="toggleWebSearch">

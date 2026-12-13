@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import CharacterMotif from './CharacterMotif.vue'
 import type { ClientPlayback, MusicNotice, MusicQueueAction, MusicRecovery, NativeQueueMode } from '../../../shared/detachedUi'
 import { songCandidates } from '../utils/musicQueue'
 import { useUiAppearance } from '../composables/useUiAppearance'
@@ -35,6 +36,7 @@ const props = defineProps<{
   rect: { left: number; top: number; width: number; height: number } | null
   /** S51：卡片类型 —— `source` 表示联网检索来源（渲染成"标题 + 域名"，点击打开浏览器） */
   kind?: string
+  motif?: import('../../../shared/outfits').ReplyMotif
   detached?: boolean
   playback?: ClientPlayback | null
   busy?: boolean
@@ -139,10 +141,14 @@ function hostOf(url?: string): string {
   <div
     ref="cardRef"
     class="result-card"
-    :class="{ 'tip-right': tipRight, 'rc-music': kind === 'song' }"
+    :class="{ 'tip-right': tipRight, 'rc-music': kind === 'song', detached }"
     :style="style">
-    <div class="rc-head" :title="title"><Icon v-if="kind==='song'" icon="solar:music-notes-bold" width="15" /><span>{{ title }}</span></div>
+    <div class="rc-head" :title="title">
+      <CharacterMotif :motif="motif" class="rc-mark" :skin="ui.resolvedSkin.value" />
+      <span>{{ title }}</span>
+    </div>
     <div v-if="playback" class="rc-playback">
+      <span v-if="playback.status === 'playing'" class="rc-level" aria-hidden="true"><i/><i/><i/></span>
       <div class="rc-track"><span class="rc-name" :title="playback.name">{{ playback.name }}</span><small class="rc-name" :title="playback.playlist_name || undefined">{{ playback.status==='playing'?'播放中':'已暂停' }}{{ playback.playlist_name ? ` · ${playback.playlist_name}` : '' }}</small></div>
       <button class="rc-icon rc-control" :disabled="busy" :title="playback.status==='playing'?'暂停':'继续'" :aria-label="playback.status==='playing'?'暂停':'继续'" @click="emit('control',playback.status==='playing'?'pause':'resume')"><Icon :icon="playback.status==='playing'?'solar:pause-bold':'solar:play-bold'" width="16" /></button>
       <button v-if="typeof playback.liked==='boolean'" class="rc-icon rc-favorite" :disabled="busy" :title="playback.liked?'取消喜欢':'喜欢'" :aria-label="playback.liked?'取消喜欢':'喜欢'" :aria-pressed="playback.liked" @click="emit('control',playback.liked?'unlike':'like')"><Icon :icon="playback.liked?'solar:heart-bold':'solar:heart-linear'" width="16" /></button>
@@ -197,7 +203,7 @@ function hostOf(url?: string): string {
         <!-- S51：来源卡 —— 标题 + 域名（点开由父组件交给系统浏览器） -->
         <template v-if="kind === 'source'">
           <span class="rc-name">{{ it.title || it.url }}</span>
-          <span class="rc-sub">{{ hostOf(it.url) }}</span>
+          <span class="rc-sub" :title="hostOf(it.url)">{{ hostOf(it.url) }}</span>
           <span v-if="it.snippet" class="rc-snippet">{{ it.snippet }}</span>
           <time v-if="ui.settings.value.source.showDate" class="rc-date" :datetime="it.published_at || undefined">{{ it.published_at ? it.published_at.slice(0, 10) : '发布时间未知' }}</time>
         </template>
@@ -223,47 +229,78 @@ function hostOf(url?: string): string {
 .rc-players { display:flex;flex-wrap:wrap;gap:4px; }
 .rc-players.stacked{flex-direction:column}.rc-players.stacked button{align-self:stretch;text-align:left}
 .rc-playback,.rc-toolbar { display:flex;align-items:center;gap:3px;min-width:0; }
-.rc-playback { padding:5px;background:color-mix(in srgb,var(--panel-accent) 9%,transparent);border-radius:9px }
+.rc-playback {
+  padding: 6px 5px;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--row-wash);
+  border: 1px solid var(--row-line);
+}
+.rc-level { display: flex; align-items: center; gap: 2px; flex: none; margin: 0 3px; }
+.rc-level i {
+  width: 2px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--panel-accent);
+  animation: rc-play .72s ease-in-out infinite alternate;
+}
+.rc-level i:nth-child(2) { height: 19px; animation-delay: -.52s; background: var(--panel-highlight); }
+.rc-level i:nth-child(3) { height: 10px; animation-delay: -.3s; }
+@keyframes rc-play { to { transform: scaleY(.35); } }
 .rc-notice { display:grid;gap:4px;padding:6px 4px;overflow-wrap:anywhere;font-size:.92em }
-.rc-toolbar { min-height:32px }
-.rc-track { display:grid;flex:1;min-width:0;line-height:1.35;text-align:left }
+.rc-toolbar { min-height: 32px; flex-wrap: wrap; row-gap: 2px; }
+.rc-toolbar + .rc-toolbar { border-top: 1px solid var(--row-line); }
+.rc-toolbar > .rc-meta { flex: 1 0 4em; }
+.rc-track { display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-width:0;line-height:1.35;text-align:left }
 .rc-track small,.rc-meta,.rc-index { opacity:.72;font-size:.82em }
 .rc-meta { flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 .rc-head { display:flex;align-items:center;gap:6px;padding-right:22px }
 .rc-head span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
-.rc-head svg { flex-shrink:0 }
-.rc-song-row { display:flex;align-items:center;border-top:1px solid var(--panel-border);border-radius:6px }
-.rc-song-row.current { background:color-mix(in srgb,var(--panel-accent) 12%,transparent) }
+.rc-head .rc-mark { width: min(24%, 49px); }
+.rc-head .rc-mark:not([data-motif=heart]) { width:17px }
+.rc-song-row { display: flex; align-items: center; border-radius: 9px; transition: background-color 170ms; }
+.rc-song-row + .rc-song-row, .rc-source + .rc-source { margin-top: 2px; }
+.rc-song-row.current { background: var(--row-wash); box-shadow: inset 2px 0 var(--panel-accent); }
+.rc-song-row.current :is(.rc-index, .rc-name) { color: var(--panel-accent); font-weight: 650; opacity: 1; }
 .rc-song-main,.rc-icon { font:inherit;color:inherit;border:0;background:transparent;cursor:pointer }
-.rc-song-main { display:flex;align-items:center;flex:1;min-width:0;gap:6px;padding:5px 4px }
+.rc-song-main { display:flex;align-items:center;flex:1;min-width:0;gap:6px;padding:var(--panel-row,6px) 4px;border-radius:9px }
 .rc-song-main > svg { flex:none;color:var(--panel-accent) }
 .rc-icon { display:grid;place-items:center;flex:none;width:24px;height:26px;border-radius:6px;padding:0;color:var(--panel-accent) }
-.rc-icon:hover,.rc-song-main:hover { background:color-mix(in srgb,var(--panel-accent) 14%,transparent) }
+.rc-icon, .rc-official {
+  transition: transform 180ms ease-out, background-color 180ms, color 180ms;
+}
+.rc-icon[aria-pressed="true"] { color: rgb(var(--panel-rgb)); background: var(--panel-accent); }
+.rc-icon.rc-favorite[aria-pressed="true"] { color: var(--panel-accent); background: var(--row-pressed); }
+.rc-icon.rc-control { border-radius: 50%; color: rgb(var(--panel-rgb)); background: var(--panel-accent); }
+.rc-icon:hover:enabled, .rc-official:hover:enabled { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--panel-border); }
+.rc-icon:active:enabled, .rc-official:active:enabled { transform: scale(.91); }
+.rc-song-row:has(.rc-song-main:hover:enabled) { background: var(--row-pressed); }
+.result-card :is(button, [tabindex]):focus-visible { outline: 2px solid var(--panel-accent); outline-offset: -2px; }
 .rc-icon:disabled,.rc-song-main:disabled { opacity:.43;cursor:default }
 .rc-index { font-variant-numeric:tabular-nums }
 .rc-foot { margin:6px 0 0 }
-.rc-music { background:color-mix(in srgb,var(--rc-bg),rgb(var(--panel-rgb)) 40%);scrollbar-width:thin }
+.rc-music.detached { container: music / inline-size; }
 .rc-official:disabled { opacity:.5;cursor:wait; }
-.rc-source { flex-direction: column; align-items: stretch !important; gap: 4px !important; padding: 8px 6px !important; }
+.rc-item.rc-source {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-wrap: anywhere;
+  gap: 4px;
+  padding: calc(var(--panel-row, 6px) + 2px) 6px;
+  border-top: 1px solid var(--row-line);
+}
 .rc-source .rc-name { white-space: normal; font-weight: 600; }
 .rc-snippet { font-size: 1em; line-height: inherit; display: -webkit-box; -webkit-line-clamp: var(--source-lines,3); -webkit-box-orient: vertical; overflow: hidden; }
-.rc-date { font-size: .92em; opacity: 0.65; }
+.rc-date { font-size: .86em; opacity: .78; font-variant-numeric: tabular-nums; }
+.rc-source .rc-sub { color: var(--panel-accent); opacity: 1; }
 .rc-song { display:flex;flex-direction:column;gap:4px;min-width:0;width:100%; }
 .rc-song .rc-name { white-space:normal; }
 .rc-rights { font-size:.92em;line-height:1.4;opacity:.75; }
-.rc-official { align-self:flex-start;border:1px solid var(--panel-border,#cbb78e);border-radius:8px;background:transparent;color:var(--panel-accent,#8a5a12);cursor:pointer;font:inherit;padding:3px 6px; }
-/*
- * 造型与回复气泡（SpeechCloud）同一套语言：奶白半透 + 毛玻璃 + 大圆角，
- * 只是把「朝向模型的那一角」收小当作尖端，左右镜像。
- */
+.rc-official { align-self:flex-start;border:1px solid var(--panel-border);border-radius:8px;background:transparent;color:var(--panel-accent);cursor:pointer;font:inherit;padding:3px 6px; }
+/* 字号、行距、透明度和圆角均继承调试台面板偏好。 */
 .result-card {
-  --rc-bg: rgba(255, 255, 255, 0.92);
-  --rc-text: #1f1a16;
+  --rc-bg: rgba(var(--panel-rgb), 0.92);
   --rc-max-w: 224px;
-
-  /* 三边一致，只有朝模型那一角收小（--rc-tip-radius） */
-  --rc-radius: 16px;
-  --rc-tip-radius: 7px;
 
   position: absolute;
   z-index: 20;
@@ -278,18 +315,20 @@ function hostOf(url?: string): string {
   background: var(--rc-bg);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
   backdrop-filter: blur(10px) saturate(1.1);
-  box-shadow: 0 4px 14px rgba(60, 45, 30, 0.18);
-  color: var(--panel-text,var(--rc-text));
+  border: 1px solid var(--panel-border);
+  --row-wash: color-mix(in srgb, var(--panel-accent) 10%, transparent);
+  --row-line: color-mix(in srgb, var(--panel-border) 56%, transparent);
+  --row-pressed: color-mix(in srgb, var(--panel-accent) 20%, transparent);
+  box-shadow: 0 4px 14px #21163a20;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) transparent;
+  color: var(--panel-text);
   font-size: var(--panel-font,12px);
   line-height: var(--panel-line,1.5);
-  will-change: left, top, opacity;
-  animation: rc-in 200ms var(--ease-out);
+  animation: rc-in 230ms var(--ease-out, ease-out);
 }
 
-/* 尖端：朝向模型的那一角（左侧卡片 → 右下角） */
-.result-card.tip-right {
-  border-radius: var(--panel-radius,16px);
-}
+.result-card.tip-right { transform-origin: center right; }
 
 @keyframes rc-in {
   from { opacity: 0; transform: scale(0.94); }
@@ -297,9 +336,11 @@ function hostOf(url?: string): string {
 }
 
 .rc-head {
-  margin-bottom: 5px;
-  font-weight: 600;
-  color: var(--panel-accent,#8a5a12);
+  margin: 1px 0 7px;
+  font-weight: 650;
+  font-size: 1.06em;
+  letter-spacing: .04em;
+  color: var(--panel-accent);
 }
 
 .rc-list { margin: 0; padding: 0; list-style: none; }
@@ -310,17 +351,32 @@ function hostOf(url?: string): string {
   align-items: baseline;
   gap: 10px;
   padding: var(--panel-row,6px) 6px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-out);
+  transition: background-color 160ms;
 }
-.rc-item:hover { background: rgba(224, 154, 62, 0.16); }
-.rc-item:active { background: rgba(224, 154, 62, 0.3); }
+.rc-item:hover { background: var(--row-wash); }
+.rc-item:active { background: var(--row-pressed); }
 
 .rc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-sub {
-  flex-shrink: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
   font-size: .92em;
-  opacity: 0.6;
+  opacity: .75;
+}
+@container music (max-width: 176px) {
+  .rc-level { display: none; }
+  .rc-playback { gap: 1px; padding-inline: 3px; }
+  .rc-song-main { gap: 4px; }
+  .rc-toolbar .rc-icon { width: 22px; }
+  .rc-toolbar:has(.rc-random) .rc-meta { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-card, .rc-level i { animation: none; }
+  .rc-icon, .rc-official, .rc-song-row, .rc-item { transition: none; }
 }
 </style>

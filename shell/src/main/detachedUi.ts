@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import type { DetachedAction, DetachedState, UiKind, UiRect } from '../shared/detachedUi'
-import { placeReplyPanel, placeResultPanel, placeSongClips } from './detachedLayout'
+import { replyPointer, replySpace, placeReplyPanel, placeResultPanel, placeSongClips } from './detachedLayout'
 import { dialogueLine } from '../shared/dialogueLine'
 
 /** Lazy presentation windows; no Engine connection, Agent or playback ownership. */
@@ -12,6 +12,7 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
   const ready=new Set<UiKind>()
   const delivered:Partial<Record<UiKind,string>>={}
   const measuredKey:Partial<Record<UiKind,string>>={}
+  let currentSpeechId:string|undefined
   let boundPet:BrowserWindow|null=null
   const kinds:UiKind[]=['speech','results','sources','songClips']
   let connector:BrowserWindow|null=null,lineReady=false
@@ -71,33 +72,54 @@ export function registerDetachedUi(getPet:()=>BrowserWindow|null):void {
     const validOutline=Array.isArray(state.outline)&&state.outline.length&&state.outline.length<=16&&state.outline.every(r=>[r.x,r.y,r.width,r.height].every(Number.isFinite)&&r.width>0&&r.height>0&&r.x>=-8&&r.y>=-8&&r.x+r.width<=state!.viewport.width+8&&r.y+r.height<=state!.viewport.height+8)
     const outline=validOutline?state.outline!.map(r=>({x:b.x+r.x*sx,y:b.y+r.y*sy,width:r.width*sx,height:r.height*sy})):[]
     const work=screen.getDisplayMatching(b).workArea
+    const rawAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
     const occupied:UiRect[]=[]
     for(const kind of kinds){
       const content=kind==='speech' ? (state.speech.visible&&state.speech.text.trim()?state.speech:null) : state[kind]
-      if(!content){windows[kind]?.hide();if(kind==='speech')connector?.hide();continue}
+      if(!content){
+        const win=windows[kind]
+        win?.hide()
+        if(kind==='speech'){
+          connector?.hide()
+          currentSpeechId=undefined
+          // 隐藏窗口不会卸载 Vue。撤回时同时清除已显示文字并中止旧的逐字任务。
+          if(win && ready.has(kind) && delivered[kind]){
+            delete delivered[kind]
+            delete measuredKey[kind]
+            win.webContents.send('detached:state',{key:state.key,speech:{...state.speech,visible:false,text:'',sources:[]},results:null})
+          }
+        }
+        continue
+      }
       const w=ensure(kind)
       if(!ready.has(kind))continue
       const payload={key:state.key,speech:{...state.speech},results:state.results,sources:state.sources,
         songClips:kind==='songClips'?state.songClips:undefined}
-      if(kind==='speech'){const old=w.getBounds();payload.speech.tipY=Number.isFinite(state.speech.headY)?Math.max(20,Math.min(old.height-16,anchor.y+anchor.height*state.speech.headY!-old.y)):undefined;payload.speech.tailSide=old.x+old.width/2<anchor.x+anchor.width/2?'right':'left'}
-      const serialized=JSON.stringify(payload)
-      if(delivered[kind]!==serialized){delivered[kind]=serialized;w.webContents.send('detached:state',payload)}
-      if(measuredKey[kind]!==state.key){w.hide();if(kind==='speech')connector?.hide();continue}
-      const line=state.speech.line
-      const rawAnchor={x:b.x+a.x*sx,y:b.y+a.y*sy,width:a.width*sx,height:a.height*sy}
       const p=kind==='speech'?placeReplyPanel(anchor,rawAnchor,work,sizes.speech,state.speech,state.gap,outline,occupied)
         :kind==='songClips'?placeSongClips(anchor,work,sizes[kind],state[kind]!.offsetX,state[kind]!.offsetY,occupied)
         :placeResultPanel(anchor,work,sizes[kind],state[kind]!,state.gap,outline,occupied)
+      if(kind==='speech'){
+        const space=replySpace(anchor,rawAnchor,work,state.speech,state.gap,outline)
+        payload.speech.width=space.width
+        payload.speech.availableHeight=space.height
+        Object.assign(payload.speech,p?replyPointer(anchor,rawAnchor,p,space,state.speech):{tailSide:space.tailSide})
+      }
+      const continuing=kind==='speech' && !!currentSpeechId && currentSpeechId===state.speech.id
+      if(kind==='speech')currentSpeechId=state.speech.id
+      const serialized=JSON.stringify(payload)
+      if(delivered[kind]!==serialized){
+        delivered[kind]=serialized
+        w.webContents.send('detached:state',payload)
+      }
+      if(measuredKey[kind]!==state.key){
+        // 流式追加仍在同一气泡内。等新尺寸到达前保持已显示的窗口，避免每句话闪烁。
+        if(!continuing){w.hide();if(kind==='speech')connector?.hide()}
+        continue
+      }
       if(!p){w.hide();if(kind==='speech')connector?.hide();continue}
       occupied.push(p)
       const old=w.getBounds()
       if(old.x!==p.x||old.y!==p.y||old.width!==p.width||old.height!==p.height)w.setBounds(p)
-      if(kind==='speech'){
-        payload.speech.tipY=Number.isFinite(state.speech.headY)?Math.max(20,Math.min(p.height-16,anchor.y+anchor.height*state.speech.headY!-p.y)):undefined
-        payload.speech.tailSide=p.x+p.width/2<anchor.x+anchor.width/2?'right':'left'
-        const next=JSON.stringify(payload)
-        if(delivered[kind]!==next){delivered[kind]=next;w.webContents.send('detached:state',payload)}
-      }
       if(!w.isVisible())w.showInactive()
       if(kind==='speech'){const line=drawLine(anchor,p);if(line)occupied.push(line)}
     }

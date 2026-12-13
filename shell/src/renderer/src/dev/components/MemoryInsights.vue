@@ -75,7 +75,6 @@ onMounted(load)
     <div class="bubble ins-head">
       <div>
         <h3 class="bubble-title">记忆洞察</h3>
-        <p class="hint">它在"记得什么"，以及它对自己与你的关系的理解。</p>
       </div>
       <div class="ins-actions">
         <button class="btn" :disabled="loading" @click="load">
@@ -143,7 +142,7 @@ onMounted(load)
         <button class="btn" @click="removeExplicit(e.rowid)">忘掉</button>
       </div>
     </div>
-    <p v-else class="hint">还没有 —— 对它说「记住：……」试试。</p>
+    <p v-else class="hint">暂无指定记忆</p>
   </div>
 </template>
 

@@ -30,6 +30,19 @@ async function run(){
   if(action==='newer')assert.equal(f.m.rendered,f.b)
   dispose()
  }
+ // 使用真实 SDK loadExpression，模拟资源返回前换装导致旧模型被销毁。
+ f=fixture()
+ delete f.m.loadExpression
+ f.m.expressions=[]
+ const cleanup=ctx.exports.installExpressionRequests(f.m)
+ f.m._loadExpression=async()=>{throw new Error('active model error')}
+ await assert.rejects(f.m.setExpression(0),/active model error/)
+ f.m._loadExpression=async()=>f.a
+ p=f.m.setExpression(0)
+ cleanup()
+ f.m.destroy()
+ assert.equal(await p,false)
+ assert.equal(f.m.rendered,undefined)
  assert.doesNotThrow(()=>ctx.exports.installExpressionRequests({})())
  console.log('Actual installed SDK ExpressionManager: baseline reset race reproduced; reset/current/newer/dispose invalidate pending expressions. Passed.')
 }

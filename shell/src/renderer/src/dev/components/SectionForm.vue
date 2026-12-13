@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useConfigStore } from '../stores/config'
 import { api } from '../api'
 import FishKeySettings from './FishKeySettings.vue'
+import ConsoleMark from './ConsoleMark.vue'
+import { consoleRole } from '../consoleTheme'
 import type { FieldMeta, FieldValue } from '@shared'
 import {
   SECTION_CATALOG,
   essentialSummary,
-  hasHiddenFields,
   resolveVisibleFields,
   summaryOfFields,
 } from '../configCatalog'
@@ -26,7 +27,34 @@ const props = defineProps<{
   subtitle?: string
 }>()
 
+const emit = defineEmits<{ 'search-updated': [] }>()
 const store = useConfigStore()
+
+const sectionIcons: Record<string, string> = {
+  llm: 'cpu-bolt', language: 'translation', tts: 'music-note-slider',
+  asr: 'microphone-3', vad: 'soundwave', memory: 'history-3', persona: 'user-heart',
+  search: 'global', diary: 'notebook', proactive: 'bell', presence: 'chat-round-dots',
+  capability: 'shield-check', systemd: 'server-square', transaction: 'archive-check',
+  server: 'lock-keyhole', observability: 'document-text', context: 'tuning-2',
+}
+// 展示名与协议值分离。引擎新增选项时直接显示原值，仍可选择保存。
+const options: Record<string, Record<string, string>> = {
+  provider: {
+    openai: 'OpenAI', deepseek: 'DeepSeek', qwen: '通义千问', ollama: 'Ollama',
+    anthropic: 'Anthropic', fish: 'Fish Audio', 'edge-tts': 'Edge TTS', cosyvoice: 'CosyVoice',
+    gptsovits: 'GPT-SoVITS', siliconflow: 'SiliconFlow',
+  },
+  language: { zh: '中文', ja: '日语', en: '英语', auto: '自动' },
+  translate_mode: { sentence: '逐句', full: '整段' },
+  approval_mode: { auto: '自动审批', manual: '手动审批' },
+  profile: { read_only: '只读 · read_only', privacy: '隐私 · privacy', normal: '普通 · normal', trusted: '信任 · trusted' },
+  fish_latency: { normal: '标准', balanced: '均衡', low: '低延迟' },
+}
+function optionLabel(key: string, value: string): string {
+  return options[key.endsWith('_language') ? 'language' : key]?.[value] ?? value
+}
+const shared = computed(() => store.character?.role_sections?.includes(props.section) === false)
+const restart = computed(() => props.section === 'server' || props.only?.includes('memory_subject'))
 
 const meta = computed<Record<string, FieldMeta>>(() => store.schema[props.section] ?? {})
 const remote = computed<Record<string, FieldValue>>(() => store.sections[props.section] ?? {})
@@ -38,18 +66,6 @@ const cardSubtitle = computed(() => props.subtitle ?? cat.value?.subtitle ?? '')
 
 /** 是否处于「只取个别字段」模式。 */
 const partial = computed(() => !!props.only?.length)
-
-/**
- * 单字段卡（如「记忆归属」只含 memory_subject）**不再重复显示字段名**。
- *
- * 实测反馈："有遗漏"—— 截图里卡标题是「记忆归属」，下面字段行又写着「记忆主体 /
- * L3 事实隔离键」，看起来像两张卡、像没改干净。其实卡标题已经把事情说清楚了，
- * 字段名纯属重复（而且它来自引擎 FIELD_META，不重启就是旧文案）。
- * 保留 hint（说明有用），只隐去重复的字段名。
- */
-const hideRowLabel = computed(
-  () => partial.value && (props.only?.length ?? 0) === 1 && Boolean(props.title),
-)
 
 /** LLM 提供商预设：切换 provider 时自动填充默认 base_url/model，省去手填。 */
 const LLM_PRESETS: Record<string, { base_url: string; model: string }> = {
@@ -78,7 +94,14 @@ function syncDraft(): void {
   saved.value = false
 }
 
-watch([remote, meta], syncDraft, { immediate: true, deep: true })
+// 保存任意一张卡会替换整份 sections。同步检查 saving，保留其它卡尚未提交的编辑。
+watch([remote, meta], () => {
+  if (dirty.value && !applying.value && (store.saving || store.hasDraftChanges)) return
+  syncDraft()
+}, { immediate: true, deep: true, flush: 'sync' })
+watch(() => store.saving, (saving) => {
+  if (!saving && dirty.value) store.hasDraftChanges = true
+})
 
 /** 当前应显示的字段（关键项 + 命中的条件项，高级项按需展开）。 */
 const visibleKeys = computed(() => {
@@ -89,12 +112,21 @@ const visibleKeys = computed(() => {
   }
   return resolveVisibleFields(props.section, allKeys.value, draft, showAdvanced.value)
 })
-const hiddenCount = computed(() =>
-  partial.value ? 0 : allKeys.value.length - visibleKeys.value.length,
+// 只算当前服务商实际可以展开的高级字段，避免把其它服务商的参数算进去。
+const hiddenCount = computed(() => partial.value ? 0 :
+  resolveVisibleFields(props.section, allKeys.value, draft, true).length
+    - resolveVisibleFields(props.section, allKeys.value, draft, false).length,
 )
-const canShowAdvanced = computed(() =>
-  partial.value ? false : hasHiddenFields(props.section, allKeys.value),
-)
+const openHint = ref('')
+
+/** 设置搜索可展开当前卡片的高级项，不改变服务商和本地草稿。 */
+function reveal(key: string): void {
+  collapsed.value = false
+  if (key && key !== 'api_key' && key !== 'fish_key' && !visibleKeys.value.includes(key)) {
+    showAdvanced.value = true
+  }
+}
+defineExpose({ reveal })
 
 /** 收起时在标题右侧露出的关键值摘要，不展开也能确认配置。 */
 const summary = computed(() =>
@@ -106,12 +138,6 @@ const summary = computed(() =>
 /** API Key 块只属于完整的 LLM 卡片，别跟着字段级拆分跑到别处 */
 const isLlm = computed(() => props.section === 'llm' && !partial.value)
 
-/**
- * 联网检索卡片也要 key（Tavily），同 LLM 的"只写不读明文"范式。
- *
- * 此前这块只认 `llm` —— 而 `[search]` 段连界面都没有，用户**无处配置搜索 key**，
- * 于是"联网检索不可用"永远无解（有实现、无入口）。
- */
 const isSearchKey = computed(() => props.section === 'search' && !partial.value)
 
 // 切换 LLM 提供商时，若 base_url/model 为空或仍是 openai 默认值则自动填充预设
@@ -140,6 +166,7 @@ watch(
 // ── S54：文件路径字段 → 系统选择框 ─────────────────────────────────────────
 /** 正在选择文件的字段 key（避免重复点、也给按钮一个 busy 态）。 */
 const picking = ref('')
+onBeforeUnmount(() => { picking.value = '' })
 
 /**
  * 为「文件路径」字段调起系统文件框（TTS 参考音频 / 参考转写）。
@@ -157,7 +184,7 @@ async function pickFile(key: string): Promise<void> {
       multiple: false,
       title: `选择${field?.label ?? '文件'}`,
     })
-    if (res && !res.canceled && res.paths.length) {
+    if (picking.value === key && res && !res.canceled && res.paths.length) {
       draft[key] = res.paths[0]
       markDirty()
     }
@@ -170,12 +197,14 @@ async function pickFile(key: string): Promise<void> {
 
 function markDirty(): void {
   dirty.value = true
+  store.hasDraftChanges = true
   saved.value = false
 }
 
 function buildPatch(): Record<string, unknown> {
   const patch: Record<string, unknown> = {}
   for (const [k, m] of Object.entries(meta.value)) {
+    if (partial.value && !props.only?.includes(k)) continue
     const v = draft[k]
     if (m.type === 'int') patch[k] = Math.round(Number(v) || 0)
     else if (m.type === 'float') patch[k] = Number(v) || 0
@@ -191,6 +220,7 @@ async function apply(): Promise<void> {
   applyError.value = ''
   try {
     await store.applySection(props.section, buildPatch())
+    if (isSearchKey.value) emit('search-updated')
     saved.value = true
     setTimeout(() => { saved.value = false }, 2000)
   } catch (e) {
@@ -223,13 +253,16 @@ async function refreshKeyStatus(): Promise<void> {
 
 async function saveKey(): Promise<void> {
   const key = keyInput.value.trim()
-  if (!key) return
+  if (!key || keySaving.value || store.switching) return
   keySaving.value = true
   keyError.value = ''
   try {
-    keyStatus.value = isLlm.value
-      ? (await api.setLlmKey(key)).status
-      : (await api.setSearchKey(key)).status
+    const result = isLlm.value ? await api.setLlmKey(key) : await api.setSearchKey(key)
+    keyStatus.value = result.status
+    if ('persisted' in result && result.persisted === false) {
+      keyError.value = '系统凭据库不可用，密钥仅本次运行有效。'
+    }
+    if (isSearchKey.value) emit('search-updated')
     keyInput.value = ''
   } catch (e) {
     keyError.value = e instanceof Error ? e.message : String(e)
@@ -252,41 +285,59 @@ function plainHint(text: string): string {
 </script>
 
 <template>
-  <div class="sf-card">
-    <div class="sf-head" @click="!dirty && (collapsed = !collapsed)">
-      <Icon
-        class="sf-chevron"
-        :class="{ open: !collapsed }"
-        icon="solar:alt-arrow-right-bold"
-        width="14" />
-      <div class="sf-heading">
-        <h3 class="sf-title">{{ cardTitle }}</h3>
-        <p v-if="cardSubtitle" class="sf-subtitle">{{ cardSubtitle }}</p>
-      </div>
-      <span v-if="dirty" class="pill pill-warn">未保存</span>
-      <span v-else-if="saved" class="pill pill-ok">已保存</span>
-      <span v-else-if="collapsed && summary" class="sf-summary" :title="summary">{{ summary }}</span>
-    </div>
+  <section class="sf-card" :data-section="section">
+    <h3 class="sf-title">
+      <button
+        class="sf-head"
+        type="button"
+        :disabled="dirty"
+        :aria-expanded="!collapsed"
+        :title="cardSubtitle"
+        @click="collapsed = !collapsed">
+        <Icon class="sf-icon" :icon="`solar:${sectionIcons[section] ?? 'tuning-2'}-linear`" width="20" />
+        <span class="sf-heading">{{ cardTitle }}</span>
+        <span v-if="shared" class="sf-scope" title="此项由所有角色共用">共享</span>
+        <span v-if="restart" class="pill pill-warn">重启引擎生效</span>
+        <span v-if="dirty" class="pill pill-warn">未保存</span>
+        <span v-else-if="saved" class="pill pill-ok" role="status">已保存</span>
+        <span v-else-if="collapsed && summary" class="sf-summary" :title="summary">{{ summary }}</span>
+        <Icon class="sf-chevron" :class="{ open: !collapsed }" icon="solar:alt-arrow-right-linear" width="16" />
+      </button>
+    </h3>
 
-    <template v-if="!collapsed">
-      <div class="sf-body">
-        <div v-for="key in visibleKeys" :key="key" class="sf-row">
-          <label class="sf-label" :for="`${section}-${key}`">
-            <!-- 单字段卡隐去与卡标题重复的字段名；但若连 hint 都没有，就必须留着
-                 （否则整行一个字都没有，用户不知道该填什么） -->
-            <span v-if="!hideRowLabel || !meta[key].hint" class="sf-label-text">{{ meta[key].label }}</span>
-            <span v-if="meta[key].hint" class="sf-hint">{{ plainHint(meta[key].hint) }}</span>
-          </label>
+    <div v-if="!collapsed" class="sf-panel" :inert="applying">
+      <div v-if="visibleKeys.length" class="sf-body">
+        <div v-for="key in visibleKeys" :key="key" class="sf-row" :data-field="key">
+          <div class="sf-label">
+            <label :for="`${section}-${key}`" :title="key">
+              {{ key === 'memory_subject' && partial ? '归属名称' : meta[key].label }}
+            </label>
+            <button
+              v-if="meta[key].hint && section !== 'capability'"
+              class="sf-info"
+              type="button"
+              :title="plainHint(meta[key].hint)"
+              :aria-label="`${meta[key].label}说明`"
+              :aria-expanded="openHint === key"
+              @click="openHint = openHint === key ? '' : key">
+              <Icon icon="solar:question-circle-linear" width="15" />
+            </button>
+          </div>
 
           <div class="sf-control">
             <!-- bool -->
             <button
               v-if="meta[key].type === 'bool'"
               type="button"
+              :id="`${section}-${key}`"
               class="sf-switch"
+              role="switch"
+              :aria-checked="Boolean(draft[key])"
               :class="{ on: Boolean(draft[key]) }"
               @click="draft[key] = !draft[key]; markDirty()">
-              <span class="sf-switch-thumb"></span>
+              <span class="sf-switch-thumb">
+                <ConsoleMark :role="consoleRole(store.character?.active_id)" />
+              </span>
             </button>
 
             <!-- select -->
@@ -296,7 +347,9 @@ function plainHint(text: string): string {
               v-model="draft[key]"
               class="sf-input"
               @change="markDirty">
-              <option v-for="opt in meta[key].options" :key="opt" :value="opt">{{ opt }}</option>
+              <option v-for="opt in meta[key].options" :key="opt" :value="opt" :title="opt">
+                {{ optionLabel(key, opt) }}
+              </option>
             </select>
 
             <!-- number -->
@@ -318,12 +371,12 @@ function plainHint(text: string): string {
                 v-model="draft[key]"
                 type="text"
                 class="sf-input"
-                placeholder="点右侧「选择文件」，也可手填路径"
+                placeholder="文件路径"
                 @input="markDirty" />
               <button
                 type="button"
                 class="btn sf-pick-btn"
-                :disabled="picking === key"
+                :disabled="!!picking"
                 @click="pickFile(key)">
                 <Icon icon="solar:folder-open-bold" width="12" />
                 {{ picking === key ? '选择中…' : '选择文件' }}
@@ -340,209 +393,222 @@ function plainHint(text: string): string {
               :placeholder="meta[key].type === 'string_list' ? '以空格分隔' : ''"
               @input="markDirty" />
           </div>
+          <p v-if="openHint === key && meta[key].hint" class="sf-hint">{{ plainHint(meta[key].hint) }}</p>
+          <p v-else-if="section === 'capability' && key === 'profile' && meta[key].hint" class="sf-hint">
+            {{ plainHint(meta[key].hint) }}
+          </p>
+          <p v-else-if="section === 'systemd' && key === 'approval_mode' && draft[key] === 'auto'" class="sf-hint warning">
+            自动审批不会弹窗确认。
+          </p>
+          <p v-else-if="section === 'transaction' && key === 'keep'" class="sf-hint">
+            超出数量的旧记录和备份会自动清除。
+          </p>
+          <p v-else-if="key === 'siliconflow_key'" class="sf-hint">
+            留空可从本机凭据库读取密钥。
+          </p>
+          <p v-if="key === 'siliconflow_reference_wav'" class="sf-hint">
+            克隆时参考音频和转写将发送给 SiliconFlow。
+          </p>
         </div>
+      </div>
+
+      <div v-if="visibleKeys.length || hiddenCount" class="sf-foot">
+        <button
+          v-if="hiddenCount"
+          class="sf-advanced-toggle"
+          :aria-expanded="showAdvanced"
+          @click="showAdvanced = !showAdvanced">
+          <Icon icon="solar:alt-arrow-down-linear" width="14" />
+          {{ showAdvanced ? '收起高级项' : `高级选项 · ${hiddenCount}` }}
+        </button>
+        <span v-if="applyError" class="sf-error" role="alert">{{ applyError }}</span>
+        <button
+          v-if="visibleKeys.length"
+          class="btn btn-primary"
+          :disabled="!dirty || applying || store.saving || store.switching || store.loading || !!picking"
+          @click="apply">
+          {{ applying ? '保存中…' : '保存设置' }}
+        </button>
       </div>
 
       <FishKeySettings v-if="section === 'tts' && draft.provider === 'fish'" />
 
-      <!-- 高级字段开关：默认收起，避免参数淹没用户 -->
-      <button
-        v-if="canShowAdvanced"
-        class="sf-advanced-toggle"
-        @click="showAdvanced = !showAdvanced">
-        {{ showAdvanced ? '收起高级项' : `显示高级项（${hiddenCount}）` }}
-      </button>
-
-      <!-- API Key：独立块，只写不读明文（LLM 与联网检索同范式，key 都进 keychain） -->
-      <div v-if="isLlm || isSearchKey" class="sf-key">
+      <!-- 凭证与角色参数独立保存，密钥只写不回显。 -->
+      <div v-if="isLlm || isSearchKey" class="sf-key" data-field="api_key">
         <div class="sf-key-head">
-          <span class="sf-key-label">{{ isSearchKey ? 'DeepSeek Search API Key' : 'API Key' }}</span>
+          <Icon icon="solar:key-square-linear" width="17" />
+          <label :for="`${section}-api_key`">{{ isSearchKey ? 'DeepSeek Search API Key' : 'API Key' }}</label>
+          <span class="sf-scope">本机凭据库 · 角色共用</span>
           <span
+            role="status"
             class="pill"
             :class="keyStatus === 'set' ? 'pill-ok' : keyStatus === 'failed' ? 'pill-err' : 'pill-warn'">
-            {{
-              keyStatus === 'set'
-                ? '已设置'
-                : keyStatus === 'unset'
-                  ? '未设置'
-                  : keyStatus === 'failed'
-                    ? '读取失败'
-                    : '读取中…'
-            }}
+            {{ keyStatus === 'set' ? '已设置' : keyStatus === 'unset' ? '未设置' : keyStatus === 'failed' ? '读取失败' : '读取中…' }}
           </span>
         </div>
         <div class="sf-key-form">
           <input
+            :id="`${section}-api_key`"
             v-model="keyInput"
             type="password"
+            autocomplete="off"
             class="sf-input"
-            placeholder="粘贴 API Key"
-            @keydown.enter="saveKey" />
-          <button class="btn btn-primary" :disabled="keySaving || !keyInput.trim()" @click="saveKey">
-            {{ keySaving ? '保存中…' : '保存' }}
+            :disabled="keySaving"
+            :placeholder="keyStatus === 'set' ? '输入新密钥以更换' : '输入密钥'"
+            @keydown.enter="!$event.isComposing && saveKey()" />
+          <button class="btn" :disabled="keySaving || !keyInput.trim() || store.switching" @click="saveKey">
+            {{ keySaving ? '保存中…' : '保存密钥' }}
           </button>
         </div>
-        <p v-if="isSearchKey" class="sf-hint">
-          key 只存系统凭据库（keychain），<b>不写进配置文件</b>；保存后会自动重建工具注册，
-          之后聊天坞的联网开关才真正可用。
-        </p>
-        <p v-if="keyError" class="sf-error">{{ keyError }}</p>
+        <p v-if="keyError" class="sf-error" role="alert">{{ keyError }}</p>
       </div>
-
-      <div class="sf-foot">
-        <span v-if="applyError" class="sf-error">{{ applyError }}</span>
-        <span v-else-if="dirty" class="sf-foot-hint">有改动未保存</span>
-        <span v-else></span>
-        <button class="btn btn-primary" :disabled="!dirty || applying || store.saving" @click="apply">
-          {{ applying ? '保存中…' : '保存' }}
-        </button>
-      </div>
-    </template>
-  </div>
+    </div>
+  </section>
 </template>
 
 <style scoped>
 .sf-card {
+  --gutter: clamp(14px, 2.1vw, 24px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
-  overflow: hidden;
   box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
-
+.sf-title { margin: 0; font-size: 16px; }
 .sf-head {
   display: flex;
-  align-items: flex-start;
-  /* 空间不足时让徽标/摘要换行，避免把卡片标题压成一字一列 */
+  align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--card-head);
+  padding: 16px var(--gutter);
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
   cursor: pointer;
-  user-select: none;
+  transition: background var(--dur-fast) var(--ease);
 }
-.sf-chevron {
-  color: var(--muted);
-  flex-shrink: 0;
-  margin-top: 3px;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
+.sf-head:not(:disabled):hover { background: var(--card-head); }
+.sf-head:disabled { opacity: 1; cursor: default; }
+.sf-head:focus-visible { outline-offset: -4px; }
+.sf-icon, .sf-key-head svg { color: var(--accent-ink); }
+.sf-heading { font-family: var(--display); font-weight: 650; letter-spacing: .05em; }
+.sf-scope { font-size: 11px; color: var(--muted); font-weight: 400; }
+.sf-chevron { margin-left: auto; color: var(--muted); transition: transform .24s var(--ease); }
 .sf-chevron.open { transform: rotate(90deg); }
-/* 给标题一个不可再缩的下限：宁可右侧徽标换行，也不让中文竖排 */
-.sf-heading { flex: 1 1 200px; min-width: 200px; }
-
-/* 收起时的关键值摘要：等宽小字 + 省略号，不抢标题的视觉重量 */
 .sf-summary {
-  flex-shrink: 0;
-  max-width: 42%;
-  font-size: 11.5px;
-  color: var(--muted);
-  font-family: ui-monospace, monospace;
+  margin-left: auto;
+  max-width: 40%;
+  font: 12px ui-monospace, monospace;
+  color: var(--text-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sf-title { margin: 0; font-size: 14px; font-weight: 600; }
-.sf-subtitle {
-  margin: 3px 0 0;
-  font-size: 11.5px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.sf-body { padding: 4px 18px; }
+.sf-summary + .sf-chevron { margin-left: 0; }
+.sf-body { padding-inline: var(--gutter); }
 .sf-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 58%);
+  gap: 6px 16px;
   align-items: center;
-  gap: 16px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 0;
+  border-top: 1px solid var(--border-soft);
 }
-.sf-row:last-child { border-bottom: none; }
-
-.sf-label { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.sf-label-text { font-size: 13px; }
-.sf-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
-
-.sf-control { width: 230px; display: flex; justify-content: flex-end; flex-shrink: 0; }
+.sf-label { display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--text-soft); }
+.sf-label label { overflow-wrap: anywhere; }
+.sf-row:focus-within .sf-label { color: var(--accent-ink); }
+.sf-info, .sf-advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.sf-info { flex-shrink: 0; width: 24px; height: 24px; padding: 0; border-radius: 50%; }
+.sf-info[aria-expanded=true], .sf-info:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.sf-hint, .sf-error {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  margin: 0;
+}
+.sf-error { color: var(--err); }
+.warning { color: var(--warn); }
+.sf-control { display: flex; justify-content: flex-end; min-width: 0; }
 .sf-input {
   width: 100%;
-  padding: 7px 11px;
+  min-width: 0;
+  padding: 8px 11px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--input);
   color: var(--text);
+  font: inherit;
   font-size: 13px;
-  outline: none;
-  font-family: inherit;
-  transition: border-color var(--dur-fast) ease;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.sf-input:focus { border-color: var(--accent); }
-.sf-input-num { width: 120px; text-align: right; }
-
-/* S54：文件路径字段（输入框 + 选择按钮） */
-.sf-pick { display: flex; align-items: center; gap: 8px; width: 100%; }
-.sf-pick .sf-input { flex: 1; min-width: 0; }
-.sf-pick-btn {
-  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
-  padding: 6px 11px; font-size: 12.5px; white-space: nowrap;
-}
-.sf-pick-btn:disabled { opacity: 0.55; cursor: default; }
-
+.sf-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sf-input-num { max-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.sf-pick, .sf-key-form { display: flex; align-items: center; gap: 8px; width: 100%; }
+.sf-pick .sf-input, .sf-key-form .sf-input { flex: 1; }
+.sf-pick-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; font-size: 12px; }
 .sf-switch {
   position: relative;
   width: 42px;
-  height: 23px;
+  height: 24px;
   border-radius: 999px;
   border: none;
-  background: var(--border);
+  background: color-mix(in srgb, var(--muted) 42%, var(--card));
   cursor: pointer;
-  transition: background var(--dur-fast);
+  transition: background .22s var(--ease);
 }
 .sf-switch.on { background: var(--accent); }
 .sf-switch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 19px;
-  height: 19px;
+  display: grid;
+  place-items: center;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #fff;
-  transition: transform var(--dur-fast);
+  background: var(--on-accent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 12%, transparent);
+  transition: transform .24s var(--ease), width .14s var(--ease);
 }
-.sf-switch.on .sf-switch-thumb { transform: translateX(19px); }
-
-.sf-advanced-toggle {
-  display: block;
-  width: 100%;
-  padding: 8px 18px;
-  border: none;
-  border-top: 1px solid var(--border-soft);
-  background: transparent;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
+.sf-switch-thumb svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  opacity: 0;
+  transform: rotate(-30deg) scale(.4);
+  transition: transform .24s var(--ease), opacity .2s;
 }
-.sf-advanced-toggle:hover { background: var(--btn-hover-bg); color: var(--text); }
-
-.sf-key { padding: 14px 18px; border-top: 1px solid var(--border-soft); }
-.sf-key-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.sf-key-label { font-size: 12px; font-weight: 600; }
-.sf-key-form { display: flex; gap: 8px; }
-.sf-key-form .sf-input { flex: 1; }
-
-.sf-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--border);
-  background: var(--card-head);
+.sf-switch.on .sf-switch-thumb svg { opacity: 1; transform: none; }
+.sf-switch.on .sf-switch-thumb { transform: translateX(18px); }
+.sf-switch:active .sf-switch-thumb { width: 22px; }
+.sf-switch:active.on .sf-switch-thumb { transform: translateX(14px); }
+.sf-foot, .sf-key-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sf-foot { padding: 10px var(--gutter) 14px; border-top: 1px solid var(--border-soft); }
+.sf-foot .btn { margin-left: auto; }
+.sf-advanced-toggle { gap: 6px; font-size: 12px; color: var(--text-soft); padding: 8px 0; }
+.sf-advanced-toggle:hover { color: var(--accent-ink); }
+.sf-advanced-toggle svg { transition: transform .25s var(--ease); }
+.sf-advanced-toggle[aria-expanded=true] svg { transform: rotate(-180deg); }
+.sf-key { display: grid; gap: 10px; padding: 16px var(--gutter); border-top: 1px solid var(--border-soft); background: var(--card-head); }
+.sf-key-head { font-size: 13px; font-weight: 600; gap: 7px; }
+.sf-key-head .pill { margin-left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-row, .sf-hint, .sf-key { animation: sf-enter .24s var(--ease); }
 }
-.sf-foot-hint { font-size: 12px; color: var(--warn); }
-.sf-error { font-size: 12px; color: var(--err); }
+@keyframes sf-enter { from { opacity: .55; transform: translateY(-3px); } }
 </style>

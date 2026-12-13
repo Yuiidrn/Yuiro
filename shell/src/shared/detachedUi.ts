@@ -10,7 +10,14 @@ export interface DetachedState {
   anchor: UiRect
   viewport: { width: number; height: number }
   gap?:number
-  speech: { edgeAvoidance?:boolean; sources?:{title:string;url:string}[]; text: string; visible: boolean; width: number; alpha: number; offsetX: number; offsetY: number;side?:'left'|'right';anchorY?:number;tailSide?:'left'|'right';headY?:number;tipY?:number;line?:{mouthX:number;mouthY:number;fontSize:number;color:string;stroke:number;rise?:number;bend?:number} }
+  speech: {
+    motif?: import('./outfits').ReplyMotif
+    /** 同一条回复的句子增量共用 id；重置、重试、切角后必须更换。 */
+    id?: string
+    finish?: boolean
+    tailLength?: number
+    availableHeight?: number
+    edgeAvoidance?:boolean; sources?:{title:string;url:string}[]; text: string; visible: boolean; width: number; alpha: number; offsetX: number; offsetY: number;side?:'top'|'left'|'right';anchorY?:number;tailSide?:'bottom'|'left'|'right';headY?:number;tipY?:number;line?:{mouthX:number;mouthY:number;fontSize:number;color:string;stroke:number;rise?:number;bend?:number} }
   results: { title: string; note?:string; kind: string; items: Record<string, unknown>[]; width: number; alpha: number; side: 'left' | 'right'; offsetX: number; offsetY: number; playback?:ClientPlayback|null;busy?:boolean;musicNotice?:MusicNotice|null } | null
   sources?: DetachedState['results']
   songClips?: DetachedState['results']

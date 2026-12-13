@@ -202,10 +202,7 @@ defineExpose({ load })
     <div class="kp-head">
       <div>
         <h3 class="bubble-title">知识库</h3>
-        <p class="hint">
-          你给她的资料 —— 她会当成<b>已经看过的东西</b>，回答时可以引用。
-          <span v-if="data?.stats?.chunks" class="kp-count">{{ data.stats.chunks }} 块</span>
-        </p>
+        <span v-if="data?.stats?.chunks" class="kp-count">{{ data.stats.chunks }} 块</span>
       </div>
       <button class="btn" :disabled="loading" @click="load">
         <Icon icon="solar:refresh-bold" width="12" /> 刷新
@@ -235,11 +232,9 @@ defineExpose({ load })
 
     <!-- 空状态：说清它该装什么（正确定位），避免又变成"仓库文档收纳盒" -->
     <div v-else-if="!loading" class="kp-empty">
-      <p class="kp-empty-title">还是空的</p>
+      <p class="kp-empty-title">暂无资料</p>
       <p class="kp-empty-hint">
-        这里适合放<b>你想让她知道的资料</b>：说明书、专业资料、你写的笔记、喜欢的书摘。
-        放这里的每一段都会在对话前带上（占上下文），所以别放开发文档 / 路线图这类东西 ——
-        她会当成常识在闲聊里说出来。
+        导入的内容会进入对话上下文。
       </p>
     </div>
 
@@ -252,7 +247,7 @@ defineExpose({ load })
         <button class="btn" :disabled="busy" @click="pickDir">
           <Icon icon="solar:folder-bold" width="12" /> 选择目录
         </button>
-        <span class="kp-pick-hint">选文件可一次选多个；目录会递归导入</span>
+        <span class="kp-pick-hint">目录包含子文件夹</span>
       </div>
 
       <!-- 已选清单：看得见"这次要导入什么"，也能逐个移除 -->

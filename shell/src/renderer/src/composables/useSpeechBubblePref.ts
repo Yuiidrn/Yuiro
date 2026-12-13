@@ -1,5 +1,4 @@
-import type { Ref } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { createGlobalState, useLocalStorage } from '@vueuse/core'
 
 /**
  * 桌宠「回复气泡」（漫画说话云）外观偏好。
@@ -15,8 +14,8 @@ import { useLocalStorage } from '@vueuse/core'
  */
 
 export const SPEECH_BUBBLE_DEFAULTS = {
-  /** 最大宽度（px），对应 SpeechCloud 的 --cloud-max-w */
-  maxWidth: 190,
+  /** 最大宽度（px），独立回复窗口的正文宽度 */
+  maxWidth: 248,
   /** 底色不透明度 0.3~1，对应 SpeechCloud 的 --cloud-bg */
   alpha: 0.92,
   /** 整体左右微调（px，正数向右） */
@@ -30,24 +29,14 @@ const KEY_ALPHA = 'yuiro-speech-bubble-alpha'
 const KEY_OX = 'yuiro-speech-bubble-offset-x'
 const KEY_OY = 'yuiro-speech-bubble-offset-y'
 
-/** 模块级单例：两个窗口内各只有一份，避免多处调用产生多份状态。 */
-let cached: {
-  maxWidth: Ref<number>
-  alpha: Ref<number>
-  offsetX: Ref<number>
-  offsetY: Ref<number>
-  reset: () => void
-} | null = null
-
 function clamp(v: number, lo: number, hi: number, fallback: number): number {
   const n = Number(v)
   if (!Number.isFinite(n)) return fallback
   return Math.min(Math.max(n, lo), hi)
 }
 
-export function useSpeechBubblePref() {
-  if (cached) return cached
-
+// 设置页可以反复卸载，跨窗口偏好监听应跟随渲染进程的生命周期。
+export const useSpeechBubblePref = createGlobalState(() => {
   const maxWidth = useLocalStorage<number>(KEY_MAX_W, SPEECH_BUBBLE_DEFAULTS.maxWidth)
   const alpha = useLocalStorage<number>(KEY_ALPHA, SPEECH_BUBBLE_DEFAULTS.alpha)
   const offsetX = useLocalStorage<number>(KEY_OX, SPEECH_BUBBLE_DEFAULTS.offsetX)
@@ -74,9 +63,8 @@ export function useSpeechBubblePref() {
     offsetY.value = SPEECH_BUBBLE_DEFAULTS.offsetY
   }
 
-  cached = { maxWidth, alpha, offsetX, offsetY, reset }
-  return cached
-}
+  return { maxWidth, alpha, offsetX, offsetY, reset }
+})
 
 /** 把当前值组装成 CSS 变量（供 SpeechCloud 绑到包装元素上）。 */
 export function speechBubbleCssVars(maxWidth: number, alpha: number): Record<string, string> {

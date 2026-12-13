@@ -172,3 +172,31 @@ const geometry=handlers['detached:geometry']()
 assert(geometry.rawAnchor&&geometry.anchor&&geometry.work)
 assert(!('text' in geometry),'geometry IPC must not leak reply text')
 console.log('Shared preview/desktop placement: fixed, automatic, height changes, clipped model and geometry-only IPC passed.')
+
+// 实际增长过程不能改变指向。包括负坐标屏、顶边、左右靠边和有限上方空间。
+const {replySpace,replyPointer}=ctx.exports
+for(const origin of [-1280,0]){
+  const work={x:origin,y:30,width:1280,height:850}
+  const actor={x:origin+510,y:240,width:260,height:620}
+  const outline=[{x:actor.x+90,y:260,width:80,height:140},{x:actor.x+55,y:400,width:150,height:460}]
+  const speech={...state.speech,side:'top',tailLength:22,width:250,headY:.25,edgeAvoidance:true}
+  for(const size of [{width:112,height:86},{width:230,height:130},{width:250,height:400}]){
+    const area=replySpace(actor,actor,work,speech,12,outline)
+    const p=placeReplyPanel(actor,actor,work,size,speech,12,outline)
+    assert.equal(p.x+p.width/2,actor.x+130)
+    assert.equal(p.y+p.height,248)
+    assert(p.y>=work.y+8)
+    assert.equal(replyPointer(actor,actor,p,area,speech).tailSide,'bottom')
+    for(const x of [origin,origin+1020]){
+      const clipped={...actor,x,y:work.y}
+      const s=replySpace(clipped,clipped,work,speech)
+      const b=placeReplyPanel(clipped,clipped,work,size,speech)
+      const pointer=replyPointer(clipped,clipped,b,s,speech)
+      assert(!overlaps(b,clipped))
+      assert(b.x>=work.x+8&&b.x+b.width<=work.x+work.width-8)
+      assert.equal(pointer.tailSide,x===origin?'left':'right')
+      assert.equal(b.y+pointer.tipY,clipped.y+clipped.height*speech.headY)
+    }
+  }
+}
+console.log('宽高增长保持头顶尖角定点，双屏换侧与口部高度通过。')

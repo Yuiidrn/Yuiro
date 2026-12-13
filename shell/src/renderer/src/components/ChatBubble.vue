@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { animate } from 'animejs'
+import { animate, stagger } from 'animejs'
 
 const props = defineProps<{
   text: string
@@ -16,6 +16,8 @@ const emit = defineEmits<{
 
 const el = ref<HTMLDivElement>()
 const animating = ref(false)
+// 大段粘贴用整块入场，避免为每个字生成节点和动画。
+const popText = computed(() => animating.value && props.text.length <= 160 && !props.text.includes('\n'))
 
 const bubbleClass = computed(() => ({
   'c-bubble': true,
@@ -30,39 +32,37 @@ const chars = computed<string[]>(() => {
   return Array.from(seg.segment(props.text), (s) => s.segment)
 })
 
-/**
- * 入场动画（airi 两阶段 + PoppinText 逐字）：
- * 1. 边框缩放入场（scale 0.85→1, opacity 0→1, 120ms）
- * 2. 逐字 fade/popup（每字 translateY(3px)→0 + opacity 0→1，18ms 错峰，总时长封顶）
- */
 async function playEnterAnimation(): Promise<void> {
-  if (!el.value || !props.isNew) return
+  const bubble = el.value
+  if (!bubble || !props.isNew) return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    emit('animdone', props.index)
+    return
+  }
   animating.value = true
   await nextTick()
+  if (el.value !== bubble) return
 
-  const bubble = el.value
-  await animate(bubble, {
-    scale: [0.85, 1],
+  const charEls = bubble.querySelectorAll('.c-char')
+  const entrance = animate(bubble, {
+    scale: [.92, 1],
     opacity: [0, 1],
-    duration: 120,
-    easing: 'easeOutCubic',
+    duration: 200,
+    ease: 'outCubic',
   })
-
-  // 逐字弹出：错峰 delay，总时长随字数增长但有上限
-  const charEls = Array.from(bubble.querySelectorAll('.c-char'))
-  const per = 18
-  const maxDelay = 900
-  const capped = Math.min(charEls.length * per, maxDelay)
-  await Promise.all(charEls.map((ch, i) =>
-    animate(ch, {
+  if (charEls.length) {
+    await animate(charEls, {
       opacity: [0, 1],
       translateY: [3, 0],
-      duration: 220,
-      easing: 'easeOutQuad',
-      delay: Math.min(i * per, capped),
-    }),
-  ))
+      delay: stagger(Math.min(17, 520 / charEls.length), { start: 65 }),
+      duration: 180,
+      ease: 'outQuad',
+    })
+  } else {
+    await entrance
+  }
 
+  if (el.value !== bubble) return
   animating.value = false
   emit('animdone', props.index)
 }
@@ -80,36 +80,38 @@ watch(() => props.isNew, (val) => {
   <div ref="el" :class="bubbleClass">
     <img v-if="imageSrc" class="c-bubble-image" :src="imageSrc" alt="已发送的图片">
     <span v-if="text" class="c-bubble-text">
-      <span v-for="(ch, i) in chars" :key="i" class="c-char">{{ ch }}</span>
+      <template v-if="popText"><span v-for="(ch, i) in chars" :key="i" class="c-char">{{ ch }}</span></template>
+      <template v-else>{{ text }}</template>
     </span>
   </div>
 </template>
 
 <style scoped>
-/*
- * 聊天气泡：米白 / 米黄奶油。
- * 透明度按「不挡住桌宠模型」为基准 —— 半透 + 背景模糊，
- * 气泡压在模型上时仍能看清轮廓，不做成实心色块。
- */
 .c-bubble {
-  padding: 8px 13px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  width: fit-content;
+  max-height: min(23vh, 155px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: currentColor transparent;
+  transform-origin: bottom right;
   border-radius: 16px;
   font-size: var(--text-sm);
   line-height: 1.55;
   max-width: 86%;
-  word-break: break-word;
-  will-change: transform, opacity;
+  white-space: pre-wrap;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  box-shadow: 0 2px 10px rgba(120, 95, 60, 0.10);
+  box-shadow: var(--chat-shadow);
   border: 1px solid transparent;
 }
 .c-bubble.is-new {
   opacity: 0;
-  transform: scale(0.85);
+  transform: scale(.92);
 }
 
-/* 用户消息：暖琥珀，右下角收口（气泡指向发送者） */
 .c-bubble.role-user {
   align-self: flex-end;
   background: var(--msg-user-bg);
@@ -118,7 +120,6 @@ watch(() => props.isNew, (val) => {
   border-color: color-mix(in srgb, var(--msg-user-bg) 70%, transparent);
 }
 
-/* 助理消息：米白，左下角收口 */
 .c-bubble.role-assistant {
   align-self: flex-start;
   background: var(--msg-assistant-bg);
@@ -127,9 +128,6 @@ watch(() => props.isNew, (val) => {
   border-color: var(--chat-border);
 }
 
-.c-bubble-text {
-  display: inline;
-}
 .c-bubble-image {
   display: block;
   width: 48px;
@@ -143,7 +141,6 @@ watch(() => props.isNew, (val) => {
 }
 .c-char {
   display: inline-block;
-  will-change: opacity, transform;
 }
 .c-bubble.is-new .c-char {
   opacity: 0;

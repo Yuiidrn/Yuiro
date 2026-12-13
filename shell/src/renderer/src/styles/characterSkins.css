@@ -3,10 +3,288 @@
 :root[data-skin='cream']{--character-flower:#d3ae78;--character-wash:#faf0dd;--character-ink:#4a3b2a}
 :root[data-skin='lily']:not([data-theme='dark']){--bg:#f6f8f8;--card:#ffffff;--card-head:#f2f6f3;--border:#d6e1dd;--border-soft:#e7eeea;--text:#35434c;--text-soft:#53676c;--muted:#71837c;--accent:#58776a;--accent-soft:#e7efea;--accent-2:#a09bb5;--accent-2-soft:#eeedf4;--input:#ffffff;--btn-hover-bg:#edf3ef;--ok:#527a65;--warn:#967637;--err:#b45e67;--shadow-soft:0 3px 16px #536d6410;--shadow-lift:0 7px 24px #536d6419}
 :root[data-skin='lily'][data-theme='dark']{--bg:#1b2229;--card:#242d34;--card-head:#2b363c;--border:#435852;--border-soft:#35453f;--text:#edf4f1;--text-soft:#c6d5d0;--muted:#9cafa8;--accent:#bad3c5;--accent-soft:#bad3c520;--accent-2:#c3bcd9;--accent-2-soft:#c3bcd920;--input:#20292f;--btn-hover-bg:#ffffff0d;--ok:#9ac4ab;--warn:#d6bd85;--err:#e5a0aa}
-/* 花纹仅出现在非交互的标题留白，禁止遮盖内容或命中层。 */
-.dev-shell .sidebar{position:relative}
-:root[data-skin='lily'] .dev-shell .sidebar::after{content:'✧';position:absolute;right:18px;bottom:18px;font-size:32px;color:var(--character-flower);opacity:.25;pointer-events:none}
-:root[data-skin='cream'] .dev-shell .sidebar::after{content:'✦';position:absolute;right:18px;bottom:18px;font-size:26px;color:var(--character-flower);opacity:.25;pointer-events:none}
 
-:root[data-skin='lily'] .shell-root{--chat-surface:rgba(255,255,255,.8);--chat-surface-solid:rgba(255,255,255,var(--dock-alpha,.93));--chat-border:#d6e1dd;--chat-text:#35434c;--chat-text-soft:#53676c;--chat-muted:#71837c;--chat-accent:#58776a;--chat-accent-soft:#58776a20;--chat-shadow:0 8px 26px #536d641a;--chat-input-bg:#ffffffaa;--chat-input-text:#35434c;--chat-input-placeholder:#71837c;--msg-user-bg:#58776a;--msg-user-text:#fff;--msg-assistant-bg:#ffffffdd;--msg-assistant-text:#35434c}
-:root[data-skin='lily'] .shell-root[data-theme='dark']{--chat-surface:#242d34cc;--chat-surface-solid:rgba(36,45,52,var(--dock-alpha,.93));--chat-border:#435852;--chat-text:#edf4f1;--chat-text-soft:#c6d5d0;--chat-muted:#9cafa8;--chat-accent:#bad3c5;--chat-accent-soft:#bad3c520;--chat-input-bg:#20292faa;--chat-input-text:#edf4f1;--chat-input-placeholder:#9cafa8;--msg-user-bg:#bad3c5;--msg-user-text:#242d34;--msg-assistant-bg:#242d34cc;--msg-assistant-text:#edf4f1}
+/* 聊天坞用桌宠自己的明暗偏好。限定窗口，避免与调试台、日记、独立回复窗互相覆盖。 */
+:root[data-skin='lily'] .shell-root {
+  --dock-pin: url('./hotaru-pins.svg');
+  --dock-charm: url('./hotaru-thorns.svg');
+}
+:root[data-skin='lily'] .shell-root[data-motif='jasmine'] {
+  --dock-pin: url('./hotaru-jasmine.svg');
+}
+:root[data-skin='cream'] .shell-root {
+  /* 小海龟戴着耳机，右侧的短旋律落在像素心上。 */
+  --dock-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20'%3E%3Cg stroke='%23465773' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M2 12h4Q12 3 21 10Q23 3 29 7Q35 15 24 15L21 18H18V16H12L9 18H6L7 15Z' fill='%2395eadc'/%3E%3Cpath d='M5 13Q6 2 15 4Q21 4 23 13Z' fill='%2361bfcd'/%3E%3Cpath d='M11 12Q11 6 15 6Q19 7 19 12' fill='none' stroke='%23ddfff8'/%3E%3Cpath d='M19 9Q19 2 25 2Q31 2 31 9' fill='none' stroke='%23f083ad' stroke-width='2'/%3E%3Crect x='18' y='8' width='5' height='6' rx='2' fill='%23ffacc7'/%3E%3C/g%3E%3Ccircle cx='27' cy='10' r='1.2' fill='%23313153'/%3E%3C/svg%3E");
+  --dock-charm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 26'%3E%3Cpath d='M14 9h5v5h-5zM34 17h4v4h-4z' fill='%23ef8ab1'/%3E%3Cpath d='M22 12h4V5h4v2h2v3h-3V8h-1v8h-2v1h-5v-4h1Z' fill='%2355c3d5'/%3E%3Cpath fill='%23ff91b5' stroke='%23b03965' stroke-width='1.3' d='M47 7h3V4h6v3h4V4h6v3h3v8h-3v3h-3v3h-3v3h-4v-3h-3v-3h-3v-3h-3Z'/%3E%3Cpath d='M51 8h4v3h-4Z' fill='white'/%3E%3Cpath d='M74 7v3h-3v3h3v3h3v-3h3v-3h-3V7Z' fill='%2355c3d5'/%3E%3C/svg%3E");
+}
+
+:root[data-skin] .shell-root {
+  --chat-surface: rgba(var(--chat-paper), .96);
+  --chat-surface-solid: rgba(var(--chat-paper), var(--dock-alpha, .93));
+  --chat-accent-soft: color-mix(in srgb, var(--chat-accent) 12%, transparent);
+  --chat-text-soft: color-mix(in srgb, var(--chat-text) 78%, var(--chat-highlight));
+  --chat-muted: color-mix(in srgb, var(--chat-text) 66%, rgb(var(--chat-paper)));
+  --chat-shadow: 0 5px 18px #19183a1c, 0 1px 4px #19183a12, inset 0 1px #ffffff3a;
+  --chat-input-bg: transparent;
+  --chat-input-text: var(--chat-text);
+  --chat-input-placeholder: var(--chat-muted);
+  --msg-user-bg: var(--chat-accent);
+  --msg-user-text: rgb(var(--chat-paper));
+  --msg-assistant-bg: var(--chat-surface);
+  --msg-assistant-text: var(--chat-text);
+  --chat-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+:root[data-skin] .shell-root .chat-dock {
+  container: dock / inline-size;
+}
+:root[data-skin] .shell-root .chat-dock:has(.dock-menu-panel, .mdev-pop) { z-index: 46; }
+:root[data-skin] .shell-root .chat-dock:not(.voice-only) .composer {
+  --dock-control: clamp(20px, 9.4cqw, 34px);
+  padding-inline: clamp(4px, 2cqw, 9px);
+  transition: box-shadow 240ms var(--chat-ease), border-color 200ms;
+}
+:root[data-skin] .shell-root .composer:has(.chat-input)::before,
+:root[data-skin] .shell-root .composer:has(.chat-input)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: clamp(10px, 8cqw, 30px);
+  top: -8px;
+  width: 30px;
+  height: 15px;
+  background: var(--dock-pin) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #30224424);
+  transition: transform 380ms var(--chat-ease), opacity 140ms;
+}
+:root[data-skin='lily'] .shell-root .composer:has(.chat-input)::before {
+  left:auto; right:1px; top:-12px; width:19px; height:21px;
+}
+:root[data-skin] .shell-root[data-motif='jasmine'] .composer:has(.chat-input)::before {
+  top:-12px;right:-4px;width:27px;height:32px;
+}
+:root[data-skin='cream'] .shell-root .composer:has(.chat-input)::before {
+  top: -15px;
+  width: 33px;
+  height: 19px;
+}
+:root[data-skin] .shell-root .composer:has(.chat-input)::after {
+  left: auto;
+  top: auto;
+  bottom: -10px;
+  right: 12px;
+  width: min(72px, 31cqw);
+  height: 21px;
+  background-image: var(--dock-charm);
+  transform-origin: 82% 45%;
+}
+:root[data-skin] .shell-root[data-motif='pins'] .composer:has(.chat-input)::after { content:none }
+:root[data-skin] .shell-root[data-motif='jasmine'] .composer:has(.chat-input)::after {
+  left:-3px; right:auto; bottom:-5px; transform-origin:15% 45%;
+}
+:root[data-skin] .shell-root .composer:focus-within::before { transform: translateY(-2px) rotate(-5deg); }
+:root[data-skin] .shell-root .composer:focus-within::after { transform: rotate(-5deg); }
+:root[data-skin] .shell-root .chat-dock:has(.sent-line, .mdev-pop, .dock-menu-panel) .composer::before {
+  opacity: 0;
+  transform: translateY(3px);
+}
+:root[data-skin] .shell-root .composer:has(.composer-voice)::after { content: none; }
+
+:root[data-skin] .shell-root .composer-main { gap: clamp(0px, 1.5cqw - 2px, 5px); }
+:root[data-skin] .shell-root .composer-main :is(.cbtn, .mdev-btn) {
+  width: var(--dock-control);
+  height: min(var(--dock-control), var(--dock-h, 44px) - 6px);
+  padding: 0;
+  transition: background-color 180ms, color 180ms, box-shadow 220ms, transform 230ms var(--chat-ease);
+}
+:root[data-skin] .shell-root .composer-main .cbtn:enabled:hover { transform: translateY(-1px); }
+:root[data-skin] .shell-root .composer-main .cbtn:enabled:active { transform: scale(.91); }
+:root[data-skin] .shell-root .composer-main .mic-btn:not(.recording) { color: var(--chat-accent); }
+:root[data-skin] .shell-root .composer-main .send-btn {
+  color: var(--msg-user-text);
+  background-color: var(--chat-accent);
+  box-shadow: 0 2px 5px var(--chat-accent-soft);
+}
+:root[data-skin] .shell-root .composer-main .send-btn:disabled {
+  opacity: .8;
+  background: var(--chat-wash);
+  color: var(--chat-muted);
+  box-shadow: none;
+}
+:root[data-skin] .shell-root .send-btn svg { transition: transform 260ms var(--chat-ease); }
+:root[data-skin] .shell-root .send-btn:hover:enabled svg { transform: translate(1px, -1px) rotate(9deg); }
+:root[data-skin] .shell-root .composer-main .search-btn.on {
+  color: var(--msg-user-text);
+  background: var(--chat-accent);
+}
+:root[data-skin] .shell-root .chat-input {
+  caret-color: var(--chat-accent);
+  line-height: 1.2;
+  padding-block: 0;
+  padding-inline: clamp(1px, 2cqw - 2px, 8px);
+  text-overflow: ellipsis;
+}
+:root[data-skin] .shell-root .chat-input:focus { text-overflow: clip; }
+:root[data-skin] .shell-root .chat-attachment img { box-shadow: 0 0 0 1px var(--chat-border); }
+:root[data-skin] .shell-root .voice-error { color: var(--chat-text); overflow-wrap: anywhere; }
+:root[data-skin] .shell-root .voice-error .cbtn { width: auto; color: var(--chat-accent); }
+:root[data-skin] .shell-root .ms-item.on {
+  color: var(--msg-user-text);
+  animation: none;
+}
+:root[data-skin] .shell-root .mic-state { gap: clamp(2px, 1.3cqw, 5px); }
+:root[data-skin] .shell-root .ms-item { padding: 0 clamp(2px, 3cqw - 4px, 7px); }
+:root[data-skin] .shell-root .ml-fill {
+  background: var(--chat-accent);
+}
+:root[data-skin] .shell-root .voice-only .composer { backdrop-filter: none; }
+
+/* 设备与快捷菜单相对于整条输入栏定位，缩到最小宽度也能切换设备。 */
+:root[data-skin] .shell-root :is(.mdev.bare, .dock-menu) { position: static; }
+:root[data-skin] .shell-root .mdev.bare { display: flex; flex: none; }
+:root[data-skin] .shell-root .mdev.bare .mdev-btn {
+  border: none;
+  color: var(--chat-text-soft);
+  background: transparent;
+  justify-content: center;
+  border-radius: 99px;
+  gap: 1px;
+}
+:root[data-skin] .shell-root .mdev.bare:is(.open, :hover) .mdev-btn {
+  background: var(--chat-accent-soft);
+  color: var(--chat-accent);
+}
+@container dock (max-width: 260px) {
+  :root[data-skin] .shell-root .chat-dock.voice-only .composer-voice .ms-item:not(.on) { display: none; }
+  :root[data-skin] .shell-root .mdev.bare .mdev-btn { width: 16px; }
+  :root[data-skin] .shell-root .mdev.bare .mdev-btn svg { display: none; }
+  :root[data-skin] .shell-root .mdev.bare .mdev-caret { opacity: 1; font-size: 13px; }
+  :root[data-skin] .shell-root .composer-main > .cbtn svg,
+  :root[data-skin] .shell-root .barge-btn svg { width: 14px; }
+}
+:root[data-skin] .shell-root :is(.dock-menu-panel, .mdev-pop) {
+  box-sizing: border-box;
+  bottom: calc(100% + 10px);
+  min-width: 0;
+  width: min(100%, 215px);
+  max-height: min(285px, 52vh);
+  overflow: auto;
+  padding: 6px;
+  transform-origin: right bottom;
+}
+:root[data-skin] .shell-root .mdev-pop {
+  width: min(100%, 268px);
+  transform-origin: left bottom;
+}
+:root[data-skin] .shell-root :is(.dock-menu-panel, .mdev-pop, .perf-gallery, .session-panel, .plan-card, .activity-line, .song-desktop-control, .voice-only .voice-error, .fade-notice-card) {
+  color: var(--chat-text);
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-border);
+  box-shadow: var(--chat-shadow);
+  backdrop-filter: blur(18px) saturate(1.15);
+  scrollbar-width: thin;
+  scrollbar-color: var(--chat-border) transparent;
+}
+:root[data-skin] .shell-root :is(.dock-menu-panel, .mdev-pop, .session-panel, .plan-card, .perf-gallery, .voice-only .voice-error) {
+  border-radius: 17px;
+}
+:root[data-skin] .shell-root :is(.session-panel, .plan-card, .perf-gallery) {
+  max-width: calc(100% - 44px);
+  max-height: 62vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+:root[data-skin] .shell-root :is(.plan-head, .perf-head, .mdev-head) {
+  color: var(--chat-accent);
+  opacity: 1;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 4px 7px;
+}
+:root[data-skin] .shell-root :is(.mdev-note, .mdev-err) { color: var(--chat-muted); overflow-wrap: anywhere; }
+:root[data-skin] .shell-root :is(.mdev-err, .mdev-tick, .perf-close, .dock-menu-item > svg) { color: var(--chat-accent); }
+:root[data-skin] .shell-root :is(.session-item, .perf-item, .mdev-item, .dock-menu-item) {
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--chat-text);
+  transition: color 160ms, background-color 160ms, border-color 160ms;
+}
+:root[data-skin] .shell-root :is(.plan-no, .session-new, .song-desktop-control button, .dmi-state, .fade-notice-btn.ghost) {
+  color: var(--chat-accent);
+  background: var(--chat-wash);
+  border: 1px solid var(--chat-border);
+}
+:root[data-skin] .shell-root :is(.plan-ok, .dock-menu-item.on .dmi-state, .fade-notice-btn.primary) {
+  background: var(--chat-accent);
+  color: var(--msg-user-text);
+  border: 1px solid transparent;
+}
+:root[data-skin] .shell-root .activity-dot { background: var(--chat-accent); }
+:root[data-skin] .shell-root :is(.plan-actions button, .session-new, .song-desktop-control button, .fade-notice-btn) {
+  padding: 6px 11px;
+  border-radius: 99px;
+  transition: transform 180ms var(--chat-ease), box-shadow 180ms;
+}
+:root[data-skin] .shell-root :is(.plan-actions button, .session-new, .song-desktop-control button, .fade-notice-btn):hover {
+  box-shadow: 0 2px 6px var(--chat-accent-soft);
+  transform: translateY(-1px);
+}
+:root[data-skin] .shell-root :is(.session-item.current, .mdev-item.on) {
+  border-color: var(--chat-border);
+  background: var(--chat-wash);
+  color: var(--chat-accent);
+}
+:root[data-skin] .shell-root :is(.mdev-item, .session-item, .perf-item, .dock-menu-item:enabled):hover {
+  color: var(--chat-accent);
+  background: var(--chat-accent-soft);
+}
+:root[data-skin] .shell-root :is(.chat-dock, .perf-gallery, .plan-card, .session-panel, .fade-notice-card) :is(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: -2px;
+}
+
+/* 悬停渐隐确认层也在调试台复用，仅给桌宠窗口换色。 */
+:root[data-skin] .shell-root .fade-notice-card {
+  box-sizing: border-box;
+  max-height: 94%;
+  overflow-y: auto;
+  accent-color: var(--chat-accent);
+  border-radius: 19px;
+}
+:root[data-skin] .shell-root :is(.fade-notice-body, .fade-notice-list, .fade-notice-check) {
+  color: var(--chat-text-soft);
+}
+:root[data-skin] .shell-root :is(.fade-notice-icon, .fade-notice-list strong, .fade-notice-body strong) {
+  color: var(--chat-accent);
+}
+:root[data-skin] .shell-root :is(.perf-head, .plan-head)::before {
+  content: "";
+  width: 24px;
+  height: 14px;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--dock-pin) center / contain no-repeat;
+}
+:root[data-skin] .shell-root .perf-head span { flex: 1; }
+:root[data-skin] .shell-root .perf-close { width: 22px; height: 22px; border-radius: 50%; }
+:root[data-skin] .shell-root .perf-close:hover { background: var(--chat-accent-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-skin] .shell-root :is(.session-panel, .perf-gallery, .plan-card, .fade-notice-card) {
+    animation: pet-panel-in 230ms var(--chat-ease);
+  }
+}
+@keyframes pet-panel-in {
+  from { translate: 0 -5px; scale: .985; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin] .shell-root :is(.chat-dock, .session-panel, .perf-gallery, .plan-card, .activity-dot),
+  :root[data-skin] .shell-root :is(.chat-dock, .session-panel, .perf-gallery, .plan-card, .fade-notice-card) *,
+  :root[data-skin] .shell-root .composer::before,
+  :root[data-skin] .shell-root .composer::after {
+    transition: none;
+    animation: none;
+  }
+}

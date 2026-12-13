@@ -3,6 +3,12 @@ export const HOTARU_OUTFITS=[
  '/live2d/Hotaru Shiomi/016_casual_spring_01/016_casual_spring_01.model3.json',
  '/live2d/Hotaru Shiomi/016_live_01/016_live_01.model3.json',
 ]
+export type ReplyMotif = 'pins'|'jasmine'|'heart'
+export function replyMotif(role:string,path:string):ReplyMotif {
+  if(role!=='hotaru')return 'heart'
+  // 演出模式还有标准和轻量两套模型。只传纹样名给回复窗口。
+  return /(?:^|\/)016_live(?:-mode_live)?_01(?:_low)?\.model3\.json$/i.test(path) ? 'jasmine' : 'pins'
+}
 export function canWearOutfit(role:string,path:string,base:string):boolean{
  return path===base||(role==='hotaru'&&HOTARU_OUTFITS.includes(path))
 }

@@ -9,7 +9,7 @@ import { useConfigStore } from '../stores/config'
  * 组件自检卡：点一下就把某条链路真跑一遍，把耗时/后端/样本摊开给用户看。
  * 只用于「后端确实实现了测试」的组件 —— 空壳自检不放上来，免得让人以为功能坏了。
  */
-const props = defineProps<{ provider: string; title: string; description: string }>()
+const props = defineProps<{ provider: string; title: string; description: string; icon?: string }>()
 
 const testing = ref(false)
 const result = ref<ProviderTestResult | null>(null)
@@ -72,19 +72,21 @@ async function run(): Promise<void> {
 </script>
 
 <template>
-  <div class="self-test">
+  <div class="self-test" :class="{ compact: icon }">
     <div class="st-head">
-      <div class="st-text">
+      <span v-if="icon" class="st-icon"><Icon :icon="'solar:'+icon+'-linear'" width="22" /></span>
+      <div class="st-text" :title="description">
         <h3 class="st-title">{{ title }}</h3>
-        <p class="st-desc">{{ description }}</p>
+        <span v-if="icon" class="st-desc">{{ provider === 'systemd' ? 'SYSTEM' : provider.toUpperCase() }}</span>
+        <p v-else class="st-desc">{{ description }}</p>
       </div>
       <div class="st-actions">
-        <select v-if="isTts" v-model="lang" class="st-lang" :disabled="testing">
+        <select v-if="isTts" v-model="lang" aria-label="试听语种" class="st-lang" :disabled="testing">
           <option v-for="o in LANG_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
-        <button class="st-run" :disabled="testing || store.switching" @click="run">
+        <button class="st-run" :class="{ testing }" :title="description" :aria-label="title+'测试'" :disabled="testing || store.switching" @click="run">
           <Icon :icon="testing ? 'solar:refresh-bold' : 'solar:play-bold'" width="13" />
-          {{ testing ? '测试中' : '测试' }}
+          <span>{{ testing ? '测试中' : '测试' }}</span>
         </button>
       </div>
     </div>
@@ -129,8 +131,8 @@ async function run(): Promise<void> {
 }
 .self-test:hover { box-shadow: var(--shadow-lift); }
 
-.st-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.st-text { min-width: 0; }
+.st-head { display: flex; align-items: center; gap: 12px; flex-wrap:wrap; }
+.st-text { min-width: 0; flex:1; }
 .st-title { margin: 0; font-size: 14px; font-weight: 600; }
 .st-desc { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
@@ -147,7 +149,7 @@ async function run(): Promise<void> {
 .st-run {
   display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
   padding: 6px 13px; border-radius: 999px;
-  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
   font-size: 12px; font-family: inherit; font-weight: 600; cursor: pointer;
   transition: opacity var(--dur-fast) ease;
 }
@@ -170,4 +172,20 @@ async function run(): Promise<void> {
 .st-detail { margin: 7px 0 0; font-size: 12px; line-height: 1.55; }
 .st-sample { margin: 6px 0 0; font-size: 12px; color: var(--text-soft); line-height: 1.55; }
 .st-error { margin: 0; font-size: 12px; color: var(--err); }
+
+.st-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:13px; background:var(--accent-soft); color:var(--accent-ink) }
+.compact .st-desc { font:600 10px/1.2 system-ui; letter-spacing:.14em }
+.compact .st-title { font-size:13.5px; white-space:nowrap; margin-bottom:3px }
+.compact .st-run { color:var(--accent-ink); border:1px solid var(--border); background:var(--card); padding:7px 12px }
+.compact .st-run:hover { background:var(--accent); color:var(--on-accent); border-color:var(--accent) }
+.compact .st-lang { background:var(--input); font-size:12px; max-width:94px }
+.testing svg { animation:spin .9s linear infinite }
+.st-result { overflow-wrap:anywhere; animation:page-in .3s var(--ease) }
+audio { max-width:100% }
+@container (max-width:790px) {
+  .compact { padding:13px }
+  .compact .st-run span { display:none }
+  .compact .st-run { padding:8px }
+  .st-head { gap:9px }
+}
 </style>

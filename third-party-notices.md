@@ -34,3 +34,12 @@
 | Ollama / llama.cpp 模型 | 本地 LLM | 各模型不同（多为允许本地商用） |
 
 > 维护建议：每新增一个模型/组件，在 "第 3 节" 补一行，保持可审计。
+
+## 4. 调试台字体
+
+| 字体 | 来源 | 许可 |
+|---|---|---|
+| Cormorant Garamond | Fontsource 5.3.1，拉丁字形 600 正体、500 斜体 | [SIL OFL 1.1](shell/src/renderer/public/licenses/cormorant-garamond-LICENSE.txt) |
+| Fredoka | Fontsource 5.3.1，拉丁字形 600 正体 | [SIL OFL 1.1](shell/src/renderer/public/licenses/fredoka-LICENSE.txt) |
+
+两份许可随渲染器发布，位于 `licenses/`。

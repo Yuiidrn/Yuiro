@@ -5,7 +5,15 @@ export function installExpressionRequests(manager:any):()=>void {
   const set=manager.setExpression,reset=manager.resetExpression
   const invalidate=()=>{manager.reserveExpressionIndex=-1}
   const setCurrent=function(this:any,...args:any[]){
-    invalidate();return set.apply(this,args)
+    invalidate()
+    const request=set.apply(this,args)
+    // 换装销毁旧模型时，SDK 仍可能向已释放的 expressions 写入刚返回的资源。
+    // 仅把已销毁管理器的过期结果视为未应用，当前模型的错误仍交给调用方。
+    if(typeof request?.catch!=='function')return request
+    return request.catch((error:unknown)=>{
+      if(disposed && this.destroyed && !this.expressions)return false
+      throw error
+    })
   }
   const resetCurrent=function(this:any,...args:any[]){
     invalidate()

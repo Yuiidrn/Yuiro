@@ -19,18 +19,16 @@
  * ======================================================================== */
 
 export type DevTab =
-  // 调教：决定桌宠怎么思考、怎么说话、怎么记事（日常主界面）
-  | 'brain' | 'speech' | 'persona' | 'memory' | 'diary' | 'search'
-  // 调试：桌宠看起来是什么样、界面元素怎么表现
-  | 'appearance' | 'ui' | 'vision'
-  // 其他：运维与观察类工具，以及低频配置
-  | 'overview' | 'task' | 'voiceDebug' | 'logs' | 'baseline'
-  | 'initiative' | 'safety' | 'env'
+  | 'overview' | 'persona' | 'appearance' | 'ui' | 'brain' | 'speech' | 'vision'
+  | 'initiative' | 'memory' | 'diary' | 'search' | 'task' | 'voiceDebug' | 'logs'
+  | 'baseline' | 'safety' | 'env'
 
 export interface DevTabItem {
   key: DevTab
   label: string
   icon: string
+  en: string
+  keywords?: string
 }
 
 export interface DevTabGroup {
@@ -40,52 +38,43 @@ export interface DevTabGroup {
   items: DevTabItem[]
 }
 
-/**
- * 导航分组：
- *   调教 / 调试 = 日常主界面（改配置、调观感）；
- *   其他       = 运维观察类工具 + 低频配置，默认折起，需要时再展开。
- */
+// 首项常驻。页面名、搜索词及图标只在这里维护。
 export const DEV_TABS: DevTabGroup[] = [
-  {
-    title: '调教',
-    items: [
-      { key: 'brain', label: '大脑', icon: 'solar:cpu-bolt-bold' },
-      { key: 'speech', label: '声音', icon: 'solar:music-note-slider-bold' },
-      { key: 'vision', label: '视觉', icon: 'solar:camera-bold' },
-      { key: 'persona', label: '性格', icon: 'solar:user-heart-bold' },
-      { key: 'memory', label: '记忆', icon: 'solar:history-3-bold' },
-      { key: 'diary', label: '日记', icon: 'solar:notebook-bold' },
-      // S51：联网检索**独立成页**（原挤在「能力与安全」里，用户实测反馈：
-      // 它既要用总开关、又要配 key，还牵扯隐私说明，值得单独一页）。
-      { key: 'search', label: '联网', icon: 'solar:global-bold' },
-    ],
-  },
-  {
-    title: '调试',
-    items: [
-      { key: 'appearance', label: '外观', icon: 'solar:mirror-left-bold' },
-      { key: 'ui', label: 'UI', icon: 'solar:slider-horizontal-bold' },
-    ],
-  },
-  {
-    title: '其他',
-    collapsedByDefault: true,
-    items: [
-      { key: 'overview', label: '总览', icon: 'solar:pulse-bold' },
-      { key: 'task', label: '任务', icon: 'solar:checklist-minimalistic-bold' },
-      { key: 'voiceDebug', label: '语音联调', icon: 'solar:soundwave-bold' },
-      { key: 'logs', label: '日志', icon: 'solar:document-text-bold' },
-      { key: 'baseline', label: '人格基线', icon: 'solar:chart-2-bold' },
-      { key: 'initiative', label: '主动性', icon: 'solar:bell-bing-bold' },
-      { key: 'safety', label: '能力与安全', icon: 'solar:shield-check-bold' },
-      { key: 'env', label: '运行环境', icon: 'solar:server-square-bold' },
-    ],
-  },
+  { title: '', items: [
+    { key: 'overview', label: '总览', en: 'Overview', icon: 'solar:widget-linear', keywords: '表盘 主页 自检 状态' },
+  ] },
+  { title: '角色', items: [
+    { key: 'persona', label: '性格', en: 'Persona', icon: 'solar:user-heart-linear', keywords: '人设 提示词 人格' },
+    { key: 'appearance', label: '外观', en: 'Stage', icon: 'solar:mirror-left-linear', keywords: 'Live2D 换装 表情 动作 歌曲 演出 互动 单击' },
+    { key: 'speech', label: '声音', en: 'Voice', icon: 'solar:music-note-slider-linear', keywords: '音色 语言 试听' },
+    { key: 'brain', label: '大脑', en: 'Model', icon: 'solar:cpu-linear', keywords: '模型 服务商 LLM' },
+    { key: 'ui', label: '桌宠界面', en: 'Interface', icon: 'solar:palette-linear', keywords: 'UI 主题 桌面' },
+  ] },
+  { title: '互动与记忆', items: [
+    { key: 'vision', label: '视觉', en: 'Vision', icon: 'solar:camera-linear', keywords: '摄像头 截屏 手势 窗口 人脸' },
+    { key: 'initiative', label: '主动性', en: 'Presence', icon: 'solar:bell-linear' },
+    { key: 'memory', label: '记忆', en: 'Memory', icon: 'solar:history-3-linear', keywords: '资料 关系' },
+    { key: 'diary', label: '日记', en: 'Diary', icon: 'solar:notebook-linear', keywords: '记录 隐私' },
+    { key: 'search', label: '联网', en: 'Search', icon: 'solar:global-linear', keywords: '检索 搜索' },
+    { key: 'task', label: '任务', en: 'Tasks', icon: 'solar:checklist-minimalistic-linear', keywords: '审批 计划' },
+  ] },
+  { title: '系统与调试', collapsedByDefault: true, items: [
+    { key: 'safety', label: '能力与安全', en: 'Security', icon: 'solar:shield-check-linear', keywords: '权限 工具' },
+    { key: 'env', label: '运行环境', en: 'Runtime', icon: 'solar:server-square-linear' },
+    { key: 'voiceDebug', label: '语音联调', en: 'Audio', icon: 'solar:soundwave-linear', keywords: '麦克风 波形' },
+    { key: 'baseline', label: '人格基线', en: 'Baseline', icon: 'solar:chart-2-linear', keywords: '评测' },
+    { key: 'logs', label: '日志', en: 'Logs', icon: 'solar:document-text-linear' },
+  ] },
 ]
+
+export const TAB_ITEMS = DEV_TABS.flatMap(group => group.items)
+export function initialTab(section: string | null): DevTab {
+  return TAB_ITEMS.find(item => item.key === section)?.key ?? 'overview'
+}
 
 /** 每个页面承载的引擎配置段（顺序即页面内卡片顺序）。 */
 export const TAB_SECTIONS: Partial<Record<DevTab, string[]>> = {
-  // 顺序即卡片顺序：语言紧跟大模型（她用什么语言思考是大脑的事，说什么语言也是）
+  // 数组顺序对应页面内的卡片顺序，语言设置和语音合成、识别放在同一页。
   brain: ['llm'],
   speech: ['language', 'tts', 'asr', 'vad'],
   memory: ['memory'],
@@ -96,26 +85,13 @@ export const TAB_SECTIONS: Partial<Record<DevTab, string[]>> = {
   env: ['server', 'observability', 'context'],
 }
 
-/** 每页一句话说明：让用户不用猜「这一页能干什么」。 */
-export const TAB_DESC: Record<DevTab, string> = {
-  vision: '预览摄像头、选窗取帧、手动识图与本地画面观察。',
-  overview: '引擎与守护进程是否在线，各组件能否跑通。',
-  task: '它正在替你做什么、做到哪一步，以及等你点头的计划。',
-  voiceDebug: '实时观察语音链路：VAD → ASR → LLM → TTS。',
-  logs: '引擎运行日志，排查问题看这里。',
-  baseline: '同一批固定场景反复跑，看人格有没有变化。',
-  brain: '配置桌宠使用的大模型与思考参数。',
-  speech: '统一配置展示语言、朗读语言与语音引擎，让语言和音色相互对齐。',
-  persona: '她是谁、怎么说话。',
-  memory: '她记得住什么、你给她看过什么资料，以及怎么把记忆清干净。',
-  diary: '你写下的生活片段：回顾、筛选、搜索，以及隐私档位（她能不能提起）与吐槽设置。',
-  search: '让她能查时效性信息并给出可核验的来源。需要总开关 + 搜索服务 Key；查询词会发送给第三方。',
-  initiative: '她什么时候可以主动找你，以及如何不打扰你。',
-  safety: '她有多大权限、动文件要不要你确认、操作能否回滚。',
-  env: '监听地址、日志级别、上下文预算。一般保持默认。',
-  appearance: '桌宠用哪个 Live2D 模型，以及动作 / 表情试播与表演搭配。',
-  ui: '桌宠的界面表现：免打扰、主题、窗口与模型几何、回复气泡 / 歌单卡 / 聊天坞的样子。'
-    + '本页所有调整都是热重载 —— 改完回车即生效，无需点保存。',
+// 页内锚点共用于长页跳转和搜索，不卸载仍在编辑的子面板。
+export const PAGE_LINKS: Partial<Record<DevTab, Record<string, string>>> = {
+  ui: { panels: '气泡与卡片', layout: '窗口与模型', dock: '聊天坞', hover: '悬停与穿透', song: '演出浮窗' },
+  memory: { insights: '记忆洞察', knowledge: '知识库', records: '记忆管理', memory: '参数与归属' },
+  speech: { preview: '音色与试听', language: '语言', tts: '合成 TTS', asr: '识别 ASR', vad: '检测 VAD' },
+  env: { server: '服务', observability: '日志', context: '上下文' },
+  safety: { capability: '权限', systemd: '执行后端', transaction: '回滚' },
 }
 
 /* ===========================================================================
@@ -169,7 +145,7 @@ export const SECTION_CATALOG: Record<string, SectionCatalog> = {
   /* ── 调教 · 声音 ── */
   tts: {
     key: 'tts',
-    title: '语音合成（说）',
+    title: '语音合成',
     subtitle: '把文字变成声音。按所选引擎只显示相关参数。',
     essential: ['provider'],
     conditional: [
@@ -187,7 +163,7 @@ export const SECTION_CATALOG: Record<string, SectionCatalog> = {
   },
   asr: {
     key: 'asr',
-    title: '语音识别（听）',
+    title: '语音识别',
     subtitle: '把你说的话转成文字。默认参数已可用，通常只需确认语言。',
     essential: ['model', 'language'],
     advanced: ['provider', 'device', 'compute_type', 'beam_size', 'vad_filter', 'initial_prompt'],
@@ -217,7 +193,7 @@ export const SECTION_CATALOG: Record<string, SectionCatalog> = {
   /* ── 调教 · 主动性 ── */
   proactive: {
     key: 'proactive',
-    title: '定时关怀（轻）',
+    title: '定时关怀',
     subtitle: '按随机间隔偶尔打个招呼，与「存在感」是两套独立机制。',
     essential: ['enabled', 'min_interval_s', 'max_interval_s'],
   },
@@ -248,7 +224,10 @@ export const SECTION_CATALOG: Record<string, SectionCatalog> = {
     title: '系统操作与审批',
     subtitle: '执行后端与审批模式。审批模式改完保存即生效，无需重启。',
     essential: ['backend', 'approval_mode'],
-    advanced: ['file_roots', 'transport', 'command', 'http_url'],
+    advanced: ['file_roots'],
+    conditional: [
+      { field: 'backend', equals: ['daemon'], fields: ['transport', 'command', 'http_url'] },
+    ],
   },
   transaction: {
     key: 'transaction',
@@ -315,6 +294,11 @@ export function resolveVisibleFields(
     for (const k of allKeys) if (!known.has(k)) picked.add(k)
   }
 
+  if (section === 'systemd' && draft.backend === 'daemon') {
+    picked.delete('file_roots')
+    picked.delete(draft.transport === 'http' ? 'command' : 'http_url')
+  }
+
   // 保持引擎返回的原始顺序，避免字段跳动
   return allKeys.filter((k) => picked.has(k))
 }
@@ -334,13 +318,13 @@ export function hasHiddenFields(section: string, allKeys: string[]): boolean {
 /** 由给定的字段列表生成「关键值摘要」（如「qwen · qwen-plus」）。 */
 export function summaryOfFields(
   keys: string[],
-  meta: Record<string, { type?: string }>,
+  meta: Record<string, { type?: string; secret?: boolean }>,
   draft: Record<string, unknown>,
 ): string {
   const parts: string[] = []
   for (const k of keys) {
     const v = draft[k]
-    if (v === undefined || v === null || v === '') continue
+    if (meta[k]?.secret || v === undefined || v === null || v === '') continue
     if (meta[k]?.type === 'bool') {
       if (v === true) parts.push('已开启')
       continue
@@ -353,22 +337,10 @@ export function summaryOfFields(
 /** 卡片收起时展示的关键值摘要（如「qwen · qwen-plus」），减少点击。 */
 export function essentialSummary(
   section: string,
-  meta: Record<string, { type?: string }>,
+  meta: Record<string, { type?: string; secret?: boolean }>,
   draft: Record<string, unknown>,
 ): string {
   const cat = SECTION_CATALOG[section]
   if (!cat) return ''
   return summaryOfFields(cat.essential, meta, draft)
 }
-
-/* ===========================================================================
- * 三、已知限制
- *
- * 只记录「用户能在界面上感受到、但我们尚未处理」的事项，措辞面向使用者。
- * 后端补齐后请删除对应条目。
- * ======================================================================== */
-
-export const LIMITATIONS: string[] = [
-  // 已补齐：知识库（导入/来源清单/清除）现在有界面了（S51 的 KnowledgePanel）
-  '网易云配置段（[netease]）尚未提供字段元数据，因此暂不可视化编辑。',
-]

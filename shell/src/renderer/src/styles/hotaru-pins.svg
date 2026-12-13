@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 26">
+  <!-- 日常服右侧刘海。发丝遮住夹脚，露出的两段等长，角度约为 -38° 和 -2°。 -->
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#595364"/>
+      <stop offset=".58" stop-color="#69616e"/>
+      <stop offset=".6" stop-color="#827885"/>
+      <stop offset=".93" stop-color="#665e69"/>
+    </linearGradient>
+    <path id="upper" d="M5 11.8 15.6 3.5Q17.2 2.3 18.3 3.7Q19.5 5.2 17.8 6.5L5.4 16Z"/>
+    <path id="lower" d="M5.5 20 18.8 19.5Q21 19.5 21 21.2T18.8 23L5.6 23.5Z"/>
+  </defs>
+  <g fill="none" stroke="#fffdff" stroke-width="2.6" stroke-linejoin="round">
+    <use href="#upper"/><use href="#lower"/>
+  </g>
+  <g fill="url(#steel)" stroke="#312a37" stroke-width=".65" stroke-linejoin="round">
+    <use href="#upper"/><use href="#lower"/>
+  </g>
+  <path d="M2 5Q5 11 4 25L6.3 24Q6.8 12 2 5" fill="#fff"/>
+  <path d="M2 5Q6.8 12 6.3 24" fill="none" stroke="#dad5ee" stroke-width=".55"/>
+</svg>

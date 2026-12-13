@@ -164,7 +164,7 @@ defineExpose({stop,playSaved})
 <template>
  <section class="song-card">
   <h3>歌曲片段 · 本地排演</h3>
-  <p class="hint">左侧可本地排演。片段与音频按角色/模型保存在本机；Hotaru Live 模型可发送至桌宠演出，不调用TTS或外部播放器。聊天、开启麦克风或换角优先停止演出。</p>
+  <p class="hint">片段与音频按角色和模型保存在本机。<template v-if="canDesktop">发送至桌宠后，聊天、开麦或换角会停止演出。</template></p>
   <div class="row"><select v-model="selected" aria-label="演出片段"><option value="">选择片段</option><option v-for="s in slots" :key="s.id" :value="s.id">{{s.title}}</option></select><button class="btn" @click="add">新增</button><button class="btn" :disabled="!clip" @click="remove">删除</button></div>
   <template v-if="clip">
    <label>片段名称<input :value="clip.title" :disabled="playing||preparing" @input="update('title',($event.target as HTMLInputElement).value)"/></label>

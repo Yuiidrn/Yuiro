@@ -107,12 +107,14 @@ function loadUiSettings(): void {
   }
 }
 
-/** 写回 UI 设置（失败不阻断功能，只记日志）。 */
-function saveUiSettings(): void {
+/** 保存失败时仍允许预览，并通知调试台。 */
+function saveUiSettings(): boolean {
   try {
     writeFileSync(uiSettingsPath(), JSON.stringify({ petLayout }, null, 2), 'utf-8')
+    return true
   } catch (e) {
     console.error('[ui-settings] 保存失败:', e)
+    return false
   }
 }
 
@@ -457,7 +459,11 @@ function createOverlayWindow(): BrowserWindow {
   const protectCapture=()=>{if(!win.isDestroyed())win.setContentProtection(!(process.env['YUIRO_UI_CAPTURE']==='1'&&!app.isPackaged))}
   protectCapture()
   win.on('show',protectCapture)
-  win.webContents.on('did-finish-load',protectCapture)
+  win.webContents.on('did-finish-load', () => {
+    protectCapture()
+    // 主进程恢复过的布局比渲染器旧缓存优先，重载后也同步缩放与偏移。
+    if (petLayoutConfigured) win.webContents.send('shell:event', { type:'appearance:update', ...petLayout })
+  })
 
   // 调试：F12 打开 DevTools（detach 模式，避免抢占透明窗口空间）
   win.webContents.on('before-input-event', (_e, input) => {
@@ -803,7 +809,7 @@ function registerDevWindow(): void {
       petLayout.width = fit.width
       petLayout.height = fit.height
     }
-    if (persist) saveUiSettings()
+    const saved = !persist || saveUiSettings()
     if (petWindow) {
       const bounds=petWindow.getBounds(),area=screen.getDisplayMatching(bounds).workArea
       petWindow.setBounds({width:petLayout.width,height:petLayout.height,x:Math.round(Math.max(area.x+8,Math.min(bounds.x,area.x+area.width-petLayout.width-8))),y:Math.round(Math.max(area.y+8,Math.min(bounds.y,area.y+area.height-petLayout.height-8)))})
@@ -812,6 +818,7 @@ function registerDevWindow(): void {
         ...petLayout,
       })
     }
+    if (!saved) throw new Error('窗口布局未能写入本地设置')
     return { ...petLayout }
   })
 

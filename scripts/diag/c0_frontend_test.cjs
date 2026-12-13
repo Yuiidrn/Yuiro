@@ -88,7 +88,16 @@ async function modelTest() {
   assert.equal(result.error,'','model setup errors must not be swallowed by the test');
   assert.equal(result.ready.filter(x=>x[0]==='ready').length,1);
 }
+function sharedModelModule(name) {
+  const js = ts.transpileModule(fs.readFileSync(path.join(root,'shell/src/shared',name+'.ts'),'utf8'),
+    {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const out = {};
+  vm.runInNewContext(js,{exports:out,require:sharedModelModule});
+  return out;
+}
 async function sessionTest() {
+  const models = sharedModelModule('roleModels');
+  const model = '/live2d/example/B.model3.json';
   const result = await vm.runInNewContext(`
     let modelConfigRequest=0;
     const ENGINE_API='/api',SESSION_KEY='session';
@@ -103,10 +112,10 @@ async function sessionTest() {
     ${config}
     (async()=>{await loadModelPath(); return {session:sessionId.value,role:activeCharacter.value,path:modelPath.value,ready:modelReady.value}})()
   `, { fetch: async () => ({ok:true,json:async()=>({character:{active_id:'hotaru',revision:1},
-    sections:{persona:{model_path:'B'}}})}), AbortSignal });
+    sections:{persona:{model_path:model}}})}), AbortSignal, ...models });
   assert.equal(result.session, 'new-authoritative-session');
   assert.equal(result.role, 'hotaru');
-  assert.equal(result.path,'B','config must finish applying after preserving the authoritative session');
+  assert.equal(result.path,model,'config must finish applying after preserving the authoritative session');
   assert(result.ready);
 }
 (async () => {

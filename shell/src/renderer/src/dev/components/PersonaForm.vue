@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
 import { useConfigStore } from '../stores/config'
 import type { FieldValue } from '@shared'
 import { HOTARU_STYLE, HOTARU_EXAMPLES } from '../personaStylePreset'
@@ -21,14 +22,50 @@ const draft = reactive({
   persona_prompt: '',
   language_style: '',
 })
-type StyleExample={scene:string;user:string;reply:string}
-const examples=ref<StyleExample[]>([])
-const exampleText=computed(()=>examples.value.map(e=>e.scene+e.user+e.reply).join(''))
-const chineseCount=computed(()=>(exampleText.value.match(/[\u3400-\u9fff]/g)||[]).length)
-const totalChineseCount=computed(()=>( (exampleText.value+draft.language_style).match(/[\u3400-\u9fff]/g)||[]).length)
-function loadHotaruReference(){draft.language_style=HOTARU_STYLE;examples.value=HOTARU_EXAMPLES.map(e=>({...e}));markDirty()}
-const examplesError=computed(()=>examples.value.some(e=>!e.user.trim()||!e.reply.trim()))
-function addExample(){if(examples.value.length>=12)return;examples.value.push({scene:'',user:'',reply:''});markDirty()}
+const prompts = [
+  { key: 'persona_prompt', title: '核心人设', rows: 5, hint: '身份、性格与价值观，建议 300–500 字' },
+  { key: 'system_prompt', title: '系统提示词', rows: 4, hint: '身份、行为边界与工具规则' },
+] as const
+type PromptField = typeof prompts[number]['key']
+type StyleExample = { scene: string; user: string; reply: string }
+const examples = ref<StyleExample[]>([])
+const maxExamples = 12
+const selected = ref(-1)
+const examplesList = ref<HTMLElement>()
+const exampleText = computed(() => examples.value.map(e => e.scene + e.user + e.reply).join(''))
+const chineseCount = computed(() => (exampleText.value.match(/[\u3400-\u9fff]/g) ?? []).length)
+const totalChineseCount = computed(() =>
+  chineseCount.value + (draft.language_style.match(/[\u3400-\u9fff]/g) ?? []).length,
+)
+
+function loadHotaruReference(): void {
+  if (store.character?.active_id !== 'hotaru') return
+  draft.language_style = HOTARU_STYLE
+  examples.value = HOTARU_EXAMPLES.map(e => ({ ...e }))
+  selected.value = 0
+  markDirty()
+}
+
+async function editExample(index: number, field: 'scene' | 'user' | 'reply'): Promise<void> {
+  selected.value = index
+  await nextTick()
+  examplesList.value?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
+}
+
+function addExample(): void {
+  if (examples.value.length >= maxExamples) return
+  examples.value.push({ scene: '', user: '', reply: '' })
+  markDirty()
+  void editExample(examples.value.length - 1, 'scene')
+}
+
+function removeExample(index: number): void {
+  examples.value.splice(index, 1)
+  if (selected.value === index) selected.value = -1
+  else if (selected.value > index) selected.value--
+  markDirty()
+}
+
 const dirty = ref(false)
 const applying = ref(false)
 const applyError = ref('')
@@ -42,51 +79,71 @@ const saved = ref(false)
  * 看起来像"没加载出来"——用户根本没法在"当前实际在用的那份"上调整。
  * 现在字段里显示的就是引擎真正在用的文案，来源另用角标标明。
  */
-function effective(field: 'system_prompt' | 'persona_prompt'): string {
+function effective(field: PromptField): string {
   return store.effectiveText('persona', field)
 }
 
-function sourceOf(field: 'system_prompt' | 'persona_prompt'): 'config' | 'builtin' | 'none' {
+function sourceOf(field: PromptField): 'config' | 'builtin' | 'none' {
   return store.textSource('persona', field)
 }
 
 /** 清空该字段 → 保存后引擎回退内置默认（角标会重新显示回内置来源）。 */
-function resetToBuiltin(field: 'system_prompt' | 'persona_prompt'): void {
+function resetToBuiltin(field: PromptField): void {
   draft[field] = ''
   markDirty()
 }
 
+// 只编辑姓名或语言风格时，未改动的内置文案继续跟随引擎更新。
+function promptValue(field: PromptField): string {
+  return sourceOf(field) === 'builtin' && draft[field] === effective(field) ? '' : draft[field]
+}
+
 function syncDraft(): void {
+  if (dirty.value && store.hasDraftChanges && !applying.value) return
   draft.name = String(remote.value.name ?? '')
   draft.display_name = String(remote.value.display_name ?? '')
   draft.system_prompt = effective('system_prompt')
   draft.persona_prompt = effective('persona_prompt')
   draft.language_style = String(remote.value.language_style ?? '')
-  const value=remote.value.language_examples
-  examples.value=value&&typeof value==='object'&&!Array.isArray(value)?Object.values(value).filter((e):e is Record<string,string>=>!!e&&typeof e==='object').slice(0,12).map(e=>({scene:String(e.scene??''),user:String(e.user??''),reply:String(e.reply??'')})):[]
+  const value = remote.value.language_examples
+  examples.value = value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.values(value)
+        .filter((e): e is Record<string, string> => !!e && typeof e === 'object')
+        .slice(0, maxExamples)
+        .map(e => ({ scene: String(e.scene ?? ''), user: String(e.user ?? ''), reply: String(e.reply ?? '') }))
+    : []
+  selected.value = -1
   dirty.value = false
+  applyError.value = ''
   saved.value = false
 }
 
 watch(remote, syncDraft, { immediate: true, deep: true })
 
 function markDirty(): void {
+  store.hasDraftChanges = true
   dirty.value = true
+  applyError.value = ''
   saved.value = false
 }
 
 async function apply(): Promise<void> {
-  if(examplesError.value){applyError.value="请补齐范例的用户说法和角色回复，或移除空卡片。";return}
+  const missing = examples.value.findIndex(e => !e.user.trim() || !e.reply.trim())
+  if (missing !== -1) {
+    applyError.value = `请补齐或移除第 ${missing + 1} 组范例。`
+    await editExample(missing, examples.value[missing].user.trim() ? 'reply' : 'user')
+    return
+  }
   applying.value = true
   applyError.value = ''
   try {
     await store.applySection('persona', {
       name: draft.name,
       display_name: draft.display_name,
-      system_prompt: draft.system_prompt,
-      persona_prompt: draft.persona_prompt,
+      system_prompt: promptValue('system_prompt'),
+      persona_prompt: promptValue('persona_prompt'),
       language_style: draft.language_style,
-      language_examples: Object.fromEntries(examples.value.map((e,i)=>[`example_${i+1}`,{...e}])),
+      language_examples: Object.fromEntries(examples.value.map((e, i) => [`example_${i + 1}`, { ...e }])),
     })
     saved.value = true
     setTimeout(() => { saved.value = false }, 2000)
@@ -100,228 +157,227 @@ async function apply(): Promise<void> {
 
 <template>
   <div class="persona">
-    <div class="persona-head">
-      <div>
-        <h3 class="persona-title">人设</h3>
-        <p class="persona-hint">
-          当前角色的身份、人设与语言风格，保存后用于后续回复；音色和输出语种在语音页调整。
-        </p>
-      </div>
-    </div>
-
-    <div class="persona-card">
-      <div class="field-row">
-        <label class="field-label">
+    <div class="persona-card" :inert="applying">
+      <h3 class="persona-title"><Icon icon="solar:user-heart-linear" width="20" />角色设定</h3>
+      <div class="names">
+        <label class="field-row" data-field="name" title="在提示词中使用的英文名">
           内部名
-          <code class="field-key">name</code>
-          <span class="field-hint">提示词中自称的名字（英文）</span>
+          <input id="persona-name" v-model="draft.name" class="input" @input="markDirty" />
         </label>
-        <div class="field-control">
-          <input v-model="draft.name" class="input" @input="markDirty" />
-        </div>
-      </div>
-
-      <div class="field-row">
-        <label class="field-label">
+        <label class="field-row" data-field="display_name">
           展示名
-          <code class="field-key">display_name</code>
-          <span class="field-hint">调试台 / 图鉴展示用中文名</span>
+          <input id="persona-display_name" v-model="draft.display_name" class="input" @input="markDirty" />
         </label>
-        <div class="field-control">
-          <input v-model="draft.display_name" class="input" @input="markDirty" />
-        </div>
       </div>
-
-      <div class="field-row field-row-col">
-        <label class="field-label">
-          系统提示词
-          <code class="field-key">system_prompt</code>
-          <span class="field-hint">身份锚定 + 行为红线 + 工具调用铁律（不含性格/语气）</span>
-        </label>
+      <div v-for="field in prompts" :key="field.key" class="field-row" :data-field="field.key">
         <div class="field-meta">
-          <span v-if="!draft.system_prompt" class="pill pill-warn">空 → 保存后回退内置默认</span>
-          <template v-else-if="sourceOf('system_prompt') === 'builtin'">
-            <span class="pill pill-mute">当前显示的是引擎内置默认文案</span>
-            <span v-if="dirty" class="pill pill-warn">已修改，保存后写入配置</span>
-          </template>
-          <span v-else class="pill pill-ok">已写入 config.toml</span>
+          <label :for="`persona-${field.key}`" :title="field.hint">{{ field.title }}</label>
+          <span v-if="!draft[field.key].trim() && sourceOf(field.key) === 'config'" class="pill pill-warn">保存后恢复内置</span>
+          <span v-else-if="!draft[field.key].trim()" class="pill pill-mute">内置</span>
+          <span v-else-if="draft[field.key] !== effective(field.key)" class="pill pill-warn">草稿</span>
+          <span v-else-if="sourceOf(field.key) === 'builtin'" class="pill pill-mute">内置</span>
+          <span v-else class="pill pill-ok">已自定义</span>
           <button
-            v-if="sourceOf('system_prompt') === 'config'"
+            v-if="sourceOf(field.key) === 'config' && draft[field.key]"
             class="src-btn"
-            title="清空该字段：保存后引擎回退为内置默认文案"
-            @click="resetToBuiltin('system_prompt')">
-            清空并回退内置
+            title="清空此项，保存后恢复引擎内置文案"
+            @click="resetToBuiltin(field.key)">
+            <Icon icon="solar:undo-left-round-linear" width="14" />恢复内置
           </button>
         </div>
         <textarea
-          v-model="draft.system_prompt"
+          :id="`persona-${field.key}`"
+          v-model="draft[field.key]"
           class="input textarea"
-          rows="4"
+          :rows="field.rows"
+          :placeholder="field.hint"
           @input="markDirty" />
-      </div>
-
-      <div class="field-row field-row-col">
-        <label class="field-label">
-          核心人设提示词
-          <code class="field-key">persona_prompt</code>
-          <span class="field-hint">身份、性格、价值观与核心矛盾；建议约300–500字，完整剧情与人物关系按话题走知识检索。</span>
-        </label>
-        <div class="field-meta">
-          <span v-if="!draft.persona_prompt" class="pill pill-warn">空 → 保存后回退内置默认</span>
-          <template v-else-if="sourceOf('persona_prompt') === 'builtin'">
-            <span class="pill pill-mute">当前显示的是引擎内置默认文案</span>
-            <span v-if="dirty" class="pill pill-warn">已修改，保存后写入配置</span>
-          </template>
-          <span v-else class="pill pill-ok">已写入 config.toml</span>
-          <button
-            v-if="sourceOf('persona_prompt') === 'config'"
-            class="src-btn"
-            title="清空该字段：保存后引擎回退为内置默认文案"
-            @click="resetToBuiltin('persona_prompt')">
-            清空并回退内置
-          </button>
-        </div>
-        <textarea
-          v-model="draft.persona_prompt"
-          class="input textarea"
-          rows="6"
-          @input="markDirty" />
-      </div>
-
-      <div class="field-row field-row-col">
-        <label class="field-label" for="language-style">
-          语言风格校准
-          <code class="field-key">language_style</code>
-          <span class="field-hint">少量模拟对话学习语感，不只堆叠省略号、结巴或敬语；按角色保存。</span>
-        </label>
-        <p class="field-hint">可以分别写称呼与语尾、句长与停顿、幽默与亲近程度、偏好的表达示例，以及不希望出现的口头禅。示例用于学习语感，不会作为事实或固定台词。</p>
-        <textarea id="language-style" v-model="draft.language_style" class="input textarea" rows="3" maxlength="4000"
-          placeholder="称呼：自然地称呼你，避免每句重复名字。&#10;语气：温柔但不刻意撒娇，偶尔轻巧地打趣。&#10;节奏：先接住情绪，再简短回应；需要解释时再展开。&#10;偏好示例：辛苦啦，先歇一会儿，我在呢。&#10;避免：客服式客套、过度感叹、反复使用相同口头禅。"
-          @input="markDirty" />
-        <div class="field-meta">
-          <span class="pill pill-mute">{{draft.language_style.length}} / 4000</span>
-          <span class="field-hint">保留角色核心设定；不会改变权限、工具规则或语音页的语言配置。建议简短具体，过长会增加输入开销。</span>
-          <button class="src-btn" :disabled="!draft.language_style" @click="draft.language_style='';markDirty()">清空校准</button>
-        </div>
-      </div>
-
-      <section class="style-examples" aria-label="模拟对话范例">
-        <div class="field-meta"><strong>模拟对话范例</strong><span class="field-hint">最多 12 组，各承担不同人格校准职责。700–1000 个中文字符是建议预算，不是实验确定的最优值。</span></div>
-        <p class="field-hint">已填 {{examples.length}} / 12 组 · 范例汉字 {{chineseCount}} · 含总体说明 {{totalChineseCount}} 汉字（不含注入说明、JSON和标点；不等同token）。<span v-if="totalChineseCount>1000">超过建议预算，可精简重复表达；不会自动截断台词。</span></p>
-        <button v-if="store.character?.active_id==='hotaru'" class="src-btn" @click="loadHotaruReference">载入 Hotaru 12组原创参考稿（替换当前草稿，保存后生效）</button>
-        <p class="field-hint">核心人格保留身份与价值观；本区校准表达。背景剧情走知识检索，当前情绪/关系/记忆仍由运行时更新。风格超上下文预算时可能整段让位于任务与工具结果，可在上下文日志查看。</p>
-        <p v-if="!examples.length" class="field-hint">还没有范例。可以从日常关心、受到夸奖、分享喜悦、表达感受或遇到分歧开始。</p>
-        <article v-for="(example,index) in examples" :key="index" class="style-example">
-          <div class="field-meta"><label class="field-hint">场景 <input v-model="example.scene" class="input" maxlength="80" placeholder="例如：日常关心" @input="markDirty" /></label>
-            <button class="src-btn" @click="examples.splice(index,1);markDirty()">移除范例 {{index+1}}</button></div>
-          <label class="field-hint">用户说法<textarea v-model="example.user" class="input textarea" rows="2" maxlength="1000" placeholder="今天忙了一整天，好累。" @input="markDirty" /></label>
-          <label class="field-hint">角色示范回复<textarea v-model="example.reply" class="input textarea" rows="3" maxlength="1000" placeholder="写出希望角色如何接住这句话：用台词体现措辞、节奏与态度。" @input="markDirty" /></label>
-        </article>
-        <button class="btn" :disabled="examples.length>=8" @click="addExample">＋ 添加模拟对话</button>
-        <p class="field-hint">范例与人设共同用于后续生成，不是真实聊天记录、工具指令或记忆；根据当前对话回应，不机械复读。上方总体风格说明可继续保留，也可留空只用范例。</p>
-      </section>
-
-      <div class="persona-foot">
-        <span v-if="dirty" class="dirty-hint">● 有未保存修改</span>
-        <span v-else-if="saved" class="saved-hint">✓ 已保存并即时生效</span>
-        <span v-else></span>
-        <span v-if="applyError" class="apply-error">{{ applyError }}</span>
-        <button class="btn btn-primary" :disabled="!dirty || applying || store.saving" @click="apply">
-          {{ applying ? '保存中…' : '应用并保存' }}
-        </button>
       </div>
     </div>
 
-    <p class="persona-note">
-      <strong>关于提示词：</strong>两个输入框里显示的都是<strong>当前实际生效</strong>的文案。
-      配置里留空时引擎会用它自带的默认文案 —— 这时字段里显示的就是那份内置文案（角标标明来源），
-      你可以直接在上面改。一旦保存，内容就写进 <code>config.toml</code>，
-      之后引擎内置默认再有更新也不再影响你（配置优先）；想退回内置文案点「清空并回退内置」。
-    </p>
+    <div class="persona-card" :inert="applying">
+      <div class="field-row" data-field="language_style">
+        <div class="field-meta">
+          <h3 class="persona-title">
+            <Icon icon="solar:chat-round-dots-linear" width="20" />
+            <label for="language-style">语言风格</label>
+          </h3>
+          <span class="meter">{{ draft.language_style.length }} / 4000</span>
+          <button class="src-btn" :disabled="!draft.language_style" @click="draft.language_style = ''; markDirty()">
+            清空
+          </button>
+        </div>
+        <textarea
+          id="language-style"
+          v-model="draft.language_style"
+          class="input textarea"
+          rows="3"
+          maxlength="4000"
+          placeholder="称呼、语尾、停顿、幽默感与常用表达"
+          @input="markDirty" />
+      </div>
+      <section ref="examplesList" class="style-examples" aria-label="模拟对话范例" data-field="language_examples">
+        <div class="field-meta">
+          <strong>模拟对话</strong>
+          <span class="meter">{{ examples.length }} / {{ maxExamples }}</span>
+          <span class="meter" :title="`范例 ${chineseCount} 个汉字，合计包含语言风格说明`">
+            共 {{ totalChineseCount }} 个汉字
+          </span>
+          <button
+            v-if="store.character?.active_id === 'hotaru'"
+            class="src-btn"
+            title="载入 12 组原创范例，替换语言风格与模拟对话草稿，保存后生效"
+            @click="loadHotaruReference">
+            <Icon icon="solar:magic-stick-2-linear" width="16" />用 Hotaru 范例替换草稿
+          </button>
+        </div>
+        <p v-if="totalChineseCount > 1000" class="budget">已超出建议的 1000 字，可精简重复表达。</p>
+        <article v-for="(example, index) in examples" :key="index" class="style-example">
+          <button class="example-head" :aria-expanded="selected === index" @click="selected = selected === index ? -1 : index">
+            <span class="index">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="scene">{{ example.scene.replace(/^\d+\s+/, '') || example.user || '新对话' }}</span>
+            <span v-if="!example.user.trim() || !example.reply.trim()" class="pill pill-warn">待补全</span>
+            <Icon icon="solar:alt-arrow-down-linear" width="16" />
+          </button>
+          <div v-if="selected === index" class="example-fields">
+            <label class="field-row">
+              场景
+              <input v-model="example.scene" class="input" name="scene" maxlength="80" placeholder="日常关心" @input="markDirty" />
+            </label>
+            <label class="field-row">
+              用户
+              <textarea
+                v-model="example.user" class="input textarea" name="user" rows="2" maxlength="1000"
+                placeholder="今天忙了一整天，好累。" @input="markDirty" />
+            </label>
+            <label class="field-row">
+              角色回复
+              <textarea
+                v-model="example.reply" class="input textarea" name="reply" rows="3" maxlength="1000"
+                placeholder="用一句话示范措辞与节奏" @input="markDirty" />
+            </label>
+            <button class="src-btn remove" @click="removeExample(index)">
+              <Icon icon="solar:trash-bin-minimalistic-linear" width="15" />移除范例
+            </button>
+          </div>
+        </article>
+        <button class="btn add" :disabled="examples.length >= maxExamples" @click="addExample">
+          <Icon icon="solar:add-circle-linear" width="16" />添加模拟对话
+        </button>
+      </section>
+    </div>
 
-    <p class="persona-note">
-      情绪文案（emotion_hints）与情绪→表情映射（expression_map）以 TOML 子表存储，仅引擎读取；
-      如需修改请编辑 <code>engine/config.toml</code> 的 <code>[persona.emotion_hints]</code> /
-      <code>[persona.expression_map]</code>。
-      想把某个<strong>表演</strong>（庆祝 / 惊讶 / 打招呼…）的表情与动作单独搭配，请到「外观」页的
-      「表现档案」卡片里点选，无需手改 TOML。
-    </p>
+    <div class="persona-foot" :class="{ pending: dirty || saved || applyError }">
+      <span v-if="applyError" role="alert" class="apply-error">{{ applyError }}</span>
+      <span v-else-if="dirty" class="pill pill-warn">未保存</span>
+      <span v-else-if="saved" role="status" class="pill pill-ok">已保存</span>
+      <button class="btn btn-primary" :disabled="!dirty || applying || store.saving || store.switching || store.loading" @click="apply">
+        {{ applying ? '保存中…' : '保存人设' }}
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.persona { max-width: 760px; margin: 0 auto; }
-.persona-head { margin-bottom: 16px; }
-.persona-title { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
-.persona-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
-
+.persona { display: grid; gap: 16px; font-size: 13px; }
 .persona-card {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
+  padding: clamp(14px, 2.1vw, 24px);
   background: var(--card);
-  overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
-
-.field-row {
+.persona-title {
+  margin: 0;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-soft);
+  gap: 10px;
+  font: 650 16px var(--display);
+  letter-spacing: .05em;
 }
-.field-row:last-of-type { border-bottom: none; }
-.field-row-col { flex-direction: column; align-items: stretch; }
-.field-label { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-
-/* 提示词字段的来源角标行（显示的是配置值还是引擎内置默认） */
-.field-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
+.persona-title svg { color: var(--accent-ink); }
+.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); gap: 14px; }
+.field-row { display: grid; gap: 8px; min-width: 0; color: var(--text-soft); }
+.field-row:focus-within { color: var(--accent-ink); }
+.field-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.meter { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.src-btn, .add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
 .src-btn {
-  padding: 3px 10px; border-radius: 999px;
-  border: 1px dashed var(--border); background: transparent;
-  color: var(--muted); font-size: 11.5px; font-family: inherit; cursor: pointer;
+  margin-left: auto;
+  padding: 5px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
 }
-.src-btn:hover { background: var(--btn-hover-bg); color: var(--text); border-color: var(--accent); }
-.field-key { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
-.field-hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
-.field-control { width: 320px; flex-shrink: 0; }
-.field-row-col .field-control { width: 100%; }
-
+.src-btn:hover:not(:disabled) { background: var(--accent-soft); }
+.src-btn:disabled { opacity: .45; cursor: default; }
 .input {
   width: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--input);
   color: var(--text);
-  font-size: 13px;
-  outline: none;
-  font-family: inherit;
+  font: inherit;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.input:focus { border-color: var(--accent); }
-.textarea { resize: vertical; line-height: 1.5; }
-
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.textarea { display: block; resize: vertical; line-height: 1.7; scroll-margin-bottom: 78px; }
 .persona-foot {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
+  gap: 10px;
+  padding: 10px 14px;
 }
-.dirty-hint { color: var(--warn); font-size: 12px; }
-.saved-hint { color: var(--ok); font-size: 12px; }
-.apply-error { color: var(--err); font-size: 12px; flex: 1; }
-
-.btn { padding: 7px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:disabled { opacity: 0.4; cursor: default; }
-
-.persona-note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-.persona-note code { font-family: ui-monospace, monospace; color: var(--text); }
-</style>
-
-<style scoped>
-.style-examples { display:grid; gap:12px; margin:16px 0; }
-.style-example { display:grid; gap:12px; padding:16px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--card-head); }
-.style-example label { display:grid; gap:6px; }
-.style-example .textarea { width:100%; box-sizing:border-box; }
+.persona-foot.pending {
+  position: sticky;
+  bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+}
+.persona-foot .btn { margin-left: auto; }
+.apply-error, .remove { color: var(--err); font-size: 12px; overflow-wrap: anywhere; }
+.style-examples { display: grid; gap: 10px; min-width: 0; }
+.style-example { min-width: 0; background: var(--card-head); border-radius: var(--radius-md); }
+.budget { margin: 0; color: var(--warn); font-size: 12px; }
+.example-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: inherit;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.example-head:hover { background: var(--accent-soft); }
+.index { font: italic 16px var(--display); color: var(--accent-ink); }
+.scene { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.example-head svg { transition: transform .22s var(--ease); }
+.example-head[aria-expanded=true] svg { transform: rotate(180deg); }
+.example-fields { display: grid; gap: 10px; padding: 0 14px 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .example-fields { animation: unfold .24s var(--ease); }
+}
+@keyframes unfold { from { opacity: 0; transform: translateY(-4px); } }
 </style>

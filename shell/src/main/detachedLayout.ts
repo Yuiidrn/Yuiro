@@ -61,18 +61,84 @@ export function placeFixedReply(anchor:UiRect,size:{width:number;height:number},
     y:Math.round(anchor.y+anchor.height*.14+oy),width:Math.ceil(size.width),height:Math.ceil(size.height)}
 }
 
+type Speech = DetachedState['speech']
+const clamp = (value:number, lo:number, hi:number) => Math.max(lo, Math.min(hi, value))
+
+/**
+ * 先按可见头顶和完整宽度选方向，逐字增加的实际宽高不参与选边。
+ * 头顶空间足够时向上生长，达到上边界后在框内滚动。空间过小时退到脸侧。
+ * 返回的宽度含侧尖，给独立窗口和缩略预览同一套排版约束。
+ */
+export function replySpace(anchor:UiRect, raw:UiRect, work:UiRect, s:Speech, gap=12, outline:UiRect[]=[]) {
+  const left=work.x+8, right=work.x+work.width-8, upper=work.y+8, lower=work.y+work.height-8
+  const requested=s.side??'right'
+  const automatic=requested==='top'||!!s.edgeAvoidance
+  const bands=outline.length ? outline : [anchor]
+  const crown=Math.min(...bands.map(r=>r.y))
+  const head=raw.y+raw.height*(s.headY??s.anchorY??.22)
+  const face=bands.filter(r=>r.y<=head && r.y+r.height>=crown)
+  const faceCenter=face.length ? (Math.min(...face.map(r=>r.x))+Math.max(...face.map(r=>r.x+r.width)))/2 : raw.x+raw.width/2
+  const topTip=Math.floor(crown-gap+Math.min(s.offsetY, gap-2))
+  const room=topTip-upper
+  const tail=Math.min(120,Math.max(0,s.tailLength??0))
+  const topWidth=Math.min(s.width,right-left)
+  const centered=faceCenter-left>=topWidth/2 && right-faceCenter>=topWidth/2
+  if(requested==='top' && !s.line && centered && room>=90+tail){
+    return {tailSide:'bottom' as const, x:faceCenter+s.offsetX, y:topTip,
+      width:topWidth, height:room, automatic:true}
+  }
+  const horizontal=automatic ? bands : [raw]
+  const lhs=Math.min(...horizontal.map(r=>r.x))-gap+(automatic?Math.min(s.offsetX,gap-2):s.offsetX)
+  const rhs=Math.max(...horizontal.map(r=>r.x+r.width))+gap+(automatic?Math.max(s.offsetX,2-gap):s.offsetX)
+  const width=Math.min(right-left,s.width+tail)
+  const preferLeft=requested==='left'
+  const spaceLeft=lhs-left, spaceRight=right-rhs
+  const onLeft=automatic && (preferLeft?spaceLeft:spaceRight)<width
+    ? spaceLeft>spaceRight : preferLeft
+  const available=onLeft?spaceLeft:spaceRight
+  return {
+    tailSide:onLeft?'right' as const:'left' as const,
+    x:onLeft?lhs:rhs, y:head+s.offsetY,
+    width:automatic ? Math.floor(Math.min(width,Math.max(100,available))) : width,
+    height:lower-upper, automatic,
+  }
+}
+
+/** 尖角基于最终落点计算，避免首帧或跨屏时沿用上一次窗口位置。 */
+export function replyPointer(anchor:UiRect, raw:UiRect, p:UiRect, space:ReturnType<typeof replySpace>, s:Speech) {
+  if(!s.line && s.side==='top' && space.tailSide==='bottom')return {tailSide:space.tailSide,tipY:undefined}
+  const tailSide=p.x+p.width/2<anchor.x+anchor.width/2?'right' as const:'left' as const
+  return {tailSide,tipY:s.headY===undefined ? undefined : Math.round(raw.y+raw.height*s.headY-p.y)}
+}
+
 /** 正式窗口和设置预览共用同一定位算法。 */
 export function placeReplyPanel(anchor:UiRect,rawAnchor:UiRect,work:UiRect,size:{width:number;height:number},s:DetachedState['speech'],gap=12,outline:UiRect[]=[],occupied:UiRect[]=[]):UiRect|null {
+  if(!s.line && (s.side==='top'||s.tailLength!==undefined)){
+    const area=replySpace(anchor,rawAnchor,work,s,gap,outline)
+    const width=Math.min(Math.ceil(size.width),area.width)
+    const height=Math.min(Math.ceil(size.height),area.height)
+    const isTop=area.tailSide==='bottom'
+    const x=area.x-(isTop?width/2:area.tailSide==='right'?width:0)
+    const y=area.y-(isTop?height:Number.isFinite(s.headY)?Math.min(64,height*.56):0)
+    const bounds={
+      x:Math.round(area.automatic?clamp(x,work.x+8,work.x+work.width-8-width):x),
+      y:Math.round(area.automatic?clamp(y,work.y+8,work.y+work.height-8-height):y),
+      width,height,
+    }
+    if(area.automatic && (outline.length?outline:[anchor]).some(r=>overlaps(bounds,r)))return null
+    return occupied.some(r=>overlaps(bounds,r)) ? null : bounds
+  }
+  const side=s.side==='left'?'left':'right'
   const offset=(a:UiRect,fixed:boolean)=>s.line?a.height*(s.line.mouthY-.14)-(s.line.rise??40)-s.line.fontSize*1.25-8:
     Number.isFinite(s.headY)?a.height*(s.headY!-.14)-(fixed?0:Math.min(size.height*.8,180)):a.height*((s.anchorY??.14)-.14)
-  if(s.edgeAvoidance===false)return placeFixedReply(rawAnchor,size,s.side??'right',s.offsetX,s.offsetY+offset(rawAnchor,true),gap)
+  if(s.edgeAvoidance===false)return placeFixedReply(rawAnchor,size,side,s.offsetX,s.offsetY+offset(rawAnchor,true),gap)
   const oy=s.offsetY+offset(anchor,false)
   let target=anchor
   if(outline.length){
     const top=anchor.y+anchor.height*.14+oy,bands=outline.filter(r=>r.y<top+size.height&&r.y+r.height>top)
     if(bands.length){const left=Math.min(...bands.map(r=>r.x)),right=Math.max(...bands.map(r=>r.x+r.width));target={...anchor,x:left,width:right-left}}
   }
-  return placeDetached(target,work,size,s.side??'right',s.offsetX,oy,occupied,gap,outline.length?outline:[anchor])
+  return placeDetached(target,work,size,side,s.offsetX,oy,occupied,gap,outline.length?outline:[anchor])
 }
 
 export function placeResultPanel(anchor: UiRect, work: UiRect, size: {width: number; height: number},

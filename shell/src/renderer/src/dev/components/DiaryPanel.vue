@@ -53,13 +53,13 @@ onBeforeUnmount(()=>{dead=true;version++;detailVersion++;window.removeEventListe
 </script>
 <template>
  <section class="diary-blog" aria-label="日记归档">
-  <header class="blog-head"><div><span class="eyebrow">LIFE / JOURNAL</span><h2>日常记录</h2><p>把值得记住的片刻，轻轻留在这里。</p></div><button class="btn btn-primary" @click="write">写一篇</button></header>
+  <header class="blog-head"><div><span class="eyebrow">LIFE / JOURNAL</span><h2>日常记录</h2></div><button class="btn btn-primary" @click="write">写一篇</button></header>
   <form class="blog-search" @submit.prevent="load()"><input v-model="keyword" type="search" placeholder="搜索正文与摘要" aria-label="搜索日记"/><button class="btn" :disabled="loading">搜索</button><button type="button" class="btn" :disabled="loading" @click="keyword='';load()">全部记录</button></form>
   <p v-if="error" class="blog-error" role="alert">{{error}}</p><p v-if="notice" class="hint" role="status">{{notice}}</p>
   <template v-if="!detail&&!reading">
    <p class="hint">{{loading?'正在读取…':`${items.length} 篇记录${keyword?' · 搜索最多显示30篇':''}`}}</p>
    <div class="post-list"><button v-for="item in items" :key="item.id" class="post-row" @click="open(item.id)"><time>{{date(item.created_at)}}</time><h3>{{item.title||item.summary||'未命名的片刻'}}</h3><div class="post-meta"><span>{{privacy(item.privacy)}}</span><span v-for="tag in [...item.mood_tags,...item.topics].slice(0,4)" :key="tag">#{{tag}}</span></div><span class="post-open">阅读 →</span></button></div>
-   <div v-if="!loading&&!items.length" class="blog-empty"><h3>{{keyword?'暂未找到匹配记录':'还没有记录'}}</h3><p>可以从一句话开始，不需要凑成一整页。</p><button class="btn" @click="write">开始记录</button></div>
+   <div v-if="!loading&&!items.length" class="blog-empty"><h3>{{keyword?'暂未找到匹配记录':'还没有记录'}}</h3><button class="btn" @click="write">开始记录</button></div>
    <button v-if="hasMore" class="btn" :disabled="loading" @click="load(true)">加载更多</button>
   </template>
   <p v-if="reading" class="hint">正在打开…</p>

@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Live2DManifest } from '@shared'
-import { useConfigStore } from '../stores/config'
+import { useAppearanceModels } from '../appearanceModels'
 import { useAvatarClickPref } from '../../composables/useAvatarClickPref'
 import { motionKey, recommendedClicks } from '../../avatar/clickFeedback'
-const store=useConfigStore(),pref=useAvatarClickPref()
-const path=computed(()=>String(store.sections?.persona?.model_path??''))
+const pref=useAvatarClickPref()
+const { current: path, active } = useAppearanceModels()
 const manifest=ref<Live2DManifest|null>(null),candidate=ref(''),error=ref('')
 let version=0
 watch(path,async value=>{
   const request=++version;manifest.value=null;candidate.value='';error.value=''
-  if(!value)return
-  try{const result=await window.yuiro.inspectPetModel(value);if(request===version)manifest.value=result}
-  catch(e){if(request===version)error.value=String(e)}
+  if (!active() || !value) return
+  try {
+    const result = await window.yuiro.inspectPetModel(value)
+    if (active() && request === version && result?.path === value) manifest.value = result
+  } catch (e) {
+    if (active() && request === version) error.value = String(e)
+  }
 },{immediate:true})
 onBeforeUnmount(()=>{version++})
 const pool=computed(()=>pref.read(path.value,manifest.value))

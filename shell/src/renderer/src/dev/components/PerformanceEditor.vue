@@ -5,6 +5,7 @@ import { EMOTION_TO_SLOT, MOTION_SLOTS } from '@shared'
 import { api, type PerformanceItem } from '../api'
 import { resolveExpression, resolveMotion, type AvatarIntentLike } from '../../avatar/avatarSlots'
 import { useConfigStore } from '../stores/config'
+import { useAppearanceModels } from '../appearanceModels'
 import { fetchModelDetail, type MotionGroup } from '../modelDetail'
 
 /**
@@ -35,14 +36,14 @@ const motions = ref<MotionGroup[]>([])
 const expressions = ref<string[]>([])
 const detailError = ref('')
 
-const modelPath = computed(() => String(store.sections?.persona?.model_path ?? ''))
+const { base: modelPath, active, role } = useAppearanceModels()
 const configReady = computed(() => !!store.sections?.persona)
 
 async function reloadModelDetail(): Promise<void> {
   const path = modelPath.value
-  const role = store.character?.active_id
+  if (!active() || !path) return
   const detail = await fetchModelDetail(path)
-  if (path !== modelPath.value || role !== store.character?.active_id) return
+  if (!active() || path !== modelPath.value) return
   motions.value = detail.motions
   expressions.value = detail.expressions
   detailError.value = detail.error
@@ -53,11 +54,10 @@ const performances = ref<PerformanceItem[]>([])
 const lastPerf = ref('')
 
 async function reloadPerformances(): Promise<void> {
-  const role = store.character?.active_id
-  const revision = store.character?.revision
+  if (!active() || !modelPath.value) return
   try {
     const r = await api.getPerformances()
-    if (role !== store.character?.active_id || revision !== store.character?.revision) return
+    if (!active()) return
     performances.value = Array.isArray(r.performances) ? r.performances : []
     emit('catalog',performances.value)
   } catch {
@@ -248,6 +248,7 @@ function suggestKey(): string {
 
 /** 为当前模型新建档案：把当前生效的表复制进去当起点，之后改的就只影响这个模型。 */
 async function createProfile(): Promise<void> {
+  if (!active() || !modelPath.value) return
   const key = suggestKey()
   const profiles = readProfiles()
   profiles[key] = {
@@ -273,6 +274,7 @@ async function createProfile(): Promise<void> {
 
 /** 删除档案 → 该模型回落全局表。 */
 async function deleteProfile(): Promise<void> {
+  if (!active() || !modelPath.value) return
   const key = profileKey.value
   if (!key) return
   const profiles = readProfiles()
@@ -300,9 +302,12 @@ async function deleteProfile(): Promise<void> {
  * 生成后仍可在下方逐项手改，档案永远优先于自动推断。
  */
 async function generateProfile(): Promise<void> {
-  if (!manifest.value) await loadManifest()
+  if (!active() || !modelPath.value) return
+  const path = modelPath.value
+  if (manifest.value?.path !== path) await loadManifest()
+  if (!active() || path !== modelPath.value) return
   const m = manifest.value
-  if (!m) {
+  if (!m || m.path !== path) {
     saveError.value = '读不到当前模型的清单，无法自动生成'
     return
   }
@@ -350,6 +355,7 @@ function onEmotion(key: string, e: Event): void {
 }
 
 async function save(): Promise<void> {
+  if (!active() || !modelPath.value) return
   saving.value = true
   saveError.value = ''
   try {
@@ -404,13 +410,13 @@ const manifest = ref<Live2DManifest | null>(null)
 
 async function loadManifest(): Promise<void> {
   const path = modelPath.value
-  const role = store.character?.active_id
+  if (!active() || !path) return
   try {
     const result = await window.yuiro.inspectPetModel(path)
-    if (path !== modelPath.value || role !== store.character?.active_id) return
-    manifest.value = result
+    if (!active() || path !== modelPath.value) return
+    manifest.value = result?.path === path ? result : null
   } catch {
-    manifest.value = null
+    if (active() && path === modelPath.value) manifest.value = null
   }
 }
 
@@ -461,6 +467,7 @@ const previewInfo = ref('')
  * 的搭配），引擎在不在都能演。
  */
 async function run(name: string): Promise<void> {
+  if (!active() || !modelPath.value) return
   const row = rows.value.find((r) => r.name === name)
   lastPerf.value = name
   previewInfo.value = ''
@@ -487,7 +494,7 @@ async function run(name: string): Promise<void> {
   const index = motion?.index ?? intent.motion_index ?? null
   try {
     await window.yuiro?.applyPetIntent?.({
-      characterId: store.character?.active_id,
+      characterId: role,
       modelPath: modelPath.value,
       name,
       expression: expr,
@@ -577,6 +584,9 @@ onMounted(() => {
 // 换模型 → 可选的表情/动作跟着换，草稿也切到新模型对应的那一套
 // （未保存的编辑会被丢弃：宁可丢，也不能拿着旧模型的表去改新模型的档案）
 watch(modelPath, () => {
+  manifest.value = null
+  motions.value = []
+  expressions.value = []
   syncDraft()
   void loadManifest()
   void reloadModelDetail()

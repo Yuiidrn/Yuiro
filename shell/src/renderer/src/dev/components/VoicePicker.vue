@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
 import { useConfigStore } from '../stores/config'
 
 /**
@@ -32,13 +33,18 @@ const saved = ref(false)
 const error = ref('')
 
 watch(remote, () => {
+  if (dirty.value && !applying.value && (store.saving || store.hasDraftChanges)) return
   value.value = String(remote.value.voice ?? '')
   dirty.value = false
   saved.value = false
-}, { immediate: true, deep: true })
+}, { immediate: true, deep: true, flush: 'sync' })
+watch(() => store.saving, (saving) => {
+  if (!saving && dirty.value) store.hasDraftChanges = true
+})
 
 function markDirty(): void {
   dirty.value = true
+  store.hasDraftChanges = true
   saved.value = false
 }
 
@@ -58,49 +64,53 @@ async function apply(): Promise<void> {
 </script>
 
 <template>
-  <div class="bubble voice-picker">
+  <div class="bubble voice-picker" data-field="voice">
     <div class="vp-head">
-      <div>
-        <h3 class="vp-title">音色</h3>
-        <p class="hint">桌宠说话的嗓音。edge-tts 用音色名（如 zh-CN-XiaoxiaoNeural），可下拉选择或直接输入。</p>
-      </div>
-      <span v-if="saved" class="pill pill-ok">已保存</span>
+      <Icon icon="solar:music-note-slider-linear" width="20" />
+      <h3 class="vp-title"><label for="persona-voice">音色</label></h3>
+      <span class="vp-engine">Edge TTS</span>
+      <span v-if="saved" class="pill pill-ok" role="status">已保存</span>
       <span v-else-if="dirty" class="pill pill-warn">未保存</span>
     </div>
-
     <div class="vp-row">
       <input
+        id="persona-voice"
         v-model="value"
+        :disabled="applying"
         class="vp-input"
         list="yuiro-voice-presets"
         placeholder="zh-CN-XiaoxiaoNeural"
+        title="可选预设或输入音色名"
         @input="markDirty" />
       <datalist id="yuiro-voice-presets">
         <option v-for="v in VOICE_PRESETS" :key="v" :value="v" />
       </datalist>
-      <button class="btn btn-primary" :disabled="!dirty || applying" @click="apply">
-        {{ applying ? '保存中…' : '保存' }}
+      <button class="btn btn-primary" :disabled="!dirty || applying || store.saving || store.switching || store.loading" @click="apply">
+        {{ applying ? '保存中…' : '保存音色' }}
       </button>
     </div>
-
-    <p v-if="error" class="vp-error">{{ error }}</p>
+    <p v-if="error" class="vp-error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <style scoped>
-.voice-picker { display: flex; flex-direction: column; gap: 10px; }
-.vp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.vp-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-
-/* 注意：外层 .voice-picker 是纵向 flex，这里绝不能再写 flex-basis（260px 会被当成
-   行高，把单行输入框撑出一片空白——就是"音色卡空白过大"的根因），保持内容高度即可。 */
-.vp-row { display: flex; align-items: center; gap: 10px; }
+.voice-picker, .vp-head, .vp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.voice-picker { gap: 14px 24px; }
+.vp-head svg { color: var(--accent-ink); }
+.vp-title { margin: 0; font: 650 16px var(--display); letter-spacing: .05em; }
+.vp-engine { font-size: 12px; color: var(--muted); }
+.vp-row { flex: 1 1 270px; }
 .vp-input {
   flex: 1;
-  padding: 8px 11px; border-radius: var(--radius-sm);
-  border: 1px solid var(--border); background: var(--input);
-  color: var(--text); font-size: 13px; outline: none; font-family: inherit;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
 }
-.vp-input:focus { border-color: var(--accent); }
-.vp-error { margin: 0; font-size: 12px; color: var(--err); }
+.vp-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.vp-error { margin: 0; flex-basis: 100%; overflow-wrap: anywhere; font-size: 12px; color: var(--err); }
 </style>

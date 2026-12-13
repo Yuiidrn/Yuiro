@@ -4,10 +4,11 @@
  * 左右两列呈 "(" ")" 括号状围绕模型（左列对话类 / 右列系统类）。
  * 图标全部落在窗口两侧的交互余量内，绝不遮挡模型本体。
  */
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { animate } from 'animejs'
 import { Icon } from '@iconify/vue'
 import {stopObservationLabel, type VisionObservation} from '../../../shared/visionObservation'
+import { panelAppearance } from '../../../shared/uiAppearance'
 import { useUiAppearance } from '../composables/useUiAppearance'
 const ui=useUiAppearance()
 
@@ -44,6 +45,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (e: 'action', id: string, observationId?: string): void }>()
 
+// 功能岛跟随桌宠本身的日夜切换。预览页与桌宠共用这一套角色色。
+const palette = computed(() => panelAppearance(
+  { ...ui.settings.value, theme: 'auto' }, 'music', props.theme, ui.resolvedSkin.value,
+))
+
 function activate(item: BracketItem, event: MouseEvent) {
   const button = event.currentTarget as HTMLButtonElement
   emit('action', item.id, button.dataset.observation)
@@ -79,10 +85,16 @@ function styleOf(item: BracketItem): Record<string, string> {
   const list = item.side === 'left' ? leftItems : rightItems
   const p=ui.settings.value.island,size=p.size
   const top = slotTop(list.indexOf(item), list.length, props.viewport?.height ?? innerHeight)
-  const base = { top: `${top}px` }
   // 以模型中心为原点，水平偏移 MODEL_GAP 环抱模型（而非钉在窗口边）
   const x = props.centerX + (item.side === 'left' ? -p.distance-size : p.distance)
-  return { ...base, left: `${Math.max(4,Math.min((props.viewport?.width??innerWidth)-size-4,x))}px`,top:`${Math.max(4,Math.min((props.viewport?.height??innerHeight)-size-4,top))}px`,width:size+'px',height:size+'px',borderRadius:p.radius+'%',background:`rgba(${ui.resolvedSkin.value==='lily'?(props.theme==='dark'?'36,45,52':'255,255,255'):'12,12,16'},${p.alpha})`,color:ui.resolvedSkin.value==='lily'?(props.theme==='dark'?'#edf4f1':'#506e62'):'#ffffff' }
+  return {
+    left: `${Math.max(4, Math.min((props.viewport?.width ?? innerWidth) - size - 4, x))}px`,
+    top: `${Math.max(4, Math.min((props.viewport?.height ?? innerHeight) - size - 4, top))}px`,
+    width: size + 'px',
+    height: size + 'px',
+    borderRadius: p.radius + '%',
+    '--island-alpha': String(p.alpha),
+  }
 }
 
 function cancelAll(): void {
@@ -92,21 +104,20 @@ function cancelAll(): void {
   anims = []
 }
 
-async function playIn(): Promise<void> {
-  await nextTick()
+function playIn(resume: boolean): void {
   const els = Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.bm-icon') ?? [])
   anims = els.map((el, i) => {
-    const r = el.getBoundingClientRect()
-    const dx = props.centerX - (r.left + r.width / 2)
-    const dy = props.centerY - (r.top + r.height / 2)
+    // 使用岛内坐标，避免调试台等比缩放或中途反向时将偏移量叠加两次。
+    const dx = props.centerX - el.offsetLeft - el.offsetWidth / 2
+    const dy = props.centerY - el.offsetTop - el.offsetHeight / 2
     return animate(el, {
-      translateX: [dx, 0],
-      translateY: [dy, 0],
-      scale: [0.2, 1],
-      opacity: [0, 1],
+      translateX: resume ? 0 : [dx, 0],
+      translateY: resume ? 0 : [dy, 0],
+      scale: resume ? 1 : [0.2, 1],
+      opacity: resume ? 1 : [0, 1],
       duration: ui.settings.value.island.duration,
-      easing: 'easeOutBack',
-      delay: i * 35,
+      ease: 'outBack(1.18)',
+      delay: resume ? 0 : i * Math.min(20, ui.settings.value.island.duration * .07),
     })
   })
 }
@@ -115,18 +126,17 @@ async function playOut(): Promise<void> {
   const els = Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.bm-icon') ?? [])
   if (els.length === 0) return
   const jobs = els.map((el, i) => {
-    const r = el.getBoundingClientRect()
-    const dx = props.centerX - (r.left + r.width / 2)
-    const dy = props.centerY - (r.top + r.height / 2)
+    const dx = props.centerX - el.offsetLeft - el.offsetWidth / 2
+    const dy = props.centerY - el.offsetTop - el.offsetHeight / 2
     // 缩回顺序与弹出相反（外侧先回），营造"收回中心"的吸附感
     return animate(el, {
-      translateX: [0, dx],
-      translateY: [0, dy],
-      scale: [1, 0.2],
-      opacity: [1, 0],
+      translateX: dx,
+      translateY: dy,
+      scale: 0.2,
+      opacity: 0,
       duration: ui.settings.value.island.duration*.68,
-      easing: 'easeInQuad',
-      delay: (els.length - 1 - i) * 22,
+      ease: 'inQuad',
+      delay: (els.length - 1 - i) * Math.min(12, ui.settings.value.island.duration * .04),
     })
   })
   anims = jobs
@@ -137,19 +147,33 @@ let animationRevision=0
 watch(() => props.open, async (v) => {
   const revision=++animationRevision
   cancelAll()
+  if (!ui.settings.value.island.duration || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    rootRef.value?.querySelectorAll<HTMLElement>('.bm-icon').forEach(el => {
+      el.style.removeProperty('transform')
+      el.style.removeProperty('opacity')
+    })
+    render.value = v
+    return
+  }
   if (v) {
+    const resume = render.value
     render.value = true
     await nextTick()
-    if(revision===animationRevision)await playIn()
+    if(revision===animationRevision)playIn(resume)
   } else {
     await playOut()
     if(revision===animationRevision)render.value = false
   }
 },{immediate:true})
+
+onBeforeUnmount(() => {
+  animationRevision++
+  cancelAll()
+})
 </script>
 
 <template>
-  <div v-if="render" ref="rootRef" class="bracket-menu">
+  <div v-if="render" ref="rootRef" class="bracket-menu" :style="palette" :data-skin="ui.resolvedSkin.value">
     <button
       v-for="item in ITEMS"
       :key="item.id === 'vision' ? visionObservation?.id ?? item.id : item.id"
@@ -169,7 +193,12 @@ watch(() => props.open, async (v) => {
       :disabled="item.id === 'netease' && musicConnecting"
       @click.stop="activate(item, $event)"
     >
-      <svg v-if="item.id === 'performance'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <svg v-if="item.id === 'performance' && ui.resolvedSkin.value === 'cream'"
+        viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path fill="currentColor" d="M2 5h3V3h5v2h4V3h5v2h3v9h-3v3h-3v3h-3v2h-2v-2H8v-3H5v-3H2Z"/>
+        <path fill="rgb(var(--panel-rgb))" d="M5 7h4v2H7v2H5Z"/>
+      </svg>
+      <svg v-else-if="item.id === 'performance'" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path
           fill="currentColor"
           fill-rule="evenodd"
@@ -199,38 +228,68 @@ watch(() => props.open, async (v) => {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  background: rgba(12, 12, 16, 0.66);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  --island-tint: var(--panel-highlight);
+  --island-mix: color-mix(in srgb, var(--island-tint) calc(24% * var(--island-alpha)), transparent);
+  box-sizing: border-box;
+  padding: 0;
+  background-color: rgba(var(--panel-rgb), var(--island-alpha));
   backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #fff;
+  border: 1px solid var(--panel-border);
+  color: color-mix(in srgb, var(--panel-text) 75%, var(--panel-accent));
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   pointer-events: auto;
-  box-shadow: var(--shadow-float);
-  opacity: 0;
-  transition: background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+  box-shadow: inset 0 1px 1px #ffffff45, 0 2px 6px #1f143a20;
+  transition: background-color 190ms, color 170ms, box-shadow 200ms, border-color 200ms;
   -webkit-app-region: no-drag;
 }
-.bm-icon:hover {
-  background: var(--cbtn-hover);
-  border-color: var(--btn-active-border);
+.bm-icon svg {
+  width: 49%;
+  height: 49%;
+  transition: transform 270ms cubic-bezier(.2, .8, .25, 1.4);
 }
-.bm-icon.active {
-  background: var(--cbtn-active);
+.bm-icon:not(.active, .recording):hover:enabled, .bm-icon:not(.active, .recording):focus-visible {
+  color: var(--panel-accent);
+  background-color: rgb(var(--panel-rgb));
+  border-color: var(--panel-accent);
+  box-shadow: 0 3px 11px var(--island-mix);
 }
-.bm-icon:disabled {
-  cursor: wait;
+.bm-icon:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 1px; }
+.bm-icon:hover:enabled svg { transform: translateY(-1px) scale(1.1); }
+.bm-icon:active:enabled svg { transform: scale(.88); }
+.bm-icon.active, .bm-icon.recording {
+  color: rgb(var(--panel-rgb));
+  background-color: var(--panel-accent);
+  border-color: rgb(var(--panel-rgb));
 }
+.bm-icon.active::after, .bm-icon.recording::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  right: 5%;
+  top: 3%;
+  width: 16%;
+  height: 16%;
+  background: var(--island-tint);
+  box-shadow: 0 0 0 1px rgb(var(--panel-rgb));
+  border-radius: 50%;
+}
+.bracket-menu[data-skin='cream'] .bm-icon.active::after { border-radius: 1px; }
+.bm-icon:disabled { cursor: wait; }
 .bm-icon.recording {
-  background: var(--rec-color);
-  animation: bm-pulse-rec 1.2s ease-in-out infinite;
+  --island-tint: var(--rec-color, #ef4444);
+  background-color: var(--island-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bm-icon.recording { animation: bm-pulse-rec 1.5s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bm-icon, .bm-icon svg { transition: none; }
+  .bm-icon:hover:enabled svg { transform: none; }
 }
 @keyframes bm-pulse-rec {
-  0%, 100% { box-shadow: 0 0 0 0 var(--rec-color); }
-  50% { box-shadow: 0 0 0 6px transparent; }
+  0%, 100% { box-shadow: 0 0 0 0 var(--island-mix); }
+  50% { box-shadow: 0 0 0 5px transparent; }
 }
 </style>

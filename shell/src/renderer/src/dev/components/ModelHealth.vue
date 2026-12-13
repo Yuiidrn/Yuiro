@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { Live2DManifest, ModelReport } from '@shared'
 import { EXPRESSION_SLOTS, MOTION_SLOTS } from '@shared'
-import { useConfigStore } from '../stores/config'
+import { useAppearanceModels } from '../appearanceModels'
+import { roleImportAllowed } from '../../../../shared/roleModels'
 
 /**
  * 模型体检 / 导入（调试台「外观」页）
@@ -17,9 +18,7 @@ import { useConfigStore } from '../stores/config'
  *
  * 纯读 + 复制，不改动已有模型；导入时目录名会被强制成 ASCII（就地消掉 404 隐患）。
  */
-const store = useConfigStore()
-
-const currentPath = computed(() => String(store.sections?.persona?.model_path ?? ''))
+const { current: currentPath, role, active, registerImport } = useAppearanceModels()
 const report = ref<ModelReport | null>(null)
 /** 语义槽位覆盖（S53）：这个模型能被 Agent 链路"用起来"多少 */
 const manifest = ref<Live2DManifest | null>(null)
@@ -48,16 +47,30 @@ const missingSlots = computed(
   () => [...exprSlots.value, ...motionSlots.value].filter((x) => !x.count).length,
 )
 
+watch(currentPath, () => {
+  report.value = null
+  manifest.value = null
+  error.value = ''
+  importMsg.value = ''
+})
+
 async function validate(path: string): Promise<void> {
   const p = path.trim()
-  if (!p) return
+  if (!active() || !p || p !== currentPath.value) return
   busy.value = true
   error.value = ''
   importMsg.value = ''
   try {
-    report.value = await window.yuiro.validatePetModel(p)
-    manifest.value = await window.yuiro.inspectPetModel(p).catch(() => null)
+    // 体检 IPC 只接受文件系统路径，由角色所选模型的清单提供。
+    const inspected = await window.yuiro.inspectPetModel(p)
+    if (!active() || p !== currentPath.value) return
+    if (inspected?.path !== p || !inspected.model3) throw Error('无法定位当前模型。')
+    const result = await window.yuiro.validatePetModel(inspected.model3)
+    if (!active() || p !== currentPath.value) return
+    report.value = result
+    manifest.value = inspected
   } catch (e) {
+    if (!active() || p !== currentPath.value) return
     error.value = e instanceof Error ? e.message : String(e)
   } finally {
     busy.value = false
@@ -66,21 +79,45 @@ async function validate(path: string): Promise<void> {
 
 /** 导入外部目录（后端会再体检一次；不通过不会复制）。 */
 async function importDir(): Promise<void> {
+  if (!active()) return
   busy.value = true
   error.value = ''
   importMsg.value = ''
   try {
     const picked = await window.yuiro.pickModelDir()
-    if (picked.canceled || !picked.path) return
+    if (!active() || picked.canceled || !picked.path) return
+    // 复制前识别其它角色的内置资源。绝对路径只用于本次体检，不写入浏览器存储。
+    const checked = await window.yuiro.validatePetModel(picked.path)
+    if (!active()) return
+    manifest.value = null
+    report.value = null
+    if (checked.model3 && !roleImportAllowed(role, picked.path, checked.model3)) {
+      error.value = '模型不属于当前角色或路径无效，未导入。'
+      return
+    }
+    if (!checked.ok || !checked.model3) {
+      report.value = checked
+      error.value = '体检未通过，未导入。'
+      return
+    }
     const res = await window.yuiro.importPetModel(picked.path)
+    if (!active()) return
+    if (res.ok && (!res.modelPath || !registerImport(res.modelPath))) {
+      report.value = null
+      error.value = '资源已复制，未匹配当前角色。'
+      return
+    }
     report.value = res.report
     importOk.value = res.ok
     importMsg.value = res.message
     if (res.ok) {
-      // 通知上方「桌宠形象」卡重新扫盘，新模型立刻出现在列表里
+      // 等同窗口的资源列表收到归属更新，再重扫磁盘。
+      await nextTick()
+      if (!active()) return
       window.dispatchEvent(new CustomEvent('yuiro:models-changed'))
     }
   } catch (e) {
+    if (!active()) return
     error.value = e instanceof Error ? e.message : String(e)
   } finally {
     busy.value = false
@@ -93,10 +130,7 @@ async function importDir(): Promise<void> {
     <div class="row-between">
       <div>
         <h3 class="bubble-title">模型体检 / 导入</h3>
-        <p class="hint">
-          检查模型资源是否完整规范（引用缺失、大小写不匹配、中文文件名、moc3 版本），
-          并把外部模型目录一键接入。导入后模型会出现在上方的「桌宠形象」列表里。
-        </p>
+        <p class="hint">导入会复制模型目录，仅在当前角色下预览。</p>
       </div>
       <div class="mh-actions">
         <button class="btn" :disabled="busy || !currentPath" @click="validate(currentPath)">

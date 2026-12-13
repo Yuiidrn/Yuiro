@@ -4,7 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { Live2DManifest } from '@shared'
 import { useAvatarIdlePref } from '../../composables/useAvatarIdlePref'
 import { idleCandidates } from '../../avatar/avatarSlots'
-import { useConfigStore } from '../stores/config'
+import { useAppearanceModels } from '../appearanceModels'
 import EmbodiedPerformanceCard from './EmbodiedPerformanceCard.vue'
 
 /**
@@ -16,10 +16,9 @@ import EmbodiedPerformanceCard from './EmbodiedPerformanceCard.vue'
  *
  * 改动即时同步到桌宠窗口（localStorage 同源 + storage 事件），无需重启。
  */
-const store = useConfigStore()
+const { current: modelPath, active, role } = useAppearanceModels()
 const { afterglowEnabled,afterglowMs,glanceEnabled,glanceStrength,breathVariation,replyMotionsEnabled,replyMotionStrength,replyMaxMs,agentReactionsEnabled,agentCooldownMs,agentMaxMs,fixedMotion,gazeHoldMs,gazeEnabled,gazeStrength,gestureCooldownMs,gestureMaxMs,reactiveEnabled, enabled, intervalMinMs, intervalMaxMs, maxDurationMs, reset } = useAvatarIdlePref()
 
-const modelPath = computed(() => String(store.sections?.persona?.model_path ?? ''))
 const manifest = ref<Live2DManifest | null>(null)
 const error = ref('')
 const observed=useLocalStorage('yuiro-avatar-status',{model:'',presence:'idle',expression:'',motion:'',motionIndex:null as number|null,until:0,at:0})
@@ -30,12 +29,16 @@ const reasonLabels:Record<string,string>={'persistent-expression-owner':'保留�
 reasonLabels['deferred-latest-cue']='等待当前完整动作/冷却结束，仅保留最近内容动作'
 
 async function refresh(): Promise<void> {
-  if (!modelPath.value) return
+  const path = modelPath.value
+  manifest.value = null
+  if (!active() || !path) return
   try {
-    manifest.value = await window.yuiro.inspectPetModel(modelPath.value)
+    const result = await window.yuiro.inspectPetModel(path)
+    if (!active() || path !== modelPath.value) return
+    manifest.value = result?.path === path ? result : null
     error.value = ''
   } catch (e) {
-    manifest.value = null
+    if (!active() || path !== modelPath.value) return
     error.value = e instanceof Error ? e.message : String(e)
   }
 }
@@ -84,7 +87,7 @@ function fmt(ms: number): string {
       <div>
         <h3 class="bubble-title">待机行为</h3>
         <p class="hint">
-          Hiyori 固定播放选中的一个待机动作，丰富互动由单击动作池负责。待机只使用模型的 <strong>idle 类动作</strong>，播完停顿一段时间再播下一个；
+          仅使用 <strong>待机动作</strong>，间隔播放。
           表情恢复最近的持续情绪，不再随机跳动。改完即时生效。
         </p>
       </div>
@@ -96,7 +99,7 @@ function fmt(ms: number): string {
 
     <label class="idle-row">待机动作
       <select v-model="fixedMotion" aria-label="待机动作选择">
-        <option v-if="store.character?.active_id==='hotaru'" value="">按原待机池轮换</option>
+        <option v-if="role==='hotaru'" value="">按原待机池轮换</option>
         <option v-for="m in idlePool" :key="`${m.group}#${m.index}`" :value="`${m.group}#${m.index}`">{{m.group}} #{{m.index}} · {{fmt(m.durationMs)}}</option>
       </select>
     </label>
@@ -150,7 +153,7 @@ function fmt(ms: number): string {
         type="range" min="1000" max="12000" step="250"
         class="slider" :disabled="!enabled||!!fixedMotion" />
       <span class="hint">
-        固定选中的动作不受此轮换筛选限制；轮换模式下超过该时长的 idle 动作会被跳过（例如 Hiyori 那个 8.6s 的全身动作）。
+        轮换时跳过超时动作，固定动作不受影响。
       </span>
     </div>
 

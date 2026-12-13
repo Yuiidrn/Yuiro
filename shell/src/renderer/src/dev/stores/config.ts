@@ -39,12 +39,12 @@ export const useConfigStore = defineStore('devConfig', {
     },
   },
   actions: {
-    async load() {
+    async load(fromDisk = false) {
       const version = ++this.loadVersion
       this.loading = true
       this.error = ''
       try {
-        const res = await api.getConfig()
+        const res = await (fromDisk ? api.reloadConfig() : api.getConfig())
         if (version !== this.loadVersion) return
         this.sections = res.sections
         this.character = res.character ?? null
@@ -53,9 +53,9 @@ export const useConfigStore = defineStore('devConfig', {
         this.backend = res.backend
         this.textDefaults = res.text_defaults ?? {}
       } catch (e) {
-        this.error = e instanceof Error ? e.message : String(e)
+        if (version === this.loadVersion) this.error = e instanceof Error ? e.message : String(e)
       } finally {
-        this.loading = false
+        if (version === this.loadVersion) this.loading = false
       }
     },
     async applySection(section: string, values: Record<string, unknown>) {
@@ -80,32 +80,30 @@ export const useConfigStore = defineStore('devConfig', {
       }
     },
     async reload() {
-      this.loading = true
-      this.error = ''
-      try {
-        const res = await api.reloadConfig()
-        this.sections = res.sections
-        this.character = res.character ?? null
-        this.schema = res.schema
-        this.backend = res.backend
-        this.textDefaults = res.text_defaults ?? {}
-      } catch (e) {
-        this.error = e instanceof Error ? e.message : String(e)
-      } finally {
-        this.loading = false
-      }
+      await this.load(true)
     },
     async switchCharacter(id: string) {
+      if (this.switching || this.saving || this.loading || this.character?.active_id === id) return
       this.loadVersion++
       this.switching = true
       this.saveError = ''
       try {
-        await api.switchCharacter(id)
+        const switched = await api.switchCharacter(id)
+        await this.load()
+        if (this.error && this.character?.active_id !== switched.active_id) {
+          // 已切换但新配置读取失败。卸载旧表单，禁止在新角色下沿用旧配置。
+          this.character = switched
+          this.sections = {}
+          this.schema = {}
+          this.textDefaults = {}
+          this.backend = ''
+          this.saveError = this.error
+        }
+        this.hasDraftChanges = false
       } catch (e) {
+        // 引擎拒绝切换时，保留原角色与本地草稿。
         this.saveError = e instanceof Error ? e.message : String(e)
       } finally {
-        await this.load()
-        this.hasDraftChanges = false
         this.switching = false
       }
     },

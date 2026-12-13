@@ -39,6 +39,12 @@ listen()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const trigger = ref<HTMLButtonElement>()
+
+function closePicker(): void {
+  open.value = false
+  trigger.value?.focus({ preventScroll: true })
+}
 
 const caption = computed(() => (probing.value ? '检测中…' : currentLabel()))
 
@@ -52,7 +58,7 @@ async function toggle(): Promise<void> {
 function pick(id: string): void {
   select(id)
   emit('changed', id)
-  open.value = false
+  closePicker()
 }
 
 /** 点面板外面关掉（mousedown 比 click 更早，避免与按钮的 click 打架）。 */
@@ -68,14 +74,17 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 </script>
 
 <template>
-  <div ref="root" class="mdev" :class="{ open, compact, bare }">
+  <div ref="root" class="mdev" :class="{ open, compact, bare }" @keydown.esc="open && closePicker()">
     <!-- bare：输入胶囊里塞不下设备名，只留图标 + 箭头（当前设备名见 title / 面板）。
          ⚠ 图标**不能再用麦克风** —— 它紧挨着语音开关（也是麦克风图标），两个同款图标
          并排会让人分不清哪个是开关、哪个是选择。这里用「竖直滑块」表达"可调 / 可选"，
          与"开关"形成分工。 -->
     <button
       v-if="bare"
+      :aria-label="`录音设备：${caption}`"
+      ref="trigger"
       class="mdev-btn"
+      :aria-expanded="open"
       :disabled="disabled"
       :title="`录音设备：${caption}（点击切换）`"
       @click="toggle">
@@ -84,7 +93,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
     </button>
     <button
       v-else
+      ref="trigger"
       class="mdev-btn"
+      :aria-expanded="open"
       :disabled="disabled"
       :title="`录音设备：${caption}（点击切换）`"
       @click="toggle">
@@ -103,7 +114,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
       </div>
 
       <ul class="mdev-list">
-        <li class="mdev-item" :class="{ on: !selectedId }" @click="pick('')">
+        <li class="mdev-item" :class="{ on: !selectedId }" tabindex="0" role="button"
+          :aria-pressed="!selectedId" @keydown.enter.prevent="pick('')" @keydown.space.prevent="pick('')" @click="pick('')">
           <span class="mdev-tick">{{ !selectedId ? '✓' : '' }}</span>
           <span class="mdev-item-name">系统默认</span>
         </li>
@@ -112,6 +124,12 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
           :key="d.id"
           class="mdev-item"
           :class="{ on: selectedId === d.id }"
+          :title="d.label"
+          tabindex="0"
+          role="button"
+          :aria-pressed="selectedId === d.id"
+          @keydown.enter.prevent="pick(d.id)"
+          @keydown.space.prevent="pick(d.id)"
           @click="pick(d.id)">
           <span class="mdev-tick">{{ selectedId === d.id ? '✓' : '' }}</span>
           <span class="mdev-item-name">{{ d.label }}</span>
@@ -181,5 +199,13 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown))
 .mdev-tick { width: 12px; flex-shrink: 0; color: #8fc79a; font-size: 11px; }
 .mdev-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mdev-note { margin: 6px 4px 0; color: #a9a29a; font-size: 11px; line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .mdev.bare .mdev-caret { transition: transform 180ms ease; }
+  .mdev.bare.open .mdev-caret { transform: rotate(180deg); }
+  .mdev.bare .mdev-pop { animation: device-open 190ms var(--chat-ease, ease); }
+}
+@keyframes device-open {
+  from { opacity: 0; transform: translateY(5px) scale(.975); }
+}
 .mdev-err { margin: 6px 4px 0; color: #e0a0a0; font-size: 11px; line-height: 1.6; }
 </style>

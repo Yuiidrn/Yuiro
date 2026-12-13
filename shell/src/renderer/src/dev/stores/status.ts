@@ -6,18 +6,21 @@ export const useStatusStore = defineStore('devStatus', {
   state: () => ({
     status: null as StatusResponse | null,
     loading: false,
+    requestId: 0,
     error: '',
   }),
   actions: {
     async refresh() {
+      const id = ++this.requestId
       this.loading = true
       this.error = ''
       try {
-        this.status = await api.getStatus()
+        const status = await api.getStatus()
+        if (id === this.requestId) this.status = status
       } catch (e) {
-        this.error = e instanceof Error ? e.message : String(e)
+        if (id === this.requestId) this.error = e instanceof Error ? e.message : String(e)
       } finally {
-        this.loading = false
+        if (id === this.requestId) this.loading = false
       }
     },
   },

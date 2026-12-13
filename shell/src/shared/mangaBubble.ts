@@ -1,9 +1,18 @@
-/** 一条闭合轮廓将圆润框体和弯曲尖尾合并；坐标为实际DIP，避免SVG非等比拉伸描边。 */
-export function mangaBubble(width:number,height:number,tail:number,radius:number,tipY?:number){
- const w=Math.max(80,width),h=Math.max(60,height),t=Math.max(0,Math.min(tail,w*.3)),x=6+t,y=6,right=w-6,bottom=h-8
- const r=Math.max(12,Math.min(radius||28,(right-x)/2,(bottom-y)*(t?.28:.5))),low=Math.min(bottom-r-2,y+(bottom-y)*.77),high=Math.min(low-12,Math.max(y+r+2,y+(bottom-y)*.53))
- const tip=typeof tipY==='number'&&Number.isFinite(tipY)?Math.max(y+r+5,Math.min(bottom-r-5,tipY)):bottom+3
- const lo=tipY===undefined?low:Math.min(bottom-r-2,tip+18),hi=tipY===undefined?high:Math.max(y+r+2,lo-30)
- const left=t?`L ${x} ${lo} C ${x-3} ${lo+10} 12 ${tip+4} 5 ${tip} C 19 ${tip-2} ${x+5} ${hi+13} ${x} ${hi}`:''
- return `M ${x+r} ${y} H ${right-r} Q ${right} ${y} ${right} ${y+r} V ${bottom-r} Q ${right} ${bottom} ${right-r} ${bottom} H ${x+r} Q ${x} ${bottom} ${x} ${bottom-r} ${left} V ${y+r} Q ${x} ${y} ${x+r} ${y} Z`
+/** 同一条闭合轮廓绘制气泡与尖角。右侧尾巴由 SVG 水平翻转，不镜像文字。 */
+export function mangaBubble(width:number,height:number,tail:number,radius:number,tipY?:number,below=false){
+  const w=Math.max(40,width), h=Math.max(36,height)
+  const t=Math.max(0,Math.min(tail,below?h-30:w-50))
+  const x=6+(below?0:t), y=6, right=w-6, bottom=h-6-(below?t:0)
+  // 根部和尖端各自共切线，短且圆润，缩到 0 时整段消失。
+  const half=Math.min(14,(below?right-x:bottom-y)*.23,6+t*.65)
+  const round=half*.48
+  const r=Math.max(0,Math.min(radius,(right-x)/2-(below?half:0),(bottom-y)/2-(below?0:half)))
+  const mid=w/2
+  const base=Math.max(y+r+half,Math.min(bottom-r-half,tipY??(bottom+y)*.55))
+  const tip=Math.max(y+2,Math.min(bottom-2,tipY??base))
+  const centerTail=t&&below
+    ? `H ${mid+half} C ${mid+half*.54} ${bottom} ${mid+round} ${h-5} ${mid} ${h-5} C ${mid-round} ${h-5} ${mid-half*.54} ${bottom} ${mid-half} ${bottom}` : ''
+  const sideTail=t&&!below
+    ? `V ${base+half} C ${x} ${base+half*.54} 5 ${tip+round} 5 ${tip} C 5 ${tip-round} ${x} ${base-half*.54} ${x} ${base-half}` : ''
+  return `M ${x+r} ${y} H ${right-r} Q ${right} ${y} ${right} ${y+r} V ${bottom-r} Q ${right} ${bottom} ${right-r} ${bottom} ${centerTail} H ${x+r} Q ${x} ${bottom} ${x} ${bottom-r} ${sideTail} V ${y+r} Q ${x} ${y} ${x+r} ${y} Z`
 }

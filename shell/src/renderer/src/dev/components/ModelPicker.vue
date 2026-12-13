@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useConfigStore } from '../stores/config'
+import { useAppearanceModels } from '../appearanceModels'
+import { modelAssetUrl } from '../../avatar/modelUrl'
 import { api } from '../api'
 import { fetchModelDetail, type MotionGroup } from '../modelDetail'
 
@@ -15,7 +17,7 @@ import { fetchModelDetail, type MotionGroup } from '../modelDetail'
  *
  * 模型列表有两个来源，合并展示：
  *   1) public/live2d/model_dict.json 注册表（有中文名 / 作者 / 授权信息）
- *   2) 主进程扫描 public/live2d 下所有 *.model3.json —— 用户自己丢进去的模型会自动出现
+ *   2) 主进程扫描 public/live2d 下所有 *.model3.json，只展示归属当前角色的模型
  */
 const store = useConfigStore()
 
@@ -59,11 +61,9 @@ const applied = ref(false)
 const failed = ref('')
 const error = ref('')
 const showGuide = ref(false)
-/** 软提示（不是失败）：比如"已换装但配置没写回去" */
-const notice = ref('')
 /** 最近一次试播的内容（点了没反馈最容易让人误判成"坏了"） */
 const lastPreview = ref('')
-/** 引擎是否在线（null = 还没测出来）。离线不影响试播/换装，但影响配置写回。 */
+/** 引擎是否在线（null = 还没测出来）。离线只允许预览。 */
 const engineOnline = ref<boolean | null>(null)
 let retryTimer = 0
 let lastCheckMs = 0
@@ -95,7 +95,7 @@ async function checkEngine(): Promise<void> {
 }
 
 function scheduleEngineRetry(): void {
-  if (retryTimer) return
+  if (retryTimer || !active()) return
   retryTimer = window.setTimeout(() => {
     retryTimer = 0
     void checkEngine()
@@ -109,13 +109,14 @@ function onWindowFocus(): void {
   void checkEngine()
 }
 
-const currentPath = computed(() => String(store.sections?.persona?.model_path ?? ''))
+const { base: currentPath, role, previewPath, active } = useAppearanceModels()
 
 /**
  * 注册表优先（有友好名字），扫描到但未登记的补在后面。
  * `hidden: true` 的变体既不进列表，也要**屏蔽扫描结果**里的同一路径。
  */
 const options = computed<ModelOption[]>(() => {
+  if (!active()) return []
   const hiddenPaths = new Set(registry.value.filter((m) => m.hidden).map((m) => m.modelPath))
   const list: ModelOption[] = registry.value
     .filter((m) => !m.hidden && scanned.value.some(s=>s.path===m.modelPath))
@@ -142,10 +143,14 @@ const currentOption = computed(() => options.value.find((o) => o.path === curren
 
 async function loadRegistry(): Promise<void> {
   try {
-    const res = await fetch('/live2d/model_dict.json')
+    if (!active()) return
+    const res = await fetch(modelAssetUrl('/live2d/model_dict.json', window.location.href))
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as ModelDict
-    registry.value = Object.entries(data.models ?? {}).map(([key, v]) => ({ key, ...v }))
+    if (!active()) return
+    registry.value = Object.entries(data.models ?? {})
+      .filter(([, m]) => !!m.modelPath && previewPath(m.modelPath) === m.modelPath)
+      .map(([key, v]) => ({ key, ...v }))
   } catch {
     registry.value = []
   }
@@ -154,7 +159,10 @@ async function loadRegistry(): Promise<void> {
 /** 重新扫描磁盘上的模型（用户新丢进来的文件夹会被发现）。 */
 async function rescan(): Promise<void> {
   try {
-    scanned.value = (await window.yuiro?.scanLive2dModels?.()) ?? []
+    if (!active()) return
+    const found = (await window.yuiro?.scanLive2dModels?.()) ?? []
+    if (!active()) return
+    scanned.value = found.filter(m => !!m.path && previewPath(m.path) === m.path)
   } catch {
     scanned.value = []
   }
@@ -190,8 +198,9 @@ async function loadModelDetail(): Promise<void> {
   motions.value = []
   expressions.value = []
   const path = currentPath.value
+  if (!active() || !path) return
   const detail = await fetchModelDetail(path)
-  if (path !== currentPath.value) return
+  if (!active() || path !== currentPath.value) return
   motions.value = detail.motions
   expressions.value = detail.expressions
   if (detail.error) error.value = detail.error
@@ -203,37 +212,21 @@ watch(currentPath, () => { void loadModelDetail() }, { immediate: true })
  * 操作
  * ------------------------------------------------------------------------- */
 
-/**
- * 切换模型：通知桌宠窗口立即换装（不依赖引擎）+ 写回配置（持久化 + 让引擎的表现档案跟着切）。
- *
- * 顺序很关键：**先换装，再写配置**。以前是先写配置（PUT 引擎），引擎没启动就直接抛错，
- * 于是整条链路一起判死 —— 表现为"引擎没起时连模型都换不了"。现在换装是硬要求，
- * 写配置是尽力而为：失败只给软提示，不回滚已经换好的模型。
- */
+// 先由引擎核对角色与修订号，再向桌宠发送同一身份的变更。
 async function chooseModel(path: string): Promise<void> {
-  if (!path || path === currentPath.value) return
+  if (applying.value || !active() || !path || path === currentPath.value) return
+  if (previewPath(path) !== path || !options.value.some(o => o.path === path)) return
   applying.value = true
   error.value = ''
   failed.value = ''
-  notice.value = ''
   try {
-    if (store.character) {
-      // 角色模式下先通过 id/revision 校验；旧窗口不能先换新角色外观再保存失败。
-      await store.applySection('persona', { model_path: path })
-      await window.yuiro?.setPetModel?.(path, store.character.active_id)
-      applied.value = true
-      return
-    }
-    await window.yuiro?.setPetModel?.(path)
+    await store.applySection('persona', { model_path: path })
+    if (!active() || path !== currentPath.value) return
+    await window.yuiro?.setPetModel?.(path, role)
+    if (!active()) return
+    engineOnline.value = true
     applied.value = true
     setTimeout(() => { applied.value = false }, 1800)
-    try {
-      await store.applySection('persona', { model_path: path })
-      engineOnline.value = true
-    } catch (e) {
-      engineOnline.value = false
-      notice.value = `已在桌宠上换装，但没能写回配置（引擎未启动？）：${e instanceof Error ? e.message : String(e)}。引擎重启后可能回落成旧模型。`
-    }
   } catch (e) {
     failed.value = e instanceof Error ? e.message : String(e)
   } finally {
@@ -242,13 +235,15 @@ async function chooseModel(path: string): Promise<void> {
 }
 
 function previewMotion(group: string, index: number): void {
+  if (!active() || !currentPath.value) return
   lastPreview.value = `动作 ${group} #${index}`
-  void window.yuiro?.playPetMotion?.(group, index, { characterId: store.character?.active_id, modelPath: currentPath.value })
+  void window.yuiro?.playPetMotion?.(group, index, { characterId: role, modelPath: currentPath.value })
 }
 
 function previewExpression(name: string): void {
+  if (!active() || !currentPath.value) return
   lastPreview.value = `表情 ${name}`
-  void window.yuiro?.previewPetExpression?.(name, { characterId: store.character?.active_id, modelPath: currentPath.value })
+  void window.yuiro?.previewPetExpression?.(name, { characterId: role, modelPath: currentPath.value })
 }
 </script>
 
@@ -265,7 +260,7 @@ function previewExpression(name: string): void {
           class="pill"
           :class="engineOnline === false ? 'pill-warn' : 'pill-mute'"
           :title="engineOnline === false
-            ? '引擎未启动：换模型 / 试演 / 试播仍可用，但配置写不回去（重启引擎后可能回落）'
+            ? '引擎离线，仍可试播。'
             : '引擎在线：配置修改会即时热重载'">
           {{ engineOnline === false ? '引擎离线' : engineOnline === true ? '引擎在线' : '检测引擎…' }}
         </span>
@@ -275,7 +270,6 @@ function previewExpression(name: string): void {
     </div>
 
     <p v-if="failed" class="mp-err">{{ failed }}</p>
-    <p v-else-if="notice" class="mp-notice">{{ notice }}</p>
     <p v-if="error" class="mp-err">{{ error }}</p>
     <p v-if="lastPreview" class="mp-preview">
       正在试：<strong>{{ lastPreview }}</strong>
@@ -300,7 +294,7 @@ function previewExpression(name: string): void {
       </div>
 
       <p v-if="!options.length" class="hint">
-        没有发现任何模型。请把模型文件夹放进 <code>public/live2d/</code> 后点「重新扫描」。
+        当前角色还没有可用模型。
       </p>
 
       <div class="mp-tools">
@@ -325,7 +319,7 @@ function previewExpression(name: string): void {
             文件夹里必须有 <code>*.model3.json</code>，以及它引用的
             <code>.moc3</code>、贴图、动作、表情等文件（保持原目录结构即可）
           </li>
-          <li>回到本页点「重新扫描」，新模型会出现在上方列表并可直接选用</li>
+          <li>在角色卡中指定主模型，或用「资源维护」导入到当前角色</li>
           <li>
             （可选）想让列表显示中文名与作者，在
             <code>public/live2d/model_dict.json</code> 里补一条登记；不登记也能用

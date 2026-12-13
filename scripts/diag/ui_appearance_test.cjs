@@ -15,7 +15,7 @@ assert.equal(panelAppearance(partial,'source','light')['--panel-font'],'18px')
 partial.source.independent=true
 assert.equal(panelAppearance(partial,'source','light')['--panel-font'],'20px')
 partial.theme='auto';assert.equal(panelAppearance(partial,'speech','dark')['--panel-rgb'],'36, 32, 29')
-partial.theme='light';assert.equal(panelAppearance(partial,'speech','dark')['--panel-rgb'],'255, 255, 255')
+partial.theme='light';assert.equal(panelAppearance(partial,'speech','dark')['--panel-rgb'],'255, 252, 245')
 for(let i=-200;i<1000;i+=7){
  const p=normalize({gap:i,speech:{fontSize:i,maxHeight:i},results:{seconds:i},source:{summaryLines:i,width:i}})
  assert(p.gap>=4&&p.gap<=48&&p.speech.fontSize>=10&&p.speech.fontSize<=36)
@@ -35,11 +35,15 @@ const app=fs.readFileSync('shell/src/renderer/src/App.vue','utf8')
 const timerBody=app.match(/function scheduleResultHide\(\):void \{([\s\S]*?)\n\}/)[1]
 const waits=[]
 const timer={resultTimer:0,clearTimeout(){},setTimeout(fn,ms){waits.push(ms);return 1},
- resultCard:{value:{kind:'song'}},officialPlayback:{value:{playback_id:'owned'}},uiAppearance:{settings:{value:normalize({results:{seconds:1}})}}}
+ resultCard:{value:{kind:'song'}},officialPlayback:{value:{playback_id:'owned'}},musicNotice:{value:null},uiAppearance:{settings:{value:normalize({results:{seconds:1}})}}}
 timer.window={setTimeout:timer.setTimeout}
 vm.runInNewContext('function run(){'+timerBody+'};run()',timer)
 assert.equal(waits.length,0,'owned client controls must never auto-hide')
 timer.officialPlayback.value=null
+timer.musicNotice.value={recovery:true}
+vm.runInNewContext('function run(){'+timerBody+'};run()',timer)
+assert.equal(waits.length,0,'recovery controls must remain visible')
+timer.musicNotice.value=null
 vm.runInNewContext('function run(){'+timerBody+'};run()',timer)
 assert.equal(waits[0],1000)
 timer.uiAppearance.settings.value.results.seconds=0
@@ -64,10 +68,28 @@ assert.equal(normalize({speech:{lineRise:-10,lineBend:Infinity}}).speech.lineRis
 assert.equal(normalize({speech:{lineBend:Infinity}}).speech.lineBend,.25)
 console.log('Dialogue: compact mouth-based placement, adjustable curvature, bounded settings passed.')
 
-const {resolveSkin}=load('shell/src/shared/uiAppearance.ts')
-assert.equal(resolveSkin('auto','hotaru'),'lily');assert.equal(resolveSkin('auto','hiyori'),'cream')
-assert.equal(resolveSkin('cream','hotaru'),'cream');assert.equal(normalize({skin:'javascript:bad'}).skin,'auto')
-assert.equal(panelAppearance(normalize({}),'speech','light','lily')['--panel-text'],'#35434c')
+const {roleSkin,resolvePalette,selectedPalette,dockAppearance}=load('shell/src/shared/uiAppearance.ts')
+const split=normalize({skin:'lily',roleSkins:{hotaru:'pearl',hiyori:'butter',bad:'forest'}})
+assert.equal(selectedPalette(split,'lily'),'pearl')
+assert.equal(selectedPalette(split,'cream'),'butter')
+assert.equal(selectedPalette(normalize({skin:'forest'}),'lily'),'forest')
+assert.equal(panelAppearance(split,'music','light','cream')['--panel-rgb'],'255, 252, 245')
+assert.equal(panelAppearance(split,'speech','light','lily')['--panel-accent'],'#505967')
+assert.equal(normalize({roleSkins:{hotaru:'bad'}}).roleSkins.hotaru,'auto')
+assert.equal(roleSkin('hotaru'),'lily')
+assert.equal(roleSkin('hiyori'),'cream')
+assert.equal(normalize({skin:'javascript:bad'}).skin,'auto')
+assert.equal(resolvePalette('auto',roleSkin('hotaru')),'pearl')
+assert.equal(resolvePalette('auto',roleSkin('hiyori')),'butter')
+for(const [skin,accent] of Object.entries({pearl:'#505967',forest:'#506e62',butter:'#8a5a12',lily:'#6259ac',cream:'#b33860'})){
+  const pref=normalize({skin})
+  assert.equal(pref.skin,skin)
+  for(const role of ['hotaru','hiyori']){
+    assert.equal(panelAppearance(pref,'speech','light',roleSkin(role))['--panel-accent'],accent)
+    assert.equal(dockAppearance(skin,roleSkin(role),'light')['--chat-accent'],accent)
+  }
+}
+assert.equal(panelAppearance(normalize({skin:'lily'}),'speech','light','lily')['--panel-text'],'#2b2c42')
 const {mangaBubble}=load('shell/src/shared/mangaBubble.ts')
 for(const w of [160,260,700])for(const h of [112,300,900])for(const t of [0,28,120]){
  const d=mangaBubble(w,h,t,30)
@@ -90,7 +112,7 @@ assert(near&&overlaps(near,asset)&&!overlaps(near,solid),'UI may occupy transpar
 console.log('Contour placement: cached conservative bands, opaque coverage and transparent-padding proximity passed.')
 
 assert.equal(normalize({speech:{ornamentAlpha:3}}).speech.ornamentAlpha,1)
-assert.equal(normalize({speech:{ornamentAlpha:NaN}}).speech.ornamentAlpha,.6)
+assert.equal(normalize({speech:{ornamentAlpha:NaN}}).speech.ornamentAlpha,.85)
 const dockScope={exports:{},require:()=>({useLocalStorage:(key,def)=>({value:key==='yuiro-chat-dock-height'?999:def})})}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('shell/src/renderer/src/composables/useChatDockPref.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,dockScope)
 const dock=dockScope.exports.useChatDockPref();assert.equal(dock.height.value,80)
@@ -104,3 +126,28 @@ assert.equal(moreDock['--dock-radius'],'40px');assert.equal(moreDock['--dock-fon
 dock.offsetX.value=80;dock.offsetY.value=120;dock.radius.value=0;dock.fontSize.value=24;dock.reset()
 assert.equal(dock.offsetX.value,0);assert.equal(dock.offsetY.value,0);assert.equal(dock.radius.value,28);assert.equal(dock.fontSize.value,14)
 console.log('Dock position/style: bounded CSS and grouped reset passed.')
+
+// 旧布局的左右偏好继续有效，默认隐藏的长尾升级为可见短尖。手调长度不会被重置。
+assert.equal(normalize({}).speechSide,'top')
+const legacy=normalize({speechSide:'left',speech:{comic:false,tail:48}})
+assert.equal(legacy.speechSide,'left')
+assert.equal(legacy.speech.tail,10)
+assert.equal(normalize({speech:{tail:22}}).speech.tail,10)
+assert.equal(normalize({speech:{...defaults.speech,tail:22}}).speech.tail,22)
+assert.equal(normalize({speech:{tail:0}}).speech.tail,0)
+assert.equal(normalize({speech:{tail:17}}).speech.tail,17)
+assert(mangaBubble(200,100,10,16,undefined,true).includes('106 95 100 95 C 94 95'))
+assert(mangaBubble(200,100,10,16,50).includes('5 56 5 50 C 5 44'))
+assert.equal(legacy.speech.comic,true)
+assert.equal(normalize({speech:{comic:false,tail:34}}).speech.comic,false)
+assert.equal(normalize({speech:{delivery:'instant',speed:200}}).speech.speed,60)
+assert.equal(normalize({speech:{delivery:'instant',speed:200}}).speech.delivery,'instant')
+assert.equal(normalize({speech:{delivery:'bad',speed:2}}).speech.speed,8)
+assert.equal(normalize({speech:{delivery:'bad'}}).speech.delivery,'type')
+assert.equal(bands[0].y,12*2-4,'以第一行可见像素为准，留出 4px 描边安全区')
+for(const width of [112,183,244,480]){
+  const path=mangaBubble(width,140,22,21,undefined,true)
+  assert(path.includes(' '+width/2+' 135 C '),'头顶气泡在底部中央出尖')
+  assert(!/NaN|Infinity/.test(path))
+}
+console.log('渐显偏好、旧布局迁移、发顶定位与底边中央尖角通过。')

@@ -140,12 +140,8 @@ onMounted(load)
     <!-- 「她记住的你」：说人话，不写 L3 -->
     <h3 class="section-h">她记住的你</h3>
     <div class="card">
-      <p class="hint">
-        这些会在每轮对话前作为「关于{{ 'Yui' }}的事」交给她。
-        相近的说法会自动归并（如“家乡”并入“籍贯”），不会散落成一堆重复条目。
-      </p>
 
-      <div v-if="!factCount" class="empty">暂无事实。可在下方新增，或直接与桌宠聊天让其自动抽取。</div>
+      <div v-if="!factCount" class="empty">暂无事实</div>
 
       <table v-else class="table">
         <thead>
@@ -178,15 +174,11 @@ onMounted(load)
     <!-- 检索观测 -->
     <h3 class="section-h">检索观测</h3>
     <div class="card">
-      <p class="hint">
-        输入一句话（例如“我是哪里人”），查看实际会召回哪些记忆并注入上下文。
-        若期望的内容没有出现，说明该记忆未被成功抽取或未被检索到。
-      </p>
       <div class="form-row">
         <input
           v-model="searchQuery"
           class="input"
-          placeholder="输入查询词，如：我是哪里人 / 我喜欢吃什么"
+          placeholder="试查记忆"
           @keyup.enter="runSearch" />
         <button class="btn btn-primary" :disabled="searching" @click="runSearch">
           {{ searching ? '检索中…' : '检索' }}
@@ -237,7 +229,7 @@ onMounted(load)
 .notice { padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
 .notice-err { background: color-mix(in srgb, var(--err) 12%, transparent); color: var(--err); }
 
-.card { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
+.card { overflow:auto; overflow-wrap:anywhere; border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
 
 .section-h { font-size: 14px; font-weight: 600; margin: 24px 0 12px; }
 .hint { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }

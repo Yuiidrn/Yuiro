@@ -1,5 +1,4 @@
-import type { Ref } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { createGlobalState, useLocalStorage } from '@vueuse/core'
 
 /**
  * 桌宠「结果卡」（歌单雷达 / 搜索候选 / 歌曲列表）外观偏好。
@@ -61,26 +60,14 @@ const KEY_OY = 'yuiro-result-card-offset-y'
 const KEY_MAX_W = 'yuiro-result-card-max-w'
 const KEY_ALPHA = 'yuiro-result-card-alpha'
 
-/** 模块级单例：两个窗口内各只有一份，避免多处调用产生多份状态。 */
-let cached: {
-  side: Ref<ResultCardSide>
-  offsetX: Ref<number>
-  offsetY: Ref<number>
-  maxWidth: Ref<number>
-  alpha: Ref<number>
-  autoplay: Ref<'review' | 'exact' | 'ranked'>
-  reset: () => void
-} | null = null
-
 function clamp(v: unknown, lo: number, hi: number, fallback: number): number {
   const n = Number(v)
   if (!Number.isFinite(n)) return fallback
   return Math.min(Math.max(n, lo), hi)
 }
 
-export function useResultCardPref() {
-  if (cached) return cached
-
+// 设置页可以反复卸载，跨窗口偏好监听应跟随渲染进程的生命周期。
+export const useResultCardPref = createGlobalState(() => {
   const side = useLocalStorage<ResultCardSide>(KEY_SIDE, RESULT_CARD_DEFAULTS.side)
   const offsetX = useLocalStorage<number>(KEY_OX, RESULT_CARD_DEFAULTS.offsetX)
   const offsetY = useLocalStorage<number>(KEY_OY, RESULT_CARD_DEFAULTS.offsetY)
@@ -112,9 +99,8 @@ export function useResultCardPref() {
     alpha.value = RESULT_CARD_DEFAULTS.alpha
   }
 
-  cached = { side, offsetX, offsetY, maxWidth, alpha, autoplay, reset }
-  return cached
-}
+  return { side, offsetX, offsetY, maxWidth, alpha, autoplay, reset }
+})
 
 /** 把当前值组装成 CSS 变量（供 ResultCard 绑到包装元素上）。 */
 export function resultCardCssVars(maxWidth: number, alpha: number): Record<string, string> {

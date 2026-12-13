@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LiveNumber from './LiveNumber.vue'
 const props=withDefaults(defineProps<{modelValue:number;label:string;min:number;max:number;step?:number;unit?:string}>(),{step:1,unit:''})
 const emit=defineEmits<{'update:modelValue':[number]}>()
 function update(e:Event){const n=(e.target as HTMLInputElement).valueAsNumber;if(Number.isFinite(n))emit('update:modelValue',Math.max(props.min,Math.min(props.max,n)))}
@@ -6,7 +7,7 @@ function update(e:Event){const n=(e.target as HTMLInputElement).valueAsNumber;if
 <template>
   <div class="ui-range">
     <label>{{ label }} <span>{{ modelValue }}{{ unit }}</span><input type="range" :min="min" :max="max" :step="step" :value="modelValue" @input="update" /></label>
-    <input class="ui-number" type="number" :aria-label="label+'数值'" :min="min" :max="max" :step="step" :value="modelValue" @change="update" />
+    <LiveNumber class="ui-number" :aria-label="label+'数值'" :min="min" :max="max" :step="step" :model-value="modelValue" @update:model-value="emit('update:modelValue',$event)" />
   </div>
 </template>
 <style scoped>

@@ -23,3 +23,16 @@ export function dialogueLine(model:UiRect,text:UiRect,mouthX:number,mouthY:numbe
 export function dialogueOffset(s:UiAppearance['speech'],path:string,height:number,panelHeight=140){
   return s.mode==='line'?height*(dialogueAnchor(s,path).mouthY-.14)-s.lineRise-s.fontSize*1.25-8:s.headAnchored?height*(dialogueAnchor(s,path).mouthY-.14)-Math.min(panelHeight*.8,180):height*(s.anchorY-.14)
 }
+
+/** 桌宠和设置预览的基准宽度均为气泡主体，不含侧向尖角。 */
+export function dialogueSettings(ui: UiAppearance, path: string, width: number, alpha: number, offsetX: number, offsetY: number) {
+  const s = ui.speech
+  const mouth = dialogueAnchor(s, path)
+  return {
+    width, alpha, offsetX, offsetY, edgeAvoidance:s.edgeAvoidance,
+    side:s.mode==='line' && ui.speechSide==='top' ? 'right' as const : ui.speechSide,
+    anchorY:s.anchorY, headY:s.headAnchored ? mouth.mouthY : undefined,
+    tailLength:s.mode==='bubble' ? s.comic ? s.tail : 0 : undefined,
+    line:s.mode==='line' ? {...mouth,fontSize:s.fontSize,color:s.lineColor,stroke:s.lineWidth,rise:s.lineRise,bend:s.lineBend} : undefined,
+  }
+}
