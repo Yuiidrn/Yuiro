@@ -45,6 +45,7 @@ const read=()=>bubble.webContents.executeJavaScript(`(()=>{
     vine:q('.thorns')?.naturalWidth,
     thorns:!!q('.thorns'),paper:getComputedStyle(r).getPropertyValue('--panel-rgb').trim(),
     gradients:!!q('.bubble-outline linearGradient,.bubble-outline radialGradient'),
+    alpha:q('.bubble-outline')?.style.opacity,tail:!!q('.reply-tail'),
     motif:r.dataset.mark,fill:q('.bubble-outline path:last-child')?.getAttribute('fill'),
     text:q('.reply-copy').textContent.trim(),skin:document.documentElement.dataset.skin,scroll:v.scrollHeight-v.clientHeight,
     tags:!!v.querySelector('img,script,svg,input,iframe'),strong:v.querySelector('strong')?.textContent,
@@ -87,9 +88,10 @@ async function run(){
   const settings=()=>send(`localStorage.setItem('yuiro-active-character','${role}');localStorage.setItem('yuiro-detached-ui-v1',${JSON.stringify(JSON.stringify(ui))})`)
   await settings()
   let sequence=0
-  const publish=async(text,id='first',extra={})=>{
+  const publish=async(text,id='first',extra={},sameKey=false)=>{
     const speech={...dialogueSettings(ui,role,244,.98,0,0),id,text,visible:!!text,...extra}
-    const state={key:'test-'+ ++sequence,viewport:{width:320,height:360},anchor:{x:10,y:10,width:300,height:340},
+    if(!sameKey)sequence++
+    const state={key:'test-'+sequence,viewport:{width:320,height:360},anchor:{x:10,y:10,width:300,height:340},
       outline:[{x:92,y:30,width:136,height:280}],speech,results:null}
     await send(`window.yuiro.publishDetached(${JSON.stringify(state)})`)
   }
@@ -150,6 +152,23 @@ async function run(){
       &&b.left<root.left+7&&b.bottom>root.bottom-18&&!document.querySelector('[data-motif=pins]')
   })()`))
   console.log('头顶尖角定点、逐字增长、Markdown 增量与点击补全通过',from,to)
+  // 调整外观时桌宠沿用同一回复和测量键，不能等到下一句才生效。
+  const original={...ui.speech}
+  Object.assign(ui.speech,{fontSize:22,maxHeight:98,comic:false})
+  await settings()
+  await publish(next,'first',{offsetY:54,offsetX:-32,width:158,alpha:.53},true)
+  const updated=await until(r=>{
+    const b=bubble.getBounds()
+    return bubble.shown && r?.side==='bottom' && r.font==='22px' && !r.tail && r.alpha==='0.53'
+      && r.width===158 && r.height===98 && b.width===r.width && b.height===r.height
+      && b.y+b.height===to.y+to.height+54 && Math.abs(b.x+b.width/2-(to.x+to.width/2-32))<=1
+  },'头顶气泡实时调整')
+  assert(updated.scroll>0 && !updated.typing && updated.text===complete.text)
+  ui.speech=original
+  await settings()
+  await publish(next,'first',{},true)
+  await until(r=>r?.tail && r.font===complete.font && bubble.getBounds().y===to.y,'恢复头顶气泡')
+  console.log('同一条头顶回复实时应用偏移、宽高、透明度、字号及尖角通过。')
   for(const side of ['left','right']){
     ui.speechSide=side
     await settings()

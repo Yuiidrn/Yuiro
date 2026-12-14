@@ -2268,7 +2268,9 @@ onMounted(()=>{
   publishDetached();detachedTimer=window.setInterval(publishDetached,100)
   mediaPollTimer=window.setInterval(()=>{if(resultCard.value&&officialPlayback.value&&!officialPending.value&&!musicStatusPoll)controlOfficial('state')},5000)
 })
-watch([songPickerOpen,songListX,songListY,songAlbumCovers,speechVisible,speechText,speechSequence,speechFinished,activeMotif,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings],()=>publishDetached(),{flush:'post',deep:true})
+watch([songPickerOpen,songListX,songListY,songAlbumCovers,speechVisible,speechText,speechSequence,speechFinished,activeMotif,resultCard,sourceCard,officialPlayback,officialPending,shouldFade,activeCharacter,characterRevision,sessionId,uiAppearance.settings,
+  bubblePref.maxWidth,bubblePref.alpha,bubblePref.offsetX,bubblePref.offsetY,
+],()=>publishDetached(),{flush:'post',deep:true})
 watch([()=>uiAppearance.settings.value.results.seconds,()=>uiAppearance.settings.value.source.seconds,()=>!!officialPlayback.value],scheduleResultHide)
 onBeforeUnmount(()=>{clearInterval(detachedTimer);clearInterval(mediaPollTimer);clearTimeout(musicOperationTimer);clearSourceCard();if(resultTimer)clearTimeout(resultTimer);offDetached?.()})
 </script>

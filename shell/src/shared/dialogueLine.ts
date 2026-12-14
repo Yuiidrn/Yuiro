@@ -29,7 +29,7 @@ export function dialogueSettings(ui: UiAppearance, path: string, width: number, 
   const s = ui.speech
   const mouth = dialogueAnchor(s, path)
   return {
-    width, alpha, offsetX, offsetY, edgeAvoidance:s.edgeAvoidance,
+    width, alpha, offsetX, offsetY, maxHeight:s.maxHeight, edgeAvoidance:s.edgeAvoidance,
     side:s.mode==='line' && ui.speechSide==='top' ? 'right' as const : ui.speechSide,
     anchorY:s.anchorY, headY:s.headAnchored ? mouth.mouthY : undefined,
     tailLength:s.mode==='bubble' ? s.comic ? s.tail : 0 : undefined,

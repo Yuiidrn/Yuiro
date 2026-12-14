@@ -65,7 +65,7 @@ type Speech = DetachedState['speech']
 const clamp = (value:number, lo:number, hi:number) => Math.max(lo, Math.min(hi, value))
 
 /**
- * 先按可见头顶和完整宽度选方向，逐字增加的实际宽高不参与选边。
+ * 先按可见头顶和可用高度选方向，逐字增加的实际宽高不参与选边。
  * 头顶空间足够时向上生长，达到上边界后在框内滚动。空间过小时退到脸侧。
  * 返回的宽度含侧尖，给独立窗口和缩略预览同一套排版约束。
  */
@@ -78,14 +78,16 @@ export function replySpace(anchor:UiRect, raw:UiRect, work:UiRect, s:Speech, gap
   const head=raw.y+raw.height*(s.headY??s.anchorY??.22)
   const face=bands.filter(r=>r.y<=head && r.y+r.height>=crown)
   const faceCenter=face.length ? (Math.min(...face.map(r=>r.x))+Math.max(...face.map(r=>r.x+r.width)))/2 : raw.x+raw.width/2
-  const topTip=Math.floor(crown-gap+Math.min(s.offsetY, gap-2))
-  const room=topTip-upper
   const tail=Math.min(120,Math.max(0,s.tailLength??0))
-  const topWidth=Math.min(s.width,right-left)
-  const centered=faceCenter-left>=topWidth/2 && right-faceCenter>=topWidth/2
-  if(requested==='top' && !s.line && centered && room>=90+tail){
-    return {tailSide:'bottom' as const, x:faceCenter+s.offsetX, y:topTip,
-      width:topWidth, height:room, automatic:true}
+  if(requested==='top' && !s.line){
+    // 手动微调以头顶为原点。上移到屏幕边缘时保留可读高度，横向贴边时只平移。
+    const minHeight=Math.min(s.maxHeight??Infinity,90+tail)
+    const base=Math.floor(crown-gap)
+    if(Math.min(lower,base+Math.max(0,s.offsetY))-upper>=minHeight){
+      const tip=clamp(base+Math.round(s.offsetY),upper+minHeight,lower)
+      return {tailSide:'bottom' as const, x:faceCenter+s.offsetX, y:tip,
+        width:Math.min(s.width,right-left), height:tip-upper, automatic:true}
+    }
   }
   const horizontal=automatic ? bands : [raw]
   const lhs=Math.min(...horizontal.map(r=>r.x))-gap+(automatic?Math.min(s.offsetX,gap-2):s.offsetX)
@@ -125,7 +127,8 @@ export function placeReplyPanel(anchor:UiRect,rawAnchor:UiRect,work:UiRect,size:
       y:Math.round(area.automatic?clamp(y,work.y+8,work.y+work.height-8-height):y),
       width,height,
     }
-    if(area.automatic && (outline.length?outline:[anchor]).some(r=>overlaps(bounds,r)))return null
+    // 只有显式下移的头顶气泡可进入头发区域。自动换侧仍需避开角色。
+    if(area.automatic && !(isTop && s.offsetY>0) && (outline.length?outline:[anchor]).some(r=>overlaps(bounds,r)))return null
     return occupied.some(r=>overlaps(bounds,r)) ? null : bounds
   }
   const side=s.side==='left'?'left':'right'

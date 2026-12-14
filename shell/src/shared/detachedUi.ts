@@ -16,6 +16,7 @@ export interface DetachedState {
     id?: string
     finish?: boolean
     tailLength?: number
+    maxHeight?: number
     availableHeight?: number
     edgeAvoidance?:boolean; sources?:{title:string;url:string}[]; text: string; visible: boolean; width: number; alpha: number; offsetX: number; offsetY: number;side?:'top'|'left'|'right';anchorY?:number;tailSide?:'bottom'|'left'|'right';headY?:number;tipY?:number;line?:{mouthX:number;mouthY:number;fontSize:number;color:string;stroke:number;rise?:number;bend?:number} }
   results: { title: string; note?:string; kind: string; items: Record<string, unknown>[]; width: number; alpha: number; side: 'left' | 'right'; offsetX: number; offsetY: number; playback?:ClientPlayback|null;busy?:boolean;musicNotice?:MusicNotice|null } | null

@@ -32,12 +32,8 @@ const deliveries=[{id:'type',title:'逐字'},{id:'instant',title:'整句'}] as c
 const text=ref(role==='hotaru'?'听，风吹过来了。今天也陪我弹一首曲子吧？':'收到信号啦！今天想听我唱什么？')
 const tailSide=computed(()=>settings.value.speechSide==='top'?'bottom':settings.value.speechSide==='left'?'right':'left')
 function pointTo(side:typeof settings.value.speechSide){
-  if(settings.value.speechSide==='top' && side!=='top')settings.value.speech.edgeAvoidance=true
   settings.value.speechSide=side
   settings.value.speech.mode='bubble'
-  settings.value.speech.comic=true
-  if(!settings.value.speech.tail)settings.value.speech.tail=UI_APPEARANCE_DEFAULTS.speech.tail
-  settings.value.speech.headAnchored=true
   replay.value++
 }
 const previewWidth=computed(()=>kind.value==='speech'?bubble.maxWidth.value+(settings.value.speech.comic&&settings.value.speech.mode==='bubble'&&settings.value.speechSide!=='top'?settings.value.speech.tail:0):kind.value==='source'&&settings.value.source.independent?settings.value.source.width:card.maxWidth.value)

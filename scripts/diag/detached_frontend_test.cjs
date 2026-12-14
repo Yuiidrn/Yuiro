@@ -180,6 +180,28 @@ for(const origin of [-1280,0]){
   const actor={x:origin+510,y:240,width:260,height:620}
   const outline=[{x:actor.x+90,y:260,width:80,height:140},{x:actor.x+55,y:400,width:150,height:460}]
   const speech={...state.speech,side:'top',tailLength:22,width:250,headY:.25,edgeAvoidance:true}
+  const size={width:184,height:110}
+  for(const offsetY of [-40,0,36,64]){
+    const shifted={...speech,offsetX:-31,offsetY}
+    const p=placeReplyPanel(actor,actor,work,size,shifted,12,outline)
+    assert.equal(p.x+p.width/2,actor.x+130-31)
+    assert.equal(p.y+p.height,248+offsetY,'头顶微调按像素移动')
+  }
+  const wide={...speech,width:720,offsetX:100}
+  const nearLeft={...actor,x:origin}
+  assert.equal(replySpace(nearLeft,nearLeft,work,wide).tailSide,'bottom')
+  const edge=placeReplyPanel(nearLeft,nearLeft,work,{width:720,height:120},wide)
+  assert.equal(edge.x,work.x+8)
+  assert.equal(edge.y+edge.height,nearLeft.y-12)
+  const short={...speech,maxHeight:80}
+  const lowRoom={...actor,y:work.y+8+12+85}
+  assert.equal(replySpace(lowRoom,lowRoom,work,short).tailSide,'bottom')
+  assert.notEqual(replySpace(lowRoom,lowRoom,work,speech).tailSide,'bottom')
+  const raised=placeReplyPanel(actor,actor,work,{width:184,height:180},{...speech,offsetY:-1000},12,outline)
+  assert.equal(raised.y,work.y+8)
+  assert.equal(raised.height,90+speech.tailLength)
+  const lowered=placeReplyPanel(actor,actor,work,size,{...speech,offsetY:1000},12,outline)
+  assert.equal(lowered.y+lowered.height,work.y+work.height-8)
   for(const size of [{width:112,height:86},{width:230,height:130},{width:250,height:400}]){
     const area=replySpace(actor,actor,work,speech,12,outline)
     const p=placeReplyPanel(actor,actor,work,size,speech,12,outline)

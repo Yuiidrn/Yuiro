@@ -102,7 +102,10 @@ onBeforeUnmount(()=>{disposed=true;clearInterval(timer)})
       </div>
       <div v-else class="scene-note">等待桌宠模型几何就绪…</div>
     </div>
-    <p class="hint">{{options.side==='top'?(area?.tailSide==='bottom'?'头顶':'空间不足，已换侧'):options.edgeAvoidance?'自动避让':'固定位置'}} · {{Math.round(framing.scale*100)}}%</p>
+    <p class="hint">
+      {{options.side==='top'?(area?.tailSide==='bottom'?'头顶':'空间不足，已换侧'):options.edgeAvoidance?'自动避让':'固定位置'}} · {{Math.round(framing.scale*100)}}%
+      <template v-if="area?.tailSide==='bottom' && area.height < ui.settings.value.speech.maxHeight"> · 头顶可用高度 {{area.height}} px</template>
+    </p>
     <p v-if="guides&&geometry&&placement" class="hint geometry-readout">模型 {{Math.round(model.width)}} × {{Math.round(model.height)}}；气泡 {{Math.round(replyWidth)}} × {{Math.round(replyHeight)}}；相对模型左上角 X={{Math.round(placement.x-geometry.rawAnchor.x)}}，Y={{Math.round(placement.y-geometry.rawAnchor.y)}}（桌面 DIP）。</p>
     <p v-if="showMusic&&geometry" class="hint geometry-readout">{{ musicPlacement ? `音乐候选相对模型 X=${Math.round(musicPlacement.x-geometry.rawAnchor.x)}，Y=${Math.round(musicPlacement.y-geometry.rawAnchor.y)}（DIP）` : '当前工作区没有足够空间放置候选卡。' }}</p>
   </template>
